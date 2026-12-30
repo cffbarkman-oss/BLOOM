@@ -18,7 +18,9 @@ import { buildSellSimulation, classifySimulation, type SimulationResponse, type 
  * - SOL on top: network fee, rent and other lamports together stay within `totalLamports`.
  * - Other assets of the user: no net change at all.
  * - Token accounts of the user: owner, delegate, state and close authority are unchanged.
- * - Third parties: only reviewed venue fees gained the output asset.
+ * - Third parties: only reviewed venue fees gained the output asset. Everyone else who gained the input
+ *   asset is reported. With `inputPoolAccounts` in the review, anyone outside it is refused.
+ * - Stake and nonce accounts of the user: the transaction may not write to them.
  * - Bark: no account of Bark takes part. Its fee is zero.
  *
  * How it is judged. One simulateTransaction reply reports all balances before and after the run, taken
@@ -31,10 +33,11 @@ import { buildSellSimulation, classifySimulation, type SimulationResponse, type 
  *
  * What it cannot show:
  * - A simulation is no proof. The sent transaction runs later, against another state.
- * - A venue fee taken from the input asset looks just like the share of the pool. The gate does not
- *   report it, so it stays unknown.
- * - State inside other programs (stake, listings) is not read. For that reason only System, token
- *   and reviewed venue programs may run at the top level.
+ * - A venue fee taken from the input asset looks just like the share of the pool. Unless the review names
+ *   the pool accounts, `unlistedInput` lists both, so the fee is still unknown.
+ * - A fee taken from an intermediate asset, on a route with several steps, is not reported.
+ * - State inside other programs (listings, vote accounts) is not read. For that reason only System,
+ *   token and reviewed venue programs may run at the top level.
  *
  * This module only reads. It holds no key, and it never signs or sends. Devnet only.
  */
@@ -81,6 +84,12 @@ export interface TradeSimulationInput {
    * may be listed as well. Their cap then holds too.
    */
   readonly venueFees?: readonly ReviewedVenueFee[];
+  /**
+   * Accounts of the reviewed pools that take the input asset: token accounts, or any account for SOL.
+   * Take them from the reviewed route, never from the transaction. With this list, every other account that
+   * gains the input asset must also be in `venueFees`. For SOL that includes rent of foreign accounts and tips.
+   */
+  readonly inputPoolAccounts?: readonly string[];
   /** The complete list of Bark fee destinations, token accounts included. */
   readonly barkFeeAccounts: readonly string[];
   /** The caller's clock, in whole Unix seconds. */
@@ -134,8 +143,14 @@ export interface SimulatedTradeChanges {
     readonly other: bigint;
     readonly total: bigint;
   };
-  /** The reviewed venue fees with the amount each account gained. Other venue fees are unknown. */
+  /** The reviewed venue fees with the amount each account gained. Other venue fees are unknown, not zero. */
   readonly venueFees: readonly { readonly account: string; readonly mint: string; readonly amount: bigint }[];
+  /**
+   * Accounts of others that gained the input asset and are not in `venueFees`. Each amount may be a pool
+   * share or a venue fee. The gate cannot tell which. For SOL it may also be rent or a tip. With
+   * `inputPoolAccounts` it is always empty, because such an account then blocks the trade.
+   */
+  readonly unlistedInput: readonly { readonly account: string; readonly amount: bigint }[];
   readonly barkFeeBps: 0n;
 }
 
@@ -175,6 +190,7 @@ export type TradeSimulationResult = MatchedTrade | BlockedTrade;
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const SYSTEM = SYSTEM_PROGRAM.toBase58();
 const ASSOCIATED_TOKEN = ASSOCIATED_TOKEN_PROGRAM.toBase58();
+const STAKE = "Stake11111111111111111111111111111111111111";
 const JUPITER_ROUTER = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
 const U64_MAX = (1n << 64n) - 1n;
 const MAX_TRANSACTION_BYTES = 1232;
@@ -186,6 +202,7 @@ const MAX_LIST = 64;
 const TOKEN_ACCOUNT_LENGTH = 165;
 const MINT_LENGTH = 82;
 const MULTISIG_LENGTH = 355;
+const NONCE_LENGTH = 80;
 /** One byte past the token account: Token-2022 stores the kind of account there. */
 const HEAD_LENGTH = TOKEN_ACCOUNT_LENGTH + 1;
 
@@ -280,16 +297,19 @@ interface Review {
   readonly expiresAt: number;
   readonly venuePrograms: readonly string[];
   readonly venueFees: readonly ReviewedVenueFee[];
+  /** Null when the review does not name them. */
+  readonly inputPoolAccounts: readonly string[] | null;
   readonly barkFeeAccounts: readonly string[];
 }
 
 /** Reads every field once, into a private copy. Nothing the caller changes later has an effect. */
 function readReview(input: TradeSimulationInput): { review: Review; transaction: Uint8Array; now: () => number } {
-  const { trade, wallet, transaction, venuePrograms, venueFees, barkFeeAccounts, now } = input;
+  const { trade, wallet, transaction, venuePrograms, venueFees, inputPoolAccounts, barkFeeAccounts, now } = input;
   const reviewed: unknown = structuredClone(trade);
   const programs: unknown = structuredClone(venuePrograms);
   const bark: unknown = structuredClone(barkFeeAccounts);
   const listed: unknown = venueFees === undefined ? [] : structuredClone(venueFees);
+  const pools: unknown = inputPoolAccounts === undefined ? [] : structuredClone(inputPoolAccounts);
   const bytes = copyBytes(transaction);
   refuseUnless(isRecord(reviewed) && typeof now === "function" && isAddress(wallet) && bytes !== null, "invalid-review");
 
@@ -299,7 +319,7 @@ function readReview(input: TradeSimulationInput): { review: Review; transaction:
   refuseUnless((side === "buy" || side === "sell") && isAddress(quoteMint) && isAddress(tokenMint) && quoteMint !== tokenMint &&
     isAmount(amount) && amount > 0n && isAmount(minOut) && minOut > 0n && isAmount(totalLamports) && isCount(expiresAt), "invalid-review");
   // Without a list there is nothing to compare a Bark fee with, so an empty one is no evidence.
-  refuseUnless(isAddressList(programs) && programs.length > 0 && isAddressList(bark) && bark.length > 0, "invalid-review");
+  refuseUnless(isAddressList(programs) && programs.length > 0 && isAddressList(bark) && bark.length > 0 && isAddressList(pools), "invalid-review");
 
   refuseUnless(Array.isArray(listed) && listed.length <= MAX_LIST, "invalid-review");
   const fees = listed.map((fee: unknown): ReviewedVenueFee => {
@@ -310,7 +330,10 @@ function readReview(input: TradeSimulationInput): { review: Review; transaction:
 
   const [inputMint, outputMint] = side === "buy" ? [quoteMint, tokenMint] : [tokenMint, quoteMint];
   return {
-    review: { wallet, inputMint, outputMint, amount, minOut, totalLamports, expiresAt, venuePrograms: programs, venueFees: fees, barkFeeAccounts: bark },
+    review: {
+      wallet, inputMint, outputMint, amount, minOut, totalLamports, expiresAt, venuePrograms: programs, venueFees: fees,
+      inputPoolAccounts: inputPoolAccounts === undefined ? null : pools, barkFeeAccounts: bark,
+    },
     transaction: bytes, now,
   };
 }
@@ -449,9 +472,11 @@ interface AccountFacts {
   readonly control: string | null;
   /** True for an account without data. */
   readonly empty: boolean;
+  /** Keys whose signature can take the SOL out of a stake or nonce account. */
+  readonly withdrawers: readonly string[];
 }
 
-const ABSENT: AccountFacts = { kind: "absent", program: "", lamports: 0n, holding: null, control: null, empty: true };
+const ABSENT: AccountFacts = { kind: "absent", program: "", lamports: 0n, holding: null, control: null, empty: true, withdrawers: [] };
 /** The control text of a new token account: initialized, with no delegate and no close authority. */
 const NEW_ACCOUNT_CONTROL = "none/0/1/none";
 
@@ -464,6 +489,12 @@ function optionalKey(bytes: Uint8Array, offset: number): string {
 
 const u64At = (bytes: Uint8Array, offset: number): bigint => new ByteReader(bytes.subarray(offset, offset + 8)).u64();
 const addressAt = (bytes: Uint8Array, offset: number): string => new PublicKey(bytes.subarray(offset, offset + 32)).toBase58();
+
+/** The staker (who can split) and the withdrawer of a stake account, or the authority of a nonce account. */
+function withdrawersOf(program: string, bytes: Uint8Array): string[] {
+  const offsets = program === STAKE ? [12, 44] : program === SYSTEM && bytes.length === NONCE_LENGTH ? [8] : [];
+  return offsets.map(offset => addressAt(bytes, offset));
+}
 
 function tokenKind(bytes: Uint8Array, space: unknown): "token" | "mint" | "other" {
   if (bytes.length === MINT_LENGTH) return "mint";
@@ -484,7 +515,7 @@ function readAccount(value: unknown): AccountFacts {
   refuseUnless(btoa(binary) === text, "partial-reply");
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
   const program = value.owner;
-  const plain = { program, lamports: BigInt(value.lamports), holding: null, control: null, empty: bytes.length === 0 };
+  const plain = { program, lamports: BigInt(value.lamports), holding: null, control: null, empty: bytes.length === 0, withdrawers: withdrawersOf(program, bytes) };
   if (!isTokenProgram(program)) return { ...plain, kind: program === SYSTEM ? "system" : "other" };
 
   const kind = tokenKind(bytes, value.space);
@@ -644,7 +675,7 @@ function readEffects(value: Fields, accounts: Accounts, snapshot: Snapshot, wall
 
 /** Compares the effects with the review. Returns what the trade did when all of it was approved. */
 function compare(effects: readonly Effect[], networkFee: bigint, review: Review): SimulatedTradeChanges {
-  const { inputMint, outputMint, amount, minOut, totalLamports, venueFees, barkFeeAccounts } = review;
+  const { inputMint, outputMint, amount, minOut, totalLamports, venueFees, inputPoolAccounts, barkFeeAccounts } = review;
   const isBark = (address: string | undefined): boolean => address !== undefined && barkFeeAccounts.includes(address);
   for (const { address, before, after } of effects) {
     refuseUnless(!isBark(address) && !isBark(before.holding?.owner) && !isBark(after.holding?.owner), "bark-fee", address);
@@ -670,9 +701,13 @@ function compare(effects: readonly Effect[], networkFee: bigint, review: Review)
     refuseUnless(fee <= maxAmount, "unreviewed-fee", account);
     return Object.freeze({ account, mint, amount: fee });
   });
+  const unlistedGains = (mint: string): Effect[] => effects.filter(effect => gained(effect, mint) > 0n &&
+    !venueFees.some(fee => fee.account === effect.address && fee.mint === mint));
+  // Pools gain the input asset, and so does whoever takes a fee from it. Only the review can tell them apart.
+  const unlistedInput = unlistedGains(inputMint).filter(({ address }) => inputPoolAccounts?.includes(address) !== true);
+  refuseUnless(inputPoolAccounts === null || unlistedInput.length === 0, "unreviewed-fee", unlistedInput[0]?.address);
   // Pools lose the output asset. Whoever else gains it was paid out of this trade.
-  const unlisted = effects.filter(effect => gained(effect, outputMint) > 0n &&
-    !venueFees.some(fee => fee.account === effect.address && fee.mint === outputMint));
+  const unlisted = unlistedGains(outputMint);
 
   let spent = -tokenChange(inputMint);
   let received: bigint;
@@ -700,7 +735,8 @@ function compare(effects: readonly Effect[], networkFee: bigint, review: Review)
   refuseUnless(total <= totalLamports, "unapproved-debit", NATIVE_SOL_MINT);
   refuseUnless(received >= minOut, "insufficient-output", outputMint);
   return Object.freeze({
-    spent, received, costs: Object.freeze({ networkFee, accountRent, other, total }), venueFees: Object.freeze(paid), barkFeeBps: 0n,
+    spent, received, costs: Object.freeze({ networkFee, accountRent, other, total }), venueFees: Object.freeze(paid),
+    unlistedInput: Object.freeze(unlistedInput.map(effect => Object.freeze({ account: effect.address, amount: gained(effect, inputMint) }))), barkFeeBps: 0n,
   });
 }
 
@@ -762,6 +798,9 @@ async function check(review: Review, bytes: Uint8Array, now: () => number, port:
     const snapshot = await read(targets, { dataSlice: { offset: 0, length: HEAD_LENGTH } });
     const known = snapshot.accounts.map(readAccount);
     const facts = accounts.keys.map(address => known[targets.indexOf(address)] ?? null);
+    // A venue program can use the wallet's signature to empty these. No balance list says whose they are.
+    const exposed = accounts.keys.find((_, at) => facts[at]?.withdrawers.includes(wallet) === true);
+    refuseUnless(exposed === undefined, "unapproved-change", exposed);
     const watched = facts.flatMap((fact, at) => fact !== null && (at === 0 || isWatched(fact, wallet)) ? [at] : []);
 
     const [text, config] = buildSellSimulation(btoa(String.fromCharCode(...bytes)), "confirmed").params;
@@ -848,8 +887,8 @@ export interface JupiterTradeBuild {
 }
 
 /**
- * Maps a Jupiter build onto the gate's input. The caller adds the transaction, the fee lists and the
- * clock. Pass a build that `checkJupiterRouterBuild` accepted. Throws on malformed fields.
+ * Maps a Jupiter build onto the gate's input. The caller adds the transaction, the fee and pool lists
+ * and the clock. Pass a build that `checkJupiterRouterBuild` accepted. Throws on malformed fields.
  */
 export function reviewJupiterTrade(build: JupiterTradeBuild, review: Pick<ReviewedTrade, "side" | "totalLamports" | "expiresAt">):
   Pick<TradeSimulationInput, "trade" | "wallet" | "venuePrograms"> {

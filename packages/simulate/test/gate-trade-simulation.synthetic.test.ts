@@ -342,17 +342,21 @@ const TRADES: readonly (readonly [string, (changes?: Changes) => Scenario, strin
 
 test("marketplace and Jupiter buys and sells pass with their exact changes", async () => {
   const expected = [
-    { accountRent: RENT, venueFees: [] },
-    { accountRent: 0n, venueFees: [{ account: FEE_ACCOUNT, mint: SOL, amount: VENUE_FEE }] },
-    { accountRent: 0n, venueFees: [] }, { accountRent: 0n, venueFees: [] },
+    { accountRent: RENT, venueFees: [], pool: VAULT_QUOTE },
+    { accountRent: 0n, venueFees: [{ account: FEE_ACCOUNT, mint: SOL, amount: VENUE_FEE }], pool: VAULT_TOKEN },
+    { accountRent: 0n, venueFees: [], pool: VAULT_QUOTE }, { accountRent: 0n, venueFees: [], pool: VAULT_TOKEN },
   ];
   for (const [index, [name, build]] of TRADES.entries()) {
     const from = build();
     const passed = await passes(from);
-    const { accountRent, venueFees } = expected[index]!;
-    assert.deepEqual(passed.changes, {
-      spent: IN, received: OUT, costs: { networkFee: FEE, accountRent, other: 0n, total: FEE + accountRent }, venueFees, barkFeeBps: 0n,
-    }, name);
+    const { accountRent, venueFees, pool } = expected[index]!;
+    const changes = {
+      spent: IN, received: OUT, costs: { networkFee: FEE, accountRent, other: 0n, total: FEE + accountRent }, venueFees,
+      unlistedInput: [{ account: pool, amount: IN }], barkFeeBps: 0n,
+    };
+    assert.deepEqual(passed.changes, changes, name);
+    // Once the review names the pool, nothing about the input asset is left open.
+    assert.deepEqual((await passes(build({ input: { inputPoolAccounts: [pool] } }))).changes, { ...changes, unlistedInput: [] }, name);
     assert.deepEqual([passed.evidence, passed.network, passed.genesisHash, passed.wallet, passed.slot, passed.checkedAt, passed.expiresAt],
       ["simulated, not proof", "devnet", DEVNET, WALLET, SLOT + 1, NOW, NOW + TRADE_SIMULATION_LIMITS.maxAgeSeconds], name);
     const released = passed.release({ transaction: from.wire.bytes, wallet: WALLET, genesisHash: DEVNET });
@@ -455,6 +459,47 @@ test("output that goes to someone outside the review is refused", async () => {
   }
 });
 
+/** Trades in which someone outside the review takes a part of the input. The user still gets the output. */
+const INPUT_SKIMS: readonly (readonly [string, (input?: Partial<TradeSimulationInput>) => Scenario, { pool: string; taker: string; mint: string; pooled: bigint; taken: bigint }])[] = [
+  ["Jupiter buy, 99% of the USDC", input => jupiter("buy", { input, named: [FEE_ACCOUNT], then: ledger => ledger.send(VAULT_QUOTE, FEE_ACCOUNT, 990_000n) }),
+    { pool: VAULT_QUOTE, taker: FEE_ACCOUNT, mint: USDC, pooled: 10_000n, taken: 990_000n }],
+  ["marketplace sell, 10% of the token", input => sellForSol({ input, named: [THIEF_TOKEN], then: ledger => ledger.send(VAULT_TOKEN, THIEF_TOKEN, 100_000n) }),
+    { pool: VAULT_TOKEN, taker: THIEF_TOKEN, mint: TOKEN, pooled: 900_000n, taken: 100_000n }],
+  ["SOL buy, 10% from the wallet", input => buyWithSol({ input, named: [THIEF], spend: 900_000n, trade: { totalLamports: FEE + RENT }, then: ledger => ledger.pay(WALLET, THIEF, 100_000n) }),
+    { pool: VAULT_QUOTE, taker: THIEF, mint: SOL, pooled: 900_000n, taken: 100_000n }],
+];
+
+test("whoever gains the input asset outside the reviewed fees is reported", async () => {
+  for (const [name, build, { pool, taker, mint, pooled, taken }] of INPUT_SKIMS) {
+    const { changes } = await passes(build());
+    assert.equal(changes.spent, IN, name);
+    assert.deepEqual(new Map(changes.unlistedInput.map(({ account, amount }) => [account, amount])), new Map([[pool, pooled], [taker, taken]]), name);
+    // A reviewed fee leaves the list for its own mint only.
+    const listed = async (fee: string) => (await passes(build({ venueFees: [{ account: taker, mint: fee, maxAmount: taken }] }))).changes;
+    const reviewed = await listed(mint);
+    assert.deepEqual([reviewed.unlistedInput, reviewed.venueFees], [[{ account: pool, amount: pooled }], [{ account: taker, mint, amount: taken }]], name);
+    assert.equal((await listed(OTHER)).unlistedInput.length, 2, name);
+    assert.ok(Object.isFrozen(changes.unlistedInput) && changes.unlistedInput.every(Object.isFrozen), name);
+  }
+});
+
+test("with the pool accounts in the review, nobody else may gain the input asset", async () => {
+  for (const [name, build, { pool, taker, mint, taken }] of INPUT_SKIMS) {
+    const known = (inputPoolAccounts: string[], maxAmount?: bigint, fee = mint) =>
+      build({ inputPoolAccounts, ...(maxAmount === undefined ? {} : { venueFees: [{ account: taker, mint: fee, maxAmount }] }) });
+    await blocks(known([pool]), "unreviewed-fee", taker, {}, name);
+    await blocks(known([pool], taken - 1n), "unreviewed-fee", taker, {}, name + ", fee above its cap");
+    await blocks(known([pool], taken, OTHER), "unreviewed-fee", taker, {}, name + ", fee in another mint");
+    await blocks(known([taker]), "unreviewed-fee", pool, {}, name + ", another pool");
+    await blocks(known([]), "unreviewed-fee", undefined, {}, name + ", no pool");
+    const { changes } = await passes(known([pool], taken));
+    assert.deepEqual([changes.unlistedInput, changes.venueFees], [[], [{ account: taker, mint, amount: taken }]], name);
+  }
+  // Taking the input is no permission to take the output too.
+  const both = buyWithSol({ named: [THIEF_TOKEN], input: { inputPoolAccounts: [VAULT_QUOTE, THIEF_TOKEN] }, then: ledger => ledger.send(USER_TOKEN, THIEF_TOKEN, 1n) });
+  await blocks(both, "unreviewed-fee", THIEF_TOKEN);
+});
+
 test("a venue fee in SOL must be reviewed, up to its exact amount", async () => {
   const fees = (maxAmount: bigint) => ({ input: { venueFees: [{ account: FEE_ACCOUNT, mint: SOL, maxAmount }] } });
   await passes(sellForSol(fees(VENUE_FEE)));
@@ -508,6 +553,50 @@ test("wrapped SOL is judged with the wallet, and only in a trade against SOL", a
 
 test("unasked SOL income in a trade without SOL is refused", async () => {
   await blocks(jupiter("sell", { named: [THIEF], then: ledger => ledger.pay(THIEF, WALLET, 1n) }), "unapproved-change", SOL);
+});
+
+/** A delegated stake account: state, rent reserve, staker, withdrawer and padding. */
+const stakeData = (staker: string, withdrawer: string): Uint8Array => {
+  const data = new Uint8Array(200);
+  data.set([2, 0, 0, 0, ...word(2_282_880n), ...bytesOf(staker), ...bytesOf(withdrawer)]);
+  return data;
+};
+/** An initialized nonce account: version, state, authority, nonce and fee. */
+const nonceData = (authority: string): Uint8Array => Uint8Array.from([1, 0, 0, 0, 1, 0, 0, 0, ...bytesOf(authority), ...new Array<number>(32).fill(3), ...word(5_000n)]);
+
+test("a stake or nonce account that the user controls may not be written to", async () => {
+  const accounts: readonly (readonly [string, string, Uint8Array])[] = [
+    ["stake", STAKE, stakeData(WALLET, WALLET)], ["stake, staker only", STAKE, stakeData(WALLET, THIEF)],
+    ["stake, withdrawer only", STAKE, stakeData(THIEF, WALLET)], ["nonce", SYSTEM, nonceData(WALLET)],
+  ];
+  const drains: readonly (readonly [string, Scenario["run"] | undefined, bigint?])[] = [
+    ["drained by a stranger", ledger => ledger.pay(RECORD, THIEF, 8_000_000n)],
+    ["paid out as the proceeds", ledger => ledger.pay(RECORD, WALLET, 5_000_000n), 1n],
+    ["not touched", undefined],
+  ];
+  for (const [kind, program, data] of accounts) {
+    for (const [name, build] of TRADES) {
+      for (const [drain, then, out = OUT] of drains) {
+        const from = build({ named: [RECORD, THIEF], out, before: ledger => ledger.plain(RECORD, 9_000_000n, program, data), ...(then && { then }) });
+        const { port, calls } = node(from);
+        const result = await gateTradeSimulation(from.input, port);
+        const label = [name, kind, drain].join(", ");
+        assert.deepEqual([result.ok, !result.ok && result.reason, !result.ok && result.subject], [false, "unapproved-change", RECORD], label);
+        assert.ok(calls.every(call => call.method !== "simulateTransaction"), label);
+      }
+    }
+  }
+});
+
+test("a stake or nonce account of somebody else does not block a trade", async () => {
+  for (const [program, data] of [[STAKE, stakeData(POOL_OWNER, POOL_OWNER)], [SYSTEM, nonceData(POOL_OWNER)]] as const) {
+    for (const [, build] of TRADES) await passes(build({ named: [RECORD], before: ledger => ledger.plain(RECORD, 9_000_000n, program, data) }));
+  }
+  // The transaction only reads this one, so nothing can leave it.
+  await passes(buyWithSol({ instructions: [{ program: VENUE, accounts: [RECORD], data: [] }], before: ledger => ledger.plain(RECORD, 9_000_000n, STAKE, stakeData(WALLET, WALLET)) }));
+  // Data that ends before both keys does not say whose account it is.
+  const cut = (accounts: (Account | null)[]) => accounts.map(account => account?.owner === STAKE ? { ...account, data: [Buffer.from(account.data[0], "base64").subarray(0, 75).toString("base64"), "base64"] } : account);
+  await blocks(buyWithSol({ named: [RECORD], before: ledger => ledger.plain(RECORD, 9_000_000n, STAKE, stakeData(POOL_OWNER, WALLET)) }), "partial-reply", null, { accounts: cut });
 });
 
 // ---- Authority ----
@@ -771,8 +860,8 @@ test("later changes to the caller's objects have no effect", async () => {
   const from = buyWithSol();
   const original = Uint8Array.from(from.wire.bytes);
   const trade = { ...from.input.trade };
-  const barkFeeAccounts = [BARK], venuePrograms = [VENUE], bytes = Uint8Array.from(original);
-  const input = { ...from.input, trade, barkFeeAccounts, venuePrograms, transaction: bytes };
+  const barkFeeAccounts = [BARK], venuePrograms = [VENUE], inputPoolAccounts = [VAULT_QUOTE], bytes = Uint8Array.from(original);
+  const input = { ...from.input, trade, barkFeeAccounts, venuePrograms, inputPoolAccounts, transaction: bytes };
   const { port } = node(from);
   const pending = gateTradeSimulation(input, { request: (call, signal) => {
     bytes.fill(0);
@@ -780,6 +869,7 @@ test("later changes to the caller's objects have no effect", async () => {
     Object.assign(input, { wallet: THIEF });
     barkFeeAccounts[0] = POOL;
     venuePrograms.length = 0;
+    inputPoolAccounts.length = 0;
     return port.request(call, signal);
   } });
   const passed = await pending;
@@ -793,7 +883,7 @@ test("later changes to the caller's objects have no effect", async () => {
 });
 
 test("each field of the review is read once", async () => {
-  const from = buyWithSol();
+  const from = buyWithSol({ input: { inputPoolAccounts: [VAULT_QUOTE] } });
   const reads: string[] = [];
   const watched = <T extends object>(value: T, name: string): T => Object.defineProperties({}, Object.fromEntries(Object.entries(value).map(([key, field]: [string, unknown]) =>
     [key, { enumerable: true, get: () => { reads.push(name + key); return reads.filter(read => read === name + key).length === 1 ? field : THIEF; } }]))) as T;
@@ -927,6 +1017,8 @@ test("an incomplete or malformed review is refused without a call", async () => 
     { venuePrograms: [] }, { venuePrograms: VENUE }, { venuePrograms: [VENUE, VENUE] }, { venuePrograms: Array.from({ length: 65 }, (_, n) => at(n + 30)) },
     { barkFeeAccounts: [] }, { barkFeeAccounts: undefined }, { barkFeeAccounts: ["bark"] }, { venueFees: null }, { venueFees: {} }, { venueFees: [null] }, { venueFees: [fee, fee] },
     { venueFees: Array.from({ length: 65 }, (_, n) => ({ ...fee, account: at(n + 30) })) },    { venueFees: [{ ...fee, maxAmount: 1 }] }, { venueFees: [{ ...fee, account: "x" }] }, { now: undefined }, { now: NOW },
+    { inputPoolAccounts: null }, { inputPoolAccounts: VAULT_QUOTE }, { inputPoolAccounts: ["pool"] }, { inputPoolAccounts: [VAULT_QUOTE, VAULT_QUOTE] },
+    { inputPoolAccounts: Array.from({ length: 65 }, (_, n) => at(n + 30)) },
   ];
   const { port, calls } = node(from);
   for (const [index, change] of cases.entries()) {
@@ -997,6 +1089,7 @@ test("whatever a run does, a pass keeps the user within the approved bounds", as
     assert.ok(input === SOL || (tokens(input) < 0n && tokens(input) >= -IN), label);
     assert.ok((output === SOL ? sol + FEE : tokens(output)) >= MIN, label);
     assert.ok(sol >= -LIMIT - (input === SOL ? IN : 0n), label);
+    assert.ok(result.changes.unlistedInput.reduce((sum, { amount }) => sum + amount, 0n) >= result.changes.spent, label + ", who took the input");
     for (const entry of end!.entries.values()) assert.ok(entry.type !== "token" || entry.token.owner !== WALLET || entry.token.delegate === undefined, label);
   }
   assert.ok(passed > 60 && blocked > 200, passed + " passed, " + blocked + " blocked");
