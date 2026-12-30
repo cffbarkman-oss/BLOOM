@@ -56,6 +56,8 @@ export interface DeBridgeDlnTransport {
 
 export interface DeBridgeDlnQuote extends DeBridgeDlnRequest {
   readonly dstChainTokenOutAmount: string;
+  /** Destination taker restriction, or null for open fulfillment. */
+  readonly allowedTaker: string | null;
   readonly barkFeeBps: 0;
   /** Included in the source token input. */
   readonly protocolFee: string;
@@ -166,7 +168,9 @@ function queryFor(request: DeBridgeDlnRequest): Query {
  * including offsets, padding and empty bytes. Reject substituted dynamic
  * fields and trailing instructions.
  */
-function checkOrder(data: unknown, order: unknown, request: DeBridgeDlnRequest, output: bigint): void {
+function checkOrder(
+  data: unknown, order: unknown, request: DeBridgeDlnRequest, output: bigint, lookup: Lookup,
+): string | null {
   const details = fields(order, ["salt", "metadata", "approximateFulfillmentDelay"]);
   const { salt, metadata } = details;
   check(typeof salt === "number" && Number.isSafeInteger(salt) && salt >= 0);
@@ -177,7 +181,8 @@ function checkOrder(data: unknown, order: unknown, request: DeBridgeDlnRequest, 
   }
   const bytes = metadata.slice(2).toLowerCase();
   const padded = bytes.padEnd(Math.ceil(bytes.length / 64) * 64, "0");
-  check(typeof data === "string" && data.length === 10 + 30 * 64 + padded.length);
+  const openLength = 10 + 30 * 64 + padded.length;
+  check(typeof data === "string" && (data.length === openLength || data.length === openLength + 64));
   check(/^0xb9303701[0-9a-fA-F]+$/.test(data));
   const args = data.slice(10).toLowerCase();
   const word = (at: number) => args.slice(at * 64, (at + 1) * 64);
@@ -186,11 +191,16 @@ function checkOrder(data: unknown, order: unknown, request: DeBridgeDlnRequest, 
     check(integer(at) === 20n && word(at + 1) === expected.slice(2).padEnd(64, "0"));
   };
 
+  // A restricted taker adds one padded word after word 23.
+  const restricted = data.length !== openLength;
+  const shifted = (at: number) => restricted ? at + 1 : at;
+  const shiftedOffset = (at: number) => BigInt(shifted(at) * 32);
+
   // Tuple, salt, empty affiliate fee, no referral, empty permit, metadata.
   check(integer(0) === 6n * 32n && integer(1) === BigInt(salt));
-  check(integer(2) === 27n * 32n && integer(3) === 0n && integer(4) === 28n * 32n);
-  check(integer(5) === 29n * 32n && integer(27) === 0n && integer(28) === 0n);
-  check(integer(29) === BigInt(bytes.length / 2) && args.slice(30 * 64) === padded);
+  check(integer(2) === shiftedOffset(27) && integer(3) === 0n && integer(4) === shiftedOffset(28));
+  check(integer(5) === shiftedOffset(29) && integer(shifted(27)) === 0n && integer(shifted(28)) === 0n);
+  check(integer(shifted(29)) === BigInt(bytes.length / 2) && args.slice(shifted(30) * 64) === padded);
 
   // OrderCreation. Dynamic offsets here are relative to the tuple at word six.
   check(word(6) === request.srcChainTokenIn.slice(2).padStart(64, "0"));
@@ -199,12 +209,20 @@ function checkOrder(data: unknown, order: unknown, request: DeBridgeDlnRequest, 
   check(integer(11) === 13n * 32n);
   check(word(12) === request.srcChainOrderAuthorityAddress.slice(2).padStart(64, "0"));
   check(integer(13) === 15n * 32n && integer(14) === 17n * 32n);
-  check(integer(15) === 18n * 32n && integer(16) === 19n * 32n);
+  check(integer(15) === shiftedOffset(18) && integer(16) === shiftedOffset(19));
   dynamicAddress(17, request.dstChainTokenOut);
   dynamicAddress(19, request.dstChainTokenOutRecipient);
   dynamicAddress(21, request.dstChainTokenOutRecipient); // Only this user can initiate cancellation.
-  check(integer(23) === 0n && integer(24) === 0n); // No restricted taker or external call.
-  dynamicAddress(25, request.srcChainOrderAuthorityAddress);
+  check(integer(shifted(24)) === 0n); // No external call.
+  dynamicAddress(shifted(25), request.srcChainOrderAuthorityAddress);
+  if (!restricted) {
+    check(integer(23) === 0n);
+    return null;
+  }
+  const allowedTaker = "0x" + word(24).slice(0, 40);
+  dynamicAddress(23, allowedTaker);
+  check(lookup(request.dstChainId, allowedTaker) !== "bark");
+  return allowedTaker;
 }
 
 function checkDisplayFields(record: Record<string, unknown>, names: readonly string[]): void {
@@ -215,11 +233,24 @@ function checkDisplayFields(record: Record<string, unknown>, names: readonly str
   }
 }
 
+function checkUsd(value: unknown): void {
+  check(typeof value === "string" && /^[0-9]+(?:\.[0-9]+)?$/.test(value));
+}
+
+function checkTransactionFee(value: unknown): void {
+  const fee = fields(value, ["total", "details", "approximateUsdValue"]);
+  units(fee.total);
+  checkDisplayFields(fee, ["approximateUsdValue"]);
+  const details = fields(fee.details, ["gasLimit", "gasPrice", "baseFee", "maxFeePerGas", "maxPriorityFeePerGas"]);
+  for (const amount of Object.values(details)) units(amount);
+}
+
 function token(value: unknown, chain: number, expected: string, decimals: number, source: boolean) {
   const display = source ? ["approximateUsdValue", "originApproximateUsdValue"]
-    : ["approximateUsdValue", "recommendedApproximateUsdValue", "maxTheoreticalApproximateUsdValue"];
+    : ["approximateUsdValue", "recommendedApproximateUsdValue", "maxTheoreticalApproximateUsdValue",
+      "withoutAdditionalTakerRewardsApproximateUsdValue"];
   const extra = source ? ["approximateOperatingExpense", "mutatedWithOperatingExpense"]
-    : ["recommendedAmount", "maxTheoreticalAmount"];
+    : ["recommendedAmount", "maxTheoreticalAmount", "withoutAdditionalTakerRewardsAmount"];
   const asset = fields(value, ["chainId", "address", "amount", "decimals", "name", "symbol", ...display, ...extra]);
   check(asset.chainId === chain && address(asset.address) === expected && asset.decimals === decimals);
   for (const key of ["name", "symbol"]) {
@@ -231,6 +262,9 @@ function token(value: unknown, chain: number, expected: string, decimals: number
   if ("mutatedWithOperatingExpense" in asset) check(asset.mutatedWithOperatingExpense === false);
   if (!source) {
     check(units(asset.recommendedAmount) === amount);
+    if ("withoutAdditionalTakerRewardsAmount" in asset) {
+      check(units(asset.withoutAdditionalTakerRewardsAmount) === amount);
+    }
     if ("maxTheoreticalAmount" in asset) check(units(asset.maxTheoreticalAmount) >= amount);
   }
   const expense = "approximateOperatingExpense" in asset ? units(asset.approximateOperatingExpense) : undefined;
@@ -248,7 +282,7 @@ function costs(value: unknown, request: DeBridgeDlnRequest, output: bigint, prot
     const step = fields(item.value, ["type", "chain", "tokenIn", "tokenOut", "amountIn", "amountOut", "payload"]);
     check(step.type === type && step.chain === String(chain));
     check(address(step.tokenIn) === asset && address(step.tokenOut) === asset);
-    const payload = fields(step.payload, ["feeAmount", "feeBps", "feeApproximateUsdValue"]);
+    const payload = fields(step.payload, ["feeAmount", "feeBps", "feeApproximateUsdValue", "estimatedVolatilityBps"]);
     const fee = units(payload.feeAmount);
     check(units(step.amountIn) === balance && fee < balance && units(step.amountOut) === balance - fee);
     if (index === 0 || "feeBps" in payload) {
@@ -256,10 +290,8 @@ function costs(value: unknown, request: DeBridgeDlnRequest, output: bigint, prot
       check(rate <= 10_000n && fee === balance * rate / 10_000n);
       if (index === 0) check(rate === protocolBps);
     }
-    if ("feeApproximateUsdValue" in payload) {
-      const usd = payload.feeApproximateUsdValue;
-      check(typeof usd === "string" && /^[0-9]+(?:\.[0-9]+)?$/.test(usd));
-    }
+    if ("feeApproximateUsdValue" in payload) checkUsd(payload.feeApproximateUsdValue);
+    if ("estimatedVolatilityBps" in payload) units(payload.estimatedVolatilityBps);
     balance -= fee;
     return fee.toString();
   }
@@ -271,9 +303,14 @@ function costs(value: unknown, request: DeBridgeDlnRequest, output: bigint, prot
 }
 
 function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number, lookup: Lookup): DeBridgeDlnQuote {
-  const display = ["userPoints", "integratorPoints", "usdPriceImpact", "protocolFeeApproximateUsdValue"];
-  const body = fields(value, ["estimation", "tx", "order", "orderId", "fixFee", "protocolFee", ...display]);
+  const display = ["userPoints", "integratorPoints", "actualUserPoints", "actualIntegratorPoints", "usdPriceImpact"];
+  const body = fields(value, [
+    "estimation", "tx", "order", "orderId", "fixFee", "protocolFee", "protocolFeeApproximateUsdValue",
+    "estimatedTransactionFee", ...display,
+  ]);
   checkDisplayFields(body, display);
+  if ("protocolFeeApproximateUsdValue" in body) checkUsd(body.protocolFeeApproximateUsdValue);
+  if ("estimatedTransactionFee" in body) checkTransactionFee(body.estimatedTransactionFee);
   // An opaque tracking id never establishes identity or grants authority.
   if ("orderId" in body) check(typeof body.orderId === "string" && /^0x[0-9a-fA-F]{64}$/.test(body.orderId));
   const tx = fields(body.tx, ["data", "to", "value"]);
@@ -296,12 +333,12 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   const fees = costs(estimate.costsDetails, request, dst.amount, units(pin.protocolFeeBps));
   if (src.expense !== undefined) check(src.expense === units(fees.operatingExpenses));
   if ("protocolFee" in body) check(body.protocolFee === fees.protocolFee);
-  checkOrder(tx.data, body.order, request, dst.amount);
+  const allowedTaker = checkOrder(tx.data, body.order, request, dst.amount, lookup);
 
   // The protocol fee is inside the gross input. Margin and operating costs
   // reduce a fill only. Cancellation restores the gross input plus native fee.
   return Object.freeze({
-    ...request, dstChainTokenOutAmount: dst.amount.toString(), barkFeeBps: 0,
+    ...request, dstChainTokenOutAmount: dst.amount.toString(), allowedTaker, barkFeeBps: 0,
     ...fees, fixedNativeFee: fixedNativeFee.toString(),
     recovery: Object.freeze({
       escrow, dstChainOrderAuthorityAddress: request.dstChainTokenOutRecipient,

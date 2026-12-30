@@ -12,6 +12,8 @@ No registered protected region changes. The approval table is empty.
   An estimate alone cannot establish the beneficiary.
   The client accepts only direct EVM `DlnSource.createSaltedOrder` calldata.
   It checks the complete ABI layout and discards the bytes.
+  The quote discloses a restricted destination taker or `null`.
+  The client rejects Bark-controlled takers and malformed restrictions.
   Forwarders, swaps, external calls, affiliate fees, permits and referrals fail closed.
 - The cancellation authority must be the user's destination wallet.
   See “Cancelling an Order” in the same guide.
@@ -22,6 +24,8 @@ No registered protected region changes. The approval table is empty.
 - The source token refund includes the protocol fee. The fixed native fee returns separately.
   Solver margin and operating expenses reduce the filled output only.
   Adding them again would overstate recovery. Bark charges zero bps.
+  The EVM gas estimate stays separate from the refundable fixed fee.
+  The output must match any quoted amount without additional taker rewards.
   Cancellation gas and messaging costs are separate from the order refund.
 - `packages/quote/test/debridge-dln-quote.synthetic.test.ts` exercises synthetic orders only.
   These checks establish indicative terms. They cannot verify deployment code,

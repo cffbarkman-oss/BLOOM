@@ -7,9 +7,10 @@ The transport must enforce network isolation and reject redirects.
 The adapter supplies no host, credentials or retry.
 
 The trusted local lookup receives chain IDs and normalized addresses.
-These include the proposed escrow contract. The provider receives no
-account classifications or deployment pins. The caller receives the bound
-amounts, fees and recovery addresses. The adapter discards calldata and tracking data.
+These include the escrow contract and any restricted destination taker.
+The provider receives no account classifications or deployment pins.
+The caller receives amounts, fees, recovery addresses and any taker restriction.
+The adapter discards calldata and tracking data.
 Error results omit rejected values, provider messages and caller abort reasons.
 
 There is no persistence, cache or retention key.

@@ -68,7 +68,10 @@ function step(type: string, amountIn: string, amountOut: string, feeAmount: stri
   return {
     type, chain: String(src ? request.srcChainId : request.dstChainId),
     tokenIn: token, tokenOut: token, amountIn, amountOut,
-    payload: { feeAmount, ...(feeBps === undefined ? {} : { feeBps }) },
+    payload: {
+      feeAmount, ...(feeBps === undefined ? {} : { feeBps }),
+      ...(type === "TakerMargin" ? { estimatedVolatilityBps: "35" } : {}),
+    },
   };
 }
 
@@ -77,11 +80,15 @@ function fixture() {
     estimation: {
       srcChainTokenIn: {
         chainId: request.srcChainId, address: request.srcChainTokenIn, decimals: 6,
+        name: "Synthetic USD", symbol: "SUSD", approximateOperatingExpense: "101",
+        approximateUsdValue: 90071992547409.94, originApproximateUsdValue: 90071992547409.94,
         amount: request.srcChainTokenInAmount, mutatedWithOperatingExpense: false,
       },
       dstChainTokenOut: {
         chainId: request.dstChainId, address: request.dstChainTokenOut, decimals: 6,
+        name: "Synthetic USD", symbol: "SUSD",
         amount: output, recommendedAmount: output, maxTheoreticalAmount: request.srcChainTokenInAmount,
+        withoutAdditionalTakerRewardsAmount: output, withoutAdditionalTakerRewardsApproximateUsdValue: 89999949364890.81,
       },
       costsDetails: [
         step("DlnProtocolFee", "90071992547409931234", "90035963750390967262", "36028797018963972", "4"),
@@ -90,6 +97,15 @@ function fixture() {
       ],
     },
     protocolFee: "36028797018963972", fixFee: pin.fixedNativeFee as string,
+    protocolFeeApproximateUsdValue: "36028797018.963972",
+    userPoints: 12, integratorPoints: 0, actualUserPoints: 12, actualIntegratorPoints: 0,
+    estimatedTransactionFee: {
+      total: "600000000000000", approximateUsdValue: 1.5,
+      details: {
+        gasLimit: "200000", baseFee: "2000000000", maxFeePerGas: "3000000000", maxPriorityFeePerGas: "1000000000",
+      },
+    },
+    orderId: "0x" + "ab".repeat(32),
     order: { salt: 42, metadata: "0x0102", approximateFulfillmentDelay: 3 },
     tx: { data: orderData(), to: escrow, value: pin.fixedNativeFee as string },
   };
@@ -129,7 +145,7 @@ test("synthetic GET binds one unsigned quote and reconciles every unit", async (
   body.estimation.costsDetails[0].payload.feeAmount = "1";
   assert.deepEqual(result, {
     status: "indicative", quote: {
-      ...request, dstChainTokenOutAmount: output, barkFeeBps: 0,
+      ...request, dstChainTokenOutAmount: output, allowedTaker: null, barkFeeBps: 0,
       protocolFee: "36028797018963972", fixedNativeFee: "1000000000000000",
       solverMargin: "36014385500156386", operatingExpenses: "101",
       recovery: {
@@ -141,6 +157,78 @@ test("synthetic GET binds one unsigned quote and reconciles every unit", async (
   });
   assert.equal(result.status, "indicative");
   assert.ok(Object.isFrozen(result.quote) && Object.isFrozen(result.quote.recovery));
+});
+
+test("documented display fields reject malformed values and conflicting rewards", async () => {
+  const body = fixture();
+  for (const [key, value] of Object.entries({
+    orderId: "0x01", userPoints: "1", integratorPoints: null, actualUserPoints: NaN,
+    actualIntegratorPoints: "0", protocolFeeApproximateUsdValue: 1.5,
+  })) await invalid({ ...body, [key]: value }, key);
+  await invalid({ ...body, protocolFeeApproximateUsdValue: "1e2" }, "nondecimal USD");
+  for (const token of ["srcChainTokenIn", "dstChainTokenOut"] as const) {
+    for (const key of ["name", "symbol"]) {
+      const bad = fixture();
+      Object.assign(bad.estimation[token], { [key]: 1 });
+      await invalid(bad, token + " " + key);
+    }
+  }
+  for (const key of ["approximateUsdValue", "originApproximateUsdValue"]) {
+    const bad = fixture();
+    Object.assign(bad.estimation.srcChainTokenIn, { [key]: "1" });
+    await invalid(bad, key);
+  }
+  const dst = body.estimation.dstChainTokenOut;
+  dst.withoutAdditionalTakerRewardsAmount = "89999949364890810774";
+  await invalid(body, "different output without rewards");
+  dst.withoutAdditionalTakerRewardsAmount = output;
+  dst.withoutAdditionalTakerRewardsApproximateUsdValue = Infinity;
+  await invalid(body, "nonfinite reward estimate");
+});
+
+test("EVM gas estimates require valid fee details and integer units", async () => {
+  const body = fixture();
+  const fee = body.estimatedTransactionFee;
+  const legacy = { ...fee, details: { gasLimit: "200000", gasPrice: "3000000000" } };
+  const result = await quoteDeBridgeDln(request, lookup, transport({ ...body, estimatedTransactionFee: legacy }));
+  assert.equal(result.status, "indicative");
+  assert.equal(result.quote.recovery.srcChainNativeRefund, pin.fixedNativeFee);
+  for (const estimatedTransactionFee of [
+    null, { total: "1" }, { details: fee.details }, { ...fee, total: "1.5" }, { ...fee, approximateUsdValue: "1" },
+    { ...fee, details: [] }, { ...fee, details: { txFee: "1" } },
+    ...[...Object.keys(fee.details), "gasPrice"].map(key => ({ ...fee, details: { ...fee.details, [key]: 1 } })),
+  ]) await invalid({ ...body, estimatedTransactionFee }, "malformed gas estimate");
+});
+
+test("volatility is informational and cost adjustments remain unsupported", async () => {
+  for (const [key, value] of Object.entries({
+    estimatedVolatilityBps: "3.5", actualFeeAmount: "1", actualFeeBps: "1", subsidyAmount: "1",
+    additionalMarginAmount: "1", additionalMarginBps: "1",
+  })) {
+    const body = fixture();
+    Object.assign(body.estimation.costsDetails[1].payload, { [key]: value });
+    await invalid(body, key);
+  }
+});
+
+test("restricted takers must be twenty bytes and outside Bark control", async () => {
+  const body = fixture();
+  const taker = account("ab");
+  body.tx.data = orderData({ taker });
+  const result = await quoteDeBridgeDln(request, lookup, transport(body));
+  assert.equal(result.status, "indicative");
+  assert.equal(result.quote.allowedTaker, taker);
+  assert.equal(result.quote.recovery.srcAllowedCancelBeneficiary, request.srcChainOrderAuthorityAddress);
+  const blocked = await quoteDeBridgeDln(request, (chain, wallet) =>
+    chain === request.dstChainId && wallet === taker ? "bark" : lookup(chain, wallet), transport(body));
+  assert.deepEqual(blocked, { status: "unavailable", reason: "invalid-response" });
+  for (const changes of [
+    { taker: taker.slice(0, -2) }, { taker: taker + "01" }, { taker, beneficiary: bark },
+    { taker, hook: "0x01" }, { taker, permit: "0x01" }, { taker, affiliate: "0x01" },
+  ]) {
+    body.tx.data = orderData(changes);
+    await invalid(body, "invalid restricted order");
+  }
 });
 
 test("mismatched recipient, missing cancel authority and diverted refunds fail", async () => {
@@ -160,14 +248,15 @@ test("mismatched recipient, missing cancel authority and diverted refunds fail",
 
 test("every calldata word, dynamic offset and padding byte matters", async () => {
   const body = fixture();
-  const data = body.tx.data;
-  for (let at = 9; at < data.length; at += 64) {
-    body.tx.data = data.slice(0, at) + (data[at] === "0" ? "1" : "0") + data.slice(at + 1);
-    await invalid(body, "modified nibble at " + at);
-  }
-  for (const malformed of [data + "00", data.slice(0, -2), "0x", data.replace("b9303701", "4d8160ba")]) {
-    body.tx.data = malformed;
-    await invalid(body, "unsupported calldata");
+  for (const data of [orderData(), orderData({ taker: account("ab") })]) {
+    for (let at = 9; at < data.length; at += 64) {
+      body.tx.data = data.slice(0, at) + (data[at] === "0" ? "1" : "0") + data.slice(at + 1);
+      await invalid(body, "modified nibble at " + at);
+    }
+    for (const malformed of [data + "00", data.slice(0, -2), "0x", data.replace("b9303701", "4d8160ba")]) {
+      body.tx.data = malformed;
+      await invalid(body, "unsupported calldata");
+    }
   }
 });
 
@@ -247,9 +336,15 @@ test("non-integer and noncanonical fees fail on every cost leg", async () => {
 test("one base unit survives zero rounded fees", async () => {
   const body = fixture();
   const tiny = { ...request, srcChainTokenInAmount: "1" };
-  body.estimation.srcChainTokenIn.amount = "1";
-  Object.assign(body.estimation.dstChainTokenOut, { amount: "1", recommendedAmount: "1", maxTheoreticalAmount: "1" });
+  Object.assign(body.estimation.srcChainTokenIn, {
+    amount: "1", approximateOperatingExpense: "0", approximateUsdValue: 0.000001, originApproximateUsdValue: 0.000001,
+  });
+  Object.assign(body.estimation.dstChainTokenOut, {
+    amount: "1", recommendedAmount: "1", maxTheoreticalAmount: "1",
+    withoutAdditionalTakerRewardsAmount: "1", withoutAdditionalTakerRewardsApproximateUsdValue: 0.000001,
+  });
   body.protocolFee = "0";
+  body.protocolFeeApproximateUsdValue = "0";
   for (const cost of body.estimation.costsDetails) {
     cost.amountIn = cost.amountOut = "1";
     cost.payload.feeAmount = "0";
