@@ -1417,6 +1417,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/server/src/routes/social/http.ts](../../packages/server/src/routes/social/http.ts) | `JSON.stringify` |
 | [packages/server/src/server-trade-status.ts](../../packages/server/src/server-trade-status.ts) | `JSON.stringify` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `JSON.parse`, `JSON.stringify`, `URL`, `json` |
+| [packages/simulate/src/gate-trade-simulation.ts](../../packages/simulate/src/gate-trade-simulation.ts) | `BigInt`, `decodeTransaction` |
 | [packages/simulate/src/honeypot.ts](../../packages/simulate/src/honeypot.ts) | `JSON.stringify` |
 | [packages/simulate/src/hyperliquid-liquidation-view.ts](../../packages/simulate/src/hyperliquid-liquidation-view.ts) | `BigInt` |
 | [packages/solana/src/account-data.ts](../../packages/solana/src/account-data.ts) | `Buffer.from`, `decodeAccountData` |
