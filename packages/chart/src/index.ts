@@ -4,6 +4,7 @@
  * Candles come from trades, never from a price feed, so volume cannot be invented. Markers come
  * from the launch configuration, so a displayed fee change or reserve release cannot disagree with
  * what was signed. The terminal, the token page and the embeddable widget all read this contract.
+ * Markers of the viewer's own trades and of a verified graduation come from observed chain events.
  *
  * The chart modules below derive views from those candles (bar identity, percent scale, studies,
  * synthetic views, comparisons) or carry user state drawn over them (annotations, drawings). Each
@@ -16,6 +17,7 @@ import { renderCandlesSvg as drawCandlesSvg, type RenderOptions } from "./svg.js
 export * from "./candles.js";
 export { formatPrice, formatTime, isStaticChartSvg, type ChartWindow, type RenderOptions } from "./svg.js";
 export * from "./markers.js";
+export * from "./trade-graduation-markers.js";
 export * from "./bar-identity.js";
 export * from "./percent-scale.js";
 export * from "./studies.js";
