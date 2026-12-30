@@ -689,7 +689,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
-| [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
+| [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(file)`, `ftruncateSync(file)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: "a")` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `fsyncSync(fd)`, `mkdirSync(path)`, `openSync(path, flags: "r")`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, this.path)`, `unlinkSync(temporary)`, `writeFileSync(fd)` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `openSync(this.path, flags: "r")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK)` |
@@ -779,6 +779,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
+| [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `config` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `config` |
 | [packages/cli/src/backup.ts](../../packages/cli/src/backup.ts) | `checkpoint.synthetic.json`, `manifest.synthetic.json` |
 | [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.bark-basis.jsonl` |
@@ -820,6 +821,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `../../../../config/paper.json` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `pipeline-state.bin` |
 | [packages/pumpswap/src/jupiter-router-build.ts](../../packages/pumpswap/src/jupiter-router-build.ts) | `data` |
+| [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `data` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
@@ -1156,8 +1158,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
+| [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
-| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
+| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/observed-samples.ts](../../packages/chart/src/observed-samples.ts) | `BigInt` |
@@ -1286,7 +1289,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
 | [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
 | [packages/indexer/src/checkpoint.ts](../../packages/indexer/src/checkpoint.ts) | `JSON.parse`, `JSON.stringify`, `decodeCheckpoint`, `encodeCheckpoint` |
-| [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode`, `BigInt` |
+| [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode`, `BigInt`, `decodeOne` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/launch/src/config.ts](../../packages/launch/src/config.ts) | `validateLaunchConfig` |
@@ -1367,6 +1370,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpswap/src/parse.ts](../../packages/pumpswap/src/parse.ts) | `Buffer.from`, `decodeBase64`, `parseAmmTransaction` |
 | [packages/pumpswap/src/pool.ts](../../packages/pumpswap/src/pool.ts) | `decodePool` |
 | [packages/pumpswap/src/programs.ts](../../packages/pumpswap/src/programs.ts) | `Number.parseInt` |
+| [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `BigInt` |
 | [packages/quote/src/disclosure.ts](../../packages/quote/src/disclosure.ts) | `validateDisclosure` |
 | [packages/quote/src/hash.ts](../../packages/quote/src/hash.ts) | `JSON.stringify`, `encode` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `validate` |

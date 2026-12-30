@@ -118,6 +118,12 @@ export interface IndexerOptions {
   /** Called for every transaction the decoder could not classify, for observability. */
   onUnclassified?: (tx: RpcTransaction) => void;
   /**
+   * Called when the decoder throws. That transaction then counts as unclassified with the reason
+   * "decode-failed", and the other transactions of the batch are indexed. Without this hook the
+   * error is thrown.
+   */
+  onDecodeFailure?: (tx: RpcTransaction, error: unknown) => void;
+  /**
    * Where these transactions were read. On "mainnet" an unknown layout pauses the venue; on devnet,
    * localnet and synthetic data it is counted and flagged, and the known prefix stays indexed. Only an
    * explicit "mainnet" takes the mainnet path. A network that is not stated, or any other value (also
@@ -213,7 +219,7 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
       continue;
     }
 
-    const decoded = options.decode(tx);
+    const decoded = decodeOne(tx, options);
     const reported = decoded !== null && !Array.isArray(decoded) ? decoded : undefined;
     const unreadable = count(reported?.unreadable);
     const unpriceable = count(reported?.unpriceable);
@@ -306,6 +312,17 @@ export function indexTransactions(transactions: RpcTransaction[], options: Index
   return { events: unique, stats, venue: pause ?? { state: "observed" }, incomplete };
 }
 
+/** One decoder call. With an onDecodeFailure hook, a throw becomes an outcome without trades. */
+function decodeOne(tx: RpcTransaction, options: IndexerOptions): ReturnType<TradeDecoder> {
+  if (options.onDecodeFailure === undefined) return options.decode(tx);
+  try {
+    return options.decode(tx);
+  } catch (error) {
+    options.onDecodeFailure(tx, error);
+    return { trades: [], reason: "decode-failed" };
+  }
+}
+
 /** The JSON store needs canonical positive u64 strings. */
 function walletAmount(trade: DecodedTrade): string | undefined {
   const value = trade.walletQuoteSize;
@@ -323,4 +340,96 @@ function layoutDrift(decoded: ReturnType<TradeDecoder>, trades: DecodedTrade[] |
 
 function count(value: number | undefined): number {
   return value !== undefined && Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+
+/** A transaction that a live subscription announced. Its slot is a claim until a read confirms it. */
+export interface AnnouncedSignature {
+  readonly signature: string;
+  readonly slot: number;
+  /** How many listings lacked it so far. */
+  readonly misses: number;
+}
+
+/**
+ * What a live feed remembers about signatures: the announced ones that wait for a read, and the ones
+ * it has settled. Both lists are bounded. It lives in process memory only and holds no transaction data.
+ */
+export interface SignatureWindow {
+  /** "repeated": waiting or settled already. "dropped": the waiting list is full, so it is not kept. */
+  announce(signature: string, slot: number): "waiting" | "repeated" | "dropped";
+  /** The waiting signatures that `listed` lacks. Each call counts one more miss for them. */
+  unlisted(listed: readonly { readonly signature: string }[]): readonly AnnouncedSignature[];
+  /** The waiting signatures from slot `from` to below slot `below` that `listed` lacks and no gap has reported. */
+  unreported(listed: readonly { readonly signature: string }[], from: number, below: number): readonly AnnouncedSignature[];
+  /** Remembers that a gap has reported a waiting signature. It waits on, in case a later listing shows it. */
+  report(signature: string): void;
+  isReported(signature: string): boolean;
+  /** Marks a signature as done. True when it was announced and still waiting. */
+  settle(signature: string, slot: number): boolean;
+  /** Stops waiting for a signature that an earlier run already covered. */
+  dismiss(signature: string): void;
+  isSettled(signature: string): boolean;
+  /** Counts a failed read of a signature that is not settled, and returns how many there were. */
+  strike(signature: string): number;
+  waiting(): number;
+  /** The lowest slot at which "not settled" still means a first sighting here. Older memory was given up. */
+  floorSlot(): number;
+}
+
+export function createSignatureWindow(limits: { readonly maxWaiting: number; readonly maxSettled: number }): SignatureWindow {
+  const waiting = new Map<string, { readonly slot: number; misses: number; reported: boolean }>();
+  const settled = new Map<string, number>();
+  const strikes = new Map<string, number>();
+  let floor = 0;
+  return {
+    announce(signature, slot) {
+      if (settled.has(signature) || waiting.has(signature)) return "repeated";
+      if (waiting.size >= limits.maxWaiting) return "dropped";
+      waiting.set(signature, { slot, misses: 0, reported: false });
+      return "waiting";
+    },
+    unlisted(listed) {
+      const found = new Set(listed.map((entry) => entry.signature));
+      const missing: AnnouncedSignature[] = [];
+      for (const [signature, entry] of waiting) {
+        if (found.has(signature)) continue;
+        entry.misses += 1;
+        missing.push({ signature, slot: entry.slot, misses: entry.misses });
+      }
+      return missing;
+    },
+    unreported(listed, from, below) {
+      const open = [...waiting].filter(([, { slot, reported }]) => !reported && slot >= from && slot < below);
+      if (open.length === 0) return [];
+      const found = new Set(listed.map((entry) => entry.signature));
+      return open.filter(([signature]) => !found.has(signature)).map(([signature, { slot, misses }]) => ({ signature, slot, misses }));
+    },
+    report(signature) {
+      const entry = waiting.get(signature);
+      if (entry !== undefined) entry.reported = true;
+    },
+    isReported: (signature) => waiting.get(signature)?.reported ?? false,
+    settle(signature, slot) {
+      const announced = waiting.delete(signature);
+      strikes.delete(signature);
+      settled.set(signature, slot);
+      if (settled.size > limits.maxSettled) {
+        // Maps iterate in insertion order, so this is the oldest one.
+        const [oldest, oldSlot] = settled.entries().next().value!;
+        settled.delete(oldest);
+        floor = Math.max(floor, oldSlot + 1);
+      }
+      return announced;
+    },
+    dismiss: (signature) => void waiting.delete(signature),
+    isSettled: (signature) => settled.has(signature),
+    strike(signature) {
+      const count = (strikes.get(signature) ?? 0) + 1;
+      if (strikes.size >= limits.maxSettled) strikes.clear();
+      strikes.set(signature, count);
+      return count;
+    },
+    waiting: () => waiting.size,
+    floorSlot: () => floor,
+  };
 }
