@@ -44,7 +44,7 @@ export interface LaunchHistory {
   readonly latest: readonly LaunchEvidence[];
   /** The gates that did not block in the last evaluation. */
   readonly counted: readonly LaunchGateId[];
-  /** `issuedAt` of the last G11 record that a change to G1-G10 made void. */
+  /** Changes to G1-G10 made every G11 record void that was issued at or before this instant. */
   readonly spentAuthorization: string | null;
   /** Every revocation that was ever read. */
   readonly revocations: readonly LaunchRevocation[];
@@ -201,7 +201,10 @@ function judge(
   // The final authorization covers only the evidence it was given for. A change to that evidence spends it.
   const changed = known.counted.some(id => id !== FINAL_GATE && !stillStands(id, rows, known));
   const authorization = known.latest.find(record => record.gate === FINAL_GATE);
-  const spentAuthorization = changed && authorization !== undefined ? authorization.issuedAt : known.spentAuthorization;
+  // A gate that counted and now blocks spends every authorization up to now, also one that is not listed.
+  const lost = rows.some(row => row.gate !== FINAL_GATE && row.blocking && known.counted.includes(row.gate));
+  const spent = lost ? now : changed ? authorization?.issuedAt ?? null : null;
+  const spentAuthorization = spent !== null && spent > (known.spentAuthorization ?? "") ? spent : known.spentAuthorization;
   const covered = rows.filter(row => row.gate !== FINAL_GATE).flatMap(row => row.evidence);
   const isOutdated = (record: LaunchEvidence) => covered.some(evidence => evidence.issuedAt >= record.issuedAt) ||
     spentAuthorization !== null && spentAuthorization >= record.issuedAt;

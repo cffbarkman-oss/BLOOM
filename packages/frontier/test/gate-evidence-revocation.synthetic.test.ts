@@ -281,6 +281,52 @@ test("the final authorization must be newer than all the evidence that it covers
   }
 });
 
+test("an authorization from before a loss never covers the evidence that comes back", () => {
+  const renewed = record("G11", { evidenceSha256: digest("G11", 2), issuedAt: at(11) });
+  const backup = record("G3", { evidenceSha256: digest("G3", 2), issuedAt: at(5.5) });
+  const withoutG3 = complete().filter(entry => entry.gate !== "G3");
+  const stories: readonly [string, readonly LaunchEvidence[], readonly LaunchRevocation[], LaunchReadinessProblem, LaunchEvidence][] = [
+    ["revoked", complete(), [revoke(record("G3"))], "revoked", backup],
+    ["missing", withoutG3, [], "missing", record("G3")],
+  ];
+  for (const [story, lost, revocations, problem, returned] of stories) {
+    // The renewed authorization exists since 11 o'clock, whichever one the caller lists when the loss is seen.
+    for (const [listed, finals] of [["renewed", [renewed]], ["first", [record("G11")]], ["none", []]] as const) {
+      const label = story + ", " + listed;
+      const evidence = [...lost.filter(entry => entry.gate !== "G11"), ...finals];
+      const blocked = evaluateLaunchReadiness(request({ evidence, revocations, evaluatedAt: at(13) }), saved(ready()));
+      assertGates(blocked, { G3: [problem], G11: [listed === "none" ? "missing" : "outdated-authorization"] }, ["G3"], label);
+      // Another change that spends only the first authorization must not make the renewed one usable.
+      const other = record("G5", { evidenceSha256: digest("G5", 2), issuedAt: at(5.5) });
+      const changed = evaluateLaunchReadiness(request({ evidence: complete(returned, other, ...finals), revocations, evaluatedAt: at(14) }), saved(blocked));
+      assert.deepEqual([changed.blocking, changed.launchReady], [["G11"], false], label);
+      for (const [from, restored] of [[blocked, complete(returned, renewed)], [changed, complete(returned, other, renewed)]] as const) {
+        let history = saved(from);
+        for (const hour of [15, 16]) {
+          const back = evaluateLaunchReadiness(request({ evidence: restored, revocations, evaluatedAt: at(hour) }), history);
+          assertGates(back, { G11: ["outdated-authorization"] }, [], label + " back");
+          history = saved(back);
+        }
+        const signed = record("G11", { evidenceSha256: digest("G11", 3), issuedAt: at(16.5) });
+        const again = restored.map(entry => entry.gate === "G11" ? signed : entry);
+        assertGates(evaluateLaunchReadiness(request({ evidence: again, revocations, evaluatedAt: at(17) }), history), {}, [], label + " signed");
+      }
+    }
+  }
+});
+
+test("a final authorization first shown after a loss does not cover it either", () => {
+  const withoutG11 = complete().filter(entry => entry.gate !== "G11");
+  const first = evaluateLaunchReadiness(request({ evidence: withoutG11 }), NEW_LAUNCH_HISTORY);
+  assertGates(first, { G11: ["missing"] }, [], "never authorized");
+  const lost = evaluateLaunchReadiness(request({ evidence: withoutG11.filter(entry => entry.gate !== "G3"), evaluatedAt: at(13) }), saved(first));
+  assertGates(lost, { G3: ["missing"], G11: ["missing"] }, ["G3"], "lost");
+  for (const [issuedAt, expected] of [[at(11), true], [at(13), true], ["2000-02-01T13:00:00.001Z", false]] as const) {
+    const back = evaluateLaunchReadiness(request({ evidence: complete(record("G11", { issuedAt })), evaluatedAt: at(15) }), saved(lost));
+    assertGates(back, expected ? { G11: ["outdated-authorization"] } : {}, [], issuedAt);
+  }
+});
+
 test("a gate that waits or has a surplus record blocks without needing fresh evidence", () => {
   const waiting = evaluateLaunchReadiness(request({ evidence: complete(record("G3", { issuedAt: at(12) }), record("G11", { issuedAt: at(13) })) }), NEW_LAUNCH_HISTORY);
   assertGates(waiting, { G3: ["not-yet-valid"], G11: ["not-yet-valid"] }, [], "waiting");
