@@ -532,7 +532,8 @@ function isoTime(seconds: number): string {
   return new Date(seconds * 1000).toISOString();
 }
 
-function sourceScope(source: FactSource): string {
+/** Who observed something, where and when, as each scoped text names it. */
+export function sourceScope(source: FactSource): string {
   if (source.kind === "provider") return source.source + " (provider view, fetched " + isoTime(source.observedAt) + ")";
   // A read that observed nothing has no slot to name.
   const slot = source.slot === null ? "" : " at slot " + source.slot;
