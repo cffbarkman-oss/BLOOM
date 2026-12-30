@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, encodeCursor } from "@bark/api";
 import type { EventSource } from "@bark/projection";
-import { finalizedEvents, pageRequest, plainObject, replayedId, replayedTrades, seconds, statesActivity,
+import { chainEvents, pageRequest, plainObject, replayedId, replayedTrades, seconds, statesActivity,
   walletTradesFreshness, type WalletFeedClock, type WalletFeedSide } from "./activity-feed.js";
 import { PortfolioStore } from "./portfolio.js";
 import { conflictingCopies, isWalletAddress, WalletTrackingInputError, type WalletTrackingStore } from "./store.js";
@@ -157,13 +157,17 @@ function* listedActivity(tracking: WalletTrackingStore, userId: string, tracking
 
 /** Reads the recorded transactions from the evidence. The store decides which trades exist and whose they are.
  * The source states their token, side and amount. A trade that only one of the two knows leaves a transaction
- * unaccounted for, unless it is about another token or was made by another wallet. */
+ * unaccounted for, unless it is about another token or was made by another wallet. The same goes for a trade
+ * that the source has only confirmed so far. A finalized trade replaces its confirmed copies. */
 function executions(tracking: WalletTrackingStore, userId: string, wallet: TrackedWallet, first: WalletActivityPage,
-  finalized: ReturnType<typeof finalizedEvents>, mint: string, records: readonly MarketTradeRecord[],
+  observed: ReturnType<typeof chainEvents>, mint: string, records: readonly MarketTradeRecord[],
 ): Readonly<Record<string, Execution | undefined>> {
   const bySignature: Record<string, Execution | undefined> = Object.create(null);
   for (const { signature } of records) bySignature[signature] = { fills: [], accounted: true };
-  const events = finalized.filter(event => event.kind === "trade" && bySignature[event.signature] !== undefined);
+  const trades = observed.filter(event => event.kind === "trade" && bySignature[event.signature] !== undefined);
+  const finalized: Record<string, true | undefined> = Object.create(null);
+  for (const event of trades) if (event.commitment === "finalized") finalized[replayedId(event)] = true;
+  const events = trades.filter(event => event.commitment === "finalized" || finalized[replayedId(event)] !== true);
   const disputed = conflictingCopies(events);
   const stated = replayedTrades(events.filter(event => !disputed.has(replayedId(event))));
 
@@ -242,10 +246,10 @@ export function portfolioMarketActivity(portfolio: PortfolioStore, userId: strin
   }
   const shown = own.slice(from, from + limit);
 
-  const finalized = finalizedEvents(tracking.chain, source);
+  const observed = chainEvents(tracking.chain, source);
   const first = tracking.activity(userId, trackingId, { limit: MAX_PAGE });
   if (first === null) return null;
-  const bySignature = executions(tracking, userId, wallet, first, finalized, mint, shown);
+  const bySignature = executions(tracking, userId, wallet, first, observed, mint, shown);
   return Object.freeze({
     synthetic: true, network: "devnet", trackingId, address: wallet.address, mint,
     asOf: clock.asOf, maxAgeSeconds: clock.maxAgeSeconds,

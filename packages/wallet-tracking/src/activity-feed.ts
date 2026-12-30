@@ -213,9 +213,10 @@ function ownWallets(tracking: WalletTrackingStore, userId: string): readonly Tra
  * a malformed neighbour cannot change it. Failure is unknown evidence. */
 function tradeEvidence(event: FixtureEvent): TradeEvidence | null {
   try {
-    for (const { finalized } of projectEvents({ synthetic: true, read: () => [event] }).projects.values()) {
-      if (finalized.tradeHistory.status !== "observed") continue;
-      for (const trade of finalized.tradeHistory.value) {
+    for (const project of projectEvents({ synthetic: true, read: () => [event] }).projects.values()) {
+      const { tradeHistory } = project[event.commitment];
+      if (tradeHistory.status !== "observed") continue;
+      for (const trade of tradeHistory.value) {
         if (trade.evidence.id !== event.id) continue;
         const side = trade.value.side.status === "observed" ? trade.value.side.value : "unknown";
         return { event, side, trader: trade.value.trader, baseSize: trade.value.baseSize };
@@ -232,8 +233,8 @@ export function replayedId(event: FixtureEvent): string {
   return event.signature + ":" + event.source + ":" + event.kind + ":" + event.index;
 }
 
-/** The finalized events of one chain, from a single checked and detached read of the source. */
-export function finalizedEvents(chain: TrackingChain, source: EventSource): readonly FixtureEvent[] {
+/** One chain's events at both commitments, from a single checked and detached read of the source. */
+export function chainEvents(chain: TrackingChain, source: EventSource): readonly FixtureEvent[] {
   if (!source || source.synthetic !== true || typeof source.read !== "function") {
     throw new Error("Expected synthetic wallet tracking source");
   }
@@ -242,7 +243,7 @@ export function finalizedEvents(chain: TrackingChain, source: EventSource): read
   if (snapshot.length > MAX_SOURCE_EVENTS) fail("conflict", "Synthetic wallet tracking capacity reached");
   const detached: FixtureEvent[] = structuredClone(snapshot);
   for (const event of detached) assertFixtureEvent(event);
-  return detached.filter(event => event.chain === chain && event.commitment === "finalized");
+  return detached.filter(event => event.chain === chain);
 }
 
 /** What each trade states, by replayed identifier. The first observation of an occurrence wins, so leave out
@@ -260,7 +261,7 @@ export function replayedTrades(events: readonly FixtureEvent[]): Readonly<Record
 /** The store's activity is the authority for existence and attribution. A source event may speak for
  * it only when it is the same finalized occurrence with the same participant. */
 export function statesActivity({ event, trader }: TradeEvidence, activity: WalletActivity): boolean {
-  return trader === activity.address &&
+  return trader === activity.address && event.commitment === activity.provenance.commitment &&
     event.slot === activity.provenance.slot && event.blockTime === activity.blockTime &&
     event.programId === activity.provenance.programId && event.source === activity.provenance.source &&
     event.projectId === activity.projectId;
@@ -418,7 +419,7 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   // The store checks the enable flag and the principal before any read.
   const wallets = ownWallets(tracking, userId);
   const { limit, cursor, clock } = pageRequest(options);
-  const scoped = finalizedEvents(tracking.chain, source);
+  const scoped = chainEvents(tracking.chain, source).filter(event => event.commitment === "finalized");
   const disputed = conflictingCopies(scoped);
 
   const scope = createHash("sha256").update("wallet-activity-feed\u0000" + tracking.chain + "\u0000" + userId).digest("hex");

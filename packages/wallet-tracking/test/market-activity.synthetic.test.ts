@@ -196,6 +196,32 @@ test("market activity: a split trade adds up only when each part is known", () =
   ] as const) assertUnknown(setup([...split, ...part]).row(), why);
 });
 
+test("market activity: a part that is only confirmed makes the total a guess", () => {
+  const confirmed = { commitment: "confirmed" } as const;
+  const first = trade("tx", 1, { units: 30n }), second = { units: 12n, index: 1 };
+  const facts = (events: readonly FixtureEvent[]) => {
+    const { status, amountBaseUnits } = setup(events).row();
+    return [status, amountBaseUnits];
+  };
+  for (const [why, part] of [
+    ["the wallet's own", [trade("tx", 1, second, confirmed)]],
+    ["no trader", [trade("tx", 1, { ...second, trader: "" }, confirmed)]],
+    ["unreadable", [trade("tx", 1, second, { ...confirmed, payload: { type: "pump-trade", dataHex: "00" } })]],
+    ["contradicted trader", [trade("tx", 1, { ...second, trader: STRANGER }, confirmed), trade("tx", 1, second, confirmed)]],
+  ] as const) {
+    assertUnknown(setup([first, ...part]).row(), why);
+    assertUnknown(setup([...part, first]).row(), why + ", delivered first");
+  }
+  // Once every part is finalized, the confirmed copies add nothing and contradict nothing.
+  const whole = [first, trade("tx", 1, second)];
+  assert.deepEqual(facts([...whole, ...whole.map(event => ({ ...event, ...confirmed }))]), ["completed", "42"]);
+  assert.deepEqual(facts([trade("tx", 1, { ...second, units: 13n }, confirmed), ...whole]), ["completed", "42"]);
+  // Another token or wallet, and another transaction or network, stay irrelevant when only confirmed.
+  assert.deepEqual(facts([...whole, trade("tx", 1, { mint: OTHER_MINT, index: 2 }, confirmed),
+    trade("tx", 1, { trader: STRANGER, index: 3 }, confirmed), trade("tx-other", 1, {}, confirmed),
+    trade("tx", 1, { index: 4 }, { ...confirmed, chain: "solana-localnet" })]), ["completed", "42"]);
+});
+
 test("market activity: a source and a store that disagree never produce an amount", () => {
   const first = trade("tx", 1), part = trade("tx", 1, { units: 7n, index: 1 });
   const { row, tracking } = setup([first]);
@@ -203,6 +229,8 @@ test("market activity: a source and a store that disagree never produce an amoun
   // The source is ahead of the store, behind it, or states another block.
   assertUnknown(row({}, new FixtureReplaySource([first, part])), "a part that the store has not accepted");
   assertUnknown(row({}, new FixtureReplaySource([])), "a trade that the source does not have");
+  const early = trade("tx", 1, {}, { commitment: "confirmed" });
+  assertUnknown(row({}, new FixtureReplaySource([early])), "a trade that the source has only confirmed");
   assertUnknown(row({}, new FixtureReplaySource([{ ...first, slot: 2 }])), "another block");
   assertUnknown(row({}, new FixtureReplaySource([first, trade("tx", 1, { units: 101n })])), "copies that disagree in the source");
   tracking.refresh(new FixtureReplaySource([first, part]));
