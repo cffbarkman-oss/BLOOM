@@ -1,7 +1,8 @@
 import { mapAstraSolEvidence } from "./astrasol.js";
 import { modelCardFor } from "./modelcard.js";
 import { copyNeutral, coverage, evidence, isComplete, type Coverage, type Evidence } from "./evidence.js";
-import { replayM2Rehearsal, type M2RecordedStep } from "./m2-recorded-driver.js";
+import type { M2RecordedStep } from "./m2-recorded-driver.js";
+import { replayM2Rehearsal, type M2CycleStep } from "./m2-full-launch-cycle.js";
 
 export type EvidenceSubject =
   | { readonly kind: "token"; readonly mint: string }
@@ -87,24 +88,27 @@ export function createEvidenceBundle(
  * `serializeBundle` and `renderPlain` take it like any other bundle.
  *
  * A step with an unknown outcome is `unknown`, and one that did not run is `unavailable`.
- * Coverage counts the conditions that were settled either way.
+ * Classic coverage counts conditions settled either way.
+ * Full-cycle entries require successful checks. A failure stays explicit in the replay.
  * Null when the recording has no launched mint: without a token there is nothing to attach evidence to.
  * Throws a TypeError when the replay refuses the recording.
  */
 export function createM2RehearsalBundle(recording: unknown, asOf: number): EvidenceBundle | null {
-  const { label, steps } = replayM2Rehearsal(recording);
+  const report = replayM2Rehearsal(recording);
+  const { label, steps } = report;
+  const cycle = "plan" in report;
   const mint = steps[0]?.facts.mint;
-  if (mint == null) return null;
-  const input = ({ result, reasons, cluster, facts }: M2RecordedStep) =>
-    result === "not-run" ? { state: "unavailable" as const }
-      : result === "unknown" ? { state: "unknown" as const }
+  if (mint == null || cycle && steps[0]?.result !== "passed") return null;
+  const input = ({ result, reasons, cluster, facts }: M2RecordedStep | M2CycleStep) =>
+    result === "not-run" || result === "unsupported" ? { state: "unavailable" as const }
+      : result === "unknown" || cycle && result === "failed" ? { state: "unknown" as const }
       : { state: "observed" as const, value: { result, reasons, cluster, facts } };
   return createEvidenceBundle({ kind: "token", mint }, steps.map(step => {
     const outcomes = Object.values(step.conditions);
     return evidence("fact", "m2-rehearsal." + step.name, input(step), {
-      source: label,
+      source: cycle && report.plan?.graduation ? label + " / " + report.plan.graduation.disclosure : label,
       observedAt: step.observedAt === null ? null : Math.floor(Date.parse(step.observedAt) / 1000),
-      coverage: coverage(outcomes.filter(outcome => outcome !== "unknown").length, outcomes.length),
+      coverage: coverage(outcomes.filter(outcome => cycle ? outcome === "held" : outcome !== "unknown").length, outcomes.length),
       confidence: null,
     });
   }), asOf);
