@@ -1348,6 +1348,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
 | [packages/paper/src/records.ts](../../packages/paper/src/records.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeHistoryCursor`, `encodeHistoryCursor` |
+| [packages/paper/src/simulated-bridge-choice.ts](../../packages/paper/src/simulated-bridge-choice.ts) | `BigInt` |
 | [packages/pnl/src/fills.ts](../../packages/pnl/src/fills.ts) | `BigInt` |
 | [packages/pnl/src/hl-fills-funding.ts](../../packages/pnl/src/hl-fills-funding.ts) | `BigInt`, `JSON.stringify`, `text` |
 | [packages/pnl/src/reporting-cost.ts](../../packages/pnl/src/reporting-cost.ts) | `JSON.stringify` |
