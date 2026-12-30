@@ -281,6 +281,12 @@ test("market positions: a failed refresh keeps the last good view, but labelled 
   assert.equal(grown.evidenceSlot, 30);
   assert.equal(grown.positions.find(({ mint }) => mint === MINT)!.boughtBaseUnits, "105");
   assert.equal(read({ last: grown, freshness: clock(130) }, source).refreshFailed, true, "the source of before");
+  // A contradiction is not an older reading. It takes the amount back.
+  const disputed = new FixtureReplaySource([...events, trade("later", 20, { mint: OTHER_MINT, units: 101n })]);
+  tracking.refresh(disputed);
+  const doubted = read({ last: next, freshness: clock(130) }, disputed);
+  assert.deepEqual([doubted.refreshFailed, doubted.status, ...doubted.positions.map(({ mint, amountBaseUnits }) => [mint, amountBaseUnits])],
+    [false, "partial", [OTHER_MINT, "unknown"], [MINT, "100"]]);
 });
 
 test("market positions: a failed refresh does not improve a partial view", () => {
