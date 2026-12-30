@@ -14,17 +14,19 @@ import { assertCandles, type Candle } from "./candles.js";
 import { renderCandlesSvg as drawCandlesSvg, type RenderOptions } from "./svg.js";
 
 export * from "./candles.js";
-export { formatPrice, formatTime, isStaticChartSvg, type RenderOptions } from "./svg.js";
+export { formatPrice, formatTime, isStaticChartSvg, type ChartWindow, type RenderOptions } from "./svg.js";
 export * from "./markers.js";
 export * from "./bar-identity.js";
 export * from "./percent-scale.js";
 export * from "./studies.js";
 export * from "./bar-closure.js";
+export * from "./observed-samples.js";
 export * from "./synthetic-views.js";
 export * from "./compare.js";
 export * from "./compare-summary.js";
 export * from "./annotations.js";
 export * from "./drawings.js";
+export * from "./live-market-chart-session.js";
 
 /**
  * Renders candles to an SVG string (see svg.ts). This is the only renderer the package exposes, and it
