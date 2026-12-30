@@ -199,7 +199,7 @@ const printable = (value: unknown): string => JSON.stringify(value, (_, item: un
 function notObserved(result: LaunchLabClaimRead, state: "unknown" | "unavailable", reason: string): void {
   assert.equal(result.state, state, printable(result));
   assert.equal((result as { reason?: unknown }).reason, reason, printable(result));
-  assert.equal("amount" in result, false, "a balance that is not observed carries no amount");
+  assert.equal("amount" in result || "claimable" in result, false, "a balance that is not observed carries no amount");
 }
 
 async function amountOf(pending: Promise<LaunchLabClaimRead>): Promise<bigint> {
@@ -289,6 +289,7 @@ describe("LaunchLab fee vault claim balances (devnet, read only)", () => {
     assert.deepEqual(await readLaunchLabClaimBalance(port, request), {
       state: "observed",
       amount: 0n,
+      claimable: 0n,
       vaults: readings(request, { state: "observed", amount: 0n }, { state: "observed", amount: 0n }),
     });
     const addresses = launchLabFeeVaultAddresses(request);
@@ -305,12 +306,14 @@ describe("LaunchLab fee vault claim balances (devnet, read only)", () => {
       assert.deepEqual(await readLaunchLabClaimBalance(recordedPort(), request), {
         state: "observed",
         amount: current + legacy,
+        // The deployed program claims from the current vault only.
+        claimable: current,
         vaults: readings(request, { state: "observed", amount: current }, { state: "observed", amount: legacy }),
       });
     }
   });
 
-  test("an empty current vault is not the balance; legacy counts too", async () => {
+  test("an empty current vault is not the balance; legacy counts, but no claim reaches it", async () => {
     // Recorded on devnet: this creator holds 0 at the current address. Its fees sit at the legacy one.
     const request = requestOf(poolOf("launch"), "creator");
     const current = rowOf("launch", "creator", "current");
@@ -319,6 +322,7 @@ describe("LaunchLab fee vault claim balances (devnet, read only)", () => {
     assert.deepEqual(await readLaunchLabClaimBalance(recordedPort(), request), {
       state: "observed",
       amount: 5_238_749n,
+      claimable: 0n,
       vaults: readings(request, { state: "observed", amount: 0n }, { state: "observed", amount: 5_238_749n }),
     });
     // After MigrateFeeVault the current vault holds the balance and the legacy one is closed.
@@ -326,6 +330,7 @@ describe("LaunchLab fee vault claim balances (devnet, read only)", () => {
     assert.deepEqual(await readLaunchLabClaimBalance(vaultPort(request, moved, null), request), {
       state: "observed",
       amount: 5_238_749n,
+      claimable: 5_238_749n,
       vaults: readings(request, { state: "observed", amount: 5_238_749n }, { state: "absent" }),
     });
   });
@@ -363,11 +368,13 @@ describe("LaunchLab fee vault claim balances (devnet, read only)", () => {
     assert.deepEqual(await readLaunchLabClaimBalance(vaultPort(request, current, null), request), {
       state: "observed",
       amount: 67_123_708n,
+      claimable: 67_123_708n,
       vaults: readings(request, { state: "observed", amount: 67_123_708n }, { state: "absent" }),
     });
     assert.deepEqual(await readLaunchLabClaimBalance(vaultPort(request, null, legacy), request), {
       state: "observed",
       amount: 9_103_008_213n,
+      claimable: 0n,
       vaults: readings(request, { state: "absent" }, { state: "observed", amount: 9_103_008_213n }),
     });
   });
