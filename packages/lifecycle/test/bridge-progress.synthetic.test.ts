@@ -9,13 +9,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inspect } from "node:util";
 import * as lifecycle from "../src/index.js";
-import { BRIDGE_NETWORKS, BRIDGE_PROVIDERS, BRIDGE_STEPS, REVIEW_ACTIONS, bridgeTransferTimeline } from "../src/index.js";
+import { REVIEW_ACTIONS, bridgeTransferTimeline } from "../src/index.js";
 import type {
   BridgeAmount, BridgeCommitment, BridgeConflict, BridgeExpiryReading, BridgeMismatch, BridgeObservations,
   BridgePayment, BridgePaymentReading, BridgeReason, BridgeStatus, BridgeStep, BridgeTimeline,
   BridgeTimelineStep, BridgeTransfer, BridgeTransferIdentity,
 } from "../src/index.js";
 
+const BRIDGE_STEPS = ["source", "destination", "expiry", "refund"] as const;
 const SENDER = "S".repeat(44);
 const MINT = "M".repeat(44);
 const RECIPIENT = "0x" + "ab".repeat(20);
@@ -465,8 +466,28 @@ test("a transfer that is no test-network bridge transfer is refused by field nam
       return true;
     });
   }
-  const mainnets = /^(?:solana:mainnet|eip155:(?:1|56|999|8453|42161))$/u;
-  assert.ok(Object.keys(BRIDGE_NETWORKS).every(chain => !mainnets.test(chain)));
+});
+
+test("each test network has a name and every mainnet is refused", () => {
+  const named = {
+    "eip155:11155111": "Ethereum Sepolia", "eip155:97": "BNB Smart Chain testnet", "eip155:421614": "Arbitrum Sepolia",
+    "eip155:84532": "Base Sepolia", "eip155:998": "HyperEVM testnet",
+  };
+  const to = (chain: string) => ({ ...TRANSFER, minimumReceived: { ...LEAST, asset: { ...LEAST.asset, chain } } });
+  const from = (chain: string) => ({ ...TRANSFER, sent: { ...SENT, asset: { ...SENT.asset, chain } } });
+  for (const [chain, name] of Object.entries(named)) {
+    assert.equal(stepOf(show({}, to(chain)), "destination").label, "Delivery on " + name + ": not checked yet");
+  }
+  for (const cluster of ["devnet", "testnet", "localnet"]) {
+    const { label } = stepOf(show({}, from("solana:" + cluster)), "source");
+    assert.equal(label, "Payment on Solana " + cluster + ": not checked yet");
+  }
+  for (const chain of ["eip155:1", "eip155:56", "eip155:8453", "eip155:42161", "eip155:999", "84532", ""]) {
+    assert.throws(() => show({}, to(chain)), { message: "invalid bridge transfer: minimumReceived" }, chain);
+  }
+  for (const chain of ["solana:mainnet", "solana:mainnet-beta", "solana"]) {
+    assert.throws(() => show({}, from(chain)), { message: "invalid bridge transfer: sent" }, chain);
+  }
 });
 
 test("the timeline only reads its input and returns a detached copy", () => {
@@ -487,9 +508,10 @@ test("the timeline only reads its input and returns a detached copy", () => {
   assert.deepEqual(observations, DELIVERED);
 });
 
-test("the package entry offers the timeline with frozen lists and no way to act", () => {
+test("the package entry offers the timeline and no way to act", () => {
   assert.equal(lifecycle.bridgeTransferTimeline, bridgeTransferTimeline);
-  for (const list of [BRIDGE_NETWORKS, BRIDGE_PROVIDERS, BRIDGE_STEPS]) assert.ok(Object.isFrozen(list));
+  // A view and nothing else: no list, builder or action comes with it.
+  assert.deepEqual(Object.keys(lifecycle).filter(name => /bridge/iu.test(name)), ["bridgeTransferTimeline"]);
   assert.deepEqual(Object.keys(show(DELIVERED)).sort(), [
     "conflicts", "final", "message", "nextActions", "reason", "refundShortfall", "retry", "status", "steps", "transfer",
   ]);

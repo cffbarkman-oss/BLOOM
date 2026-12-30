@@ -41,7 +41,7 @@ import type { AmountReceipt, ReviewAction } from "./states.js";
  */
 
 /** Test networks only. A chain that is not listed here, such as any mainnet, is refused. */
-export const BRIDGE_NETWORKS = Object.freeze({
+const BRIDGE_NETWORKS = Object.freeze({
   "solana:devnet": "Solana devnet",
   "solana:testnet": "Solana testnet",
   "solana:localnet": "Solana localnet",
@@ -54,7 +54,7 @@ export const BRIDGE_NETWORKS = Object.freeze({
 export type BridgeNetwork = keyof typeof BRIDGE_NETWORKS;
 
 /** The two providers in scope (BRIDGE2, 24 Dec 2026). */
-export const BRIDGE_PROVIDERS = Object.freeze(["mayan-swift", "debridge-dln"] as const);
+const BRIDGE_PROVIDERS = Object.freeze(["mayan-swift", "debridge-dln"] as const);
 export type BridgeProvider = typeof BRIDGE_PROVIDERS[number];
 
 /** `assetId` is the mint on Solana and the token contract on an EVM chain. */
@@ -123,7 +123,7 @@ export interface BridgeObservations {
 }
 
 /** In the order in which a timeline shows them. */
-export const BRIDGE_STEPS = Object.freeze(["source", "destination", "expiry", "refund"] as const satisfies
+const BRIDGE_STEPS = Object.freeze(["source", "destination", "expiry", "refund"] as const satisfies
   readonly (keyof BridgeObservations)[]);
 export type BridgeStep = typeof BRIDGE_STEPS[number];
 
@@ -266,7 +266,7 @@ export interface BridgeTimeline {
   readonly refundShortfall: bigint | null;
   /** Empty unless the readings contradict each other. */
   readonly conflicts: readonly BridgeConflict[];
-  /** All four steps, in the order of BRIDGE_STEPS. */
+  /** Always all four: source, destination, expiry, refund. */
   readonly steps: readonly BridgeTimelineStep[];
 }
 
