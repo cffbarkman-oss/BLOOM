@@ -20,3 +20,6 @@ export * from "./period.js";
 // The snapshot's input and output name the drawdown types, and its callers catch DrawdownInputError.
 export * from "./drawdown.js";
 export * from "./portfolio-summary.js";
+// Read-only views of Hyperliquid perpetuals, with the figures of the venue instead of the FIFO records.
+export * from "./hyperliquid-positions.js";
+export * from "./hl-fills-funding.js";

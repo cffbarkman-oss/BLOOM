@@ -1143,6 +1143,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/price-cross-alert.ts](../../packages/alerts/src/price-cross-alert.ts) | `BigInt` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
+| [packages/api-client/src/hl-live-subscriptions.ts](../../packages/api-client/src/hl-live-subscriptions.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `.json`, `.text`, `JSON.stringify`, `URL` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `JSON.parse`, `JSON.stringify`, `validateSerializedKey` |
 | [packages/api/src/pagination.ts](../../packages/api/src/pagination.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeCursor`, `encodeCursor` |
@@ -1332,6 +1333,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
 | [packages/paper/src/records.ts](../../packages/paper/src/records.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeHistoryCursor`, `encodeHistoryCursor` |
 | [packages/pnl/src/fills.ts](../../packages/pnl/src/fills.ts) | `BigInt` |
+| [packages/pnl/src/hl-fills-funding.ts](../../packages/pnl/src/hl-fills-funding.ts) | `BigInt`, `JSON.stringify`, `text` |
 | [packages/pnl/src/reporting-cost.ts](../../packages/pnl/src/reporting-cost.ts) | `JSON.stringify` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `decodeFileRepositoryRecord`, `encode` |
 | [packages/project/src/validate.ts](../../packages/project/src/validate.ts) | `validateProjectConfig` |
