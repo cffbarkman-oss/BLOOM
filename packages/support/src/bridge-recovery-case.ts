@@ -94,10 +94,13 @@ export type BridgeRecoveryCase =
 
 // Each table lists every word of its @bark/lifecycle type. A new word there stops this build until a row exists.
 
+/** `refundRule` says what the refund of an undelivered order waits for. The bridges differ in this. */
 const BRIDGES = {
-  "mayan-swift": { choice: 1, name: "Mayan Swift, Bark's first choice" },
-  "debridge-dln": { choice: 2, name: "deBridge DLN, Bark's second choice" },
-  "unknown": { choice: null, name: "unknown" },
+  "mayan-swift": { choice: 1, name: "Mayan Swift, Bark's first choice",
+    refundRule: "Mayan Swift refunds an undelivered order after its time limit." },
+  "debridge-dln": { choice: 2, name: "deBridge DLN, Bark's second choice",
+    refundRule: "deBridge DLN does not refund by itself. The user has to cancel the order there first." },
+  "unknown": { choice: null, name: "unknown", refundRule: null },
 } as const satisfies Readonly<Record<BridgeProvider | "unknown", object>>;
 
 const NETWORKS: Readonly<Record<BridgeNetwork, string>> = {
@@ -114,9 +117,7 @@ const NETWORKS: Readonly<Record<BridgeNetwork, string>> = {
 /** What each status means for recovery, and the fact behind it. */
 const STATUSES: Readonly<Record<BridgeStatus, readonly [BridgeRecovery, string]>> = {
   "awaiting-source": ["unknown", "The payment to the bridge is not confirmed yet."],
-  // Mayan Swift refunds only after the time limit of the order.
-  "in-transit": ["recoverable",
-    "The payment is confirmed and no delivery was seen yet. The bridge may first wait for its time limit."],
+  "in-transit": ["recoverable", "The payment is confirmed and no delivery was seen yet."],
   "delivering": ["unknown", "A delivery was seen but is not confirmed yet."],
   "completed": ["delivered", "The delivery to the user is confirmed."],
   "expired": ["recoverable", "The time limit has passed and no delivery was seen."],
@@ -176,10 +177,13 @@ export function summarizeBridgeRecovery(record: BridgeRecoveryRecord): BridgeRec
   if (status === undefined) return refused("unsupported-status");
 
   const bridge = listed(BRIDGES, fields.bridge) ?? "unknown";
-  const { choice: bridgeChoice, name } = BRIDGES[bridge];
+  const { choice: bridgeChoice, name, refundRule } = BRIDGES[bridge];
   const [recovery, fact] = bridge === "unknown" ? UNKNOWN_BRIDGE : STATUSES[status];
+  // Paid, with neither a delivery nor a refund seen. Only then does the bridge's refund rule matter.
+  const awaitsRefund = status === "in-transit" || status === "expired";
+  const rule = awaitsRefund && refundRule !== null ? `${refundRule} ` : "";
   const text = `${BRIDGE_TEST_LABEL} Bridge: ${name}. ` +
-    `From ${NETWORKS[sourceNetwork]} to ${NETWORKS[destinationNetwork]}. ${ANSWERS[recovery]} ${fact} ` +
+    `From ${NETWORKS[sourceNetwork]} to ${NETWORKS[destinationNetwork]}. ${ANSWERS[recovery]} ${fact} ${rule}` +
     "Bark does not hold the escrow. This summary cancels, signs and sends nothing.";
   return Object.freeze({ status: "summarized", summary: Object.freeze({
     label: BRIDGE_TEST_LABEL, bridge, bridgeChoice, sourceNetwork, destinationNetwork, status, recovery,

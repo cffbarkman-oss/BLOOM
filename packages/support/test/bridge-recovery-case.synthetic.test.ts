@@ -80,7 +80,8 @@ test("a paid and undelivered Mayan transfer is still recoverable", () => {
       recovery: "recoverable", barkHoldsEscrow: false,
       text: "Test networks only. Not real funds. Bridge: Mayan Swift, Bark's first choice. " +
         "From Solana devnet to Base Sepolia. The user can still recover the funds. Don't send it again. " +
-        "The payment is confirmed and no delivery was seen yet. The bridge may first wait for its time limit. " +
+        "The payment is confirmed and no delivery was seen yet. " +
+        "Mayan Swift refunds an undelivered order after its time limit. " +
         "Bark does not hold the escrow. This summary cancels, signs and sends nothing.",
     },
   });
@@ -107,12 +108,22 @@ test("each status has one answer, on both bridges", () => {
     "refunded": "The refund is confirmed. It can be less than was sent.",
     "unknown": "The evidence does not show where the funds are.",
   };
+  // With Mayan the user waits. With DLN the user has to act. So neither rule may show for the other.
+  const refundRules: Readonly<Record<BridgeProvider, string>> = {
+    "mayan-swift": "Mayan Swift refunds an undelivered order after its time limit.",
+    "debridge-dln": "deBridge DLN does not refund by itself. The user has to cancel the order there first.",
+  };
   for (const bridge of PROVIDERS) for (const status of STATUSES) {
     const summary = summaryOf({ ...inTransit, bridge, status });
     const label = `${bridge} ${status}`;
     assert.equal(summary.status, status, label);
     assertAnswer(summary, EXPECTED[status], label);
     for (const [other, fact] of Object.entries(facts)) assert.equal(summary.text.includes(fact), other === status, label);
+    const undelivered = status === "in-transit" || status === "expired";
+    for (const [owner, rule] of Object.entries(refundRules)) {
+      assert.equal(summary.text.includes(rule), undelivered && owner === bridge, `${label}: rule of ${owner}`);
+    }
+    if (bridge === "debridge-dln") assert.doesNotMatch(summary.text, /\bwait|after its time limit/, label);
     // Until the money is settled, the text warns against paying twice.
     const settled = status === "completed" || status === "refunded";
     assert.equal(/Don't (?:retry|send it again)\./.test(summary.text), !settled, label);
@@ -139,6 +150,7 @@ test("an unknown bridge is labelled unknown, never repeated, and never recoverab
     assertAnswer(expected, "unknown", status);
     assert.ok(expected.text.includes("Bridge: unknown. "));
     assert.ok(expected.text.includes("Bark has no reviewed recovery path for this bridge."));
+    assert.doesNotMatch(expected.text, /Mayan|deBridge|refunds|cancel the order/);
     // One summary for every name shows that no name comes back.
     for (const bridge of names) assert.deepEqual(summaryOf({ ...inTransit, status, bridge }), expected, String(bridge).slice(0, 40));
   }
