@@ -1158,6 +1158,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
+| [packages/authenticity/src/gate-signed-creators.ts](../../packages/authenticity/src/gate-signed-creators.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
@@ -1221,6 +1222,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/community/src/social.ts](../../packages/community/src/social.ts) | `JSON.stringify`, `URL`, `text` |
 | [packages/compliance/src/policy.ts](../../packages/compliance/src/policy.ts) | `BigInt`, `JSON.stringify`, `decode` |
 | [packages/compliance/src/privacy.ts](../../packages/compliance/src/privacy.ts) | `BigInt`, `JSON.stringify` |
+| [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
