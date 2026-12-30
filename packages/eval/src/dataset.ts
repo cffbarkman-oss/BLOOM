@@ -1,5 +1,5 @@
-import { canonicalEventId, eventId, type EventEnvelope, type EventSource } from "@bark/stream";
-import { isDeepStrictEqual } from "node:util";
+import { canonicalEventId, eventId, mergeReplayOccurrence, type EventEnvelope, type EventKind, type EventSource } from "@bark/stream";
+import { replayCaptureRecords, type CaptureReplay, type CaptureStatus } from "./replay-capture-records.js";
 import { isUnitMint, isObservationTime } from "./units.js";
 import type { LabelRecord, LabelFile } from "./labelling.js";
 
@@ -38,7 +38,8 @@ export interface DatasetJoin {
   unlabelledMints: string[];
   /** Labels marked unclear, excluded because a benchmark cannot score a shrug. */
   unclear: number;
-  /** Unparseable lines, unknown event kinds, and trades without a mint. */
+  /** Unparseable lines, unknown event kinds, malformed trades and contradictory duplicates. An
+   * incomplete framed capture counts as at least one. */
   malformedStoreLines: number;
   /** Conflicting observations of a canonical occurrence, included in malformedStoreLines. */
   conflictingTrades: number;
@@ -46,14 +47,20 @@ export interface DatasetJoin {
   rejectedLabelRows: number;
   /** Whether diagnostics from the label import were supplied alongside the records. */
   labelImportDiagnostics: "provided" | "not-provided";
+  /** The store's capture verdict, see StoredMints. */
+  capture?: CaptureReplay;
 }
 
 export interface StoredMints {
   mints: StoredMint[];
   malformed: number;
   conflictingTrades: number;
-  /** Mints named by refused trade lines only, in mint order. Absent when there are none. */
+  /** Mints named by refused trade lines only, in mint order. Absent when there are none. A framed capture
+   * that is not complete refuses all its trades. */
   rejectedMints?: string[];
+  /** What the store shows about its own completeness. Absent for a store without a capture frame whose last
+   * line is whole: nothing then shows whether lines are missing, and that is unknown, not complete. */
+  capture?: CaptureReplay;
 }
 
 const SOURCES = new Set<EventSource>(["pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark"]);
@@ -96,88 +103,114 @@ function byCodeUnit(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Group a store's JSONL into per-mint trade counts. Replay retains the first accepted
- * occurrence; contradictions are counted as malformed (so protected export also fails closed). */
+type StoredEvent = Partial<EventEnvelope<{ timestamp?: unknown } | null>>;
+
+/** The canonical id of an occurrence. Full occurrence metadata can supply it for a lightweight writer. */
+function occurrenceId(record: StoredEvent, kind: EventKind): string | undefined {
+  const { id, signature, source, index } = record;
+  if (isUnitMint(id)) return canonicalEventId({ ...record, id });
+  if (!isUnitMint(signature) || source === undefined || !SOURCES.has(source) || index === undefined || !isOrdinal(index)) return undefined;
+  return eventId(signature, index, source, kind);
+}
+
+/** A missing field and a null one both mean unknown. The key already holds the kind. */
+function knownFields(observation: Record<string, unknown>): EventEnvelope {
+  return Object.fromEntries(Object.entries(observation)
+    .filter(([name, value]) => name !== "kind" && value != null)) as unknown as EventEnvelope;
+}
+
+/**
+ * Group a store's JSONL into per-mint trade counts. Replay retains the first accepted occurrence;
+ * contradictions are counted as malformed (so protected export also fails closed).
+ *
+ * A plain store keeps the trades of its good lines and counts the others in `malformed`. A framed capture is
+ * all or nothing. Unless it is complete it supplies no mint, because a partial count looks like a quiet market.
+ */
 export function readStoredMints(text: string): StoredMints {
   const byMint = new Map<string, StoredMint>();
   const refusedMints = new Set<string>();
-  const seenTradeIds = new Map<string, Record<string, unknown>>();
-  let malformed = 0;
+  const seenEvents = new Map<string, Record<string, unknown>>();
   let conflictingTrades = 0;
-  for (const line of text.split("\n")) {
-    if (line.trim().length === 0) continue;
-    try {
-      const record = JSON.parse(line) as Partial<EventEnvelope<{ timestamp?: unknown } | null>>;
-      switch (record.kind) {
-        case "trade": break;
-        case "launch":
-        case "graduation":
-        case "liquidity":
-        case "settlement":
-        case "fee-claim":
-          continue;
-        default:
-          malformed += 1;
-          continue;
-      }
-      const mint = record.mint;
-      if (!isUnitMint(mint)) {
-        malformed += 1;
-        continue;
-      }
-      if (!validTrade(record)) {
-        malformed += 1;
-        refusedMints.add(mint);
-        continue;
-      }
-      // Only an absent or explicitly unknown blockTime permits a fallback; malformed time
-      // is not hidden by a valid payload timestamp.
-      const timestamp = record.blockTime ?? record.payload?.timestamp ?? null;
-      if (timestamp !== null && !isObservationTime(timestamp)) {
-        malformed += 1;
-        refusedMints.add(mint);
-        continue;
-      }
-      const at = timestamp;
-      // Full occurrence metadata can supply a canonical ID even for a lightweight writer.
-      const rawId = record.id ?? (record.signature !== undefined && record.source !== undefined && record.index !== undefined
-        ? eventId(record.signature, record.index, record.source, "trade") : undefined);
-      if (rawId !== undefined) {
-        const id = canonicalEventId({ ...record, id: rawId });
-        const observation = { ...record, id, blockTime: at };
-        const first = seenTradeIds.get(id);
-        if (first !== undefined) {
-          // Missing optional fields are not contradictory; known disagreeing fields are.
-          const conflicting = Object.entries(observation).some(([key, value]) =>
-            first[key] != null && value != null && !isDeepStrictEqual(first[key], value));
-          if (conflicting) {
-            malformed += 1;
-            conflictingTrades += 1;
-            refusedMints.add(mint);
-          } else {
-            // Track compatible metadata for future conflict detection, without changing first
-            // accepted dataset counts or the timestamp selected by that first occurrence.
-            for (const [key, value] of Object.entries(observation)) {
-              if (first[key] == null) first[key] = value;
-            }
-          }
-          continue;
-        }
-        seenTradeIds.set(id, observation);
-      }
-      const existing = byMint.get(mint);
-      if (existing === undefined) {
-        byMint.set(mint, { mint, trades: 1, lastTradeAt: at });
-      } else {
-        existing.trades += 1;
-        if (at !== null && (existing.lastTradeAt === null || at > existing.lastTradeAt)) existing.lastTradeAt = at;
-      }
-    } catch {
-      malformed += 1;
+
+  /** Compare an occurrence with the earlier ones of the same id. The event store's own rule applies: a later
+   * line may add a field, never change one. */
+  const observe = (record: StoredEvent, kind: EventKind, blockTime: unknown): "first" | "repeated" | "conflicting" => {
+    const id = occurrenceId(record, kind);
+    if (id === undefined) return "first";
+    const key = kind + " " + id;
+    const observation = { ...record, id, blockTime };
+    const known = seenEvents.get(key);
+    if (known === undefined) {
+      seenEvents.set(key, observation);
+      return "first";
     }
+    const { event, conflictFields } = mergeReplayOccurrence(knownFields(known), knownFields(observation));
+    if (conflictFields.length > 0) return "conflicting";
+    // Added fields serve later comparisons only. Counts and times stay as the first occurrence gave them.
+    seenEvents.set(key, { ...event });
+    return "repeated";
+  };
+
+  const read = (record: StoredEvent): string | null => {
+    const { kind, mint } = record;
+    switch (kind) {
+      case "trade": break;
+      case "launch":
+      case "graduation":
+      case "liquidity":
+      case "settlement":
+      case "fee-claim":
+        return observe(record, kind, record.blockTime) === "conflicting" ? "a conflicting duplicate event" : null;
+      default:
+        return "an unknown event kind";
+    }
+    if (!isUnitMint(mint)) return "a trade without a usable mint";
+    if (!validTrade(record)) {
+      refusedMints.add(mint);
+      return "a malformed trade";
+    }
+    // Only an absent or explicitly unknown blockTime permits a fallback; malformed time
+    // is not hidden by a valid payload timestamp.
+    const at = record.blockTime ?? record.payload?.timestamp ?? null;
+    if (at !== null && !isObservationTime(at)) {
+      refusedMints.add(mint);
+      return "a malformed trade time";
+    }
+    const occurrence = observe(record, kind, at);
+    if (occurrence === "conflicting") {
+      conflictingTrades += 1;
+      refusedMints.add(mint);
+      return "a conflicting duplicate event";
+    }
+    if (occurrence === "repeated") return null;
+    const existing = byMint.get(mint);
+    if (existing === undefined) {
+      byMint.set(mint, { mint, trades: 1, lastTradeAt: at });
+    } else {
+      existing.trades += 1;
+      if (at !== null && (existing.lastTradeAt === null || at > existing.lastTradeAt)) existing.lastTradeAt = at;
+    }
+    return null;
+  };
+
+  const capture = replayCaptureRecords(text, (record) => {
+    // Nesting deeper than the call stack must cost one line, not the whole report.
+    try { return read(record as StoredEvent); } catch { return "an unreadable event"; }
+  });
+  const refusedCapture = capture.framed && capture.status !== "complete";
+  if (refusedCapture) {
+    for (const mint of byMint.keys()) refusedMints.add(mint);
+    byMint.clear();
   }
   const rejectedMints = [...refusedMints].filter(mint => !byMint.has(mint)).sort(byCodeUnit);
-  return { mints: [...byMint.values()], malformed, conflictingTrades, ...(rejectedMints.length > 0 ? { rejectedMints } : {}) };
+  return {
+    mints: [...byMint.values()],
+    // A capture cut at a line break has no refused line. It still counts as one, for callers that check only this.
+    malformed: refusedCapture ? Math.max(capture.refused, 1) : capture.refused,
+    conflictingTrades,
+    ...(rejectedMints.length > 0 ? { rejectedMints } : {}),
+    ...(capture.framed || capture.status === "truncated" ? { capture } : {}),
+  };
 }
 
 /** Keep only unambiguous units; duplicate rows are diagnosed rather than counted twice. */
@@ -228,11 +261,23 @@ export function joinDataset(stored: StoredMints, labels: LabelRecord[] | LabelFi
     conflictingTrades: stored.conflictingTrades,
     rejectedLabelRows: records.length - units.rows.length + (Array.isArray(labels) ? 0 : labels.problems.length),
     labelImportDiagnostics: Array.isArray(labels) ? "not-provided" : "provided",
+    ...(stored.capture === undefined ? {} : { capture: stored.capture }),
   };
+}
+
+/** The verdict when the capture is known to be unusable, not merely unproven. */
+function brokenCapture(capture: CaptureReplay | undefined): CaptureReplay | undefined {
+  return capture?.status === "truncated" || capture?.status === "corrupt" ? capture : undefined;
+}
+
+function describeCapture(capture: CaptureReplay | undefined): string {
+  if (capture === undefined || capture.status === "unframed") return "not framed, completeness unknown";
+  return capture.status + ", " + (capture.reason ?? capture.records + " record(s)");
 }
 
 export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: string): string {
   const NL = String.fromCharCode(10);
+  const broken = brokenCapture(join.capture);
   const lines = [
     "dataset " + storePath + " + " + labelsPath,
     "",
@@ -242,13 +287,14 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
     ...(join.labelsWithRejectedTrades.length > 0 ? ["  labels w/ rejected data " + join.labelsWithRejectedTrades.length] : []),
     "  unlabelled      " + join.unlabelledMints.length,
     "  unclear         " + join.unclear,
+    "  store capture   " + describeCapture(join.capture),
     "  malformed store " + join.malformedStoreLines + " line(s)",
   ];
   lines.push("  conflicting trades " + join.conflictingTrades,
     "  rejected labels " + join.rejectedLabelRows
       + (join.labelImportDiagnostics === "not-provided" ? " (supplied rows only; upstream import count unavailable)" : ""));
   if (join.malformedStoreLines > 0 || join.rejectedLabelRows > 0 || join.labelsWithoutTrades.length > 0
-    || join.labelsWithRejectedTrades.length > 0) {
+    || join.labelsWithRejectedTrades.length > 0 || broken !== undefined) {
     lines.push("  partial data: rejected or unmatched evidence");
   }
   const listLabels = (reason: string, mints: readonly string[]): void => {
@@ -258,7 +304,9 @@ export function renderJoin(join: DatasetJoin, storePath: string, labelsPath: str
     if (mints.length > 5) lines.push("    ... and " + (mints.length - 5) + " more");
   };
   listLabels("a label naming a mint the store never saw is not a data point; neither is a label without stored trades", join.labelsWithoutTrades);
-  listLabels("labelled mints that the store holds only in rejected rows (duplicate, malformed or conflicting)", join.labelsWithRejectedTrades);
+  listLabels(broken?.framed === true
+    ? "labelled mints that the store holds only in a " + broken.status + " capture"
+    : "labelled mints that the store holds only in rejected rows (duplicate, malformed or conflicting)", join.labelsWithRejectedTrades);
   return lines.join(NL);
 }
 
@@ -271,6 +319,8 @@ export interface DatasetAudit {
   missingTimestamps: number;
   /** What stops this file from being scored, in the order a labeller should fix them. */
   blockers: string[];
+  /** The status of the store's capture. Absent when no capture was judged: completeness is then unknown. */
+  capture?: CaptureStatus;
 }
 
 function isDatasetRow(value: unknown): value is DatasetRow {
@@ -320,13 +370,19 @@ export function auditDataset(input: readonly unknown[], minimum = 40): DatasetAu
 export function auditJoinedDataset(join: DatasetJoin, minimum = 40): DatasetAudit {
   const audit = auditDataset(join.rows, minimum);
   const sourceBlockers: string[] = [];
+  const broken = brokenCapture(join.capture);
+  if (broken !== undefined) sourceBlockers.push("store capture " + broken.status + ": " + broken.reason);
   if (join.malformedStoreLines > 0) sourceBlockers.push(join.malformedStoreLines + " rejected store row(s)");
   if (join.rejectedLabelRows > 0) sourceBlockers.push(join.rejectedLabelRows + " rejected label row(s)");
   // TODO(frontier: F16) The protected CLI export must pass the parsed LabelFile, not discard diagnostics.
   if (join.labelImportDiagnostics === "not-provided") sourceBlockers.push("label import diagnostics unavailable");
   if (join.labelsWithoutTrades.length > 0) sourceBlockers.push(join.labelsWithoutTrades.length + " labels without observations");
   if (join.labelsWithRejectedTrades.length > 0) sourceBlockers.push(join.labelsWithRejectedTrades.length + " labels with only rejected observations");
-  return { ...audit, blockers: [...sourceBlockers, ...audit.blockers] };
+  return {
+    ...audit,
+    blockers: [...sourceBlockers, ...audit.blockers],
+    ...(join.capture === undefined ? {} : { capture: join.capture.status }),
+  };
 }
 
 export function renderAudit(audit: DatasetAudit, path: string): string {
@@ -337,6 +393,7 @@ export function renderAudit(audit: DatasetAudit, path: string): string {
     "  rows       " + audit.rows,
     "  classes    rug " + audit.rug + ", survivor " + audit.survivor,
     "  timestamps " + (audit.rows - audit.missingTimestamps) + " of " + audit.rows + " present",
+    "  capture    " + (audit.capture === undefined || audit.capture === "unframed" ? "completeness unknown" : audit.capture),
   ];
   if (audit.blockers.length === 0) {
     lines.push("", "  ready: nothing blocks scoring this file");
