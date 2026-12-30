@@ -53,6 +53,19 @@ test("confirmed devnet sell preserves u64 limits and leading zero bytes", () => 
   });
 });
 
+test("Base58 byte carries preserve identifier widths without BigInt conversions", t => {
+  const conversions = t.mock.method(globalThis, "BigInt");
+  // Base58 5Q encodes 255 and 5R encodes 256.
+  const mint = "1".repeat(30) + "5R";
+  const id = "1".repeat(63) + "5Q";
+  const evidence = { ...buy, signature: id, fill: { ...fill, signature: id, tokenMint: mint } };
+  assert.equal(recordDevnetTradeReceipt(evidence).status, "recorded");
+  noReceipt({ ...buy, fill: { ...fill, tokenMint: "1".repeat(30) + "5Q" } });
+  const tooWide = "1".repeat(63) + "5R";
+  noReceipt({ ...buy, signature: tooWide, fill: { ...fill, signature: tooWide } });
+  assert.equal(conversions.mock.callCount(), 0);
+});
+
 test("unknown stays unknown even with a complete fill", () => {
   const unknown = { outcome: "unknown", retry: false, message: "Outcome unknown. Don't retry." } as const;
   noReceipt({ ...buy, confirmation: unknown }, "unknown");

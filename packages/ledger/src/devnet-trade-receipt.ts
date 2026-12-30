@@ -53,17 +53,20 @@ const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 // Check decoded width without accepting an all-zero placeholder. Each leading '1' adds a zero byte.
 function validId(text: string, width: 32 | 64): boolean {
   if (typeof text !== "string" || text.length < width || text.length > (width === 32 ? 44 : 88)) return false;
-  let bytes = 0;
-  let magnitude = 0n;
+  let zeros = 0;
+  const magnitude: number[] = [];
   for (const character of text) {
-    const digit = BASE58.indexOf(character);
-    if (digit < 0) return false;
-    if (magnitude === 0n && digit === 0) bytes++;
-    magnitude = magnitude * 58n + BigInt(digit);
+    let carry = BASE58.indexOf(character);
+    if (carry < 0) return false;
+    if (magnitude.length === 0 && carry === 0) { zeros++; continue; }
+    for (let i = 0; i < magnitude.length; i++) {
+      carry += magnitude[i] * 58;
+      magnitude[i] = carry & 255;
+      carry >>= 8;
+    }
+    if (carry > 0) magnitude.push(carry);
   }
-  if (magnitude === 0n) return false;
-  for (; magnitude > 0n; magnitude >>= 8n) bytes++;
-  return bytes === width;
+  return magnitude.length > 0 && zeros + magnitude.length === width;
 }
 
 function positiveUnits(value: bigint): boolean {
