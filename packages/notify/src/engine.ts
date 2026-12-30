@@ -2,7 +2,11 @@ import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { negotiateLocale, translate, type Locale } from "@bark/i18n";
 import { MarketAlertService, type MarketAlertFire } from "@bark/alerts";
-import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference } from "./preferences.js";
+import { isNotificationTime, nextNotificationTime, parseNotificationConfig, parsePreference, validId } from "./preferences.js";
+import {
+  notificationReadView, readSavedNotifications, worseCoverage, type NotificationLoadReport, type NotificationReadCoverage,
+  type NotificationReadLabel, type NotificationReadView, type SavedNotifications, type SavedNotificationsReading,
+} from "./preserve-read-notifications.js";
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type InboxItem, type NotificationCategory, type NotificationChannel,
   type NotificationConfig, type NotificationEvent, type NotificationRule, type OutboxMessage, type Preference, type WalletActivityAccess,
@@ -74,13 +78,15 @@ function removeId(index: Map<string, Set<string>>, entry: string, id: string): v
 function idFor(userId: string, eventId: string, channel: NotificationChannel): string {
   return createHash("sha256").update(key(userId, eventId, channel)).digest("hex");
 }
-function validId(id: unknown): id is string {
-  return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(id);
-}
 function requireId(id: unknown): asserts id is string {
   if (!validId(id)) throw new Error("Invalid notification identifier");
 }
 interface EventIdentity { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
+/** One event that was taken in for one user, with or without a notice. */
+interface HandledEvent extends EventIdentity { readonly userId: string; readonly eventId: string }
+/** An event observed before `from` may have been taken in, and read, in an
+ * earlier process without a trace here. `coverage` says why. */
+interface ReadHistory { readonly from: number; readonly coverage: NotificationReadCoverage }
 interface CurrentOccurrence { readonly subjectId: string; readonly observedAt: number; readonly eventId: string }
 /** Categories whose notices stay only while the recipient keeps access. */
 type AccessCategory = "wallet-activity" | "market-alert";
@@ -95,6 +101,8 @@ interface PrivateInboxRow {
   readonly opened?: OpenedWindow;
   readonly wallet?: AccessOccurrence;
   readonly market?: AccessOccurrence;
+  /** What a loaded copy says about an unacknowledged notice. Without it the user's read history decides. */
+  readonly read?: "unread" | "unknown";
 }
 interface PrivateOutboxRow {
   readonly message: OutboxMessage; readonly expiresAt: number; readonly opened?: OpenedWindow; readonly market?: AccessOccurrence;
@@ -103,8 +111,9 @@ interface MarketWebhookReceipt extends CurrentOccurrence { readonly synthetic: t
 
 /** A bounded, single-process synthetic store. No network, worker, durable or
  * production release hooks. Host bindings, source audience authorization and
- * clock are supplied by trusted adapters. Different process lifetimes are not
- * covered by these replay guarantees (TODO(Q08): qualified durable store). */
+ * clock are supplied by trusted adapters. The replay guarantees end with the
+ * process, except for a user whose saved copy the host loads with
+ * loadNotifications (TODO(Q08): qualified durable store). */
 export class NotificationEngine {
   readonly #config: NotificationConfig;
   readonly #walletAccess: WalletActivityAccess["allows"] | undefined;
@@ -115,7 +124,11 @@ export class NotificationEngine {
   readonly #marketWebhooks = new Map<string, MarketWebhookReceipt>();
   readonly #preferences = new Map<string, Preference>();
   readonly #eventIdentities = new Map<string, EventIdentity>();
-  readonly #seen = new Map<string, number>();
+  readonly #seen = new Map<string, HandledEvent>();
+  /** Keys of #seen by user, so a save reads only that user's own events. */
+  readonly #seenByUser = new Map<string, Set<string>>();
+  /** Read histories that differ from "unknown", the default. */
+  readonly #histories = new Map<string, ReadHistory>();
   readonly #dedupe = new Map<string, number>();
   readonly #inbox = new Map<string, PrivateInboxRow>();
   /** Inbox row IDs by owner, so a listing reads only the caller's own rows. */
@@ -130,6 +143,8 @@ export class NotificationEngine {
   /** No entry of any store expires before this time. */
   #firstExpiry = Infinity;
   #lastTime = 0;
+  /** The first clock of this process. No earlier process saw a later event. */
+  #startedAt = Infinity;
 
   /** localeForRecipient is an optional trusted host lookup of saved user
    * preference only. Event and request data cannot assign someone else's locale. */
@@ -266,7 +281,7 @@ export class NotificationEngine {
     if (opened !== undefined && this.#dedupe.get(opened.suppressionKey) === opened.expiresAt) this.#dedupe.delete(opened.suppressionKey);
   }
 
-  // Only these four methods add or remove a row. The ID sets cannot drift.
+  // Only these methods add or remove a row. The ID sets cannot drift.
   #storeInbox(row: PrivateInboxRow): void {
     const id = row.item.id;
     this.#inbox.set(id, row);
@@ -293,6 +308,13 @@ export class NotificationEngine {
     if (row.market !== undefined) removeId(this.#idsByAccess, row.market.access, row.message.id);
   }
 
+  #storeSeen(event: HandledEvent): void {
+    const eventKey = key(event.userId, event.eventId);
+    this.#seen.set(eventKey, event);
+    addId(this.#seenByUser, event.userId, eventKey);
+    this.#firstExpiry = Math.min(this.#firstExpiry, event.expiresAt);
+  }
+
   #capacity(): never { throw new Error("Synthetic notification capacity reached"); }
 
   /** Apply explicit retention to data and replay/suppression bookkeeping. An
@@ -305,6 +327,7 @@ export class NotificationEngine {
     // Every read prunes first. No read has shown a row due after the previous clock.
     const previousTime = this.#lastTime;
     this.#lastTime = nowSeconds;
+    this.#startedAt = Math.min(this.#startedAt, nowSeconds);
     if (nowSeconds >= this.#firstExpiry) this.#expire(nowSeconds);
     // Recheck current tracking membership, even for already visible history.
     // A deleted record cannot retain an inbox item through a saved cursor,
@@ -343,18 +366,27 @@ export class NotificationEngine {
       return false;
     };
     for (const [id, row] of this.#eventIdentities) if (expired(row.expiresAt)) this.#eventIdentities.delete(id);
-    for (const [id, expiry] of this.#seen) if (expired(expiry)) this.#seen.delete(id);
+    for (const [id, event] of this.#seen) if (expired(event.expiresAt)) {
+      this.#seen.delete(id);
+      removeId(this.#seenByUser, event.userId, id);
+    }
     for (const [id, expiry] of this.#dedupe) if (expired(expiry)) this.#dedupe.delete(id);
     for (const row of this.#inbox.values()) if (expired(row.expiresAt)) this.#dropInbox(row);
     for (const row of this.#outbox.values()) if (expired(row.expiresAt)) this.#dropOutbox(row);
     for (const [id, row] of this.#marketWebhooks) if (expired(row.expiresAt)) this.#marketWebhooks.delete(id);
+    // By now every event of an earlier process has expired, so no history has a gap.
+    if (this.#histories.size > 0 && expired(this.#startedAt + this.#config.retentionSeconds)) this.#histories.clear();
     this.#firstExpiry = first;
   }
 
   /** Replay identity is event/user, including opted-out and window-suppressed
    * observations. Window keys also include category, subject and channel, so
    * distinct users, categories and enabled channels cannot mute each other. */
-  ingest(event: NotificationEvent, nowSeconds: number): void {
+  ingest(input: NotificationEvent, nowSeconds: number): void {
+    // One read per field. A redelivery cannot pass the replay check as one event
+    // and then replace the notice of another.
+    const event = input ? { synthetic: input.synthetic, kind: input.kind, eventId: input.eventId, subjectId: input.subjectId,
+      observedAt: input.observedAt, recipientIds: input.recipientIds } : undefined;
     if (!event || event.synthetic !== true || !validId(event.eventId) || !validId(event.subjectId) ||
       !NOTIFICATION_CATEGORIES.some(category => category === event.kind) ||
       (event.eventId.startsWith("market-alert:") && event.kind !== "market-alert") || !isNotificationTime(event.observedAt) ||
@@ -393,19 +425,21 @@ export class NotificationEngine {
     }
     const rule = NOTIFICATION_RULES.find(rule => rule.category === event.kind)!;
     const link = href(rule, event.subjectId);
-    const pairs: string[] = [];
+    const handled: HandledEvent[] = [];
+    const handle = (userId: string): void => {
+      handled.push({ userId, eventId: event.eventId, category: event.kind, subjectId: event.subjectId, observedAt: event.observedAt, expiresAt });
+    };
     const dedupeUpdates = new Map<string, number>();
     const inbox: PrivateInboxRow[] = [];
     const outbox: PrivateOutboxRow[] = [];
     const marketWebhooks: MarketWebhookReceipt[] = [];
     const scheduleCache = new Map<string, number>();
     for (const userId of recipientIds) {
-      const eventKey = key(userId, event.eventId);
-      if (this.#seen.has(eventKey)) continue;
+      if (this.#seen.has(key(userId, event.eventId))) continue;
       // A missed preference still consumes the replay identity but causes no
       // recipient-locale lookup or rendering.
       if (!NOTIFICATION_CHANNELS.some(channel => this.#preferences.get(key(userId, rule.category, channel))?.enabled)) {
-        pairs.push(eventKey);
+        handle(userId);
         continue;
       }
       const locale = this.#recipientLocale(userId);
@@ -416,7 +450,7 @@ export class NotificationEngine {
       // The localized market body must still be bound to the current retained
       // firing. A vanished/unqualified firing cannot become generic copy.
       if (market && marketBody == null) continue;
-      pairs.push(eventKey);
+      handle(userId);
       for (const channel of NOTIFICATION_CHANNELS) {
         // Wallet tracking creates only local in-app notices. Even disabled
         // external intents would unnecessarily retain a tracking association.
@@ -458,11 +492,11 @@ export class NotificationEngine {
     }
     // All-or-nothing insertion; no recipient receives a partial event on capacity failure.
     const maximum = this.#config.maxEntries;
-    if (this.#eventIdentities.size + (existing ? 0 : 1) > maximum || this.#seen.size + pairs.length > maximum ||
+    if (this.#eventIdentities.size + (existing ? 0 : 1) > maximum || this.#seen.size + handled.length > maximum ||
       this.#dedupe.size + dedupeUpdates.size > maximum || this.#inbox.size + inbox.length > maximum ||
       this.#outbox.size + outbox.length > maximum || this.#marketWebhooks.size + marketWebhooks.length > maximum) this.#capacity();
     if (!existing) this.#eventIdentities.set(event.eventId, { category: event.kind, subjectId: event.subjectId, observedAt: event.observedAt, expiresAt });
-    for (const pair of pairs) this.#seen.set(pair, expiresAt);
+    for (const one of handled) this.#storeSeen(one);
     for (const [id, expiry] of dedupeUpdates) {
       this.#dedupe.set(id, expiry);
       this.#firstExpiry = Math.min(this.#firstExpiry, expiry);
@@ -473,12 +507,166 @@ export class NotificationEngine {
     for (const row of marketWebhooks) this.#marketWebhooks.set(key(row.userId, row.eventId), row);
   }
 
-  listInbox(userId: string, nowSeconds: number): readonly InboxItem[] {
+  #visibleRows(userId: string, nowSeconds: number): PrivateInboxRow[] {
     requireId(userId);
     this.prune(nowSeconds);
     return Array.from(this.#inboxIdsByUser.get(userId) ?? [], id => this.#inbox.get(id)!)
       .filter(row => row.notBefore <= nowSeconds && notificationCategoryAllows(row.item.category))
-      .map(row => row.item).sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
+      .sort((a, b) => b.item.createdAt - a.item.createdAt || a.item.id.localeCompare(b.item.id));
+  }
+
+  /** `acknowledgedAt: null` means that no acknowledgement is known here.
+   * readNotifications tells "unread" from "unknown". */
+  listInbox(userId: string, nowSeconds: number): readonly InboxItem[] {
+    return this.#visibleRows(userId, nowSeconds).map(row => row.item);
+  }
+
+  /** The inbox of listInbox with a read label on every notice. After a restart a
+   * notice that may have been read before is "unknown" until its owner
+   * acknowledges it or the last saved copy is loaded. */
+  readNotifications(userId: string, nowSeconds: number): NotificationReadView {
+    const rows = this.#visibleRows(userId, nowSeconds);
+    const history = this.#history(userId);
+    return notificationReadView(rows.map(row => Object.freeze({ item: row.item, read: this.#readLabel(row, history) })), history.coverage);
+  }
+
+  /** The user's stored preferences. Only setPreference changes them. */
+  listPreferences(userId: string): readonly Preference[] {
+    requireId(userId);
+    return NOTIFICATION_CATEGORIES.flatMap(category => NOTIFICATION_CHANNELS.flatMap(channel =>
+      this.#preferences.get(key(userId, category, channel)) ?? []));
+  }
+
+  /** What is known about this user's events at the last clock. Call it after a prune. */
+  #history(userId: string): ReadHistory {
+    // An event observed before this time has expired and is refused.
+    const oldest = Math.max(0, this.#lastTime - this.#config.retentionSeconds + 1);
+    const known = this.#histories.get(userId) ?? { from: this.#startedAt + 1, coverage: "unknown" as const };
+    if (known.from <= oldest) return { from: oldest, coverage: "complete" };
+    // A complete copy made under a shorter retention lacks what had expired by then.
+    return { from: known.from, coverage: worseCoverage(known.coverage, "partial") };
+  }
+
+  #readLabel(row: PrivateInboxRow, history: ReadHistory): NotificationReadLabel {
+    if (row.item.acknowledgedAt !== null) return "read";
+    return row.read ?? (row.expiresAt - this.#config.retentionSeconds < history.from ? "unknown" : "unread");
+  }
+
+  /** Host-only. Everything needed to keep this user's read state over a restart,
+   * for the host's own store. See preserve-read-notifications.ts for when to save.
+   * External intents and webhook receipts are not included, so a restart cancels
+   * them. Preferences are not included either: see listPreferences. */
+  saveNotifications(userId: string, nowSeconds: number): SavedNotifications {
+    requireId(userId);
+    this.prune(nowSeconds);
+    const history = this.#history(userId);
+    const events = Array.from(this.#seenByUser.get(userId) ?? [], eventKey => this.#seen.get(eventKey)!)
+      .sort((a, b) => a.eventId < b.eventId ? -1 : 1)
+      .map(({ eventId, category, subjectId, observedAt }) => {
+        const row = this.#inbox.get(idFor(userId, eventId, "in-app"));
+        const notice = row ? Object.freeze({ item: row.item, notBefore: row.notBefore, read: this.#readLabel(row, history) }) : null;
+        return Object.freeze({ eventId, category, subjectId, observedAt, notice });
+      });
+    return Object.freeze({ synthetic: true, version: 1, userId, savedAt: nowSeconds, coverage: history.coverage,
+      completeFrom: history.from, events: Object.freeze(events) });
+  }
+
+  /** Host-only. Take back what saveNotifications made. Set the user's
+   * preferences first: a pending notice needs a current opt-in.
+   * Loading only adds knowledge, whatever the order of deliveries and copies. A
+   * read notice stays read, and a worse copy never lowers the coverage. A copy
+   * that cannot be used changes nothing, so the host can try again. Once the
+   * history is complete, a further copy is not read. A full engine throws and
+   * takes nothing from the copy.
+   * The access checks for wallet and market notices apply at once. */
+  loadNotifications(userId: string, reading: SavedNotificationsReading, nowSeconds: number): NotificationLoadReport {
+    requireId(userId);
+    this.prune(nowSeconds);
+    const before = this.#history(userId);
+    const copy = before.coverage === "complete" ? undefined
+      : readSavedNotifications(userId, reading, nowSeconds, eventId => idFor(userId, eventId, "in-app"));
+    if (!copy) return Object.freeze({ synthetic: true, coverage: before.coverage, loaded: 0, withheld: 0, refused: 0 });
+    const { retentionSeconds, dedupeWindowSeconds, maxEntries } = this.#config;
+    let { refused } = copy;
+    let withheld = 0;
+    let added = 0;
+    const handled: HandledEvent[] = [];
+    const rows: PrivateInboxRow[] = [];
+    const cancelled: PrivateInboxRow[] = [];
+    const replaced: PrivateInboxRow[] = [];
+    const windows = new Map<string, number>();
+    for (const { eventId, category, subjectId, observedAt, notice } of copy.events) {
+      const expiresAt = observedAt + retentionSeconds;
+      if (expiresAt <= nowSeconds) continue;
+      const seen = this.#seen.get(key(userId, eventId));
+      const known = this.#eventIdentities.get(eventId) ?? seen;
+      if (known && (known.category !== category || known.subjectId !== subjectId || known.observedAt !== observedAt)) {
+        refused++;
+        continue;
+      }
+      // Only this user's record. A bad copy of one user cannot make ingest refuse the event for others.
+      if (!seen) handled.push({ userId, eventId, category, subjectId, observedAt, expiresAt });
+      const here = this.#inbox.get(idFor(userId, eventId, "in-app"));
+      const label = here && this.#readLabel(here, before);
+      if (notice === null) {
+        // The event was refused before, so a redelivery must not have brought it in.
+        if (here && label === "unknown") cancelled.push(here);
+        continue;
+      }
+      // Nobody saw a pending notice. It needs an opt-in now, and nothing revives a cancelled one.
+      if (!here && notice.notBefore > copy.savedAt &&
+        (seen || this.#preferences.get(key(userId, category, "in-app"))?.enabled !== true)) {
+        withheld++;
+        continue;
+      }
+      // The window runs from the first delivery. A redelivery does not extend it.
+      const opened: OpenedWindow | undefined = dedupeWindowSeconds > 0
+        ? { suppressionKey: key(userId, category, subjectId, "in-app"), expiresAt: notice.item.createdAt + dedupeWindowSeconds } : undefined;
+      if (opened && opened.expiresAt > nowSeconds) {
+        windows.set(opened.suppressionKey, Math.max(opened.expiresAt, windows.get(opened.suppressionKey) ?? 0));
+      }
+      const occurrence = (access: AccessCategory): AccessOccurrence =>
+        ({ subjectId, observedAt, eventId, access: accessKey(access, userId, subjectId) });
+      const row: PrivateInboxRow = { userId, item: notice.item, notBefore: notice.notBefore, expiresAt,
+        ...(opened ? { opened } : {}), ...(notice.read !== "read" ? { read: copy.current ? notice.read : "unknown" } : {}),
+        ...(category === "wallet-activity" ? { wallet: occurrence(category) } : {}),
+        ...(category === "market-alert" ? { market: occurrence(category) } : {}) };
+      if (!here) {
+        added++;
+        rows.push(row);
+        continue;
+      }
+      // The original notice, with its first acknowledgement. A visible notice stays visible, and a known label stays.
+      replaced.push(here);
+      rows.push({ ...row, notBefore: Math.min(here.notBefore, notice.notBefore), read: label === "unknown" ? row.read : here.read,
+        item: Object.freeze({ ...notice.item, acknowledgedAt: notice.item.acknowledgedAt ?? here.item.acknowledgedAt }) });
+    }
+    // The same all-or-nothing rule as in ingest.
+    const newWindows = [...windows.keys()].filter(suppressionKey => !this.#dedupe.has(suppressionKey)).length;
+    if (this.#seen.size + handled.length > maxEntries || this.#inbox.size + added > maxEntries || this.#dedupe.size + newWindows > maxEntries ||
+      this.#histories.size + (this.#histories.has(userId) ? 0 : 1) > maxEntries) this.#capacity();
+    for (const row of cancelled) this.#dropInbox(row);
+    for (const row of [...cancelled, ...replaced]) this.#closeWindow(row.opened);
+    for (const event of handled) this.#storeSeen(event);
+    for (const row of rows) this.#storeInbox(row);
+    for (const [suppressionKey, end] of windows) if (end > (this.#dedupe.get(suppressionKey) ?? 0)) {
+      this.#dedupe.set(suppressionKey, end);
+      this.#firstExpiry = Math.min(this.#firstExpiry, end);
+    }
+    const whole = copy.current && refused === 0;
+    this.#improveHistory(userId, before, { from: whole ? copy.completeFrom : this.#startedAt + 1,
+      coverage: worseCoverage(copy.coverage, whole ? "complete" : copy.current ? "partial" : "stale") });
+    // Recheck access to the loaded wallet and market notices before anyone reads them.
+    this.prune(nowSeconds);
+    const loaded = rows.filter(row => this.#inbox.has(row.item.id)).length;
+    return Object.freeze({ synthetic: true, coverage: this.#history(userId).coverage, loaded, withheld: withheld + rows.length - loaded, refused });
+  }
+
+  /** Knowledge only grows: the smaller gap wins, then the better reason. */
+  #improveHistory(userId: string, before: ReadHistory, next: ReadHistory): void {
+    if (next.from > before.from || (next.from === before.from && worseCoverage(next.coverage, before.coverage) === next.coverage)) return;
+    this.#histories.set(userId, next);
+    this.#firstExpiry = Math.min(this.#firstExpiry, this.#startedAt + this.#config.retentionSeconds);
   }
 
   /** Idempotent and scoped to the caller; an unavailable row cannot be acked. */
