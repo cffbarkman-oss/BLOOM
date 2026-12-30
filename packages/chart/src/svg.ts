@@ -9,9 +9,29 @@
  * so a preview that changes between requests looks like a bug to everyone who sees both.
  */
 
+import { MAX_BAR_SLOTS } from "./bar-identity.js";
 import type { Candle } from "./candles.js";
 
+/**
+ * A fixed time axis. Every bucket keeps its own place, so a bucket without a bar stays empty.
+ * Without a window the candles stand side by side, and a bucket that has no bar cannot be seen.
+ */
+export interface ChartWindow {
+  /** Start of the first bucket, unix seconds. */
+  from: number;
+  /** Length of one bucket in seconds. */
+  step: number;
+  /** Number of buckets. */
+  count: number;
+  /** Starts of the buckets whose trades are not all known. Each one is shaded over the full height. */
+  unknown?: readonly number[];
+  /** One line above the plot: letters, digits, spaces and .:+- only. */
+  caption?: string;
+}
+
 export interface RenderOptions {
+  /** Places the candles on a time axis and shades what is not known. */
+  window?: ChartWindow;
   width?: number;
   height?: number;
   /** Plot area padding; the bottom strip is reserved for volume. */
@@ -35,6 +55,9 @@ const DEFAULTS = {
   gridColor: "#2a2620",
 };
 
+/** The labels and the shade over an unknown bucket. */
+const LABEL_COLOR = "#8a8172";
+const CAPTION = /^[a-zA-Z\d .:+-]{0,160}$/;
 const MIN_DIMENSION = 64;
 const MAX_DIMENSION = 4096;
 const PAINT_NAMES = new Set([
@@ -161,6 +184,46 @@ export function isStaticChartSvg(value: unknown): value is string {
   return position === end;
 }
 
+/** A time axis whose fields were read once and checked. */
+interface TimeAxis {
+  from: number;
+  count: number;
+  caption: string;
+  /** Runs of neighbouring unknown buckets, as positions on the axis: [first, last]. */
+  unknown: (readonly [number, number])[];
+  /** The place of a bucket on the axis, counted from 0. */
+  position(time: number): number;
+  /** Start of the last bucket. */
+  last: number;
+}
+
+function timeAxis(window: ChartWindow): TimeAxis {
+  const { from, step, count, unknown = [], caption = "" } = window;
+  if (!Number.isSafeInteger(from) || from < 0 || !Number.isSafeInteger(step) || step <= 0) {
+    throw new Error("chart window needs a nonnegative start and a positive step in whole seconds");
+  }
+  if (!Number.isSafeInteger(count) || count < 1 || count > MAX_BAR_SLOTS) {
+    throw new Error("chart window holds 1 to " + MAX_BAR_SLOTS + " buckets");
+  }
+  if (typeof caption !== "string" || !CAPTION.test(caption)) {
+    throw new Error("chart caption allows at most 160 letters, digits, spaces and .:+-");
+  }
+  const position = (time: number): number => {
+    const place = (time - from) / step;
+    if (!Number.isInteger(place) || place < 0 || place >= count) {
+      throw new Error("no bucket of the chart window starts at " + time);
+    }
+    return place;
+  };
+  const runs: (readonly [number, number])[] = [];
+  for (const place of [...unknown].map(position).sort((a, b) => a - b)) {
+    const run = runs.at(-1);
+    if (run !== undefined && place <= run[1] + 1) runs[runs.length - 1] = [run[0], place];
+    else runs.push([place, place]);
+  }
+  return { from, count, caption, unknown: runs, position, last: from + (count - 1) * step };
+}
+
 /**
  * Renders candles to an SVG string.
  *
@@ -176,6 +239,7 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   const down = paint(options.downColor, DEFAULTS.downColor);
   const background = paint(options.background, DEFAULTS.background);
   const grid = paint(options.gridColor, DEFAULTS.gridColor);
+  const axis = options.window === undefined ? undefined : timeAxis(options.window);
 
   const plotWidth = width - padding * 2;
   const plotHeight = height - padding * 2 - volumeHeight;
@@ -187,10 +251,27 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   );
   parts.push('<rect width="' + width + '" height="' + height + '" fill="' + background + '"/>');
 
+  const slot = plotWidth / (axis?.count ?? candles.length);
+  for (const [first, last] of axis?.unknown ?? []) {
+    parts.push(
+      '<rect x="' + (padding + slot * first).toFixed(2) + '" y="' + padding + '" width="' +
+        (slot * (last - first + 1)).toFixed(2) + '" height="' + (height - padding * 2) +
+        '" fill="' + LABEL_COLOR + '" opacity="0.25"/>',
+    );
+  }
+  if (axis !== undefined && axis.caption !== "") {
+    parts.push(
+      '<text x="' + padding + '" y="' + Math.max(10, padding - 10) +
+        '" fill="' + LABEL_COLOR + '" font-family="ui-monospace, monospace" font-size="10">' + escape(axis.caption) + "</text>",
+    );
+  }
+
   if (candles.length === 0) {
+    // While buckets are unknown, nobody can say that nothing traded.
+    const empty = axis === undefined || axis.unknown.length === 0 ? "no trades yet" : "trades not known";
     parts.push(
       '<text x="' + width / 2 + '" y="' + height / 2 +
-        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">no trades yet</text>',
+        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">' + empty + "</text>",
     );
     parts.push("</svg>");
     return parts.join("");
@@ -211,7 +292,6 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   const flat = high === low;
   const range = high - low;
   const priceToY = (price: number): number => padding + (flat ? 0.5 : (high - price) / range) * plotHeight;
-  const slot = plotWidth / candles.length;
   const bodyWidth = Math.max(1, Math.min(12, slot * 0.6));
 
   // A flat scale has one observed price, not artificial upper and lower ticks.
@@ -234,7 +314,7 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   }
 
   candles.forEach((candle, index) => {
-    const x = padding + slot * index + slot / 2;
+    const x = padding + slot * (axis?.position(candle.time) ?? index) + slot / 2;
     const rising = candle.close >= candle.open;
     const color = rising ? up : down;
     const bodyTop = priceToY(Math.max(candle.open, candle.close));
@@ -266,17 +346,17 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
     }
   });
 
-  const first = candles[0]!;
-  const last = candles[candles.length - 1]!;
+  const first = axis?.from ?? candles[0]!.time;
+  const last = axis?.last ?? candles[candles.length - 1]!.time;
   parts.push(
     '<text x="' + padding + '" y="' + (height - 8) +
       '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10">' +
-      escape(formatTime(first.time)) + "</text>",
+      escape(formatTime(first)) + "</text>",
   );
   parts.push(
     '<text x="' + (width - padding) + '" y="' + (height - 8) +
       '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="10" text-anchor="end">' +
-      escape(formatTime(last.time)) + "</text>",
+      escape(formatTime(last)) + "</text>",
   );
   parts.push("</svg>");
   return parts.join("");
