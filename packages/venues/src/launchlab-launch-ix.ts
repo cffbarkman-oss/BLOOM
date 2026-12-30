@@ -38,6 +38,11 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *     restrict_global_config or restrict_curve_param set needs extra remaining accounts, which this builder never adds.
  * No SDK code (GPL-3.0) and no program code is used.
  *
+ * Deployed program. LAUNCHLAB_REVIEWED_DEPLOYMENT (launchlab-trade-ix.ts) names the devnet deployment this layout was
+ * checked against. Its IDL release holds the same initialize_v2 entry, argument types and config types as the excerpt.
+ * No document states two facts used below, so they come from that deployment. One is the byte order of the GlobalConfig
+ * index seed. The other is the refusal of an empty uri. Evidence: docs/frontier/devnet-launchlab-layout-review.md.
+ *
  * Signers (spec S4 in docs/bark/backend/DEVNET-E2E-REHEARSAL.md): exactly {creator, fresh mint}. The IDL makes payer
  * and base_mint the only signers and leaves creator unsigned; the builder sets payer to the creator, so the creator's
  * own signature authorises the launch recorded in their name (docs/frontier/meteora-raydium-transactions.md, F6
@@ -59,7 +64,7 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *     launchlab-trade-ix.ts), metadata_account (findMetadataAddress of @bark/solana);
  *   - fixed: both token programs, the metadata program, the system program, the rent sysvar and LaunchLab itself.
  * The GlobalConfig address must be the PDA of its own quote_mint, curve_type and index, so the bytes and the address
- * cannot come from two different accounts. The PlatformConfig PDA is seeded by its admin, which the account does not
+ * cannot come from two different accounts. The account stores index little-endian; the seed is big-endian. The PlatformConfig PDA is seeded by its admin, which the account does not
  * store; the plan's address binds it instead. The caller checks that LaunchLab owns both accounts it read.
  *
  * Evidence: the recorded devnet launch uQWk7SAg...vpTu5Ebf (packages/solana/test/receipt-replay.synthetic.test.ts,
@@ -71,7 +76,7 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *   - any quote mint but wrapped SOL, the plan's quote, whose token program is SPL Token;
  *   - creator vesting (total_locked_amount stays 0), Token-2022 base mints (initialize_with_token_2022) and
  *     amm_fee_on other than QuoteToken (zero-fee profile section 4.4);
- *   - token text that is empty (name, symbol), longer than the Metaplex limits, ill-formed or carrying control or
+ *   - token text that is empty (the deployed program refuses an empty name, symbol or uri), longer than the Metaplex limits, ill-formed or carrying control or
  *     bidirectional-format characters, which could disguise a name;
  *   - a curve with a zero amount, or one that sells the whole supply and leaves no base for the CPMM pool;
  *   - an account in two roles, except payer with creator, or the two token programs.
@@ -156,7 +161,11 @@ export const LAUNCHLAB_LAUNCH_ACCOUNT_ROLES: readonly LaunchLabLaunchRole[] = Ob
   role("program", false, false),
 ]);
 
-/** Seeds of the GlobalConfig PDA: prefix, quote_mint, one curve_type byte, index as u16 little-endian. */
+/**
+ * Seeds of the GlobalConfig PDA: prefix, quote_mint, one curve_type byte, index as u16 big-endian.
+ * The IDL names the index argument and gives no byte order. Devnet shows it: the wrapped-SOL config that stores index 1
+ * sits at the big-endian address, and the deployed program launches with it. launchlab-quote-inputs.ts agrees.
+ */
 export const LAUNCHLAB_GLOBAL_CONFIG_SEED = Object.freeze({
   prefix: "global_config",
   sources: Object.freeze(["public/idl/launchlab/2026-09-09/raydium_launchpad.json#create_config.accounts[1].pda"]),
@@ -214,7 +223,7 @@ export interface LaunchLabLaunchToken {
   name: string;
   /** 1 to 10 UTF-8 bytes. */
   symbol: string;
-  /** 0 to 200 UTF-8 bytes. */
+  /** 1 to 200 UTF-8 bytes. The deployed program refuses an empty uri with InvalidInput (6002). */
   uri: string;
 }
 
@@ -354,7 +363,8 @@ function globalConfigRead(address: PublicKey, data: unknown): GlobalConfigRead {
     LAUNCHLAB_GLOBAL_CONFIG_SEED.prefix,
     quoteMint.toBytes(),
     data.subarray(GLOBAL_CURVE_TYPE_OFFSET, GLOBAL_CURVE_TYPE_OFFSET + 1),
-    data.subarray(GLOBAL_INDEX_OFFSET, GLOBAL_INDEX_OFFSET + 2),
+    // The stored little-endian index with its two bytes swapped: the big-endian seed.
+    Uint8Array.of(data[GLOBAL_INDEX_OFFSET + 1], data[GLOBAL_INDEX_OFFSET]),
   ], PROGRAM);
   if (!derived.address.equals(address)) {
     throw refusal("global-config-mismatch",
@@ -503,7 +513,7 @@ export function buildLaunchLabInitializeV2(request: LaunchLabLaunchIxRequest): L
   if (!isObject(request.token)) throw refusal("invalid-request", "token must be an object");
   const name = tokenText("token.name", request.token.name, 1, MAX_METADATA_NAME_LENGTH);
   const symbol = tokenText("token.symbol", request.token.symbol, 1, MAX_METADATA_SYMBOL_LENGTH);
-  const uri = tokenText("token.uri", request.token.uri, 0, MAX_METADATA_URI_LENGTH);
+  const uri = tokenText("token.uri", request.token.uri, 1, MAX_METADATA_URI_LENGTH);
   const curve = checkedCurve(request.curve);
 
   const { quoteMint } = globalConfigRead(globalConfig, request.globalConfigData);

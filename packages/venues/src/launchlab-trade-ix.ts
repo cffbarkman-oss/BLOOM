@@ -30,8 +30,9 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  *
  * Documentation facts are cited, not copied, under the CC-BY-4.0 terms recorded in packages/venues/idl/NOTICE.
  *
- * Fee vaults. The 2026-12-07 release moved the platform and creator fee vaults over to prefixed seeds. Trades accept
- * the prefixed or the legacy address until 2026-12-21 13:00 UTC, and only the prefixed one after that.
+ * Fee vaults. The 2026-12-07 release moved the platform and creator fee vaults over to prefixed seeds. Until the
+ * 2026-12-21 upgrade, trades accepted either address. The deployed program (LAUNCHLAB_REVIEWED_DEPLOYMENT)
+ * accepts only the prefixed one. A buy or sell that names a legacy vault fails with InvalidInput (6002).
  * This module derives only the prefixed (current) addresses and has no way to build a legacy one.
  *
  * Where each account comes from:
@@ -45,8 +46,8 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  *
  * Evidence: the three finalized devnet trades recorded in packages/frontier-solana/test/fixtures/recorded/devnet/,
  * two buy_exact_in and one sell_exact_in. The builders reproduce the data bytes and every recorded account address,
- * with one exception. The third trade, a buy inside a launch transaction, passed legacy fee vaults, which the
- * transition accepts. Devnet program evidence, not a qualification of the mainnet program.
+ * with one exception. The third trade, a buy inside a launch transaction, passed legacy fee vaults. The program still
+ * accepted those then. Trades from after the upgrade are in launchlab-devnet-layout-535460444.json. Devnet program evidence, not a qualification of the mainnet program.
  *
  * Refused on purpose (fail closed):
  *   - share_fee_rate other than 0: Bark takes no referral share, so no share_fee_receiver account is passed and
@@ -63,6 +64,26 @@ export const LAUNCHLAB_DEVNET_PROGRAM_ID = "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSK
 
 /** The raydium-io/raydium-docs-v1 commit every seed source below is cited at. */
 export const LAUNCHLAB_DOCS_COMMIT = "2d040c47b2a5c8117c030102798c9ed9660b7f22";
+
+/**
+ * The devnet deployment the LaunchLab layouts were last reviewed against, read on 2026-12-30 at finalized commitment.
+ * docs/frontier/devnet-launchlab-layout-review.md holds the evidence. Another slot or hash is an unreviewed program.
+ * This is a record, not a check: rehearsal step D0 compares the live program with the approved plan.
+ * It qualifies no layout for mainnet and approves nothing.
+ */
+export const LAUNCHLAB_REVIEWED_DEPLOYMENT = Object.freeze({
+  programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
+  programDataAddress: "8wUGvU4BkShhads6JsNkyQu5cz8T5sQXSfT4dtG5Qd6a",
+  programDataSlot: 535_460_444,
+  /** SHA-256 of programdata after its 45-byte header, as the rehearsal script hashes it. */
+  executableSha256: "254eca2ed3932f828810c6782f4ce78c24863da7ca26a125b305cf08725d0924",
+  /** The official IDL release whose instruction set the deployed program holds. */
+  idlRelease: "2026-12-21-2",
+  /** SHA-256 of public/idl/launchlab/2026-12-21-2/raydium_launchpad.json at idlDocsCommit. */
+  idlSha256: "46c800c254f4f566858ef9c3085ab79021e65446b1d892839af13eea2d6a6fca",
+  /** The raydium-io/raydium-docs-v1 commit that IDL was read at. */
+  idlDocsCommit: "8d93a0cff56e46b079729c023c9a9ce201c03e15",
+});
 
 const PROGRAM = new PublicKey(LAUNCHLAB_DEVNET_PROGRAM_ID);
 const U64_MAX = 0xffff_ffff_ffff_ffffn;
