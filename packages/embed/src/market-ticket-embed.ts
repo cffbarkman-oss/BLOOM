@@ -110,17 +110,19 @@ function unavailable(reason: MarketTicketUnavailableReason): MarketTicketEmbedVi
   return Object.freeze({ state: "unavailable", reason, message: "Ticket unavailable" });
 }
 
-function isObject(value: unknown): value is object {
+// The next three checks are shared with the bridge status view. The package index does not export them.
+
+export function isObject(value: unknown): value is object {
   return value !== null && typeof value === "object";
 }
 
 /** An own data property. An inherited field or an accessor reads as undefined, and no getter is run. */
-function ownValue(record: object, key: string): unknown {
+export function ownValue(record: object, key: string): unknown {
   const property = Object.getOwnPropertyDescriptor(record, key);
   return property !== undefined && Object.hasOwn(property, "value") ? property.value : undefined;
 }
 
-function isUnixSecond(value: unknown): value is number {
+export function isUnixSecond(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
