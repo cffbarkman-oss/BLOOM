@@ -815,6 +815,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
 | [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `../locales/en.json`, `../locales/sv.json` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `events.jsonl`, `labels.jsonl` |
+| [packages/launch/src/launch-migration-readiness.ts](../../packages/launch/src/launch-migration-readiness.ts) | `config` |
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `../../../../config/ledger.json` |
 | [packages/ledger/test-kit/index.ts](../../packages/ledger/test-kit/index.ts) | `claims-ledger.md` |
 | [packages/lifecycle/src/policy.ts](../../packages/lifecycle/src/policy.ts) | `../../../../config/lifecycle-policy.json` |
@@ -1167,12 +1168,14 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/authenticity/src/gate-signed-creators.ts](../../packages/authenticity/src/gate-signed-creators.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
+| [packages/bags/src/bags-graduated-market-data.ts](../../packages/bags/src/bags-graduated-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
-| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
+| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDammV2QuotePool`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/observed-samples.ts](../../packages/chart/src/observed-samples.ts) | `BigInt` |
 | [packages/chart/src/svg.ts](../../packages/chart/src/svg.ts) | `BigInt` |
+| [packages/chart/src/trade-graduation-markers.ts](../../packages/chart/src/trade-graduation-markers.ts) | `text` |
 | [packages/cli/src/alert-replay.ts](../../packages/cli/src/alert-replay.ts) | `BigInt`, `JSON.parse`, `parseTrade` |
 | [packages/cli/src/asset-cache.ts](../../packages/cli/src/asset-cache.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/cli/src/backup-cmd.ts](../../packages/cli/src/backup-cmd.ts) | `JSON.stringify`, `parse` |
@@ -1306,6 +1309,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/launch/src/config.ts](../../packages/launch/src/config.ts) | `validateLaunchConfig` |
 | [packages/launch/src/fees.ts](../../packages/launch/src/fees.ts) | `BigInt` |
+| [packages/launch/src/launch-migration-readiness.ts](../../packages/launch/src/launch-migration-readiness.ts) | `text` |
 | [packages/launch/src/migration.ts](../../packages/launch/src/migration.ts) | `BigInt`, `validateMigrationConfig` |
 | [packages/launch/src/reserved.ts](../../packages/launch/src/reserved.ts) | `BigInt`, `validateReserved` |
 | [packages/launch/src/routes.ts](../../packages/launch/src/routes.ts) | `BigInt`, `validateRoutes` |
