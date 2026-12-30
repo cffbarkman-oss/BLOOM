@@ -16,3 +16,4 @@ export * from "./replay-merge.js";
 export * from "./gaps.js";
 export * from "./rollback.js";
 export * from "./commitment.js";
+export * from "./stream-live-tape.js";
