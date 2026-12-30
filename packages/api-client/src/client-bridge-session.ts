@@ -19,7 +19,8 @@
  *
  * Recovery. A refund can only go to the sender. It is offered while the payment is confirmed, no delivery
  * or refund was seen, and the order can be refunded: after its time limit, or any time if there is none.
- * Each request needs its own yes and reads both chains again.
+ * Each request needs its own yes and reads both chains again. With deBridge only the recipient's account can
+ * ask, so a sender who does not hold that wallet cannot start a refund alone. `askedBy` shows this.
  *
  * The timeline of @bark/lifecycle decides what is shown. The two facts that give the user power, "settled"
  * and "recovery is open", are checked here a second time from its steps.
@@ -99,6 +100,8 @@ export interface BridgeSessionRefundTerms {
   readonly nativeUnits: bigint | null;
   /** When the user can ask for it. A delivery ends it in both cases. */
   readonly opens: "after-deadline" | "any-time";
+  /** The only account that can ask, on the destination network. Null when it was not reported. */
+  readonly askedBy: string | null;
 }
 
 /** Everything the user agrees to. Show all of it before asking for the yes. */
@@ -124,7 +127,7 @@ export interface BridgeSessionRoute {
 
 /** Why a provider has no route.
  * escrow-not-reviewed: the host does not name it in `userRecoverableEscrow`, so it was not asked.
- * network-pair: it does not connect these networks, so it was not asked.
+ * network-pair: it does not connect these networks and was not asked.
  * refused: its client gave no quote. `detail` is the reason code of that client.
  * no-answer: the port failed or took too long.
  * not-as-asked: the quote is malformed, expired, below the floor, or not for this request. */
@@ -272,9 +275,9 @@ export type BridgeSessionAttemptReading =
   /** It is on the chain. A payment comes with the provider's order id. */
   | { readonly status: "executed"; readonly transferId: string }
   /** It needs both proofs, because expiry alone is not enough (6 Dec 2026 #7).
-   * expired: by finalized blocks, no transaction for this id can still land. While a wallet could still
+   * expired: by finalized blocks, no transaction for this id can land. While a wallet could still
    *   sign one, perhaps in another tab, that is not proven and the answer is `unknown`.
-   * searched: the finalized blocks of its whole validity were searched, and it did not execute. */
+   * searched: the finalized blocks of its whole validity were searched, and it never executed. */
   | { readonly status: "not-executed"; readonly expired: true; readonly searched: true }
   | { readonly status: "unknown" };
 
@@ -350,6 +353,8 @@ export interface BridgeSessionRecoveryOffer {
   readonly refundRecipient: string;
   /** In source base units. Null when a deduction was not reported. */
   readonly expectedRefund: bigint | null;
+  /** As in the terms of the route. */
+  readonly askedBy: string | null;
 }
 
 /** A checked copy of the last timeline that could be used. */
@@ -370,7 +375,7 @@ export interface BridgeSessionReading {
 }
 
 /** Why the status is unknown when no timeline says so.
- * unresolved: nothing has been read yet, or nobody can say whether the payment was sent.
+ * unresolved: nothing has been read yet, or nobody knows whether the payment was sent.
  * read-failed: the last read failed or took too long.
  * reading-refused: the last timeline was malformed, or for another transfer.
  * reading-contradicts: a payment that was confirmed earlier is missing from the last timeline now. */
@@ -398,7 +403,7 @@ export interface BridgeSessionView {
   readonly transferId: string | null;
   readonly timeline: BridgeSessionReading | null;
   /** Null when a recovery is not possible now.
-   * requested: it is on its way. unknown: nobody can say whether it was sent, so don't repeat it. */
+   * requested: it is on its way. unknown: nobody knows whether it was sent, so don't repeat it. */
   readonly recovery:
     | { readonly status: "offered"; readonly offer: BridgeSessionRecoveryOffer }
     | { readonly status: "sending" | "requested" | "unknown" }
@@ -561,6 +566,10 @@ function dlnRequest({ from, to, amount, sender, recipient }: BridgeSessionReques
   });
 }
 
+/** The DLN quote names the recipient as the one account that can cancel. The Mayan quote names nobody. */
+const refundAskedBy = (provider: BridgeSessionProvider, { recipient }: BridgeSessionRequest): string | null =>
+  provider === "debridge-dln" ? recipient : null;
+
 type RouteFigures = Omit<BridgeSessionRoute, "provider" | "request" | "expiresAtMs">;
 
 function mayanFigures(quote: unknown, request: BridgeSessionRequest): RouteFigures {
@@ -584,7 +593,7 @@ function mayanFigures(quote: unknown, request: BridgeSessionRequest): RouteFigur
     }),
     refund: Object.freeze({
       recipient: sender, units: cancelFee === null || refundFee === null ? null : amount - cancelFee - refundFee,
-      nativeUnits: null, opens: "after-deadline",
+      nativeUnits: null, opens: "after-deadline", askedBy: refundAskedBy("mayan-swift", request),
     }),
     barkFeeBps: 0,
     build: Object.freeze({ orderMinimum, auctionMode }),
@@ -593,7 +602,7 @@ function mayanFigures(quote: unknown, request: BridgeSessionRequest): RouteFigur
 
 function dlnFigures(quote: unknown, asked: BridgeSessionDlnRequest, request: BridgeSessionRequest): RouteFigures {
   const { from, to, amount, sender, recipient } = request;
-  // Only these two accounts may cancel the order and be refunded, and the refund is complete.
+  // The recipient alone may cancel the order, the sender alone is refunded, and the refund is complete.
   check(carries(quote, { ...asked, barkFeeBps: 0, recovery: {
     dstChainOrderAuthorityAddress: recipient, srcAllowedCancelBeneficiary: sender, srcChainTokenRefund: amount.toString(),
   } }));
@@ -609,7 +618,10 @@ function dlnFigures(quote: unknown, asked: BridgeSessionDlnRequest, request: Bri
       protocolFee: units(digits(v.protocolFee), 0n, amount - 1n), protocolBps: null, nativeFee,
       solverMargin: digits(v.solverMargin), operatingExpenses: digits(v.operatingExpenses),
     }),
-    refund: Object.freeze({ recipient: sender, units: amount, nativeUnits: nativeFee, opens: "any-time" }),
+    refund: Object.freeze({
+      recipient: sender, units: amount, nativeUnits: nativeFee, opens: "any-time",
+      askedBy: refundAskedBy("debridge-dln", request),
+    }),
     barkFeeBps: 0,
     build: Object.freeze({ escrow, allowedTaker: orNull(v.allowedTaker, (taker) => address(to.network, taker)) }),
   };
@@ -669,7 +681,10 @@ const transferOf = (order: BridgeSessionOrder, transferId: string): BridgeSessio
 };
 const recoveryOffer = (order: BridgeSessionOrder, transferId: string): BridgeSessionRecoveryOffer => {
   const { provider, request, expectedRefund } = order;
-  return Object.freeze({ provider, transferId, asset: request.from, refundRecipient: request.sender, expectedRefund });
+  return Object.freeze({
+    provider, transferId, asset: request.from, refundRecipient: request.sender, expectedRefund,
+    askedBy: refundAskedBy(provider, request),
+  });
 };
 
 const FIRM = ["confirmed", "finalized"];

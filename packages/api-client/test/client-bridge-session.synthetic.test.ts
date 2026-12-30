@@ -1,7 +1,7 @@
 /** The client bridge session against the real clients.
  *
  * The Mayan client, the deBridge DLN client and the lifecycle timeline run here from their own source, so
- * this suite needs no other build and notices when one of them changes. Only what lies behind them is
+ * this suite needs no other build and notices when one of them changes. What lies behind them is
  * synthetic: the provider replies, both chains, the wallet and the saved text. Nothing uses a network, a
  * key or a real address, and no test waits for real time. */
 import assert from "node:assert/strict";
@@ -22,7 +22,7 @@ import {
   type BridgeSessionView, type ClientBridgeSession,
 } from "../src/index.js";
 
-// ---- The real clients, compiled in memory and loaded from a temporary directory ----
+// ---- The real clients, compiled and loaded from a temporary directory ----
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const built = mkdtempSync(join(tmpdir(), "bark-bridge-session-"));
@@ -150,7 +150,7 @@ const ACCOUNTS: Readonly<Record<string, unknown>> = {
   [ESCROW]: { kind: "dln-source", unfulfilledRefund: "full-input-and-fixed-fee", protocolFeeBps: "4", fixedNativeFee: `${NATIVE_FEE}` },
 };
 
-// ---- The world behind the session: two chains, a wallet, a saved text ----
+// ---- The world behind the session: chains, a wallet, a saved text ----
 
 type Level = "processed" | "confirmed" | "finalized";
 /** What really happened to one approved order. */
@@ -323,7 +323,7 @@ test("a Mayan Swift transfer goes from the quote to a final delivery and then fr
     provider: "mayan-swift", request: REQUEST,
     expectedReceive: 8_998_192_055_486_253n, minReceive: 8_989_184_855_231_512n, deadline: 1_798_000_600n,
     costs: { protocolFee: null, protocolBps: 3, nativeFee: null, solverMargin: null, operatingExpenses: null },
-    refund: { recipient: SENDER, units: 9_007_199_254_731_135n, nativeUnits: null, opens: "after-deadline" },
+    refund: { recipient: SENDER, units: 9_007_199_254_731_135n, nativeUnits: null, opens: "after-deadline", askedBy: null },
     barkFeeBps: 0, build: { orderMinimum: 8_989_184_856_231_512n, auctionMode: 2 }, expiresAtMs: START + 30_000,
   } satisfies BridgeSessionRoute);
   assert.equal(session.view().chosen, route);
@@ -364,15 +364,19 @@ test("a deBridge DLN order that nobody fills comes back to the sender in full", 
   assert.deepEqual([route.expectedReceive, route.minReceive, route.deadline], [8_999_994_936_488_981n, 8_999_994_936_488_981n, null]);
   assert.deepEqual(route.costs, { protocolFee: 3_602_879_701_896n, protocolBps: null, nativeFee: NATIVE_FEE,
     solverMargin: 3_601_438_550_015n, operatingExpenses: 101n });
-  assert.deepEqual(route.refund, { recipient: SENDER, units: AMOUNT, nativeUnits: NATIVE_FEE, opens: "any-time" });
+  // The money goes to the sender, only the recipient can ask.
+  assert.deepEqual(route.refund,
+    { recipient: SENDER, units: AMOUNT, nativeUnits: NATIVE_FEE, opens: "any-time", askedBy: RECIPIENT });
   assert.deepEqual(route.build, { escrow: ESCROW, allowedTaker: null });
 
   assert.equal((await session.refresh()).recovery, null, "nothing was paid yet");
   world.fact.paid = "confirmed";
   const offer = offered(await session.refresh());
   assert.deepEqual(offer, { provider: "debridge-dln", transferId: world.fact.transferId, asset: REQUEST.from,
-    refundRecipient: SENDER, expectedRefund: AMOUNT });
+    refundRecipient: SENDER, expectedRefund: AMOUNT, askedBy: RECIPIENT });
   assert.equal(offered(await session.refresh()), offer, "a new reading keeps the offer that the user looks at");
+  const reloaded = await world.open();
+  assert.deepEqual(offered(await reloaded.refresh()), offer, "a later visit names the same accounts");
 
   const asked = await session.recover(offer);
   assert.deepEqual([asked.status, asked.recovery], ["in-transit", { status: "requested" }]);
@@ -845,7 +849,10 @@ test("a Mayan refund is offered only after the time limit and while nothing was 
     world.now = START + minutes * MINUTE;
     const view = await session.refresh();
     assert.equal(view.recovery?.status === "offered", expected, name);
-    if (expected) assert.deepEqual([offered(view).refundRecipient, offered(view).expectedRefund], [SENDER, 9_007_199_254_731_135n]);
+    if (expected) {
+      const { refundRecipient, expectedRefund, askedBy } = offered(view);
+      assert.deepEqual([refundRecipient, expectedRefund, askedBy], [SENDER, 9_007_199_254_731_135n, null]);
+    }
     await assert.rejects(session.recover({} as BridgeSessionRecoveryOffer), refused("recovery-not-permitted"));
     assert.equal(world.calls.length, 1, name);
   }
