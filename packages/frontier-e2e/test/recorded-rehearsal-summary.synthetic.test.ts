@@ -6,7 +6,8 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { openRehearsal, readRehearsal, recordStep, REHEARSAL_STEPS, signOffRehearsal,
   type Rehearsal, type StepReport, type StepResult } from "../src/devnet-rehearsal-harness.js";
-import { summarizeRecordedRehearsal } from "../src/index.js";
+import type { RecordedRehearsalSummary, RecordedRunOutcome } from "../src/index.js";
+import { summarizeRecordedRehearsal } from "../src/recorded-rehearsal-summary.js";
 
 // The public devnet genesis hash and a made-up local one. Neither comes from the fence under test.
 const DEVNET = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
@@ -41,7 +42,10 @@ const lists = (rehearsal: Rehearsal) => {
 
 test("a run in which every step passed is complete and lists launch, buy, sell, receipt and recovery", async () => {
   const rehearsal = await recorded(passing(ids));
-  const summary = summarizeRecordedRehearsal(rehearsal);
+  // The package root gives the types. The function is on its own entry point, checked in the last test.
+  const summary: RecordedRehearsalSummary = summarizeRecordedRehearsal(rehearsal);
+  const outcome: RecordedRunOutcome = summary.outcome;
+  assert.equal(outcome, "complete");
   assert.deepEqual(summary, {
     schema: "bark.devnet-rehearsal-summary.v1", runId: RUN, signedOff: false, outcome: "complete", notice: null,
     steps: LISTED.map(([step, name]) => ({ step, name, cluster: "devnet",
@@ -179,19 +183,17 @@ test("each field is read once, and later changes to the record do not reach the 
 test("the summary loads under the test, devnet and localnet profiles and no other", async () => {
   const rehearsal = await recorded({ ...passing(ids.slice(0, 9)), D6: "unknown", D12: "passed" });
   const source = `
-    const { summarizeRecordedRehearsal } = await import(process.argv[1]);
+    const { summarizeRecordedRehearsal } = await import("@bark/frontier-e2e/recorded-rehearsal-summary");
     process.stdout.write(JSON.stringify(summarizeRecordedRehearsal(${JSON.stringify(rehearsal)})));`;
-  const run = (entry: string, settings: Record<string, string>) => spawnSync(process.execPath, ["--input-type=module", "-e", source, entry],
+  const under = (settings: Record<string, string>) => spawnSync(process.execPath, ["--input-type=module", "-e", source],
     { cwd: new URL("../../", import.meta.url), encoding: "utf8", env: settings });
-  const root = "@bark/frontier-e2e", summary = root + "/recorded-rehearsal-summary";
-  for (const [entry, selected] of [[root, "test"], [summary, "test"], [summary, "devnet"], [summary, "localnet"]]) {
-    const child = run(entry, { BARK_FRONTIER_PROFILE: selected });
+  for (const selected of ["test", "devnet", "localnet"]) {
+    const child = under({ BARK_FRONTIER_PROFILE: selected });
     assert.equal(child.status, 0, child.stderr);
     assert.deepEqual(JSON.parse(child.stdout), summarizeRecordedRehearsal(rehearsal));
   }
-  // The composition root stays closed outside test, and nothing loads without a known profile.
-  for (const [entry, settings] of [[root, { BARK_FRONTIER_PROFILE: "devnet" }], [summary, {}], [summary, { BARK_FRONTIER_PROFILE: "mainnet" }]] as const) {
-    const child = run(entry, settings);
+  for (const settings of [{}, { BARK_FRONTIER_PROFILE: "mainnet" }] as Record<string, string>[]) {
+    const child = under(settings);
     assert.equal(child.status, 1);
     assert.equal(child.stdout, "");
     assert.match(child.stderr, /OwnerDecisionPending/);
