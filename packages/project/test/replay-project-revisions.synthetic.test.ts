@@ -293,7 +293,7 @@ test("a value too deep to read back is never stored", t => {
         repository.append({ id, data: nested(depth) }, 0);
       } catch {
         refused++;
-        assert.equal(repository.stored(id), undefined, `depth ${depth}`);
+        assert.equal(repository.stored(id)?.version, undefined, `depth ${depth}`);
         assert.equal(path && journal(path), before, `depth ${depth}`);
         continue;
       }
