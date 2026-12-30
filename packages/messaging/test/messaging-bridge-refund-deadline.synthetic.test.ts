@@ -306,6 +306,8 @@ test("the deadline is only added when the request asks for it", () => {
 test("an unknown provider is refused, and so is all else that the notice refuses", () => {
   const { request, timeline } = setting();
   const refused = (reason: string) => ({ state: "unavailable", reason });
+  // Unchanged, the same order gets its deadline.
+  assert.equal(shown(draft(request, timeline)).refundDeadline, "passed");
   for (const provider of ["wormhole", "Mayan Swift", "mayan-swift ", "", "toString", "__proto__", null, undefined, 1]) {
     const named = { ...timeline, transfer: { ...timeline.transfer, provider } };
     assert.deepEqual(draft({ ...request, provider }, named), refused("unsupported-transfer"), String(provider));
