@@ -4,6 +4,8 @@
  *
  * - Nothing here signs, sends or stores. `prepare` returns an unsigned draft. Listings come from the
  *   host's last read of the test network, so Bark keeps no second copy that could disagree with it.
+ * - Between two reads, the host can pass on the network's confirmed events with `observe`. Buyers and sellers
+ *   then see at once what is left of a listing. See market-live-listing-fills.ts.
  * - Bark takes no fee. An observed listing must state an exact zero, or it is never offered.
  * - Amounts are bigint base units. A partial sale sells whole lots, so nothing is rounded.
  * - MarketService alone decides which project and token the marketplace shows. Each answer to a buyer,
@@ -14,6 +16,7 @@ import type { ProjectId } from "@bark/project";
 import { PublicKey } from "@bark/solana";
 import { plain } from "./data.js";
 import { marketAge, withSales, type MarketAge } from "./discovery.js";
+import type { ListingRows, LiveListingRows, SellListingNotice, SellListingObservation } from "./market-live-listing-fills.js";
 import type { MarketSort } from "./search.js";
 import type { MarketService } from "./service.js";
 
@@ -49,6 +52,7 @@ export interface SellListing {
 /** One complete read of the listings, sold and removed ones included. */
 export interface SellListingSnapshot {
   readonly network: SellListingNetwork;
+  /** The read includes all confirmed events of this slot and before. */
   readonly slot: number;
   /** Unix seconds of the read itself, not of when the host passed it on. */
   readonly observedAt: number;
@@ -57,7 +61,8 @@ export interface SellListingSnapshot {
 
 export interface SellListingOptions {
   readonly network: SellListingNetwork;
-  readonly market: Pick<MarketService, "search">;
+  /** `observe` needs `liveListings`. MarketService has both. */
+  readonly market: Pick<MarketService, "search"> & Partial<Pick<MarketService, "liveListings">>;
   /** The host's last read, or null while it has none. Called once per operation. */
   readonly snapshot: () => SellListingSnapshot | null;
   /** The payment assets this marketplace accepts, in display order. A seller cannot add one, so
@@ -179,6 +184,7 @@ export interface AvailableSellListing {
   /** For everything that is still unsold. */
   readonly price: SellListingPrice;
   readonly expiresAt: number;
+  /** The last slot whose events the amounts include. */
   readonly slot: number;
   readonly observedAt: number;
 }
@@ -209,6 +215,8 @@ export const SELL_LISTING_STATUSES = Object.freeze(["active", "expired", "sold",
 export type SellListingStatus = typeof SELL_LISTING_STATUSES[number];
 export interface SellerListing extends Omit<SellListing, "removed" | "barkFeeBps"> {
   readonly status: SellListingStatus;
+  /** The last slot whose events the amounts include. */
+  readonly slot: number;
   /** For everything still unsold, or null once the listing is sold or removed. */
   readonly price: SellListingPrice | null;
   /** What a buyer is told about this listing now. An active listing can still be out of a buyer's reach. */
@@ -256,7 +264,7 @@ const U64_MAX = 18_446_744_073_709_551_615n;
 const compareText = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0;
 
 /** An own data property of plain data. An accessor or inherited value reads as undefined and never runs. */
-function ownValue(record: unknown, key: string): unknown {
+export function ownValue(record: unknown, key: PropertyKey): unknown {
   if (typeof record !== "object" || record === null || !plain(record)) return undefined;
   const property = Object.getOwnPropertyDescriptor(record, key);
   return property !== undefined && Object.hasOwn(property, "value") ? property.value : undefined;
@@ -308,7 +316,7 @@ function checkTerms(value: unknown, soldUnits: bigint):
 }
 
 /** A checked copy, or null. One bad listing never hides the others. */
-function listingOf(row: unknown): SellListing | null {
+export function listingOf(row: unknown): SellListing | null {
   const [id, seller, projectId, tokenMint, quoteMint, soldUnits, removed, expiresAt, barkFeeBps] =
     ["id", "seller", "projectId", "tokenMint", "quoteMint", "soldUnits", "removed", "expiresAt", "barkFeeBps"].map(key => ownValue(row, key));
   if (typeof id !== "string" || !/^[\x21-\x7e]{1,128}$/.test(id) || typeof projectId !== "string" || !projectId.trim() ||
@@ -339,12 +347,11 @@ function frozen<T>(value: T): T {
   return value;
 }
 
-interface Reading {
+interface Reading extends ListingRows {
   readonly now: number;
-  readonly slot: number;
-  readonly observedAt: number;
   readonly age: MarketAge;
-  readonly listings: readonly unknown[];
+  /** The last slot whose events this listing includes. A live event can be later than the reading. */
+  readonly slotOf: (listing: SellListing) => number;
   /** The checked listing, or null when a check fails or another claims its id. */
   readonly read: (row: unknown) => SellListing | null;
 }
@@ -398,6 +405,14 @@ export class SellListingService {
     return reason === null ? this.available(listing, reading) : unavailable(reason);
   }
 
+  /** Pass on one notice of the network's event stream. Every service over the same MarketService and network
+   * sees it. The answer says what became of it, and when a new snapshot is needed. */
+  observe(notice: SellListingNotice): SellListingObservation {
+    const live = this.live();
+    if (live === undefined) throw new TypeError("This marketplace does not take live listing events");
+    return live.observe(notice, this.hostRead());
+  }
+
   /** One seller's listings, and the only way to prepare a change to them. A trusted host passes the
    * public address of the signed-in wallet, never one from a request body. */
   forSeller(seller: string): SellerListings {
@@ -415,15 +430,26 @@ export class SellListingService {
     return now;
   }
 
+  private live() { return this.options.market.liveListings?.(this.options.network); }
+
   /** The host's last read. Null when there is none, or when it is malformed or for another network. */
-  private reading(): Reading | null {
-    const now = this.now();
+  private hostRead(): ListingRows | null {
     let snapshot: unknown;
     try { snapshot = this.options.snapshot(); } catch { return null; } // The error may hold private details.
     const slot = ownValue(snapshot, "slot"), observedAt = ownValue(snapshot, "observedAt"), listings = ownValue(snapshot, "listings");
     if (ownValue(snapshot, "network") !== this.options.network || typeof slot !== "number" || !Number.isSafeInteger(slot) || slot < 0 ||
         typeof observedAt !== "number" || !Number.isFinite(observedAt) || observedAt < 0 ||
         !Array.isArray(listings) || listings.length > MAX_SELL_LISTINGS) return null;
+    return { slot, observedAt, listings };
+  }
+
+  /** The host's last read with the later events on top. Null when there is none that can be trusted. */
+  private reading(): Reading | null {
+    const now = this.now();
+    const host = this.hostRead(), live = this.live();
+    const current: LiveListingRows | null = host && (live ? live.overlay(host) : { ...host, changedAt: Object.create(null) });
+    if (current === null || current.listings.length > MAX_SELL_LISTINGS) return null;
+    const { slot, observedAt, listings, changedAt } = current;
     const uses: Record<string, number | undefined> = Object.create(null);
     for (const row of listings) {
       const id = ownValue(row, "id");
@@ -431,6 +457,7 @@ export class SellListingService {
     }
     return {
       now, slot, observedAt, listings, age: marketAge(observedAt, now, this.options.freshnessLimitSeconds),
+      slotOf: ({ id }) => Math.max(slot, changedAt[id] ?? 0),
       read: row => {
         const listing = listingOf(row);
         return listing !== null && uses[listing.id] === 1 ? listing : null;
@@ -457,11 +484,11 @@ export class SellListingService {
     return inMarketplace() ? null : "not-in-marketplace";
   }
 
-  private available(listing: SellListing, { slot, observedAt }: Reading): AvailableSellListing {
+  private available(listing: SellListing, { slotOf, observedAt }: Reading): AvailableSellListing {
     const { id, seller, projectId, tokenMint, quoteMint, terms, soldUnits, expiresAt } = listing;
     const price = priceOf(terms, soldUnits);
     return { state: "available", id, network: this.options.network, seller, projectId, tokenMint, quoteMint, kind: terms.kind,
-      minimumUnits: price.lotUnits, price, expiresAt, slot, observedAt };
+      minimumUnits: price.lotUnits, price, expiresAt, slot: slotOf(listing), observedAt };
   }
 
   private sale(rows: readonly unknown[], listedMint: string | null, reading: Reading | null): SaleAvailability {
@@ -514,7 +541,7 @@ export class SellListingService {
         const { removed: _removed, barkFeeBps: _fee, ...facts } = listing;
         const current = statusOf(listing, reading.now);
         const reason = this.obstacle(listing, reading, () => inMarketplace(listing));
-        return { ...facts, status: current,
+        return { ...facts, status: current, slot: reading.slotOf(listing),
           price: current === "sold" || current === "removed" ? null : priceOf(listing.terms, listing.soldUnits),
           buyers: reason === null ? { available: true } : { available: false, reason, message: MESSAGES[reason] } };
       }),
@@ -559,7 +586,7 @@ export class SellListingService {
     const status = statusOf(listing, reading.now);
     if (status === "sold" || status === "removed") return refused(problem(status, "listing"));
     const { id: listingId, projectId, tokenMint, quoteMint, terms, soldUnits, expiresAt } = listing;
-    const basis = { slot: reading.slot, observedAt: reading.observedAt, soldUnits };
+    const basis = { slot: reading.slotOf(listing), observedAt: reading.observedAt, soldUnits };
     // A seller can always leave. A removal offers nothing, so it needs no fresh reading and no marketplace.
     if (change === null)
       return ready({ action: "remove", listingId, basis, projectId, tokenMint, quoteMint, offer: null,
