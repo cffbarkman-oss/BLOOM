@@ -116,13 +116,14 @@ function units(value: unknown): bigint {
 
 type Lookup = (chainId: number, address: string) => DeBridgeDlnAccount;
 
-function prepare(input: DeBridgeDlnRequest, cluster: string, lookup: Lookup): {
+const requestFields = Object.freeze([
+  "srcChainId", "srcChainTokenIn", "srcChainTokenInAmount", "srcChainOrderAuthorityAddress",
+  "dstChainId", "dstChainTokenOut", "dstChainTokenOutRecipient",
+]);
+
+function prepare(request: Record<string, unknown>, cluster: string, lookup: Lookup): {
   request: DeBridgeDlnRequest; decimals: number;
 } {
-  const request = fields(input, [
-    "srcChainId", "srcChainTokenIn", "srcChainTokenInAmount", "srcChainOrderAuthorityAddress",
-    "dstChainId", "dstChainTokenOut", "dstChainTokenOutRecipient",
-  ]);
   const { srcChainId, dstChainId } = request;
   // Local EVM pair or isolated Base Sepolia and BNB testnet fixtures.
   const allowed = cluster === "localnet" ? [31337, 31338] : cluster === "devnet" ? [84532, 97] : [];
@@ -302,6 +303,15 @@ function costs(value: unknown, request: DeBridgeDlnRequest, output: bigint, prot
   return { protocolFee, solverMargin, operatingExpenses };
 }
 
+function sourcePin(escrow: string, request: DeBridgeDlnRequest, lookup: Lookup) {
+  check(escrow !== request.srcChainOrderAuthorityAddress && escrow !== request.srcChainTokenIn);
+  const pin = fields(lookup(request.srcChainId, escrow), [
+    "kind", "unfulfilledRefund", "protocolFeeBps", "fixedNativeFee",
+  ]);
+  check(pin.kind === "dln-source" && pin.unfulfilledRefund === "full-input-and-fixed-fee");
+  return { protocolFeeBps: units(pin.protocolFeeBps), fixedNativeFee: units(pin.fixedNativeFee) };
+}
+
 function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number, lookup: Lookup): DeBridgeDlnQuote {
   const display = ["userPoints", "integratorPoints", "actualUserPoints", "actualIntegratorPoints", "usdPriceImpact"];
   const body = fields(value, [
@@ -315,13 +325,9 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   if ("orderId" in body) check(typeof body.orderId === "string" && /^0x[0-9a-fA-F]{64}$/.test(body.orderId));
   const tx = fields(body.tx, ["data", "to", "value"]);
   const escrow = address(tx.to);
-  check(escrow !== request.srcChainOrderAuthorityAddress && escrow !== request.srcChainTokenIn);
-  const pin = fields(lookup(request.srcChainId, escrow), [
-    "kind", "unfulfilledRefund", "protocolFeeBps", "fixedNativeFee",
-  ]);
-  check(pin.kind === "dln-source" && pin.unfulfilledRefund === "full-input-and-fixed-fee");
+  const pin = sourcePin(escrow, request, lookup);
   const fixedNativeFee = units(body.fixFee);
-  check(fixedNativeFee === units(tx.value) && fixedNativeFee === units(pin.fixedNativeFee));
+  check(fixedNativeFee === units(tx.value) && fixedNativeFee === pin.fixedNativeFee);
 
   const estimate = fields(body.estimation, [
     "srcChainTokenIn", "dstChainTokenOut", "costsDetails", "recommendedSlippage",
@@ -330,7 +336,7 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   const src = token(estimate.srcChainTokenIn, request.srcChainId, request.srcChainTokenIn, decimals, true);
   const dst = token(estimate.dstChainTokenOut, request.dstChainId, request.dstChainTokenOut, decimals, false);
   check(src.amount === units(request.srcChainTokenInAmount));
-  const fees = costs(estimate.costsDetails, request, dst.amount, units(pin.protocolFeeBps));
+  const fees = costs(estimate.costsDetails, request, dst.amount, pin.protocolFeeBps);
   if (src.expense !== undefined) check(src.expense === units(fees.operatingExpenses));
   if ("protocolFee" in body) check(body.protocolFee === fees.protocolFee);
   const allowedTaker = checkOrder(tx.data, body.order, request, dst.amount, lookup);
@@ -348,10 +354,15 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   });
 }
 
-/** One read. A transport that ignores abort cannot keep the caller waiting. */
-export async function quoteDeBridgeDln(
-  input: DeBridgeDlnRequest, lookup: Lookup, transport: DeBridgeDlnTransport, signal?: AbortSignal,
-): Promise<DeBridgeDlnResult> {
+// Internal to the two DLN clients. No package entry point exposes these helpers.
+export { address, check, fields, prepare, requestFields, sourcePin, units, type Lookup };
+type Unavailable = Extract<DeBridgeDlnResult, { status: "unavailable" }>;
+
+/** One deadline covers preparation, transport and validation for either read. */
+export async function readDln<T>(start: () => {
+  request(signal: AbortSignal): ReturnType<DeBridgeDlnTransport["request"]>;
+  parse(body: unknown): T;
+}, signal?: AbortSignal): Promise<T | Unavailable> {
   const controller = new AbortController();
   const deadline = performance.now() + TIMEOUT_MS;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -364,7 +375,7 @@ export async function quoteDeBridgeDln(
   };
   let listening = false;
   let failure: "invalid-request" | "transport-error" | "invalid-response" = "invalid-request";
-  function stopped(): DeBridgeDlnResult | undefined {
+  function stopped(): Unavailable | undefined {
     if (signal?.aborted) return { status: "unavailable", reason: "aborted" };
     if (controller.signal.aborted || performance.now() >= deadline) {
       controller.abort();
@@ -374,31 +385,40 @@ export async function quoteDeBridgeDln(
   try {
     if (signal !== undefined && !(signal instanceof AbortSignal)) return { status: "unavailable", reason: failure };
     if (signal?.aborted) return { status: "unavailable", reason: "aborted" };
-    const { request, decimals } = prepare(input, transport.cluster, lookup);
-    const query = queryFor(request);
+    const operation = start();
     const before = stopped();
     if (before) return before;
     signal?.addEventListener("abort", cancel, { once: true });
     listening = true;
     timer = setTimeout(cancel, Math.ceil(deadline - performance.now()));
     failure = "transport-error";
-    const response = await Promise.race([
-      transport.request({
-        method: "GET", path: "/v1.0/dln/order/create-tx", query, redirect: "error", signal: controller.signal,
-      }),
-      cancelled,
-    ]);
+    const response = await Promise.race([operation.request(controller.signal), cancelled]);
     const after = stopped();
     if (after) return after;
     failure = "invalid-response";
     const { status, body } = fields(response, ["status", "body"]);
     if (status !== 200) return { status: "unavailable", reason: "http-error" };
-    const quote = readQuote(body, request, decimals, lookup);
-    return stopped() ?? { status: "indicative", quote };
+    const result = operation.parse(body);
+    return stopped() ?? result;
   } catch {
     return stopped() ?? { status: "unavailable", reason: failure };
   } finally {
     clearTimeout(timer);
     if (listening) signal?.removeEventListener("abort", cancel);
   }
+}
+
+export async function quoteDeBridgeDln(
+  input: DeBridgeDlnRequest, lookup: Lookup, transport: DeBridgeDlnTransport, signal?: AbortSignal,
+): Promise<DeBridgeDlnResult> {
+  return readDln(() => {
+    const { request, decimals } = prepare(fields(input, requestFields), transport.cluster, lookup);
+    const query = queryFor(request);
+    return {
+      request: signal => transport.request({
+        method: "GET", path: "/v1.0/dln/order/create-tx", query, redirect: "error", signal,
+      }),
+      parse: body => ({ status: "indicative" as const, quote: readQuote(body, request, decimals, lookup) }),
+    };
+  }, signal);
 }
