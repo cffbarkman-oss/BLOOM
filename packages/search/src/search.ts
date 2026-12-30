@@ -5,12 +5,14 @@ import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
   confusableSkeleton, foldTitle, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
-import { resolveAssetQuery } from "./paste-resolve.js";
+import { resolveAssetQuery, type AssetQuery } from "./paste-resolve.js";
 import {
   MAX_LIVE_ASSETS, MAX_LIVE_ASSET_BATCH, liveAssetDocument, liveAssetHit, liveAssetOptions, readLiveAsset, symbolKey,
-  type LiveAsset, type LiveAssetAudience, type LiveAssetIntake, type LiveAssetObservation, type LiveAssetRefusal,
-  type LiveAssetResponse, type LiveAssetSearchOptions,
+  withLatestFacts, type LiveAsset, type LiveAssetAudience, type LiveAssetIntake, type LiveAssetMatch, type LiveAssetObservation,
+  type LiveAssetRefusal, type LiveAssetResponse, type LiveAssetSearchOptions,
 } from "./search-live-assets.js";
+import { liveMarketPage, liveMarketRequest, type LiveMarketOptions, type LiveMarketRequest, type LiveMarketResponse,
+} from "./search-live-market-buyers.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchFacetOptions,
   type SearchFacets, type SearchHit, type SearchKind, type SearchResponse } from "./types.js";
 
@@ -167,6 +169,9 @@ function canSearch(doc: Readonly<SearchDocument>, audience: SearchAudience): boo
   try { return audience.canView(doc) === true; } catch { return false; }
 }
 
+const boundAudience = (audience: SearchAudience): boolean => Boolean(audience) &&
+  (audience.viewerId === null || identity(audience.viewerId)) && typeof audience.canView === "function";
+
 function compareNullableDescending<T extends number | boolean>(a: T | null, b: T | null): number {
   if (a === b) return 0;
   if (a === null) return 1;
@@ -174,7 +179,9 @@ function compareNullableDescending<T extends number | boolean>(a: T | null, b: T
   return Number(b) - Number(a);
 }
 
-function compareHits(a: SearchHit, b: SearchHit): number {
+type Ranked = Pick<SearchHit, "id" | "subjectId" | "components">;
+
+function compareHits(a: Ranked, b: Ranked): number {
   const left = a.components, right = b.components;
   return Number(right.verifiedMatch) - Number(left.verifiedMatch) ||
     Number(right.exactAddress) - Number(left.exactAddress) ||
@@ -323,8 +330,7 @@ export class SearchIndex {
       synthetic: true, rankingVersion: RANKING_VERSION, items, total: items.length, suggestions,
       ...(options?.facets === true ? { facets: facetsOf(items) } : {}),
     });
-    if (!audience || !(audience.viewerId === null || identity(audience.viewerId)) ||
-        typeof audience.canView !== "function") return respond([], []);
+    if (!boundAudience(audience)) return respond([], []);
 
     // Run an all-word prefix intersection. Name/ticker skeleton matches can
     // contribute alongside ordinary text; never pass an address to the word index.
@@ -418,6 +424,15 @@ export class SearchIndex {
     return respond(items, suggestions);
   }
 
+  /** Every row this audience may see, under the checks and the order of `search`. */
+  private browse(audience: SearchAudience): Ranked[] {
+    if (!boundAudience(audience)) return [];
+    return [...this.#documents.values()].filter(({ doc }) => this.subjectActive(doc.ownerId) && canSearch(doc, audience))
+      .map(({ doc }) => ({ id: position(doc.kind, doc.id), subjectId: doc.id, components: {
+        verifiedMatch: false, exactAddress: false, textMatch: 0 as const, recency: doc.observedAt, barkLaunched: doc.barkLaunched } }))
+      .sort(compareHits);
+  }
+
   private liveText(): SearchIndex {
     if (this.#liveText === undefined) {
       const text = new SearchIndex();
@@ -466,11 +481,27 @@ export class SearchIndex {
         const old = prior?.asset;
         if (!old || old.name.value !== asset.name.value || old.symbol.value !== asset.symbol.value ||
             old.origin !== asset.origin || old.ownerId !== asset.ownerId || old.visibility !== asset.visibility) text.upsert(doc);
-        this.#liveAssets.set(id, { slot: asset.slot, asset });
+        this.#liveAssets.set(id, { slot: asset.slot, asset: old ? withLatestFacts(old, asset) : asset });
         indexed++;
       }
     }
     return { indexed, withheld, superseded, refused };
+  }
+
+  /** The live assets this audience may see, best match first. Null browses all of
+   * them. An address matches only the asset with exactly that mint. */
+  private liveMatches(input: AssetQuery | null, audience: LiveAssetAudience): readonly LiveAssetMatch[] {
+    if (input?.kind === "not-recognised") return [];
+    const bound: SearchAudience = {
+      viewerId: audience?.viewerId ?? null,
+      // A missing audience throws here, and `canSearch` denies on any exception.
+      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!),
+    };
+    const text = this.liveText();
+    const found = input === null ? text.browse(bound)
+      : input.kind === "text" ? text.search(input.text, bound).items
+      : text.search(input.kind === "mint" ? input.mint : input.address, bound).items.filter(item => item.components.exactAddress);
+    return found.map(item => ({ asset: this.#liveAssets.get(item.subjectId)!.asset!, components: item.components }));
   }
 
   /** Find live assets by name, symbol, exact mint or venue link. Visibility comes
@@ -481,14 +512,8 @@ export class SearchIndex {
     const checked = liveAssetOptions(options);
     const input = resolveAssetQuery(query);
     const loaded = this.#liveAssets.size > 0;
-    if (input.kind === "not-recognised") return { query: input, loaded, total: 0, items: [] };
-    const found = this.liveText().search(input.kind === "text" ? input.text : input.kind === "mint" ? input.mint : input.address, {
-      viewerId: audience?.viewerId ?? null,
-      // `search` denies any answer but true, and a missing audience, which throws here.
-      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!),
-    });
-    const matches = input.kind === "text" ? found.items : found.items.filter(item => item.components.exactAddress);
-    const assets = matches.map(item => this.#liveAssets.get(item.subjectId)!.asset!);
+    const matches = this.liveMatches(input, audience);
+    const assets = matches.map(match => match.asset);
     const symbols = new Map<string, number>();
     const keys = assets.map(symbolKey);
     for (const key of keys) if (key !== null) symbols.set(key, (symbols.get(key) ?? 0) + 1);
@@ -499,5 +524,18 @@ export class SearchIndex {
         return liveAssetHit(asset, matches[i]!.components, key !== null && symbols.get(key)! > 1, checked);
       }),
     };
+  }
+
+  /** Browse or search the live assets as a buyer. Filter by tradability, liquidity
+   * and risk, then sort and page. Visibility and compliance come first, as in
+   * `searchLiveAssets`, so an asset the viewer may not see changes no result,
+   * count, flag or cursor. Rules and fields: search-live-market-buyers.ts. */
+  searchLiveMarket(request: LiveMarketRequest, audience: LiveAssetAudience, options: LiveMarketOptions): LiveMarketResponse {
+    const checked = liveMarketRequest(request, options);
+    const input = checked.browse ? null : resolveAssetQuery(checked.query);
+    // Read the audience once, so results and cursor belong to the same viewer.
+    const viewerId = audience?.viewerId ?? null, canView = audience?.canView;
+    const matches = this.liveMatches(input, { viewerId, canView: asset => canView.call(audience, asset) });
+    return liveMarketPage(matches, checked, { query: input, viewerId, loaded: this.#liveAssets.size > 0 });
   }
 }
