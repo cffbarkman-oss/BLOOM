@@ -407,6 +407,104 @@ for (const catchUp of [false, true]) {
     }
   });
 
+  test("trades of one slot are replayed in chain order or without a claimed position, whatever list was wrong, catchUp " + catchUp, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-replay-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    // Thirty trades behind the transaction of another program. The first ten are there from the start.
+    const own = Array.from({ length: 30 }, (_, at) => "t" + String(at).padStart(2, "0"));
+    const record = (signature: string) => ({
+      transaction: { signatures: [signature], message: { accountKeys: ["fixture-address"] } }, meta: { err: null, logMessages: ["log"], innerInstructions: [] },
+    });
+    for (const [name, signatures, explicit, known] of [
+      ["a whole list after a block that lacks the stranger", ["other", ...own], false, true],
+      ["a list with a duplicate beside explicit positions", ["other", own[0], ...own.slice(2), own[2]], true, false],
+    ] as const) {
+      const file = join(dir, String(explicit) + ".jsonl");
+      let started = false;
+      const fetcher = createRpcFetcher({
+        url: "https://rpc.invalid", address: "fixture-address", limit: catchUp ? 10 : 30, catchUp,
+        fetchImpl: async (_url, init) => {
+          const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { limit: number; before?: string; transactionDetails?: string }] };
+          let result: unknown;
+          if (method === "getSignaturesForAddress") {
+            const end = params[1].before === undefined ? own.length : own.indexOf(params[1].before);
+            result = !started ? [] : own.slice(Math.max(0, end - params[1].limit), end).reverse().map((signature) => ({ signature, slot: 9, blockTime: 1, err: null }));
+          } else if (method === "getTransaction") {
+            const at = own.indexOf(params[0]);
+            result = { slot: 9, blockTime: 1, ...record(params[0]), ...explicit && at % 9 !== 1 ? { transactionIndex: at + 1 } : {} };
+          } else if (params[1].transactionDetails === "full") {
+            // The ninth trade is there without its metadata, so it is read alone.
+            const transactions = own.map((signature) => signature === "t08" ? { ...record(signature), meta: null } : record(signature));
+            const text = JSON.stringify({ jsonrpc: "2.0", id: 1, result: { blockTime: 1, transactions } });
+            return { ok: true, status: 200, text: async () => text, body: new Response(text).body };
+          } else result = { signatures };
+          return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result }) };
+        },
+      });
+      const store = new FileEventStore(file);
+      const poll = async () => runOnce(store, await fetcher.fetchBatch(), "pumpfun", () => [{ mint: "A", price: 1, baseSize: 1n, quoteSize: 1n, trader: "T", side: "buy" }]);
+      await poll();
+      started = true;
+      await poll();
+      const replayed = new FileEventStore(file);
+      assert.deepEqual(replayed.all().map((event) => event.signature), own, name);
+      assert.deepEqual(replayed.all().map((event) => event.transactionIndex), own.map((_, at) => known ? at + 1 : undefined), name);
+      assert.equal(replayed.historyStatus().orderingUncertain, !known, name);
+    }
+  });
+
+  for (const first of [true, false]) {
+    test("a stop that cuts off " + (first ? "the first poll" : "a burst") + " leaves what was listed on record, also after a restart, catchUp " + catchUp, async (t) => {
+      const dir = mkdtempSync(join(tmpdir(), "bark-fetch-cut-synthetic-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const file = join(dir, "events.jsonl");
+      const { chain, fetchImpl } = lineChain(transaction);
+      let hold = first;
+      let held!: () => void;
+      const reading = new Promise<void>((resolve) => { held = resolve; });
+      const start = (enough: (polls: number) => void) => {
+        const fetcher = createRpcFetcher({
+          url: "https://rpc.invalid", address: "fixture-address", limit: 10, catchUp, spareAfterMs: 25_000,
+          fetchImpl: (url, init) => {
+            const { method, params } = JSON.parse(init.body) as { method: string; params: [unknown, { transactionDetails?: string }] };
+            if (!hold || !(method === "getTransaction" || params[1].transactionDetails === "full")) return fetchImpl(url, init);
+            // The first read of the poll never answers. Like a real one, it ends with its signal.
+            held();
+            return new Promise((_resolve, reject) => { init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true }); });
+          },
+        });
+        let polls = 0;
+        return startScheduler({
+          store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [], logger: { log() {} },
+          sleep: () => {
+            polls += 1;
+            enough(polls);
+            return polls === 1 && !first && hold ? Promise.resolve() : new Promise<void>(() => {});
+          },
+        });
+      };
+      chain.newest = 30;
+      const scheduler = start(() => {
+        chain.newest = 60;
+        hold = true;
+      });
+      await reading;
+      await scheduler.stop();
+      // Off, a burst lists one page and the extra row. What lies between that and row 30 was never listed.
+      const expected = first ? [{ from: 21, to: 30, status: "unknown" }]
+        : catchUp ? [{ from: 30, to: 60, status: "unknown" }] : [{ from: 30, to: 30, status: "unknown" }, { from: 50, to: 60, status: "unknown" }];
+      assert.deepEqual(scheduler.status().history!.unknownIntervals, expected);
+      assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, expected);
+      hold = false;
+      let done!: () => void;
+      const once = new Promise<void>((resolve) => { done = resolve; });
+      const next = start(done);
+      await once;
+      await next.stop();
+      assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, expected, "for good");
+    });
+  }
+
   for (const [name, ends] of [["ends between last poll and stop", true], ["is cut off by the stop", false]] as const) {
     test("what a look back leaves is still on record after stop and restart: it " + name + ", catchUp " + catchUp, async (t) => {
       const dir = mkdtempSync(join(tmpdir(), "bark-fetch-stop-synthetic-"));

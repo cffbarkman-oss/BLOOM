@@ -273,9 +273,78 @@ test("lost reads fill at most a thousand rows of the journal, each signature onc
   assert.equal(new Set(named).size, 999);
   const { unknownExtent, unknownIntervals } = new FileEventStore(file).historyStatus();
   assert.deepEqual([unknownExtent, unknownIntervals[0]!.from], [true, 0]);
-  // A new process has room again, and removes nothing.
-  runOnce(new FileEventStore(file), missing(5_000, 1), "pumpfun", () => []);
-  assert.equal(rows().length, 1_010);
+  // The limit is that of the file: a new process gets no new room, and removes nothing.
+  const before = rows();
+  runOnce(new FileEventStore(file), missing(5_000, 1), "pumpfun", () => [], { logger });
+  assert.deepEqual(rows(), before);
+});
+
+test("markers that restarts turn into gaps share the thousand rows, over many starts and many stores", async (t) => {
+  const { file, run } = setup(t);
+  const rows = () => readGapJournal(file + ".history-gaps.jsonl").gaps;
+  const slots = (start: number) => Array.from({ length: 501 }, (_, at) => 1_000 * start + at);
+  for (let start = 0; start < 6; start += 1) {
+    const before = rows();
+    await run([batch([], slots(start))]);
+    assert.deepEqual(rows().slice(0, before.length), before, "nothing is removed");
+    assert.equal(rows().length, [0, 501, 1_000, 1_000, 1_000, 1_000][start]);
+  }
+  assert.deepEqual(rows().at(-1), { source: "pumpfun", ...unknown });
+  assert.equal(new FileEventStore(file).historyStatus().unknownExtent, true);
+  // The same with one store for all starts. Each start brings the same slots.
+  const other = setup(t);
+  const store = new FileEventStore(other.file);
+  const marker = (start: number) => slots(start).map((slot) => ({ source: "pumpfun" as const, ...row(slot) }));
+  for (let start = 0; start < 4; start += 1) store.recordPendingBatch(marker(0));
+  assert.equal(other.journal().length, 501, "each slot once");
+  assert.equal(store.historyStatus().unknownExtent, false);
+  for (let start = 1; start < 5; start += 1) store.recordPendingBatch(marker(start));
+  assert.equal(other.journal().length, 1_000);
+  assert.equal(store.historyStatus().unknownExtent, true);
+});
+
+test("a journal that is longer than the limit already keeps every row and gets one that says more is missing", async (t) => {
+  const { file, journal } = setup(t);
+  const old = Array.from({ length: 1_500 }, (_, slot) => ({ source: "pumpfun" as const, slot, reason: "fetch-expired" as const }));
+  new FileEventStore(file).recordHistoryGaps(old);
+  for (const slot of [2_000, 2_001]) new FileEventStore(file).recordHistoryGaps([{ ...old[0]!, slot }], true);
+  assert.deepEqual(journal(), [...old.map((gap) => gap.slot), null]);
+});
+
+test("a transaction that is missing at one slot and unreadable at another is on record at both", async (t) => {
+  const { file, journal } = setup(t);
+  const store = new FileEventStore(file);
+  const missing = Object.assign([] as RpcTransaction[], { historyGaps: [{ signature: "s2", slot: 1, reason: "fetch-unavailable" as const, attempts: 1 }] });
+  for (let round = 0; round < 2; round += 1) {
+    runOnce(store, missing, "pumpfun", () => []);
+    runOnce(store, [tx(2)], "pumpfun", () => ({ trades: [], unreadable: 0, unpriceable: 1 }));
+  }
+  assert.deepEqual(journal(), [1, 2]);
+  // A hole in the list of a fetcher is skipped. It must not stop the batch.
+  const sparse = Object.assign([tx(3)], { historyGaps: Object.assign([], { 1: row(4) }) as unknown as NonNullable<SchedulerBatch["historyGaps"]> });
+  runOnce(store, sparse, "pumpfun", () => []);
+  assert.deepEqual(journal(), [1, 2, 4]);
+});
+
+test("a stop during the first poll records what that poll had listed, or rejects", async (t) => {
+  for (const late of [false, true]) {
+    const { file, marker, journal } = setup(t);
+    const store = new FileEventStore(file);
+    const scheduler = startScheduler({
+      store, source: "pumpfun", intervalMs: 10, decode: () => [],
+      fetchBatch: (signal) => new Promise((_resolve, reject) => {
+        signal.addEventListener("abort", () => {
+          reject(later(signal.reason as Error, async () => ({ historyGaps: [unknown], waitingGaps: [5, 6].map(row) })));
+        }, { once: true });
+      }),
+    });
+    await new Promise<void>((resolve) => { setImmediate(resolve); });
+    if (late) await assert.rejects(scheduler.stop(AbortSignal.abort()), /unpersisted/);
+    else await scheduler.stop();
+    assert.deepEqual([marker(), journal()], late ? [[], []] : [[5, 6], [null]]);
+    assert.deepEqual(scheduler.status().history!.unknownIntervals, [{ from: 5, to: 6, status: "unknown" }]);
+    assert.equal(scheduler.status().failures, 0);
+  }
 });
 
 test("rejected polls share the same thousand rows, and a failed write does not count", async (t) => {

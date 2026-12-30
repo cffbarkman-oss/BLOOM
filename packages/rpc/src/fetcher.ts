@@ -343,7 +343,8 @@ function isCutForGood({ meta, blockTime }: RpcTransactionLike): boolean {
 
 /**
  * Read the block's ordered list of transaction signatures, not just the ones matching our
- * address. Some RPCs cannot serve the block; in that case keep the position unknown.
+ * address. Some RPCs cannot serve the block; in that case keep the position unknown. A list that is there
+ * but malformed is no such case: it comes back empty, and so confirms no position of its slot at all.
  */
 async function getBlockPositions(
   options: RpcReadOptions & { slot: number },
@@ -356,11 +357,12 @@ async function getBlockPositions(
       params: [options.slot, { commitment: HISTORY_COMMITMENT, transactionDetails: "signatures", rewards: false }],
     });
     const signatures = isReadRecord(result) ? result.signatures : undefined;
-    if (!Array.isArray(signatures)) return undefined;
+    if (signatures == null) return undefined;
+    if (!Array.isArray(signatures)) return new Map();
 
     const positions = new Map<string, number>();
     for (const [index, signature] of signatures.entries()) {
-      if (typeof signature !== "string" || signature.length === 0 || positions.has(signature)) return undefined;
+      if (typeof signature !== "string" || signature.length === 0 || positions.has(signature)) return new Map();
       positions.set(signature, index);
     }
     return positions;
@@ -446,6 +448,7 @@ export type RpcFetchBatch = RpcTransactionLike[] & {
   /**
    * Only with `catchUp` or `spareAfterMs`, for a caller that stops polling. A look back can end after its batch. This waits
    * for it, unless the signal of that poll is aborted, and says what no batch has said. It never rejects.
+   * The reason of a cancelled poll carries it with any options, and it then also names the rows that this poll had listed.
    */
   readonly outstanding?: () => Promise<RpcOutstanding>;
 };
@@ -552,9 +555,9 @@ interface Burst {
   unlisted: number[];
   /** What the second listing showed, known rows included. */
   shown: SignatureInfo[];
-  /** What came from the whole block of a slot. */
-  fromBlocks: Map<number, RpcTransactionLike[]>;
-  /** Slots whose block lacked an expected signature or had it elsewhere. It may count the others wrong. */
+  /** What came from the whole block of a slot, and where it stood there. */
+  fromBlocks: Map<number, Array<{ transaction: RpcTransactionLike; index: number }>>;
+  /** Slots whose block lacked an expected signature or had one elsewhere. It may count the others wrong. */
   doubtful: Set<number>;
 }
 
@@ -735,10 +738,10 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   const lost: RpcLossGap[] = [];
   let lossRows = 0;
   let incompleteRows = 0;
-  const recordRecoveryLoss = (): void => {
+  const recordRecoveryLoss = (slot: number | null = null): void => {
     if (lossRows >= MAX_LOSS_ROWS) return;
     lossRows += 1;
-    lost.push({ slot: null, reason: "fetch-expired" });
+    lost.push({ slot, reason: "fetch-expired" });
   };
   const isKnown = (signature: string) =>
     seen.has(signature) || expired.has(signature) || pending.has(signature) || waiting.has(signature);
@@ -863,6 +866,10 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           older.set(row.signature, row);
         }
       }
+      // Rows from before the last list are not read again. But one that no list had shown until now must not go unsaid.
+      const late = oldestFirst.filter((row) => row.slot < (from ?? 0) && isLate(row)
+        && !deliveredDuring.has(row.signature) && !episodeDelivered.has(row.signature)).map((row) => row.slot);
+      for (const slot of new Set([late[0], late.at(-1)])) if (slot !== undefined) recordRecoveryLoss(slot);
       if (oldestFirst.length === 0 && from === undefined && newest === 0 && !inFlightPagesOverflow) {
         return;
       }
@@ -924,6 +931,12 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   /** What the last poll was shown. The next listing must reach back to it, or rows in between were not. */
   let lastListing: SignatureInfo[] | undefined;
   let lastDropped = new Set<string>();
+  /** The oldest slot of any page. Rows from before it are older than this fetcher. From then on, an unknown row is a late one. */
+  let watchedFrom: number | undefined;
+  const isLate = ({ signature, slot }: SignatureInfo) => slot >= (watchedFrom ?? 0) && !isKnown(signature) && !placed.has(signature);
+  /** What the poll under way has listed and not settled, and the same of cancelled ones. No batch carries it. */
+  let unsettled: SignatureInfo[] = [];
+  const cutOff = new Map<string, SignatureInfo>();
   /** Only with `catchUp`: listed, not asked for yet. At most maxUnresolved, newest first. */
   let waiting = new Map<string, PendingRead>();
   /** Where recently delivered transactions stand, oldest first: at most max(remember, maxUnresolved) of them. */
@@ -989,7 +1002,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
 
   /** Rows that wait are not lost yet, so they stay apart from the gaps, which are for good. */
   const waitingGaps = (): RpcWaitingGap[] =>
-    [...new Set([...waiting.values(), ...older.values()].map((entry) => entry.slot))].map((slot) => ({ slot, reason: "fetch-unavailable" }));
+    [...new Set([...waiting.values(), ...older.values(), ...cutOff.values()].map((entry) => entry.slot))]
+      .map((slot) => ({ slot, reason: "fetch-unavailable" }));
 
   const outstanding = async (): Promise<RpcOutstanding> => {
     await lookingBack;
@@ -1003,6 +1017,24 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
 
   const withWaiting = <T extends object>(value: T): T => catchUp || spares !== undefined
     ? Object.defineProperties(value, { waitingGaps: { value: waitingGaps() }, outstanding: { value: outstanding } }) : value;
+
+  /**
+   * A cancelled poll rejects with the reason of its caller, and commits nothing. What it had listed is on no
+   * record, and there may be no earlier batch to ask. So the reason itself carries `outstanding`.
+   */
+  const cancelled = (reason: unknown): unknown => {
+    for (const row of unsettled) cutOff.set(row.signature, row);
+    unsettled = [];
+    // Only a caller that cancels poll after poll gets here.
+    if (cutOff.size > 2 * MAX_LISTING + 1) {
+      for (const signature of [...cutOff.keys()].slice(0, cutOff.size - 2 * MAX_LISTING - 1)) cutOff.delete(signature);
+      recordRecoveryLoss();
+    }
+    if (typeof reason === "object" && reason !== null) {
+      Reflect.defineProperty(reason, "outstanding", { value: outstanding, configurable: true });
+    }
+    return reason;
+  };
 
   /**
    * Every signature that this fetcher knows to be in these slots, each with its delivered position. A list
@@ -1025,10 +1057,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     try {
       const transaction = parseTransaction(options, 200, entry.signature,
         { ...found.record, slot: entry.slot, blockTime: block.blockTime });
-      if (!hasEvidence(entry, transaction) && !isCutForGood(transaction)) return undefined;
-      if (transaction.transactionIndex === undefined) transaction.transactionIndex = found.index;
-      else if (transaction.transactionIndex !== found.index) delete transaction.transactionIndex;
-      return transaction;
+      return hasEvidence(entry, transaction) || isCutForGood(transaction) ? transaction : undefined;
     } catch {
       return undefined;
     }
@@ -1076,15 +1105,18 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       // A provider that ignores `until` shows that row too, and goes on into history from before the last listing.
       const goesOn = burst.shown.some((entry) => entry.signature === oldest?.signature);
       let reached = false;
+      const tooOld: SignatureInfo[] = [];
       for (const entry of burst.shown) {
         if (accounted(entry.signature)) reached = true;
-        // Also behind a known row, because it can be listed late.
-        else if (entry.slot >= (oldest?.slot ?? 0)) listed.push(entry);
+        // Also behind a known row, because it can be listed late: even behind the end of the last listing.
+        else if (entry.slot >= (oldest?.slot ?? 0) || isLate(entry)) listed.push(entry);
         // Too old for a list that ends at `until`. It is not read, so it must not go unsaid.
-        else if (!goesOn) burst.unlisted.push(entry.slot);
+        else if (!goesOn) tooOld.push(entry);
       }
+      burst.unlisted.push(...tooOld.map((entry) => entry.slot));
       const whole = olderRows !== undefined && olderRows.length < MAX_LISTING && lastListing!.length === 0;
       if (!reached && !whole) burst.unlisted.push(lastListing![0]?.slot ?? 0, listed.at(-1)!.slot);
+      unsettled = unsettled.concat(listed, tooOld);
     }
     const rows = new Map(waiting);
     for (const entry of listed.reverse()) rows.set(entry.signature, { ...entry, attempts: 0 });
@@ -1112,14 +1144,15 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         for (const [at, group] of blocks.entries()) {
           const block = await next(at > 0 && !rejectedTransactionPoll);
           if (block !== undefined) {
-            const whole = agrees(known.get(group.slot)!, (signature) => block.transactions.get(signature)?.index);
-            if (!whole) burst.doubtful.add(group.slot);
-            const received: RpcTransactionLike[] = [];
+            if (!agrees(known.get(group.slot)!, (signature) => block.transactions.get(signature)?.index)) burst.doubtful.add(group.slot);
+            const received: Array<{ transaction: RpcTransactionLike; index: number }> = [];
             for (const entry of group.rows) {
               const transaction = fromBlock(entry, block);
               if (transaction === undefined) continue;
-              if (!whole) delete transaction.transactionIndex;
-              received.push(transaction);
+              const { index } = block.transactions.get(entry.signature)!;
+              // If a transaction says another position than its block, the whole block is doubtful.
+              if ((transaction.transactionIndex ?? index) !== index) burst.doubtful.add(group.slot);
+              received.push({ transaction, index });
               take(entry, transaction);
             }
             burst.fromBlocks.set(group.slot, received);
@@ -1168,6 +1201,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       debug: options.debug,
       signal,
     });
+    if (bounded.length > 0) watchedFrom = Math.min(watchedFrom ?? Infinity, bounded.at(-1)!.slot);
+    else watchedFrom ??= 0;
     const shown = new Set(lastListing?.map((entry) => entry.signature));
     const isListed = (signature: string) => shown.has(signature) || isKnown(signature) || older.has(signature);
     const skipForStage = (signature: string) =>
@@ -1202,6 +1237,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     // An address that had no rows is shown whole as long as the listing is not full.
     const unlisted = lastListing !== undefined && newer && !reachesBack && (lastListing.length > 0 || bounded.length >= asked);
     const overrun = newer && (unlisted || droppedUnseen.length > 0);
+    // From here on a cancelled poll leaves these rows behind, and both ends of a stretch that it knew to be unlisted.
+    unsettled = unlisted ? unseenInBounded.concat(lastListing!.slice(0, 1)) : unseenInBounded;
     /** Transactions that need no request of their own. */
     const inHand = new Map<string, RpcTransactionLike>();
     const burst = catchUp && (unlisted || genuinelyNew.length > pageSize || waiting.size > 0)
@@ -1223,7 +1260,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       }
       lastListing ??= bounded;
       const burstLost = burst === undefined ? [] : keepBurst(burst, rejected);
-      const slots = dropped.map((entry) => entry.slot).concat(burstLost);
+      const slots = dropped.map((entry) => entry.slot).concat(burstLost, keepCutOff());
       if (!rejected) keepPlaces(transactions);
       // A plain page can have lost rows without knowing the slot of any.
       return slots.length > 0 || (burst === undefined && overrun) ? lossEvidence(slots) : [];
@@ -1235,6 +1272,20 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         placed.set(signature, { slot, position: transactionIndex });
       }
       while (placed.size > Math.max(remember, maxUnresolved)) placed.delete(placed.keys().next().value!);
+    };
+    /** This poll settled every row that it was shown. One that only a cancelled poll was shown is lost, unless this node is behind it. */
+    const keepCutOff = (): number[] => {
+      unsettled = [];
+      const settled = new Set([...bounded, ...burst?.shown ?? []].map(({ signature }) => signature));
+      const lostSlots: number[] = [];
+      for (const { signature, slot } of [...cutOff.values()]) {
+        if (!settled.has(signature) && !isKnown(signature) && !older.has(signature)) {
+          if (bounded.length === 0 || slot > bounded[0]!.slot) continue;
+          lostSlots.push(slot);
+        }
+        cutOff.delete(signature);
+      }
+      return lostSlots.length === 0 ? [] : [Math.min(...lostSlots), Math.max(...lostSlots)];
     };
     const keepBurst = (from: Burst, rejected: boolean): number[] => {
       // A rejected poll delivers nothing, so what it had in hand waits as well, under the same bound.
@@ -1372,8 +1423,16 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
         if (group === undefined) bySlot.set(transaction.slot, [transaction]);
         else group.push(transaction);
       }
-      // The rows of one slot get their positions from one list, also when a block had only some of them.
-      for (const [slot, others] of burst?.fromBlocks ?? []) bySlot.get(slot)?.push(...others);
+      // The rows of one slot get their positions from one list, also when a block had only some of them. What the
+      // block said about the others is then forgotten: it can lack a transaction that nobody here knows of.
+      for (const [slot, received] of burst?.fromBlocks ?? []) {
+        const others = bySlot.get(slot);
+        if (others !== undefined) others.push(...received.map(({ transaction }) => transaction));
+        else for (const { transaction, index } of received) {
+          if (burst!.doubtful.has(slot)) delete transaction.transactionIndex;
+          else transaction.transactionIndex = index;
+        }
+      }
       const skippedPositions = new Set<number>();
       let reservedPositions = 0;
       const positionBudget = requestsPerPoll + 2 * additional.size;
@@ -1395,42 +1454,30 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       ahead = false;
       for (const [slot, group] of bySlot) {
         const positions = await nextPositions(ahead);
-        if (skippedPositions.has(slot)) {
-          for (const transaction of group) delete transaction.transactionIndex;
-          continue;
-        }
-        ahead = mayReadAhead && positions !== undefined;
-        // Block positions and single-read positions are different evidence. A block can omit an
-        // unrelated transaction and still contain every expected one, shifting all its indexes.
-        if (positions === undefined && (burst?.fromBlocks.get(slot)?.length ?? 0) > 0) {
-          for (const transaction of group) delete transaction.transactionIndex;
-          continue;
-        }
-        if (positions === undefined && !burst?.doubtful.has(slot)) continue;
-        const expected = known.get(slot)!;
-        // A transaction may say another slot than its listing did.
-        for (const { signature } of group) if (!expected.has(signature)) expected.set(signature, undefined);
-        if (positions === undefined || !agrees(expected, (signature) => positions.get(signature))) {
-          for (const transaction of group) delete transaction.transactionIndex;
-          continue;
-        }
-        for (const transaction of group) {
-          const index = positions.get(transaction.signature);
-          // A missing or contradictory signature position in an available block
-          // is not independent confirmation of a provider's transaction index.
-          if (index === undefined
-              || (transaction.transactionIndex !== undefined && transaction.transactionIndex !== index)) {
-            delete transaction.transactionIndex;
+        if (!skippedPositions.has(slot)) {
+          ahead = mayReadAhead && positions !== undefined;
+          if (positions === undefined) {
+            // Without any list, a transaction may keep the position that it says itself. Not beside rows of a block.
+            if (!burst?.fromBlocks.has(slot)) continue;
           } else {
-            transaction.transactionIndex = index;
+            const expected = known.get(slot)!;
+            // A transaction may say another slot than its listing did, and a position of its own.
+            for (const { signature, transactionIndex } of group) expected.set(signature, transactionIndex ?? expected.get(signature));
+            if (agrees(expected, (signature) => positions.get(signature))) {
+              for (const transaction of group) transaction.transactionIndex = positions.get(transaction.signature)!;
+              continue;
+            }
           }
         }
+        // One missing or contradictory position means that the others may be wrong as well.
+        for (const transaction of group) delete transaction.transactionIndex;
       }
     } finally {
       metadata.close();
       unused.abort();
     }
-    // Never deliver two transactions of one slot at the same position, including across polls.
+    // Never deliver two transactions of one slot at the same position, including across polls. And never only some
+    // of a slot with a position: a replay would put those first.
     const deliveredSlots = new Map<number, RpcTransactionLike[]>();
     for (const transaction of transactions) {
       const group = deliveredSlots.get(transaction.slot);
@@ -1448,7 +1495,8 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       };
       for (const [signature, index] of known.get(slot)!) claim(signature, index);
       for (const transaction of group) claim(transaction.signature, transaction.transactionIndex);
-      if (conflict) for (const transaction of group) delete transaction.transactionIndex;
+      const partly = group.some(({ meta, transactionIndex }) => meta?.err === null && transactionIndex === undefined);
+      if (conflict || partly) for (const transaction of group) delete transaction.transactionIndex;
     }
     // Only mark successful deliveries seen; expiry is explicit gap evidence, not a deliverable
     // transaction. On cancellation no staged deliveries or attempt changes are committed.
@@ -1500,7 +1548,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       const batch = inFlight.then(() => {
         signal?.throwIfAborted();
         return poll(signal);
-      });
+      }).catch((error: unknown): never => { throw signal?.aborted ? cancelled(error) : error; });
       inFlight = batch.then(() => {
         const others = lookingBack;
         lookingBack = lookBack(signal).then(() => others);

@@ -15,7 +15,7 @@
  *    not return before the write finished.
  */
 
-import { decodeAttemptLimit, fetchEvidence, prepareRun, recordFetchGaps, unknownFetchGap, type HistoryBatch, type RunOptions, type RunResult } from "./runner.js";
+import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type HistoryBatch, type RunOptions, type RunResult } from "./runner.js";
 import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
@@ -218,7 +218,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   /** Listed by the fetcher and not read yet. Not a gap: the next polls may still deliver them. */
   let waitingGaps: HistoryGap[] = [];
   let waitingRecorded = true;
-  /** Asks the fetcher what it learned after its last batch. */
+  /** Asks the fetcher what it learned after its last batch, or during the poll that a stop cut off. */
   let outstanding: SchedulerBatch["outstanding"];
   /** This loop wrote the marker that is on disk now. */
   let ownMarker = false;
@@ -270,12 +270,12 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   };
   const persistRejectedFetchGaps = (): void => {
     if (pendingRejectedFetchGaps.length === 0) return;
-    recordFetchGaps(options.store, pendingRejectedFetchGaps);
+    options.store.recordHistoryGaps(pendingRejectedFetchGaps, true);
     pendingRejectedFetchGaps = [];
   };
   /**
-   * A look back can end after its batch, with rows and losses that no batch has carried. No poll follows a stop,
-   * so ask for them now. False means that the deadline came first, so what is missing is not known.
+   * A look back can end after its batch, with rows and losses that no batch has carried, and the stop can cut off a poll
+   * that has listed some. No poll follows, so ask now. False means that the deadline came first: what is missing is not known.
    */
   const takeOutstanding = async (): Promise<boolean> => {
     if (outstanding === undefined) return true;
@@ -330,14 +330,14 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             try {
               pendingBatch = await options.fetchBatch(controller.signal);
             } catch (error) {
+              pendingRejectedFetchGaps = fetchEvidence(error, options.source);
+              takeWaitingGaps(error);
+              // A cancelled poll is no failure, but it may have listed some rows. stop() asks for them and writes them.
               if (!controller.signal.aborted) {
-                const evidence = fetchEvidence(error, options.source);
-                if (evidence.length === 0 && !unknownFetchFailureRecorded) {
-                  evidence.push(unknownFetchGap(options.source));
+                if (pendingRejectedFetchGaps.length === 0 && !unknownFetchFailureRecorded) {
+                  pendingRejectedFetchGaps.push(unknownFetchGap(options.source));
                   unknownFetchFailureRecorded = true;
                 }
-                pendingRejectedFetchGaps = evidence;
-                takeWaitingGaps(error);
                 try {
                   persistRejectedFetchGaps();
                   persistWaitingGaps();

@@ -28,7 +28,7 @@ import { TradeObservationIndex } from "./trade-observations.js";
 import { PageIdentityMismatch, type PageSubject } from "@bark/tokenpage";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
 import { appendGapJournal, clearPendingMarker, countDistinct, foldGaps, GapJournalReader, isRecord, isSlot,
-  mergeIntervals, readPendingMarker, replacePendingMarker, unknownIntervals, type HistoryGap,
+  mergeIntervals, readGapJournal, readPendingMarker, replacePendingMarker, unknownIntervals, type HistoryGap,
   type HistoryStatus } from "./history.js";
 export type { HistoryGap, HistoryGapReason, HistoryStatus, UnknownInterval } from "./history.js";
 
@@ -188,6 +188,11 @@ function sameStamp(a: FileStamp | undefined, b: FileStamp): boolean {
 
 const SNAPSHOT_BATCH_ROWS = 256;
 
+/** Every health check reads the whole gap journal, so evidence about fetched work gets at most this many rows. */
+const MAX_FETCH_GAP_ROWS = 1_000;
+/** Work that was lost, incomplete or interrupted. The other reasons are about what the store itself has. */
+const isFetchGap = ({ reason }: HistoryGap): boolean => reason !== "conflicting-occurrence" && reason !== "decode-error";
+
 const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object";
 
 /** True when copying the row and its payload one level each leaves nothing shared with the original. */
@@ -261,6 +266,8 @@ export class FileEventStore {
   private sidecarMalformedRows = 0;
   private readonly decodeFailures: GapJournalReader;
   private readonly historyGaps: GapJournalReader;
+  /** What the gap journal says about fetched work, as long as the file still has this stamp. */
+  private fetchGaps: { stamp: FileStamp; rows: number; named: Set<string>; unknownExtent: boolean } | undefined;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
     this.path = path;
@@ -950,10 +957,51 @@ export class FileEventStore {
     }
   }
 
-  recordHistoryGaps(gaps: readonly HistoryGap[]): void {
+  /** `limited`: evidence about fetched work, which shares MAX_FETCH_GAP_ROWS rows for the life of the journal. */
+  recordHistoryGaps(gaps: readonly HistoryGap[], limited = false): void {
     if (gaps.length > 0) {
-      this.attemptWrite("history_gaps", () => appendGapJournal(this.path + ".history-gaps.jsonl", gaps));
+      this.attemptWrite("history_gaps", () => {
+        if (limited) this.appendFetchGaps(this.path + ".history-gaps.jsonl", gaps);
+        else appendGapJournal(this.path + ".history-gaps.jsonl", gaps);
+      });
     }
+  }
+
+  /**
+   * Name a transaction once per slot, and a slot without a transaction once. A row that names neither stands for
+   * one more failure, so it is written each time. The last row that fits is such a row: more is missing than the
+   * journal names. What counts is read from the file, so neither a restart nor another store starts from zero.
+   */
+  private appendFetchGaps(path: string, gaps: readonly HistoryGap[]): void {
+    const nameOf = ({ source, signature, slot }: HistoryGap) => JSON.stringify([source, signature ?? null, slot]);
+    const stamp = fileStamp(path);
+    let known = this.fetchGaps;
+    // Set again only by a complete write. After a failed one, the file says how much arrived.
+    this.fetchGaps = undefined;
+    if (known === undefined || !sameStamp(known.stamp, stamp)) {
+      const rows = readGapJournal(path).gaps.filter(isFetchGap);
+      known = { stamp, rows: rows.length, named: new Set(rows.map(nameOf)), unknownExtent: rows.some((gap) => gap.slot === null) };
+    }
+    const fresh: HistoryGap[] = [];
+    for (const gap of gaps) {
+      // A hole in a sparse list says nothing.
+      if (gap === undefined) continue;
+      if (!isFetchGap(gap)) {
+        fresh.push(gap);
+        continue;
+      }
+      const name = nameOf(gap);
+      if (known.named.has(name) && (gap.signature !== undefined || gap.slot !== null)) continue;
+      const last = known.rows >= MAX_FETCH_GAP_ROWS - 1;
+      // A journal from before this limit can be longer, and say nowhere that its extent is unknown.
+      if (last && known.rows >= MAX_FETCH_GAP_ROWS && known.unknownExtent) continue;
+      fresh.push(last ? { source: gap.source, slot: null, reason: "fetch-expired" } : gap);
+      if (!last) known.named.add(name);
+      known.rows += 1;
+      known.unknownExtent ||= last || gap.slot === null;
+    }
+    appendGapJournal(path, fresh);
+    this.fetchGaps = { ...known, stamp: fresh.length === 0 ? stamp : fileStamp(path) };
   }
 
   /** Mark fetched work before attempting decode/write. On restart, any prior marker is unknown
@@ -967,7 +1015,7 @@ export class FileEventStore {
     if (prior.malformedRows > 0) preserved.push({
       source: gaps[0]!.source, slot: null, reason: "unpersisted-batch",
     });
-    this.recordHistoryGaps(preserved);
+    this.recordHistoryGaps(preserved, true);
     this.attemptWrite("pending_batch", () => replacePendingMarker(path, gaps));
   }
 

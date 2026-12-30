@@ -24,7 +24,8 @@ createRpcFetcher({ url, address, fetchImpl, limit, remember, maxUnresolved, maxR
 | full-block transaction positions, unavailable block metadata, and cancellation | fixture |
 | null/throwing transaction reads after the window advances; retry exhaustion and queue overflow | synthetic fixture |
 | exactly one page of new rows and more: whole blocks, refusals, limits, waiting rows, gaps and random histories; reverted rows; waiting after status 429 | synthetic fixture |
-| blocks that lack rows, logs or times, rows in odd places of a listing, and listings longer than asked for | synthetic fixture |
+| blocks that lack rows, logs or times, malformed signature lists, rows in odd places of a listing, and listings longer than asked for | synthetic fixture |
+| a stop during a poll, and what the next process finds on record | synthetic fixture |
 | `scripts/fetcher-rpc.mjs` against localnet, devnet, mainnet and unknown hosts, with and without the mainnet opt-in | synthetic fixture |
 | bounded optional block and version reads even when a mock ignores cancellation | synthetic fixture |
 | a stalled, trickling or slow read, with and without a spare copy | synthetic fixture |
@@ -73,7 +74,9 @@ For each distinct fetched slot, the poll also makes one best-effort `getBlock` r
 signatures only. A signature's position in that full block becomes `transactionIndex`; its position
 in the address window does not. A valid explicit zero-based transaction index on the transaction
 response is also retained when the block lookup is unavailable. If an available block contradicts
-that index or omits the signature, the position is unknown rather than guessed. The indexer
+that index, omits the signature or lists its signatures in a malformed way (a duplicate, or an entry that is no
+signature), every position of that slot in the poll is unknown rather than guessed. A poll never delivers a slot with
+only some of its positions, because a replay would put those first. The indexer
 uses this metadata to order events, independently of delivery order; absent or invalid position
 evidence is `unknown-position` and any fallback order is provisional.
 Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
@@ -116,6 +119,11 @@ but moving download gets no spare.
   batch has reported, and the slots of all rows that still wait. A list that was cut off or never sent counts as a
   failed one. The scheduler asks when it stops, and writes the answer to disk before its `stop()` resolves. If the
   answer does not come before the deadline of the stop, `stop()` rejects. A crash still loses it.
+- **A stop also keeps what a cut-off poll had listed**, with this option or without it. A cancelled poll rejects with the
+  reason of its caller and commits nothing. That reason carries the same `outstanding()`, even for the first poll, if it is
+  an object. The answer then has the slots of the rows that this poll was shown. `status()` does not count them.
+  The next poll that ends reads these rows again or reports a loss. A crash loses them. The extra list can
+  show a row from before the last list, which is not read. If no list since the first page had shown it, its slot is a loss row.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
 five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
@@ -147,10 +155,12 @@ an answer counts as a failed list. Nothing in it is read, and the loss is record
 every later read. It is delivered once, with its readable trades and a gap. The same holds for event data that cannot
 be decoded, and for a trade that moved nothing and so has no price.
 
-**The gap journal has one limit.** Every health check reads all of it. So one process adds at most 1,000 rows per
-store for lost, incomplete and undecodable transactions together, whoever reports them. Each signature is written once. The
-last row has a null slot, which says that more is missing than the journal names. This limit does not cover
-conflicting events and the marker of an earlier process.
+**The gap journal has one limit.** Every health check reads all of it. So it holds at most 1,000 rows about lost,
+incomplete, undecodable and interrupted transactions, all together and whoever reports them. That includes the marker of an earlier
+process. The rows are counted in the file, so a restart brings no new room. A signature is written once per slot: if a
+retry says another slot than the listing did, both are on record. A slot without a signature is written once. The
+last row has a null slot, which says that more is missing than the journal names. A journal that was already longer before this
+limit keeps all its rows, and gets one such row if it has none. The limit does not cover conflicting events.
 
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
@@ -177,12 +187,13 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   with an error, is read alone. If that answer has no logs or time either, the read counts as failed: it is
   retried, and after `maxReadAttempts` there is a gap. It is never taken as seen. Only cut logs are final.
 - **Positions of a slot come from one list**, with catch-up on or off. If that list lacks a signature that the
-  fetcher knows to be in the slot, or has one at another position than it was delivered with, all its positions are
-  dropped. A complete signature list replaces those of a whole block if a row of the slot is read alone in the same
-  poll. Otherwise they stay unknown.
-- **The second list may be out of order.** It is judged as a whole, so new rows behind a known row stay. A row
-  from before the last listing is not read, and its slot becomes a gap. A provider that ignores `until` is the
-  exception: its older rows are old history.
+  fetcher knows to be in the slot, or has one at another position than it was delivered with or says itself, all its
+  positions are dropped. A complete signature list replaces those of a whole block if a row of the slot is read alone in
+  the same poll. Otherwise they stay unknown.
+- **The second list may be out of order.** It is judged as a whole, so new rows behind a known row stay. That holds back
+  to the oldest slot of any page, so even behind the end of the last listing: an unknown row there was listed late, and is
+  read. A row from before that slot is not read, and its own slot becomes a gap. If the list goes on past the last
+  listing, as it does from a provider that ignores `until`, such rows are old history and leave no gap.
 - **Newest first.** What does not fit waits for later polls, at most `maxUnresolved` rows and 750 slots
   (5 minutes). `status().unresolved` counts it. After a failed poll the rows that were already in hand wait too,
   under the same limit.
@@ -191,8 +202,7 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   `<events>.pending.json` between polls, so `/health` says `degraded` from the end of the poll that leaves rows
   waiting until they are stored. Rows that the extra list after a spare found are included, even without `catchUp`.
   A stop or a crash leaves the file. The next process cannot read those rows any
-  more and records them as gaps for good. What a poll listed when a stop cut it off, before it ended, is on no
-  record.
+  more and records them as gaps for good. What a poll had listed when a stop cut it off is in the file as well.
 - Rows that are given up, or that the listing did not reach, leave gaps without a signature: the slots at both ends
   of the stretch. If the second list fails, the page is read as before and the loss is recorded.
 

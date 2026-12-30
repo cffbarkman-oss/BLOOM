@@ -36,7 +36,10 @@ export type HistoryBatch = RpcTransaction[] & {
   readonly incompleteGaps?: readonly FetchHistoryGap[];
   /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
   readonly waitingGaps?: readonly FetchHistoryGap[];
-  /** What the fetcher learned after this batch, asked for once polling has stopped: losses, and the rows that wait now. */
+  /**
+   * What the fetcher learned after this batch, asked for once polling has stopped: losses, and the rows that wait now.
+   * The error of a poll can carry it too. For a poll that the stop itself cut off, it names the rows that were listed.
+   */
   readonly outstanding?: () => Promise<Pick<HistoryBatch, "historyGaps" | "waitingGaps">>;
 };
 
@@ -95,33 +98,6 @@ export function decodeAttemptLimit(options: RunOptions): number {
     throw new RangeError("maxDecodeAttempts must be an integer between 1 and 10");
   }
   return attempts;
-}
-
-/** Health reads the whole gap journal, so one process adds at most this many rows of fetch and decode losses. */
-const MAX_FETCH_GAP_ROWS = 1_000;
-const recordedFetchGaps = new WeakMap<FileEventStore, { rows: number; signatures: Set<string> }>();
-
-/**
- * Write lost or incomplete reads to the gap journal: a signature once, not once per attempt or per reporter.
- * The last row that fits has a null slot. It says that more is missing than the journal names.
- */
-export function recordFetchGaps(store: FileEventStore, gaps: readonly HistoryGap[]): void {
-  const { rows, signatures } = recordedFetchGaps.get(store) ?? { rows: 0, signatures: new Set<string>() };
-  const fresh: HistoryGap[] = [];
-  const named = new Set<string>();
-  for (const gap of gaps) {
-    if (gap.signature !== undefined && (signatures.has(gap.signature) || named.has(gap.signature))) continue;
-    const left = MAX_FETCH_GAP_ROWS - rows - fresh.length;
-    if (left === 1) fresh.push({ source: gap.source, slot: null, reason: "fetch-expired" });
-    if (left <= 1) break;
-    fresh.push(gap);
-    if (gap.signature !== undefined) named.add(gap.signature);
-  }
-  if (fresh.length === 0) return;
-  store.recordHistoryGaps(fresh);
-  // Only what was written counts: a failed write is tried again.
-  for (const signature of named) signatures.add(signature);
-  recordedFetchGaps.set(store, { rows: rows + fresh.length, signatures });
 }
 
 /** Prepare a batch once, then retry its writes without re-running the decoder. */
@@ -189,7 +165,7 @@ export function prepareRun(
         try {
           // Do not acknowledge the fetched batch until both the gap evidence and events are written.
           if (!fetchGapsRecorded) {
-            if (fetchGaps.length > 0) recordFetchGaps(store, fetchGaps);
+            if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps, true);
             fetchGapsRecorded = true;
           }
           if (!failuresRecorded) {
