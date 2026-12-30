@@ -1,6 +1,7 @@
 import type { ConcentrationReport } from "./holders.js";
 import type { BundleReport } from "./bundles.js";
 import type { DevProfile } from "./dev.js";
+import { tokenTransferStatusOf, type TokenTransferRisk, type TokenTransferStatus } from "./gate-token-transfer-risk.js";
 
 /**
  * Transparent risk scoring.
@@ -9,6 +10,10 @@ import type { DevProfile } from "./dev.js";
  * severity in [0, 1] plus a human-readable detail string. Nothing is derived
  * from an opaque third-party rating: if the terminal shows "high risk", it can
  * show exactly which factors produced it.
+ *
+ * A transfer result is no factor, because good liquidity must not average away
+ * a token that cannot be sold. It sets the lowest score instead, and the
+ * assessment carries it, so a surface can show the checks behind it.
  */
 
 export type RiskLevel = "low" | "medium" | "high" | "critical";
@@ -30,6 +35,13 @@ export interface RiskInput {
   liquidityUsd?: number;
   ageMinutes?: number;
   holderCount?: number;
+  /**
+   * The mint's `readTokenTransferRisk` result. Supply it for any token that can be
+   * traded: without it, nothing in this assessment speaks about its transfers.
+   * `explainRisk` follows the raised score and level but has no component for it.
+   * A `mint-and-account` result describes one trader, so keep it off every shared page.
+   */
+  transfer?: TokenTransferRisk;
 }
 
 export interface RiskAssessment {
@@ -37,7 +49,21 @@ export interface RiskAssessment {
   score: number;
   level: RiskLevel;
   factors: RiskFactor[];
+  /** The supplied transfer result, present exactly when one was supplied. */
+  transfer?: TokenTransferRisk;
 }
+
+/**
+ * The lowest score each transfer status allows. A floor, not a measurement: a
+ * restriction in force is critical, a check without an answer is high, and a key
+ * that can add a restriction is medium. None of them can read as low.
+ */
+const TRANSFER_SCORE_FLOOR: Readonly<Record<TokenTransferStatus, number>> = Object.freeze({
+  blocking: 100,
+  unknown: 50,
+  changeable: 25,
+  "none-observed": 0,
+});
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
@@ -79,6 +105,9 @@ function requireCount(name: string, value: number): void {
  * one. That covers a bundle report that examined no buy, and a creator history
  * with no launch whose outcome was observed. Counts from per-account or mixed
  * distributions are named token accounts, never wallets or holders.
+ *
+ * A transfer result only ever raises the score. With `none-observed`, the score,
+ * level and factors are the same as without one.
  */
 export function assessRisk(input: RiskInput): RiskAssessment {
   const factors: RiskFactor[] = [];
@@ -212,17 +241,16 @@ export function assessRisk(input: RiskInput): RiskAssessment {
     });
   }
 
-  if (factors.length === 0) {
-    return { score: 0, level: "low", factors: [] };
-  }
-
   let weighted = 0;
   let totalWeight = 0;
   for (const factor of factors) {
     weighted += factor.severity * factor.weight;
     totalWeight += factor.weight;
   }
-  const score = totalWeight === 0 ? 0 : Math.round((weighted / totalWeight) * 100);
+  const measured = totalWeight === 0 ? 0 : Math.round((weighted / totalWeight) * 100);
+  const { transfer } = input;
+  if (transfer === undefined) return { score: measured, level: levelOf(measured), factors };
 
-  return { score, level: levelOf(score), factors };
+  const score = Math.max(measured, TRANSFER_SCORE_FLOOR[tokenTransferStatusOf(transfer)]);
+  return { score, level: levelOf(score), factors, transfer };
 }
