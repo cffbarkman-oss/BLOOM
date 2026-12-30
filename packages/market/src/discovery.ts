@@ -80,3 +80,12 @@ export function projectionAge(row: DiscoveryRow, asOf: number | null, limitSecon
 export function evidenceAge(entry: Evidence<unknown>, asOf: number | null, limitSeconds: number | null): MarketAge {
   return marketAge(entry.state === "observed" ? entry.observedAt : null, asOf, limitSeconds);
 }
+
+/** Put what is for sale into each marketplace result. Their order and count stay as they are. A sale is
+ * no ranking input. A project cannot move up by being listed for sale.
+ */
+export function withSales<Hit extends object, Found extends { readonly results: readonly Hit[] }, Sale>(
+  found: Found & { readonly results: readonly Hit[] }, saleOf: (hit: Hit) => Sale,
+): Omit<Found, "results"> & { results: (Hit & { readonly sale: Sale })[] } {
+  return { ...found, results: found.results.map(hit => ({ ...hit, sale: saleOf(hit) })) };
+}
