@@ -1199,6 +1199,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/entry.ts](../../packages/cli/src/entry.ts) | `Buffer.from` |
 | [packages/cli/src/exact-amount.ts](../../packages/cli/src/exact-amount.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `parseExactAmount` |
 | [packages/cli/src/format.ts](../../packages/cli/src/format.ts) | `BigInt` |
+| [packages/cli/src/gate-rehearsal-replay-cli.ts](../../packages/cli/src/gate-rehearsal-replay-cli.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/cli/src/holders-data.ts](../../packages/cli/src/holders-data.ts) | `parseHolderSupply`, `parseLargestHolderRows` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
 | [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `parseArgs` |
@@ -1208,7 +1209,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `.decode`, `Buffer.alloc`, `JSON.parse`, `TextDecoder` |
 | [packages/cli/src/project-cmd.ts](../../packages/cli/src/project-cmd.ts) | `BigInt`, `JSON.parse`, `URL`, `json` |
 | [packages/cli/src/read-cmd.ts](../../packages/cli/src/read-cmd.ts) | `JSON.stringify`, `parse` |
-| [packages/cli/src/replay-cmd.ts](../../packages/cli/src/replay-cmd.ts) | `parse` |
+| [packages/cli/src/replay-cmd.ts](../../packages/cli/src/replay-cmd.ts) | `parse`, `parseRehearsal` |
 | [packages/cli/src/replay-journal.ts](../../packages/cli/src/replay-journal.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `json`, `scanReplayJournal`, `text` |
 | [packages/cli/src/replay-models.ts](../../packages/cli/src/replay-models.ts) | `Buffer.from`, `JSON.stringify`, `text` |
 | [packages/cli/src/replay.ts](../../packages/cli/src/replay.ts) | `.decode`, `BigInt`, `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `URL` |
@@ -1497,6 +1498,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |
+| [packages/wallet-tracking/src/wallet-portfolio-market-positions.ts](../../packages/wallet-tracking/src/wallet-portfolio-market-positions.ts) | `BigInt` |
 | [packages/wallet/src/standard.ts](../../packages/wallet/src/standard.ts) | `validateWallet` |
 | [packages/webhooks/src/service.ts](../../packages/webhooks/src/service.ts) | `JSON.stringify` |
 | [packages/webhooks/src/signatures.ts](../../packages/webhooks/src/signatures.ts) | `Buffer.from` |

@@ -14,7 +14,7 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, encodeCursor } from "@bark/api";
-import type { EventSource } from "@bark/projection";
+import type { EventSource, FixtureEvent } from "@bark/projection";
 import { chainEvents, pageRequest, plainObject, replayedId, replayedTrades, seconds, statesActivity,
   walletTradesFreshness, type WalletFeedClock, type WalletFeedSide } from "./activity-feed.js";
 import { PortfolioStore } from "./portfolio.js";
@@ -90,21 +90,36 @@ export interface PortfolioMarketActivity
 /** One finalized trade of the wallet in a recorded transaction. */
 interface Fill {
   readonly activity: WalletActivity;
+  /** The source event that states it. */
+  readonly event: FixtureEvent;
   readonly side: WalletFeedSide;
   readonly units: bigint;
 }
-/** What the evidence says about one recorded transaction. */
+/** What the evidence says about one token in one recorded transaction. */
 interface Execution {
   readonly fills: Fill[];
   /** False once a trade of the token in it cannot be accounted for. Its total would then be a guess. */
   accounted: boolean;
+}
+/** By transaction, then by token. */
+type Executions = Readonly<Record<string, Readonly<Record<string, Execution | undefined>> | undefined>>;
+/** One recorded trade that finalized evidence shows whole. The positions view shares it. The package does not export it. */
+export interface ProvenTrade {
+  readonly record: MarketTradeRecord;
+  /** The wallet's trades of the token in that transaction. There is at least one. All are in one block and on the recorded side. */
+  readonly fills: readonly Fill[];
+  /** Their exact sum in token base units, never zero. */
+  readonly units: bigint;
+  readonly blockTime: number;
+  readonly slot: number;
+  readonly age: "fresh" | "stale";
 }
 
 const MAX_PAGE = 200;
 /** As many as the tracking store takes events. */
 const MAX_RECORDS = 100000;
 /** A token amount is a u64 on chain. */
-const MAX_UNITS = 2n ** 64n - 1n;
+export const MAX_UNITS = 2n ** 64n - 1n;
 const OPTION_KEYS: readonly PropertyKey[] = ["mint", "records", "freshness", "limit", "cursor"];
 const RECORD_KEYS = ["synthetic", "network", "signature", "address", "mint", "side", "recordedAt", "barkFeeBps"] as const;
 
@@ -112,11 +127,23 @@ function fail(message: string, code: WalletTrackingInputError["code"] = "bad_req
   throw new WalletTrackingInputError(code, message);
 }
 
-/** The wallet's records in the token, latest first. Every record is checked, even one that is left out,
- * so that no damaged record or Bark fee goes unnoticed. */
-function ownRecords(records: unknown, address: string, mint: string): readonly MarketTradeRecord[] {
+/** The wallet that a user may read marketplace trades of. Null when it is not on the user's own list. */
+export function marketWallet(portfolio: PortfolioStore, userId: string, trackingId: string): TrackedWallet | null {
+  if (!(portfolio instanceof PortfolioStore)) throw new TypeError("Expected a portfolio store");
+  const { tracking } = portfolio;
+  // history() applies the portfolio's privacy gate, and answers null for another user's or a deleted subject's wallet.
+  const wallet = portfolio.history(userId, trackingId) === null ? null : tracking.get(userId, trackingId);
+  if (wallet !== null && tracking.chain !== "solana-devnet") fail("Marketplace activity is devnet only");
+  return wallet;
+}
+
+/** The wallet's records in one token, or in every token when none is given. The latest is first. Every record is
+ * checked, even one that is left out, so that no damaged record or Bark fee goes unnoticed. */
+export function ownRecords(records: unknown, address: string, mint?: string): readonly MarketTradeRecord[] {
   if (!Array.isArray(records) || records.length > MAX_RECORDS) fail("Invalid marketplace trade records");
-  const bySignature: Record<string, MarketTradeRecord> = Object.create(null);
+  // One transaction can trade two tokens. A signature has no space, so each key means one trade.
+  // A repeat of that trade must agree with it.
+  const byTrade: Record<string, MarketTradeRecord> = Object.create(null);
   // A hole in the array is visited too, and refused.
   for (const value of records as readonly unknown[]) {
     if (!plainObject(value) || Reflect.ownKeys(value).length !== RECORD_KEYS.length ||
@@ -126,17 +153,19 @@ function ownRecords(records: unknown, address: string, mint: string): readonly M
     if (barkFeeBps !== 0 && barkFeeBps !== 0n) fail("A marketplace trade must have a Bark fee of exactly zero");
     if (synthetic !== true || typeof network !== "string" || typeof signature !== "string" ||
         !/^[\x21-\x7e]{1,128}$/.test(signature) || (trader !== address && !isWalletAddress(trader)) ||
-        (token !== mint && !isWalletAddress(token)) || (side !== "buy" && side !== "sell") || !seconds(recordedAt)) {
+        typeof token !== "string" || (token !== mint && !isWalletAddress(token)) ||
+        (side !== "buy" && side !== "sell") || !seconds(recordedAt)) {
       fail("Invalid marketplace trade record");
     }
-    if (network !== "devnet" || trader !== address || token !== mint) continue;
-    const record: MarketTradeRecord = { synthetic, network, signature, address, mint, side, recordedAt, barkFeeBps: 0 };
-    const known = bySignature[signature];
+    if (network !== "devnet" || trader !== address || (mint !== undefined && token !== mint)) continue;
+    const record: MarketTradeRecord = { synthetic, network, signature, address, mint: token, side, recordedAt, barkFeeBps: 0 };
+    const trade = signature + " " + token;
+    const known = byTrade[trade];
     if (known !== undefined && !isDeepStrictEqual(known, record)) fail("Conflicting marketplace trade records");
-    bySignature[signature] = record;
+    byTrade[trade] = record;
   }
-  return Object.values(bySignature)
-    .sort((a, b) => b.recordedAt - a.recordedAt || (a.signature < b.signature ? -1 : 1));
+  const order = ({ signature, mint: token }: MarketTradeRecord) => signature + " " + token;
+  return Object.values(byTrade).sort((a, b) => b.recordedAt - a.recordedAt || (order(a) < order(b) ? -1 : 1));
 }
 
 /** The transaction of a trade, from its canonical identifier: signature, source, kind and index. Other
@@ -160,10 +189,15 @@ function* listedActivity(tracking: WalletTrackingStore, userId: string, tracking
  * unaccounted for, unless it is about another token or was made by another wallet. The same goes for a trade
  * that the source has only confirmed so far. A finalized trade replaces its confirmed copies. */
 function executions(tracking: WalletTrackingStore, userId: string, wallet: TrackedWallet, first: WalletActivityPage,
-  observed: ReturnType<typeof chainEvents>, mint: string, records: readonly MarketTradeRecord[],
-): Readonly<Record<string, Execution | undefined>> {
-  const bySignature: Record<string, Execution | undefined> = Object.create(null);
-  for (const { signature } of records) bySignature[signature] = { fills: [], accounted: true };
+  observed: ReturnType<typeof chainEvents>, records: readonly MarketTradeRecord[]): Executions {
+  const bySignature: Record<string, Record<string, Execution | undefined> | undefined> = Object.create(null);
+  for (const { signature, mint } of records) {
+    (bySignature[signature] ??= Object.create(null) as Record<string, Execution | undefined>)[mint] = { fills: [], accounted: true };
+  }
+  // A trade that states no token could be about any token that is recorded for its transaction.
+  const doubt = (tokens: Readonly<Record<string, Execution | undefined>>) => {
+    for (const execution of Object.values(tokens)) execution!.accounted = false;
+  };
   const trades = observed.filter(event => event.kind === "trade" && bySignature[event.signature] !== undefined);
   const finalized: Record<string, true | undefined> = Object.create(null);
   for (const event of trades) if (event.commitment === "finalized") finalized[replayedId(event)] = true;
@@ -174,44 +208,60 @@ function executions(tracking: WalletTrackingStore, userId: string, wallet: Track
   const matched: Record<string, true | undefined> = Object.create(null);
   for (const activity of listedActivity(tracking, userId, wallet.id, first)) {
     const { eventId } = activity.provenance;
-    const execution = bySignature[signatureOf(eventId)];
-    if (execution === undefined) continue;
+    const tokens = bySignature[signatureOf(eventId)];
+    if (tokens === undefined) continue;
     const trade = stated[eventId];
     if (trade === undefined || !statesActivity(trade, activity)) {
-      execution.accounted = false;
+      doubt(tokens);
       continue;
     }
     matched[eventId] = true;
-    if (trade.event.mint === mint) execution.fills.push({ activity, side: trade.side, units: trade.baseSize });
+    tokens[trade.event.mint]?.fills.push({ activity, event: trade.event, side: trade.side, units: trade.baseSize });
   }
   for (const { kind, eventId } of first.conflicts) {
-    const execution = kind === "trade" ? bySignature[signatureOf(eventId)] : undefined;
-    if (execution !== undefined) execution.accounted = false;
+    const tokens = kind === "trade" ? bySignature[signatureOf(eventId)] : undefined;
+    if (tokens !== undefined) doubt(tokens);
   }
   for (const event of events) {
     const id = replayedId(event);
     const trader = stated[id]?.trader;
-    const otherToken = event.mint !== mint;
+    const execution = bySignature[event.signature]![event.mint];
     const otherWallet = isWalletAddress(trader) && trader !== wallet.address;
-    if (matched[id] !== true && !otherToken && !otherWallet) bySignature[event.signature]!.accounted = false;
+    if (matched[id] !== true && execution !== undefined && !otherWallet) execution.accounted = false;
   }
   return bySignature;
 }
 
-function marketTrade(record: MarketTradeRecord, { fills, accounted }: Execution, clock: WalletFeedClock): PortfolioMarketTrade {
-  const { signature, side, mint, recordedAt } = record;
+/** The trade behind one record. Null when its evidence is missing, incomplete or contradicted, or when the clocks
+ * do not agree. */
+function provenTrade(record: MarketTradeRecord, { fills, accounted }: Execution, clock: WalletFeedClock): ProvenTrade | null {
+  const [first] = fills;
+  if (first === undefined || !accounted || record.recordedAt > clock.asOf) return null;
+  const { blockTime, provenance: { slot } } = first.activity;
   const units = fills.reduce((sum, fill) => sum + fill.units, 0n);
   // One transaction lands in one block. Two blocks are a contradiction.
-  const agreed = accounted && recordedAt <= clock.asOf && units > 0n && units <= MAX_UNITS && fills.every(fill =>
-    fill.side === side && fill.activity.blockTime === fills[0]!.activity.blockTime &&
-    fill.activity.provenance.slot === fills[0]!.activity.provenance.slot);
-  const age = agreed ? walletTradesFreshness(fills.map(({ activity }) => activity), clock) : "unknown";
+  if (units <= 0n || units > MAX_UNITS || !fills.every(({ side, activity }) =>
+    side === record.side && activity.blockTime === blockTime && activity.provenance.slot === slot)) return null;
+  const age = walletTradesFreshness(fills.map(({ activity }) => activity), clock);
+  return age === "fresh" || age === "stale" ? { record, fills, units, blockTime, slot, age } : null;
+}
+
+/** The evidence for some of the wallet's records, in their order: each proven trade, or null. Pass what chainEvents()
+ * gave as `observed`. Pass the store's first page of the wallet's activity as `first`. */
+export function provenTrades(tracking: WalletTrackingStore, userId: string, wallet: TrackedWallet, first: WalletActivityPage,
+  observed: ReturnType<typeof chainEvents>, records: readonly MarketTradeRecord[], clock: WalletFeedClock,
+): readonly (ProvenTrade | null)[] {
+  const bySignature = executions(tracking, userId, wallet, first, observed, records);
+  return records.map(record => provenTrade(record, bySignature[record.signature]![record.mint]!, clock));
+}
+
+function marketTrade({ signature, side, mint, recordedAt }: MarketTradeRecord, proven: ProvenTrade | null): PortfolioMarketTrade {
   const labels = { synthetic: true, network: "devnet", signature, side, mint, recordedAt, barkFeeBps: 0 } as const;
-  if (age !== "fresh" && age !== "stale") {
+  if (proven === null) {
     return Object.freeze({ ...labels, status: "unknown", amountBaseUnits: "unknown", blockTime: "unknown", observedAt: "unknown" });
   }
-  return Object.freeze({ ...labels, status: age === "fresh" ? "completed" : "stale", amountBaseUnits: units.toString(),
-    blockTime: fills[0]!.activity.blockTime,
+  const { fills, units, blockTime, age } = proven;
+  return Object.freeze({ ...labels, status: age === "fresh" ? "completed" : "stale", amountBaseUnits: units.toString(), blockTime,
     observedAt: fills.reduce((latest, { activity }) =>
       Math.max(latest, Math.floor(Date.parse(activity.provenance.observedAt) / 1000)), 0) });
 }
@@ -221,12 +271,9 @@ function marketTrade(record: MarketTradeRecord, { fills, accounted }: Execution,
  * tracking store was refreshed from. One malformed record, or one Bark fee above or below zero, refuses the request. */
 export function portfolioMarketActivity(portfolio: PortfolioStore, userId: string, trackingId: string, source: EventSource,
   options: PortfolioMarketActivityOptions): PortfolioMarketActivity | null {
-  if (!(portfolio instanceof PortfolioStore)) throw new TypeError("Expected a portfolio store");
-  const { tracking } = portfolio;
-  // history() applies the portfolio's privacy gate, and answers null for another user's or a deleted subject's wallet.
-  const wallet = portfolio.history(userId, trackingId) === null ? null : tracking.get(userId, trackingId);
+  const wallet = marketWallet(portfolio, userId, trackingId);
   if (wallet === null) return null;
-  if (tracking.chain !== "solana-devnet") fail("Marketplace activity is devnet only");
+  const { tracking } = portfolio;
   if (!plainObject(options as unknown) || !Reflect.ownKeys(options).every(key => OPTION_KEYS.includes(key))) {
     fail("Invalid marketplace activity request");
   }
@@ -249,11 +296,11 @@ export function portfolioMarketActivity(portfolio: PortfolioStore, userId: strin
   const observed = chainEvents(tracking.chain, source);
   const first = tracking.activity(userId, trackingId, { limit: MAX_PAGE });
   if (first === null) return null;
-  const bySignature = executions(tracking, userId, wallet, first, observed, mint, shown);
+  const proven = provenTrades(tracking, userId, wallet, first, observed, shown, clock);
   return Object.freeze({
     synthetic: true, network: "devnet", trackingId, address: wallet.address, mint,
     asOf: clock.asOf, maxAgeSeconds: clock.maxAgeSeconds,
-    items: Object.freeze(shown.map(record => marketTrade(record, bySignature[record.signature]!, clock))),
+    items: Object.freeze(shown.map((record, at) => marketTrade(record, proven[at]!))),
     coverage: first.coverage, window: first.window, gaps: first.gaps, gapsTruncated: first.gapsTruncated,
     attributionCoverage: first.attributionCoverage,
     ...(from + shown.length < own.length ? { nextCursor: encodeCursor(shown.at(-1)!.signature, scope) } : {}),
