@@ -1495,6 +1495,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |
+| [packages/wallet-tracking/src/wallet-portfolio-market-positions.ts](../../packages/wallet-tracking/src/wallet-portfolio-market-positions.ts) | `BigInt` |
 | [packages/wallet/src/standard.ts](../../packages/wallet/src/standard.ts) | `validateWallet` |
 | [packages/webhooks/src/service.ts](../../packages/webhooks/src/service.ts) | `JSON.stringify` |
 | [packages/webhooks/src/signatures.ts](../../packages/webhooks/src/signatures.ts) | `Buffer.from` |
