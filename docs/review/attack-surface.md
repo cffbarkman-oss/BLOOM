@@ -689,7 +689,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
-| [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
+| [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(file)`, `ftruncateSync(file)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: "a")` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `fsyncSync(fd)`, `mkdirSync(path)`, `openSync(path, flags: "r")`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, this.path)`, `unlinkSync(temporary)`, `writeFileSync(fd)` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `openSync(this.path, flags: "r")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: constants.O_RDONLY &#124; constants.O_NONBLOCK)` |
@@ -820,6 +820,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `../../../../config/paper.json` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `pipeline-state.bin` |
 | [packages/pumpswap/src/jupiter-router-build.ts](../../packages/pumpswap/src/jupiter-router-build.ts) | `data` |
+| [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `data` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
@@ -1367,6 +1368,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/pumpswap/src/parse.ts](../../packages/pumpswap/src/parse.ts) | `Buffer.from`, `decodeBase64`, `parseAmmTransaction` |
 | [packages/pumpswap/src/pool.ts](../../packages/pumpswap/src/pool.ts) | `decodePool` |
 | [packages/pumpswap/src/programs.ts](../../packages/pumpswap/src/programs.ts) | `Number.parseInt` |
+| [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `BigInt` |
 | [packages/quote/src/disclosure.ts](../../packages/quote/src/disclosure.ts) | `validateDisclosure` |
 | [packages/quote/src/hash.ts](../../packages/quote/src/hash.ts) | `JSON.stringify`, `encode` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `validate` |
