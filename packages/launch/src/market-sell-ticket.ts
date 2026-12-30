@@ -98,23 +98,23 @@ function identifier(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 }
 
-/** Check the decoded width without retaining address bytes. Each leading '1' adds a zero byte. */
+/** Leading '1' digits encode zero bytes. Reject the all-zero system program. */
 function mint(value: unknown): value is string {
   if (typeof value !== "string" || value.length < 32 || value.length > 44) return false;
-  let bytes = 0;
-  let decoded = 0n;
-  for (const character of value) {
-    const digit = BASE58.indexOf(character);
-    if (digit < 0) return false;
-    if (decoded === 0n && digit === 0) bytes++;
-    decoded = decoded * 58n + BigInt(digit);
+  let zeros = 0;
+  while (value[zeros] === "1") zeros++;
+  const bytes: number[] = [];
+  for (let i = zeros; i < value.length; i++) {
+    let carry = BASE58.indexOf(value[i]);
+    if (carry < 0) return false;
+    for (let j = 0; j < bytes.length; j++) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 255;
+      carry >>= 8;
+    }
+    if (carry) bytes.push(carry);
   }
-  if (decoded === 0n) return false; // System program.
-  while (decoded > 0n) {
-    decoded >>= 8n;
-    bytes++;
-  }
-  return bytes === 32;
+  return bytes.length > 0 && zeros + bytes.length === 32;
 }
 
 /** Snapshot only plain data. Reject accessors and unexpected fields, including other fee or signing inputs. */
@@ -183,11 +183,11 @@ export function previewMarketSell(request: MarketSellRequest, quote: MarketSellQ
       expectedOutput: String(expectedOutput), worstOutput: String(worstOutput),
     }),
   };
-  return reviewTerms(terms, now);
+  return reviewTerms(terms, amount, now);
 }
 
 /** Retain only validated terms and the preview time. */
-function reviewTerms(terms: SellTerms, previewedAt: number): MarketSellReview {
+function reviewTerms(terms: SellTerms, amount: bigint, previewedAt: number): MarketSellReview {
   const preview = Object.freeze({ ...terms, previewedAt });
   return Object.freeze({
     ok: true,
@@ -200,7 +200,7 @@ function reviewTerms(terms: SellTerms, previewedAt: number): MarketSellReview {
       if (reading?.state === "unavailable") return refused("balance-unavailable");
       if (reading?.state !== "observed" || !units(reading.available, 0n)) return refused("balance-unknown");
       if (reading.network !== "devnet" || reading.tokenMint !== terms.tokenMint) return refused("balance-mismatch");
-      if (BigInt(preview.amount) > reading.available) return refused("insufficient-balance");
+      if (amount > reading.available) return refused("insufficient-balance");
       return { ok: true as const, ticket: Object.freeze({ ...terms, preview, unsigned: true }) };
     },
   });

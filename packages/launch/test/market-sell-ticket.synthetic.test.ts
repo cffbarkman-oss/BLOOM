@@ -215,6 +215,8 @@ test("invalid mint widths, alphabet errors and identical assets are refused", ()
   assert.deepEqual(check({ ...request, quoteMint: "" }, { ...quote, outputMint: "" }), denied("invalid-mint"));
   const tokenMint = "2".repeat(44);
   assert.equal(check({ ...request, tokenMint }, { ...quote, inputMint: tokenMint }).ok, true);
+  const wrappedSol = "So11111111111111111111111111111111111111112";
+  assert.equal(check({ ...request, quoteMint: wrappedSol }, { ...quote, outputMint: wrappedSol }).ok, true);
 });
 
 test("amounts must be positive u64 values with a meaningful minimum", () => {
