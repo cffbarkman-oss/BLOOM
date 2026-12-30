@@ -254,6 +254,7 @@ test("a stale or undated status is labelled, never shown as current", () => {
   // Two final chains cannot change any more.
   assert.deepEqual(at(NOW - 9_000_000, "delivered-final"), ["completed", "final", "completed", "stale", 9_000_000, false]);
   assert.deepEqual(at(NOW - 61, "refunded-final"), ["refunded", "final", "refunded", "stale", 61, false]);
+  assert.deepEqual(at(NOW + 1, "delivered-final"), ["completed", "final", "completed", "unknown", null, false]);
   // Only a delivery or a refund can be final.
   const claimed = only(listOf(altered(record("one", { readAt: NOW - 61 }), { final: true })), "mayan").status;
   assert.deepEqual([claimed.value, claimed.reading], ["unknown", "stale"]);
@@ -367,6 +368,8 @@ test("a transfer that is listed twice shows its best evidence once", () => {
   const cases: [OwnBridgeTransferRecord[], string, number | null][] = [
     [[older, newer], "completed", NOW - 5], [[failed, older], "in-transit", NOW - 50], [[final, older, failed], "completed", NOW - 900],
     [[record("one", { outcome: "no-refund-reading" }), older], "in-transit", NOW - 50],
+    // A newer contradiction ends the older status. A finalized one stays.
+    [[record("one", { outcome: "conflict" }), older], "unknown", NOW - 5], [[record("one", { outcome: "conflict" }), final], "completed", NOW - 900],
   ];
   for (const [rows, value, observedAt] of cases) for (const list of [rows, [...rows].reverse()]) {
     const hit = only(listOf(...list), "mayan");
@@ -392,7 +395,7 @@ test("exact words come before prefixes, then the newest start, and the total cov
 
 test("a copied or hostile symbol never replaces the asset", () => {
   const symbols: [string | null, string, string | null][] = [
-    [null, "unknown", null], ["\0\0", "unknown", null], ["  ", "unknown", null], ["USDC\0\0", "observed", "USDC"], ["US\u202EDC", "withheld", null],
+    [null, "unknown", null], [undefined as unknown as null, "unknown", null], ["\0\0", "unknown", null], ["  ", "unknown", null], ["USDC\0\0", "observed", "USDC"], ["US\u202EDC", "withheld", null],
     ["US\nDC", "withheld", null], ["\u200B", "withheld", null], ["U".repeat(65), "withheld", null], ["USDC\uD800", "withheld", null],
     [MINT, "withheld", null], [CONTRACT, "withheld", null], [7 as unknown as string, "withheld", null],
   ];

@@ -207,7 +207,7 @@ function secondOf(value: unknown): number | null {
 
 /** The rules for the labels of live assets. A refused symbol does not cost the user the transfer. */
 function symbolOf(raw: unknown): LiveLabel {
-  if (raw === null) return { state: "unknown", value: null };
+  if (raw === null || raw === undefined) return { state: "unknown", value: null };
   const withheld: LiveLabel = { state: "withheld", value: null };
   if (typeof raw !== "string" || raw.length > MAX_TICKER_LENGTH || !wellFormed(raw)) return withheld;
   // Chain metadata is padded with NUL characters.
@@ -272,11 +272,14 @@ function candidateOf(raw: OwnBridgeTransferRecord, options: LiveAssetSearchOptio
   };
 }
 
-/** The best evidence first: final, then complete, then newest. When a transfer is listed twice, an older or
- * failed reading never replaces a better one. */
+/** All four readings are there, whatever they say. */
+const isWhole = ({ observedAt, reading }: OwnBridgeTransferStatus): boolean => observedAt !== null && reading !== "partial";
+
+/** The best evidence first: final, then whole, then newest. When a transfer is listed twice, an older or failed
+ * reading never replaces a better one. A newer contradiction does replace an older status. */
 function bestFirst({ hit: { status: a } }: Candidate, { hit: { status: b } }: Candidate): number {
   return Number(b.reading === "final") - Number(a.reading === "final") ||
-    Number(b.lastObserved !== null) - Number(a.lastObserved !== null) || newestFirst(a.observedAt, b.observedAt);
+    Number(isWhole(b)) - Number(isWhole(a)) || newestFirst(a.observedAt, b.observedAt);
 }
 
 const compareIdentity = (a: Candidate, b: Candidate): number =>
