@@ -14,3 +14,4 @@ export * from "./believe-page.js";
 export * from "./risk-section.js";
 export * from "./holders-section.js";
 export * from "./venues-section.js";
+export * from "./tokenpage-trade-panel.js";

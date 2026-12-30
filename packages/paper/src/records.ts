@@ -1,6 +1,9 @@
 /** Local, synthetic order records. This service adds lifecycle metadata to the
  * original append-only ledger; it is not a quote issuer or an execution engine. */
 import { randomUUID } from "node:crypto";
+import {
+  createPaperHyperliquidPreview, type PaperHyperliquidPreviewRecord, type PaperHyperliquidPreviewRequest,
+} from "./hl-order-preview.js";
 import { PaperLedger, PaperLedgerError, type PaperLedgerSnapshot } from "./ledger.js";
 import { ReferenceSimulator, type PaperQuoteInput } from "./simulator.js";
 import {
@@ -12,6 +15,8 @@ import { validId, validTime } from "./validation.js";
 import { requireSyntheticLeaderboardAccess, type SyntheticLeaderboardAccess } from "./leaderboard-access.js";
 
 export const PAPER_RECORD_SIMULATOR = "reference-naive" as const;
+/** Most Hyperliquid previews kept for one account. The next one is refused, and no old one is dropped. */
+export const PAPER_HYPERLIQUID_PREVIEW_LIMIT = 1_000;
 const LEADERBOARD_MAX_ACCOUNTS = 128;
 const LEADERBOARD_MAX_ORDERS = 20_000;
 interface RecordContext extends PaperResult {
@@ -87,7 +92,8 @@ export interface PaperLeaderboardPrivateAccount {
 }
 
 export type PaperRecordsErrorCode =
-  | "invalid-input" | "invalid-cursor" | "unknown-order" | "terminal-order" | "limit-unavailable";
+  | "invalid-input" | "invalid-cursor" | "unknown-order" | "terminal-order" | "limit-unavailable"
+  | "preview-limit";
 
 export class PaperRecordsError extends Error implements RecordContext {
   override readonly name = "PaperRecordsError";
@@ -140,6 +146,8 @@ export class PaperRecords {
   readonly #records = new Map<PaperOrderId, PaperOrderRecord>();
   readonly #archives = new Map<PaperAccountId, PaperAccountArchive>();
   readonly #accounts = new Set<PaperAccountId>();
+  /** Oldest first. Kept apart from the orders, because a preview is not one. */
+  readonly #hyperliquidPreviews = new Map<PaperAccountId, PaperHyperliquidPreviewRecord[]>();
 
   constructor(seed: number, configPath?: string | URL) {
     this.#ledger = new PaperLedger(seed, configPath);
@@ -328,6 +336,34 @@ export class PaperRecords {
     const nextCursor = start + page.length < records.length && page.length > 0
       ? encodeHistoryCursor(accountId, page.at(-1)!.id) : null;
     return structuredClone({ ...this.#context(), records: page, nextCursor });
+  }
+
+  /** Keeps a Hyperliquid order preview for an active account. This is not an order: it cannot be simulated,
+   * filled or cancelled. It has no effect on the balance, on orders or on the times they may have. Its own
+   * time must not be before the opening of the account or before the previous preview.
+   *
+   * Throws a `PaperHyperliquidPreviewError` when the preview itself is refused. */
+  recordHyperliquidPreview(input: PaperHyperliquidPreviewRequest): PaperHyperliquidPreviewRecord {
+    const record = createPaperHyperliquidPreview(this.#disclosure.seed, input);
+    const { accountId, recordedAtMs } = record;
+    this.#activeAt(accountId);
+    const kept = this.#hyperliquidPreviews.get(accountId) ?? [];
+    if (recordedAtMs < (kept.at(-1)?.recordedAtMs ?? this.#ledger.getAccount(accountId).openedAtMs)) {
+      this.#fail("invalid-input", "Preview time must not precede the account or its previous preview");
+    }
+    if (kept.length >= PAPER_HYPERLIQUID_PREVIEW_LIMIT) {
+      this.#fail("preview-limit", "Paper account cannot hold more Hyperliquid previews");
+    }
+    kept.push(record);
+    this.#hyperliquidPreviews.set(accountId, kept);
+    return record;
+  }
+
+  /** The account's Hyperliquid previews, latest first. They stay readable after a reset, under the retired
+   * account. They are not orders, so the order history, archive and export do not contain them. */
+  hyperliquidPreviews(accountId: PaperAccountId): readonly PaperHyperliquidPreviewRecord[] {
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
+    return [...(this.#hyperliquidPreviews.get(accountId) ?? [])].reverse();
   }
 
   reset(accountId: PaperAccountId, atMs: number): PaperAccountReset {
