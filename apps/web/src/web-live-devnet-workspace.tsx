@@ -604,7 +604,10 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
     change({sent: {...sent, outcome, looking: false}, notice: outcomes[outcome][1], ...(sent.looking ? {focus: {id: "live-result"}} : {})});
     // The balances from before the trade no longer hold, and a reading under way may be older than the trade. So start over.
     const {account} = read();
-    if (account?.status === "connected") { watch(null); watch(account.address); }
+    // A host can change its ports while a trade is on its way. The older feed must then ignore an address that connected later.
+    if (account?.status !== "connected" || ports.balances?.read().address !== account.address) return;
+    watch(null);
+    watch(account.address);
     await refreshBalances();
   }
   async function checkAgain() {

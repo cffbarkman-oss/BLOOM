@@ -1281,6 +1281,27 @@ test("each outcome of a sent trade reads as what it is", async t => {
   });
 });
 
+test("a late outcome is kept after the host changes its network, and the old feed learns nothing", async t => {
+  const before = new Devnet(), after = new Devnet(), answer = gate<LiveConfirmation>();
+  const render = await toCheck(t, before);
+  before.onSend = () => answer.wait;
+  press(SIGN);
+  await until("Sent to devnet. Waiting for the network to answer.");
+  render(after.ports);
+  await until("the end of the old connection", () => offers(CONNECT));
+  press(CONNECT);
+  await until("the new wallet", () => facts("Your wallet").SOL === "2 devnet SOL");
+  const reads = before.balanceReads;
+  answer.open({signature: base58(before.sent[0]!.subarray(1, 65)), confirmationStatus: "finalized", execution: "succeeded"});
+  await until("The trade succeeded and is final.");
+  await turns();
+  assert.equal(before.balanceReads, reads);
+  assert.equal(before.ports.balances!.read().status, "idle");
+  assert.equal(facts("Your wallet").Address, after.wallet.alice.address);
+  assert.equal(facts("Last trade").Wallet, before.wallet.alice.address);
+  assertNothingSent(after);
+});
+
 test("a port that never answers ends at its deadline", async t => {
   const never = new Promise<never>(() => {});
   const waits: readonly (readonly [string, (net: Devnet) => void, "connect" | "check" | "sign", number, string])[] = [
