@@ -1007,6 +1007,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
 | [packages/costs/src/rpc-budget.ts](../../packages/costs/src/rpc-budget.ts) | `https · www.helius.dev` |
+| [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `https · api.hyperliquid-testnet.xyz` |
 | [packages/eval/src/capture.ts](../../packages/eval/src/capture.ts) | `https · dexscreener.com` |
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `https · json-schema.org` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `http · 127.0.0.1` |
@@ -1080,6 +1081,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `fetch((constructed or configured))` |
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `fetchImpl((constructed or configured))` |
 | [packages/cli/src/quiet-fetch.ts](../../packages/cli/src/quiet-fetch.ts) | `fetch(url)` |
+| [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `fetch(INFO)` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(port, bind: 127.0.0.1)` |
 | [packages/frontier-settlement/src/devnet-send-confirm.ts](../../packages/frontier-settlement/src/devnet-send-confirm.ts) | `fetch(url)` |
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
@@ -1226,6 +1228,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
+| [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `.text`, `BigInt`, `JSON.parse`, `JSON.stringify`, `parseReply` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
 | [packages/eval/src/labelling.ts](../../packages/eval/src/labelling.ts) | `JSON.parse`, `parseLabels` |
 | [packages/eval/src/protocol.ts](../../packages/eval/src/protocol.ts) | `JSON.parse`, `JSON.stringify`, `parseHoldoutLabels`, `validateEvalProtocol` |

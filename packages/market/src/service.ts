@@ -12,6 +12,8 @@ import { discoveryRows, evidenceAge, marketAge, pipelineRows, projectionAge, typ
 import { assertEvidence, marketCopy } from "./data.js";
 import { ListingConflictError, type DelistReason, type ListingHistory, type ListingService, type ListingStatus } from "./listing.js";
 import type { ListingWorkflow } from "./listing-workflow.js";
+import { liveListings, type HeldListingEvents, type LiveListings } from "./market-live-listing-fills.js";
+import type { SellListingNetwork } from "./market-sell-listings.js";
 import { MarketSearchIndex, type MarketSearchStore, type MarketSort, type RankingInputs, type SearchDocument } from "./search.js";
 import { evidenceView, fromProjection, holderView, type EvidenceTools } from "./views.js";
 import { RouteQuoteService, type RouteQuoteRequest, type RouteQuotePreview } from "./routes.js";
@@ -163,6 +165,11 @@ export class MarketService {
   private candleTracks: Record<Commitment, ReadonlyMap<string, DiscoveryRow>> = { confirmed: new Map(), finalized: new Map() };
   private candleSeries = new Map<DiscoveryRow, MarketDataSeries>();
   private readonly unsubscribe: (() => void) | undefined;
+  /** Confirmed sell-listing events until the host's snapshot includes them. Bounded, in process memory only. */
+  private readonly listingEvents: Readonly<Record<SellListingNetwork, HeldListingEvents>> = {
+    devnet: { events: new Map(), size: 0, floor: -1, coverage: null },
+    localnet: { events: new Map(), size: 0, floor: -1, coverage: null },
+  };
 
   constructor(private readonly options: MarketOptions) {
     if (options.commitment !== "confirmed" && options.commitment !== "finalized") throw new TypeError("Explicit commitment required");
@@ -415,6 +422,13 @@ export class MarketService {
   }
 
   discovery(sort?: MarketSort, limit?: number) { return this.search("", sort, limit); }
+
+  /** The live side of the sell listings on one test network. The events are held here. So all sell listing
+   * services over this marketplace agree on what is left. Hosts use `SellListingService.observe`. */
+  liveListings(network: SellListingNetwork): LiveListings {
+    if (network !== "devnet" && network !== "localnet") throw new TypeError("Only a test network has live listings");
+    return liveListings(network, this.listingEvents[network]);
+  }
 
   /** Read only the explicitly selected projection track; absent identity is
    * not a grant to substitute another commitment or chain. This new display
