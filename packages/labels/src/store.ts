@@ -12,6 +12,13 @@
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { createLogger, observabilityMetrics, type Logger, type ObservabilityMetrics } from "@bark/telemetry";
+import {
+  gateCreatorLabel,
+  isNetworkBoundCreatorLabel,
+  type CreatorEvidenceReading,
+  type CreatorLabelTrust,
+  type CreatorSubject,
+} from "./gate-creator-label-trust.js";
 import { resolve, validateLabel, type LabelCoverage, type LabelError, type LabelRecord, type Resolution } from "./labels.js";
 
 export interface AddResult {
@@ -28,9 +35,17 @@ export interface LabelStoreTelemetry {
 type StoreOperation = "load" | "recover" | "append";
 type StoreEvent = "write-failed" | "read-failed" | "poisoned" | "recovered";
 
-/** Identity of a label record: the same claim observed twice is one label. */
+/**
+ * Identity of a label record: the same claim observed twice is one label.
+ *
+ * In a creator label bound to a network, the token belongs to the claim. An imported row that copies
+ * the other four fields but points elsewhere is then another claim. It cannot take the place of the
+ * genuine label and have that one refused as `conflicting-claim`.
+ */
 function keyOf(record: LabelRecord): string {
-  return JSON.stringify([record.address, record.label, record.source, record.observedAt]);
+  const claim: unknown[] = [record.address, record.label, record.source, record.observedAt];
+  if (isNetworkBoundCreatorLabel(record)) claim.push(record.evidence);
+  return JSON.stringify(claim);
 }
 
 function sameClaim(a: LabelRecord, b: LabelRecord): boolean {
@@ -275,7 +290,29 @@ export class FileLabelStore {
     };
   }
 
-  /** Resolves one address with the same rules as the in-memory API, exposing import coverage. */
+  /**
+   * Who created `subject`, for a reader that shows a creator identity. The rules and the errors are
+   * those of `gateCreatorLabel`, applied to every stored label; `coverage` is that of `resolveFor`.
+   *
+   * No stored row can make itself verified: that takes `evidence`, which never comes from this file.
+   * The query writes nothing. Labels behind a revoked, expired or conflicting answer remain in
+   * the stored history. A file that cannot be read throws.
+   */
+  resolveCreator(
+    subject: CreatorSubject,
+    evidence: CreatorEvidenceReading,
+    now: number,
+    ttlSeconds?: number,
+  ): CreatorLabelTrust & { readonly coverage: Readonly<LabelCoverage> } {
+    this.refresh();
+    const trust = gateCreatorLabel(this.records, subject, evidence, now, ttlSeconds);
+    return Object.freeze({ ...trust, coverage: Object.freeze(this.coverage()) });
+  }
+
+  /**
+   * Resolves one address with the same rules as the in-memory API, exposing import coverage.
+   * `best` is a claim, not a verified identity; `resolveCreator` answers who created a token.
+   */
   resolveFor(address: string, now: number, ttlSeconds?: number): Resolution {
     return { ...resolve(this.all(), address, now, ttlSeconds), coverage: this.coverage() };
   }

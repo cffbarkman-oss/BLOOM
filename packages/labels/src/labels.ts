@@ -148,6 +148,9 @@ export interface Resolution {
   considered: LabelRecord[];
 }
 
+/** How long a label counts as current when the caller gives no TTL: 30 days. */
+export const DEFAULT_LABEL_TTL_SECONDS = 30 * 86_400;
+
 /** Inclusive: labels exactly this far apart in confidence still conflict. */
 const CONFLICT_BAND = 0.2;
 
@@ -220,12 +223,16 @@ function strongestFirst(a: LabelRecord, b: LabelRecord): number {
  * A NaN clock or TTL would make every label look fresh.
  * Records resolve cannot rank (see `isRankable`) are skipped, not considered. That includes a
  * null entry or a NaN confidence. Validate at the boundary (the store does) to report them.
+ *
+ * `best` is the strongest claim, never a verified identity. That includes a creator label with
+ * confidence 1. Only labels of this address are compared, so a rival creator of the same token does
+ * not show up here. `gateCreatorLabel` decides who created a token.
  */
 export function resolve(
   records: LabelRecord[],
   address: string,
   now: number,
-  ttlSeconds = 30 * 86_400,
+  ttlSeconds = DEFAULT_LABEL_TTL_SECONDS,
 ): Resolution {
   if (!Array.isArray(records)) throw new TypeError("resolve: records must be an array");
   if (typeof address !== "string") throw new TypeError("resolve: address must be a string");
