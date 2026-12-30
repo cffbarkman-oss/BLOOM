@@ -1,4 +1,5 @@
 import { isProxy } from "node:util/types";
+import { PRODUCT_EVENT_REFUSALS, redactLogFields, type RedactedLogValue } from "./gate-log-redaction.js";
 
 /** Closed product surfaces, not dynamic paths, labels or user-supplied names. */
 export type ProductViewId = "home" | "launch" | "market" | "claims" | "support";
@@ -27,6 +28,14 @@ export type ProductAnalyticsRecord = ProductEvent & {
   readonly hour: string;
   readonly walletHash?: string;
 };
+
+export type ProductEventRefusal = typeof PRODUCT_EVENT_REFUSALS[number];
+
+/** Why ingestion refused an event, and the facts of its payload that are safe to keep. */
+export interface ProductEventRefusalDiagnostic {
+  readonly reason: ProductEventRefusal;
+  readonly fields: RedactedLogValue;
+}
 
 const VIEW_IDS = ["home", "launch", "market", "claims", "support"] as const;
 const LAUNCH_STEPS = ["started", "details_viewed", "review_viewed"] as const;
@@ -108,17 +117,35 @@ function isWalletHash(value: unknown): value is string {
   return typeof value === "string" && value.length === 74 && /^wallet:v1:[0-9a-f]{64}$/.test(value);
 }
 
-/** Strict v1 ingress schema: unknown keys, variants and metadata are rejected, not logged. */
-export function validateProductAnalyticsInput(input: unknown): ProductAnalyticsInput | null {
-  const fields = plainFields(input, 4);
-  if (!fields || fields.synthetic !== true) return null;
+function checkInput(input: unknown): ProductAnalyticsInput | ProductEventRefusal {
+  // Four fields are the most an event has. With the higher limit, a payload with extras gets its exact reason.
+  const fields = plainFields(input, 48);
+  if (!fields) return "malformed";
+  if (fields.synthetic !== true) return "not-synthetic";
   const event = eventFromFields(fields);
-  if (!event || !onlyKnownFields(fields, event, ["synthetic", "walletAddress"])) return null;
+  if (!event) return "unknown-event";
+  if (!onlyKnownFields(fields, event, ["synthetic", "walletAddress"])) return "unexpected-field";
   if (Object.hasOwn(fields, "walletAddress")) {
-    if (!isAddress(fields.walletAddress)) return null;
+    if (!isAddress(fields.walletAddress)) return "invalid-wallet";
     return Object.freeze({ synthetic: true, ...event, walletAddress: fields.walletAddress });
   }
   return Object.freeze({ synthetic: true, ...event });
+}
+
+/** Strict v1 ingress schema: unknown keys, variants and metadata are rejected, not logged. */
+export function validateProductAnalyticsInput(input: unknown): ProductAnalyticsInput | null {
+  const checked = checkInput(input);
+  return typeof checked === "string" ? null : checked;
+}
+
+/**
+ * Explains a refusal without exposing the refused payload. It returns null exactly when
+ * `validateProductAnalyticsInput` accepts the input. Pass the result to a logger as `details`, or keep
+ * it as it is. A wallet address in the payload is redacted, not hashed. Never log the payload itself elsewhere.
+ */
+export function explainProductEventRefusal(input: unknown): ProductEventRefusalDiagnostic | null {
+  const checked = checkInput(input);
+  return typeof checked === "string" ? Object.freeze({ reason: checked, fields: redactLogFields(input) }) : null;
 }
 
 /**
