@@ -1143,6 +1143,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/price-cross-alert.ts](../../packages/alerts/src/price-cross-alert.ts) | `BigInt` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
+| [packages/api-client/src/hl-live-subscriptions.ts](../../packages/api-client/src/hl-live-subscriptions.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/api-client/src/index.ts](../../packages/api-client/src/index.ts) | `.json`, `.text`, `JSON.stringify`, `URL` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `JSON.parse`, `JSON.stringify`, `validateSerializedKey` |
 | [packages/api/src/pagination.ts](../../packages/api/src/pagination.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeCursor`, `encodeCursor` |
@@ -1286,7 +1287,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
 | [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
 | [packages/indexer/src/checkpoint.ts](../../packages/indexer/src/checkpoint.ts) | `JSON.parse`, `JSON.stringify`, `decodeCheckpoint`, `encodeCheckpoint` |
-| [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode`, `BigInt` |
+| [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode`, `BigInt`, `decodeOne` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/launch/src/config.ts](../../packages/launch/src/config.ts) | `validateLaunchConfig` |
@@ -1333,6 +1334,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
 | [packages/paper/src/records.ts](../../packages/paper/src/records.ts) | `.decode`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeHistoryCursor`, `encodeHistoryCursor` |
 | [packages/pnl/src/fills.ts](../../packages/pnl/src/fills.ts) | `BigInt` |
+| [packages/pnl/src/hl-fills-funding.ts](../../packages/pnl/src/hl-fills-funding.ts) | `BigInt`, `JSON.stringify`, `text` |
 | [packages/pnl/src/reporting-cost.ts](../../packages/pnl/src/reporting-cost.ts) | `JSON.stringify` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `decodeFileRepositoryRecord`, `encode` |
 | [packages/project/src/validate.ts](../../packages/project/src/validate.ts) | `validateProjectConfig` |
@@ -1381,6 +1383,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/search/src/paste-resolve.ts](../../packages/search/src/paste-resolve.ts) | `URL` |
 | [packages/search/src/search.ts](../../packages/search/src/search.ts) | `text`, `validateDocument` |
 | [packages/search/src/sources.ts](../../packages/search/src/sources.ts) | `JSON.stringify` |
+| [packages/series/src/hl-funding-trends.ts](../../packages/series/src/hl-funding-trends.ts) | `BigInt` |
 | [packages/series/src/index.ts](../../packages/series/src/index.ts) | `JSON.parse`, `parseSeries`, `parseTime` |
 | [packages/server/src/http-limits.ts](../../packages/server/src/http-limits.ts) | `BigInt` |
 | [packages/server/src/http-security.ts](../../packages/server/src/http-security.ts) | `URL` |
