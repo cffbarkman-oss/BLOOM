@@ -22,4 +22,10 @@ export * from "./drawdown.js";
 export * from "./portfolio-summary.js";
 // Read-only views of Hyperliquid perpetuals, with the figures of the venue instead of the FIFO records.
 export * from "./hyperliquid-positions.js";
-export * from "./hl-fills-funding.js";
+export {
+  hyperliquidAccountHistory,
+  type HyperliquidAccountHistory, type HyperliquidAccountHistoryOptions, type HyperliquidAccountReader,
+  type HyperliquidAccountRequest, type HyperliquidCoinResult, type HyperliquidFill, type HyperliquidFundingPayment,
+  type HyperliquidHistoryPart, type HyperliquidHistoryProblem, type HyperliquidHistoryTotal, type HyperliquidOpenOrder,
+} from "./hl-fills-funding.js";
+export * from "./hl-live-account-portfolio.js";
