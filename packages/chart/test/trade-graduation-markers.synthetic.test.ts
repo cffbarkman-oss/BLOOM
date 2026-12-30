@@ -130,6 +130,73 @@ test("a removed trade disappears, and one that lands again shows its new place o
   }
 });
 
+test("a late copy of a rolled-back event stays away until its block is proven", () => {
+  const confirmed = { commitment: "confirmed" } as const;
+  const processed = { commitment: "processed" } as const;
+  for (const notice of [rollback(2_000), removed(1)]) {
+    const gone = [trade(1, 550, confirmed), notice];
+    for (const late of [trade(1, 550, confirmed), trade(1, 550, processed)]) {
+      const view = build([...gone, late, late]);
+      assert.deepEqual([view.markers, reasons(view), view.trades.labels], [[], ["trade rolled-back"], ["partial"]]);
+      assert.deepEqual(labels(build([...gone, late, trade(1, 550)])), ["buy"], "a finalized copy proves the block");
+    }
+    // Another transaction of the same slot is not under suspicion.
+    assert.deepEqual(labels(build([...gone, trade(2, 550, confirmed)])), ["buy, not final yet"]);
+    // The notice took back less than a confirmed copy states.
+    assert.deepEqual(labels(build([trade(1, 550, processed), notice, trade(1, 550, confirmed)])), ["buy, not final yet"]);
+    // A finalized trade that was contradicted is not repaired by a weaker copy from its own block.
+    assert.deepEqual(labels(build([trade(1, 550), notice, trade(1, 550, confirmed)])), ["buy, outcome unknown"]);
+  }
+  // The second program reports the same dead transaction, and it reports it late.
+  const curve = graduated(1, 550, { ...confirmed, id: "sig1:pumpfun:graduation:0" });
+  const view = build([graduated(1, 550, confirmed), rollback(2_000), curve]);
+  assert.deepEqual([view.markers, reasons(view)], [[], ["graduation rolled-back"]]);
+  const stranger = trade(1, 550, { ...confirmed, trader: "STRANGER" });
+  assert.deepEqual(build([stranger, rollback(2_000), stranger]).withheld, []);
+});
+
+test("random deliveries and notices never show more than the evidence allows", () => {
+  const LEVELS = ["processed", "confirmed", "finalized"] as const;
+  const delivery = fc.record({ n: fc.integer({ min: 1, max: 3 }), at: fc.integer({ min: 550, max: 553 }), level: fc.integer({ min: 0, max: 2 }) });
+  const step = fc.oneof(
+    { weight: 4, arbitrary: delivery }, { weight: 1, arbitrary: fc.integer({ min: 2_099, max: 2_107 }) },
+    { weight: 1, arbitrary: fc.integer({ min: 1, max: 3 }).map((gone) => ({ gone })) });
+  const seen: Record<string, number> = {};
+  fc.assert(fc.property(fc.array(step, { minLength: 1, maxLength: 14 }), (steps) => {
+    const view = build(steps.map((each) => typeof each === "number" ? rollback(each)
+      : "gone" in each ? removed(each.gone) : trade(each.n, each.at, { commitment: LEVELS[each.level]! })));
+    const copies = steps.flatMap((each, place) => {
+      if (typeof each === "number" || "gone" in each) return [];
+      const slot = 1_000 + each.at * 2;
+      const hit = steps.some((later, when) => when > place
+        && (typeof later === "number" ? slot > later : "gone" in later && later.gone === each.n));
+      return [{ ...each, slot, hit }];
+    });
+    assert.equal(new Set(view.markers.map(({ id }) => id)).size, view.markers.length);
+    for (const n of [1, 2, 3]) {
+      const own = copies.filter((copy) => copy.n === n);
+      const standing = own.filter(({ hit }) => !hit);
+      const id = trade(n, 0).id;
+      const marker = view.markers.find((each) => each.id === id);
+      const reason = view.withheld.find((each) => each.id === id)?.reason;
+      const outcome = marker?.evidence ?? reason ?? "nothing";
+      seen[outcome] = (seen[outcome] ?? 0) + 1;
+      if (marker?.evidence === "finalized") assert.ok(standing.some(({ level, slot }) => level === 2 && slot === marker.slot));
+      if (marker?.evidence === "unknown") assert.ok(own.some(({ level, slot, hit }) => hit && level === 2 && slot === marker.slot));
+      if (marker?.evidence === "provisional") {
+        assert.ok(standing.some(({ level, slot }) => level === 1 && slot === marker.slot));
+        assert.ok(!own.some(({ level, slot, hit }) => hit && level > 0 && slot === marker.slot), "its block was not taken back");
+        assert.ok(!standing.some(({ level }) => level === 2), "a final copy would have won");
+      }
+      // Nothing that still stands is dropped without a word, and nothing that is gone is mentioned.
+      const contradicted = own.some(({ level, hit }) => hit && level === 2);
+      assert.equal(outcome === "nothing", standing.length === 0 && !contradicted);
+    }
+  }), { numRuns: 1_500, seed: 30 });
+  // Every outcome really came up, so no branch above is empty.
+  assert.deepEqual(Object.keys(seen).sort(), ["conflict", "finalized", "nothing", "provisional", "rolled-back", "unconfirmed", "unknown"]);
+});
+
 test("a finalized trade survives a notice against it, but is no longer called final", () => {
   for (const notice of [rollback(5), removed(1)]) {
     const view = build([trade(1, 550), notice]);

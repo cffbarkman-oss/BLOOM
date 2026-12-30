@@ -19,8 +19,11 @@
  *   - The strongest commitment wins, whatever the order of arrival. So a late or older copy changes nothing.
  *   - Copies that are equally strong must agree. If not, nobody knows which one is right, and the event is
  *     withheld. A value that one copy leaves open is taken from another copy of the same block.
- *   - A notice concerns what arrived before it. The same event can land again on the new fork and arrive later. A
- *     late copy from the dead fork looks the same at first, but it never becomes final. So it turns stale.
+ *   - A notice takes back what arrived before it. The transaction can land again on the new fork, then in another block.
+ *   - A later copy from the block that was taken back may just be late. It is withheld until a stronger commitment
+ *     proves the block again. This is the rule of the live tape in `@bark/stream`.
+ *   - An event that first arrives after the notice looks like any new one. If its fork is dead, it never
+ *     becomes final, and so it turns stale.
  *   - A finalized event never leaves for a notice. The two contradict each other, so its evidence is "unknown" then.
  *
  * What is not known is said, never guessed:
@@ -119,10 +122,13 @@ export interface MarkerSourceStatus {
  * conflict: equally strong copies disagree, or two different transactions claim to be the graduation.
  * unknown-mint, unknown-trader, unknown-side: the source did not say. It may be the chart's token or the viewer's trade.
  * unknown-time: no block time, or one ahead of the clock. So its candle is unknown.
+ * rolled-back: a notice took its block back. A later copy names the same block. A trade that only
+ * disappeared is not listed.
  * unverified: a pool for the token, without proof that the token graduated to it.
  */
 export type MarkerWithheldReason =
-  "unconfirmed" | "conflict" | "unknown-mint" | "unknown-trader" | "unknown-side" | "unknown-time" | "unverified";
+  | "unconfirmed" | "conflict" | "unknown-mint" | "unknown-trader" | "unknown-side" | "unknown-time" | "rolled-back"
+  | "unverified";
 
 export interface WithheldMarker {
   readonly type: "trade" | "graduation";
@@ -171,8 +177,13 @@ const MAX_TEXT_LENGTH = 256;
 /** Block times are estimates of the validators. This much ahead of the clock is still normal. */
 const MAX_AHEAD_SECONDS = 60;
 
-/** How much a copy proves. A contradicted copy is finalized, but a later notice took that back again. */
-const RANK = Object.freeze({ processed: 0, contradicted: 1, confirmed: 2, finalized: 3 });
+/**
+ * How much a copy proves.
+ * gone: a later notice took it back.
+ * late: it came after such a notice, from the same block and no stronger.
+ * contradicted: it is finalized, and a later notice took it back all the same.
+ */
+const RANK = Object.freeze({ gone: -2, late: -1, processed: 0, contradicted: 1, confirmed: 2, finalized: 3 });
 
 /** What a copy may leave open. Null means that it does not say. */
 interface Facts {
@@ -191,6 +202,8 @@ interface Copy extends Facts {
   readonly id: string;
   readonly signature: string;
   readonly slot: number;
+  /** The rank of its commitment alone. */
+  readonly level: number;
   readonly rank: number;
   readonly disputed: boolean;
 }
@@ -251,7 +264,7 @@ function mayBelong(event: Pick<Copy, "mint" | "trader">, mint: string, wallet: s
 /** What one event says. Each field is read once. Its details matter only when the event may belong here. */
 function readCopy(
   given: Readonly<Record<string, unknown>>, type: "trade" | "graduation", what: string, mint: string, wallet: string | null,
-  rankOf: (id: string, slot: number, commitment: unknown) => number,
+  rankOf: (id: string, slot: number, commitment: unknown) => Pick<Copy, "level" | "rank">,
 ): Copy {
   const {
     id: givenId, signature, slot: givenSlot, commitment, mint: givenMint, trader: givenTrader, disputed, blockTime, outcome,
@@ -260,7 +273,7 @@ function readCopy(
   const id = text(givenId, what + " id");
   const slot = whole(givenSlot, what + " slot");
   const envelope = {
-    type, id, slot, rank: rankOf(id, slot, commitment),
+    type, id, slot, ...rankOf(id, slot, commitment),
     signature: text(signature, what + " signature"),
     mint: optional(givenMint, what + " mint", text),
     trader: type === "trade" ? optional(givenTrader, what + " trader", text) : null,
@@ -283,19 +296,20 @@ function readCopy(
 }
 
 /**
- * The deliveries that count, with their rank. The walk starts at the end of the list, so a delivery meets only the
- * notices that came after it.
+ * Every delivery with its rank. The walk starts at the end of the list, so a delivery meets only the notices that
+ * came after it.
  */
 function readEvents(events: readonly unknown[], network: string, mint: string, wallet: string | null): Copy[] {
   const removed: Record<string, true> = Object.create(null) as Record<string, true>;
   /** The lowest slot that the cluster went back to later on. */
   let floor = Infinity;
-  const rankOf = (id: string, slot: number, commitment: unknown): number => {
+  const rankOf = (id: string, slot: number, commitment: unknown): Pick<Copy, "level" | "rank"> => {
     if (commitment !== "processed" && commitment !== "confirmed" && commitment !== "finalized") {
       throw new RangeError("a marker event has an unknown commitment");
     }
-    if (slot <= floor && removed[id] !== true) return RANK[commitment];
-    return commitment === "finalized" ? RANK.contradicted : -1;
+    const level = RANK[commitment];
+    if (slot <= floor && removed[id] !== true) return { level, rank: level };
+    return { level, rank: commitment === "finalized" ? RANK.contradicted : RANK.gone };
   };
   return events.map((event, at) => ({ event, what: "marker event " + at })).reverse().flatMap(({ event, what }): Copy[] => {
     const given = fields(event, what);
@@ -309,14 +323,26 @@ function readEvents(events: readonly unknown[], network: string, mint: string, w
         removed[text(given["id"], what + " id")] = true;
         return [];
       case "trade":
-      case "graduation": {
-        if (type === "trade" && wallet === null) return [];
-        const copy = readCopy(given, type, what, mint, wallet, rankOf);
-        return copy.rank < 0 ? [] : [copy];
-      }
+      case "graduation":
+        return type === "trade" && wallet === null ? [] : [readCopy(given, type, what, mint, wallet, rankOf)];
       default:
         throw new RangeError(what + " has an unknown type");
     }
+  });
+}
+
+/** The copies that still count for something. The transaction is the unit: its events share one block and one fate. */
+function withoutGone(copies: readonly Copy[]): Copy[] {
+  /** By block and transaction: the strongest level that was taken back. */
+  const taken: Record<string, number> = Object.create(null) as Record<string, number>;
+  const blockOf = ({ slot, signature }: Copy): string => slot + ":" + signature;
+  for (const copy of copies) {
+    if (copy.rank !== copy.level) taken[blockOf(copy)] = Math.max(taken[blockOf(copy)] ?? RANK.gone, copy.level);
+  }
+  return copies.filter(({ rank }) => rank !== RANK.gone).map((copy) => {
+    const { rank, level } = copy;
+    const late = rank === level && level !== RANK.finalized && level <= (taken[blockOf(copy)] ?? RANK.gone);
+    return late ? { ...copy, rank: RANK.late } : copy;
   });
 }
 
@@ -326,9 +352,13 @@ function agreed<T>(values: readonly (T | null)[]): T | null | undefined {
   return known.every((value) => value === known[0]) ? known[0] ?? null : undefined;
 }
 
+function strongest(copies: readonly Copy[]): number {
+  return copies.reduce<number>((most, copy) => Math.max(most, copy.rank), RANK.gone);
+}
+
 /** What the copies of one event say together, or undefined when nobody can tell. See the rules at the top. */
 function settle(copies: readonly Copy[]): Copy | undefined {
-  const rank = copies.reduce((most, copy) => Math.max(most, copy.rank), 0);
+  const rank = strongest(copies);
   const best = copies.filter((copy) => copy.rank === rank);
   const slot = agreed(best.map((copy) => copy.slot));
   const signature = agreed(best.map((copy) => copy.signature));
@@ -344,7 +374,7 @@ function settle(copies: readonly Copy[]): Copy | undefined {
   if (mint === undefined || trader === undefined || time === undefined || outcome === undefined || amount === undefined
     || verified === undefined || pool === undefined) return undefined;
   const { type, id } = best.reduce((first, copy) => (copy.id < first.id ? copy : first));
-  return { type, id, rank, disputed: false, signature, slot, mint, trader, time, outcome, amount, verified, pool };
+  return { type, id, rank, level: rank, disputed: false, signature, slot, mint, trader, time, outcome, amount, verified, pool };
 }
 
 /** The copies of each event together, ordered by event id. */
@@ -432,7 +462,7 @@ export function buildTradeGraduationMarkers(input: TradeGraduationMarkerInput): 
   // Without a wallet nobody looked for the viewer's trades, however complete the source is.
   const tradeSource = readSource(wallet === null ? null : trades, "trades reading", asOf);
   const graduationSource = readSource(graduations, "graduations reading", asOf);
-  const copies = readEvents(eventList(events), network, mint, wallet);
+  const copies = withoutGone(readEvents(eventList(events), network, mint, wallet));
 
   const hide = ({ type, id }: Copy, reason: MarkerWithheldReason): WithheldMarker => Object.freeze({ type, id, reason });
   const timely = (event: Copy): event is Copy & { readonly time: number } =>
@@ -444,14 +474,15 @@ export function buildTradeGraduationMarkers(input: TradeGraduationMarkerInput): 
     const withheld: WithheldMarker[] = [];
     for (const group of byEvent(copies.filter((copy) => copy.type === type))) {
       const event = settle(group);
+      const rank = strongest(group);
+      const unconfirmed = rank === RANK.late ? "rolled-back" : rank === RANK.processed ? "unconfirmed" : null;
       if (event === undefined) {
         const ours = group.find((copy) => mayBelong(copy, mint, wallet));
-        const confirmed = group.some((copy) => copy.rank !== RANK.processed);
-        if (ours !== undefined) withheld.push(hide(ours, confirmed ? "conflict" : "unconfirmed"));
+        if (ours !== undefined) withheld.push(hide(ours, unconfirmed ?? "conflict"));
       } else if (mayBelong(event, mint, wallet) && event.outcome !== "failed") {
         if (event.mint === null) withheld.push(hide(event, "unknown-mint"));
         else if (type === "trade" && event.trader === null) withheld.push(hide(event, "unknown-trader"));
-        else if (event.rank === RANK.processed) withheld.push(hide(event, "unconfirmed"));
+        else if (unconfirmed !== null) withheld.push(hide(event, unconfirmed));
         else known.push(event);
       }
     }
