@@ -1,6 +1,7 @@
 import { mapAstraSolEvidence } from "./astrasol.js";
 import { modelCardFor } from "./modelcard.js";
-import { copyNeutral, isComplete, type Coverage, type Evidence } from "./evidence.js";
+import { copyNeutral, coverage, evidence, isComplete, type Coverage, type Evidence } from "./evidence.js";
+import { replayM2Rehearsal, type M2RecordedStep } from "./m2-recorded-driver.js";
 
 export type EvidenceSubject =
   | { readonly kind: "token"; readonly mint: string }
@@ -79,6 +80,34 @@ export function createEvidenceBundle(
   return copyNeutral({
     subject, asOf, entries: observations, grade: researchGrade(observations, asOf),
   });
+}
+
+/**
+ * A recorded M2 rehearsal as evidence about the token it launched, with one entry per step.
+ * `serializeBundle` and `renderPlain` take it like any other bundle.
+ *
+ * A step with an unknown outcome is `unknown`, and one that did not run is `unavailable`.
+ * Coverage counts the conditions that were settled either way.
+ * Null when the recording has no launched mint: without a token there is nothing to attach evidence to.
+ * Throws a TypeError when the replay refuses the recording.
+ */
+export function createM2RehearsalBundle(recording: unknown, asOf: number): EvidenceBundle | null {
+  const { label, steps } = replayM2Rehearsal(recording);
+  const mint = steps[0]?.facts.mint;
+  if (mint == null) return null;
+  const input = ({ result, reasons, cluster, facts }: M2RecordedStep) =>
+    result === "not-run" ? { state: "unavailable" as const }
+      : result === "unknown" ? { state: "unknown" as const }
+      : { state: "observed" as const, value: { result, reasons, cluster, facts } };
+  return createEvidenceBundle({ kind: "token", mint }, steps.map(step => {
+    const outcomes = Object.values(step.conditions);
+    return evidence("fact", "m2-rehearsal." + step.name, input(step), {
+      source: label,
+      observedAt: step.observedAt === null ? null : Math.floor(Date.parse(step.observedAt) / 1000),
+      coverage: coverage(outcomes.filter(outcome => outcome !== "unknown").length, outcomes.length),
+      confidence: null,
+    });
+  }), asOf);
 }
 
 /** TODO(Q09): choose providers, data retention, cost accounting and thresholds per field. */
