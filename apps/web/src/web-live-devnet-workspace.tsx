@@ -171,10 +171,12 @@ export type CheckedTransaction = {
   readonly minimumOut: bigint;
   readonly networkFee: bigint;
   readonly newAccounts: number;
-  /** The accounts whose SOL the test run adds up: the wallet, and its wrapped SOL account when the trade pays from it or closes it. */
+  /** The accounts whose SOL the test run adds up: the wallet, and each of its wrapped SOL accounts that the transaction closes or the balances show. */
   readonly solAccounts: readonly string[];
-  /** SOL to add to what the run shows as taken: a sale's least proceeds, which must arrive, or a payment from an account that is not counted. */
+  /** SOL to add to what the run shows as taken: a sale's least proceeds, which must arrive in a counted account, or a payment from one that is not counted. */
   readonly credit: bigint;
+  /** True when this trade's SOL stays in, or comes from, a wrapped account that is not counted. That is safe only for a new account. */
+  readonly uncounted: boolean;
 };
 /**
  * Reads the unsigned bytes and compares them with the reviewed trade. It throws the reason for a refusal.
@@ -239,14 +241,17 @@ export function readUnsigned(input: Uint8Array, trade: TransactionRequest, venue
 
   const fresh = created.map(row => row.account).filter((account, index, all) => all.indexOf(account) === index
     && !tokens.some(row => row.account === account) && !(closed && account === solAccount));
-  // SOL that comes back in the same transaction must not hide a debit. So count the wrapped account too, with all it held
-  // before, and expect a sale's proceeds. Proceeds above the minimum can still cover an equal debit: the wallet then ends
-  // with at least the minimum less the debit, which is what the page says.
-  const both = solAccount !== wallet && (closed || side === "buy" && tokens.some(row => row.status === "observed" && row.account === solAccount));
-  const credit = side === "sell" ? (closed || solAccount === wallet ? terms.minimumOut : 0n) : both || solAccount === wallet ? 0n : terms.amountIn - wrapped;
+  // SOL that comes back in the same transaction must not hide a debit. Nor may a debit fall on SOL that was wrapped before.
+  // So count each wrapped account too, with all it held before, and expect a sale's proceeds. An account that could not be
+  // read may be one. Proceeds above the minimum can still cover an equal debit. The wallet then ends with at least the
+  // minimum less the debit, as the page says.
+  const solAccounts = accounts.filter(account => account === wallet || closed && account === solAccount
+    || tokens.some(row => row.account === account && (row.status === "unreadable" || row.status === "observed" && row.mint === WRAPPED_SOL)));
+  const uncounted = !solAccounts.includes(solAccount);
+  const credit = side === "sell" ? (uncounted ? 0n : terms.minimumOut) : uncounted ? terms.amountIn - wrapped : 0n;
   return {wire, payerAt, blockhash, venue: found.venue.name, venueProgram: found.venue.programId, amountIn: terms.amountIn,
     minimumOut: terms.minimumOut, networkFee: SIGNATURE_FEE + priority, newAccounts: fresh.length,
-    solAccounts: both ? [wallet, solAccount] : [wallet], credit};
+    solAccounts, credit, uncounted};
 }
 
 /** The wallet may only fill its own signature slot. Any other change gives different terms, so it is refused. */
@@ -543,6 +548,8 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       const bytes = await within(READ_MS, signal => builder.build(request, signal)).catch(() => refuse("The transaction could not be built. Get a new quote and try again."));
       if (!open()) return;
       const checked = readUnsigned(bytes, request, venues, tokens);
+      // An account that this reading left out may hold SOL from before, and the test run would not show it.
+      if (checked.uncounted && view.snapshot.coverage !== "complete") return refuse("Some of your balances could not be read, so the trade cannot be checked.");
       const {signatureFeeLamports, prioritizationFeeLamports, rentFeeLamports} = ticket.quote!.fees;
       const signatureFee = reported(signatureFeeLamports), priorityFee = reported(prioritizationFeeLamports), rentFee = reported(rentFeeLamports);
       if (signatureFee !== null && priorityFee !== null && checked.networkFee > signatureFee + priorityFee) refuse("The transaction pays a higher network fee than your reviewed quote.");

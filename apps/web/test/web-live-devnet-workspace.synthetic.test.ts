@@ -391,6 +391,8 @@ class Devnet {
   rows: Json[] = [row(MOTH, "MOTH", "Moth Lamp"), row(FERN, "FERN", "Fern Bell")];
   onGenesis: () => Promise<string> = async () => this.genesis;
   onBalances: () => Promise<void> = async () => {};
+  /** Whether the balance feed can list the token accounts. */
+  lists = true;
   /** The calls that the builder answers with, and that the test run and the landing carry out. */
   plan: (request: TransactionRequest) => Call[] = callsFor;
   onBuild: (request: TransactionRequest) => Promise<Uint8Array> = async request => compile(request.wallet, this.plan(request));
@@ -434,6 +436,7 @@ class Devnet {
     const {id, method, params} = JSON.parse(init.body) as {id: number; method: string; params: unknown[]};
     this.balanceReads++;
     if (method === "getBalance") await this.onBalances();
+    if (method === "getTokenAccountsByOwner" && !this.lists) return {ok: false, status: 503, text: async () => ""};
     const context = {slot: 1_000 + this.sent.length};
     const image = (address: string) => {
       const holding = this.holdings[address], decimals = this.decimals[address];
@@ -1074,6 +1077,7 @@ test("the check refuses any transaction other than the reviewed trade", () => {
   assert.equal(check(compile(wallet, callsFor(sell)), sell, held).newAccounts, 0);
   // The test run counts the wrapped account when SOL can come back through it. What it cannot see there is the credit.
   const wrappedSol: Tokens = [holding(1_000_000_000n, {account: WRAPPED, mint: WRAPPED_SOL})], paid = swap(wallet, {from: HOLDER, to: wallet, input: MOTH, output: WRAPPED_SOL, amount: 4_000_000_000n, least: 123_750_000n});
+  const unseen = (status: string) => ({status, account: WRAPPED}) as unknown as Tokens[number];
   const counts: readonly (readonly [string, readonly Call[], TransactionRequest, Tokens, readonly string[], bigint])[] = [
     ["a buy that closes the account", callsFor(buy), buy, [], [wallet, WRAPPED], 0n],
     ["a buy that closes an account from before", callsFor(buy), buy, wrappedSol, [wallet, WRAPPED], 0n],
@@ -1083,10 +1087,16 @@ test("the check refuses any transaction other than the reviewed trade", () => {
     ["a sell that closes the account", callsFor(sell), sell, held, [wallet, WRAPPED], 123_750_000n],
     ["a sell to the wallet itself", [paid], sell, held, [wallet], 123_750_000n],
     ["a sell that leaves its SOL wrapped", callsFor(sell).slice(0, -1), sell, held, [wallet], 0n],
+    ["a sell that opens a closed account again", callsFor(sell).slice(0, -1), sell, [...held, unseen("missing")], [wallet], 0n],
+    ["a sell into an open account", callsFor(sell).slice(0, -1), sell, [...held, ...wrappedSol], [wallet, WRAPPED], 123_750_000n],
+    ["a sell into an account that could not be read", callsFor(sell).slice(0, -1), sell, [...held, unseen("unreadable")], [wallet, WRAPPED], 123_750_000n],
+    ["a sell to the wallet itself that names a wrapped account", [{...paid, accounts: [...paid.accounts, WRAPPED]}], sell, [...held, ...wrappedSol], [wallet, WRAPPED], 123_750_000n],
   ];
   for (const [name, calls, request, tokens, solAccounts, credit] of counts) {
     const checked = check(compile(wallet, calls), request, tokens);
     assert.deepEqual([checked.solAccounts, checked.credit], [solAccounts, credit], name);
+    // Only a wrapped account that stays open, and that the balances do not show, is left out.
+    assert.equal(checked.uncounted, ["a buy from an account that was not read", "a sell that leaves its SOL wrapped", "a sell that opens a closed account again"].includes(name), name);
   }
   // The highest priority fee is 0.01 SOL. It is rounded up to whole lamports.
   assert.equal(check(compile(wallet, [limit(1_000_000n), price(10_000_000n), ...rest])).networkFee, 10_005_000n);
@@ -1223,6 +1233,8 @@ test("the test run finds a debit that the trade's own SOL would hide", async t =
       hidden: [[1_250_001n, "0.000000001"], [50_000_000n, "0.04875"], [124_000_000n, "0.12275"], [125_000_000n, "0.12375"]]},
     {name: "a sell paid to the wallet itself", side: "sell", plan: direct, shown: sale, after: "2.124985 devnet SOL", hidden: [[1_250_001n, "0.000000001"], [125_000_000n, "0.12375"]]},
     {name: "a sell that closes a wrapped account from before", side: "sell", wrapped: true, shown: sale, after: "3.12702428 devnet SOL", hidden: [[1_250_001n, "0.000000001"], [900_000_000n, "0.89875"]]},
+    {name: "a sell that leaves a wrapped account from before open", side: "sell", wrapped: true, plan: request => callsFor(request).slice(0, -1), shown: sale, after: "1.999985 devnet SOL",
+      hidden: [[1_250_001n, "0.000000001"], [900_000_000n, "0.89875"], [1_125_000_000n, "1.12375"]]},
     {name: "a buy that closes a wrapped account from before", side: "buy", wrapped: true, shown: purchase, after: "2.499985 devnet SOL", hidden: [[1n, "0.002039281"], [900_000_000n, "0.90203928"]]},
     {name: "a buy that spends wrapped SOL and leaves the account open", side: "buy", wrapped: true, plan: unwrapped, shown: purchase, after: "1.99794572 devnet SOL", hidden: [[1n, "0.002039281"], [400_000_000n, "0.40203928"]]},
   ];
@@ -1251,6 +1263,29 @@ test("the test run finds a debit that the trade's own SOL would hide", async t =
     await until("The trade succeeded and is final.");
     await until("the new balances", () => facts("Your wallet").SOL === after);
   });
+});
+
+test("an open wrapped account that the balances left out is not taken for a new one", async t => {
+  const net = new Devnet(), {alice} = net.wallet;
+  net.holdings[WRAPPED] = {owner: alice.address, mint: WRAPPED_SOL, amount: 1_000_000_000n};
+  await toReview(t, net);
+  // The payment comes from SOL that was wrapped before. The builder knows that account, and this reading does not.
+  net.lists = false;
+  net.plan = request => callsFor(request).filter(({program, data}) => program !== SYSTEM && !(program === TOKENS && data[0] === 9));
+  assert.equal(await refusal(PREPARE), "Some of your balances could not be read, so the trade cannot be checked.");
+  assert.ok(says("Some balances are missing from this reading.") && !offers(SIGN));
+  assert.deepEqual(net.counted, []);
+  // A trade that closes the account counts it without the list. A full reading counts it too.
+  for (const [lists, plan] of [[false, callsFor], [true, net.plan]] as const) {
+    net.lists = lists;
+    net.plan = plan;
+    press(PREPARE);
+    await until(MATCHES);
+    assert.deepEqual(net.counted.at(-1), [alice.address, WRAPPED]);
+    await quote();
+    await reviewIt();
+  }
+  assertNothingSent(net);
 });
 
 test("an expired quote closes the ticket, the check and the sending", async t => {
