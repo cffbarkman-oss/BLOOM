@@ -29,6 +29,7 @@ import { VenueFeeConfigError, observeVenueFees, type VenueFeeReadings } from "./
  * Those are LaunchLab itself, CPMM at account 4 and LP-Lock at account 13.
  * A recorded devnet migration at slot 534224955 shows exactly that.
  * The synthetic test file holds it.
+ * Three migrations after the 2026-12-21 upgrade show the same (docs/frontier/devnet-launchlab-layout-review.md).
  * bindDevnetMigration checks the devnet ids and refuses any mainnet Raydium id in the instruction.
  * Then it swaps in the pinned ids.
  * The decoder's own layout checks then run unchanged.
