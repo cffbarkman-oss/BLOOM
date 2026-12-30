@@ -77,7 +77,9 @@ test("a complete launch is ready, stays ready while nothing changes and grants n
       gate: gate.id, definition: gate.definition, signers: gate.signers, blocking: false, problems: [], evidence: [record(gate.id)],
     })),
     blocking: [], needsFreshEvidence: [], invalidated: [], launchReady: true, fenceRelease: false,
-    history: { evaluatedAt: NOW, latest: complete(), counted: ids, spentAuthorization: null, revocations: [] },
+    history: {
+      evaluatedAt: NOW, latest: complete(), counted: ids, newestAuthorization: at(6), spentAuthorization: null, revocations: [],
+    },
   });
   assert.deepEqual(LAUNCH_GATES[10], { id: "G11", definition: "Final release authorization", signers: "Charlie", reviewers: LAUNCH_GATES[1]!.reviewers });
 
@@ -296,7 +298,7 @@ test("an authorization from before a loss never covers the evidence that comes b
       const evidence = [...lost.filter(entry => entry.gate !== "G11"), ...finals];
       const blocked = evaluateLaunchReadiness(request({ evidence, revocations, evaluatedAt: at(13) }), saved(ready()));
       assertGates(blocked, { G3: [problem], G11: [listed === "none" ? "missing" : "outdated-authorization"] }, ["G3"], label);
-      // Another change that spends only the first authorization must not make the renewed one usable.
+      // Another change must not make the renewed authorization usable.
       const other = record("G5", { evidenceSha256: digest("G5", 2), issuedAt: at(5.5) });
       const changed = evaluateLaunchReadiness(request({ evidence: complete(returned, other, ...finals), revocations, evaluatedAt: at(14) }), saved(blocked));
       assert.deepEqual([changed.blocking, changed.launchReady], [["G11"], false], label);
@@ -324,6 +326,59 @@ test("a final authorization first shown after a loss does not cover it either", 
   for (const [issuedAt, expected] of [[at(11), true], [at(13), true], ["2000-02-01T13:00:00.001Z", false]] as const) {
     const back = evaluateLaunchReadiness(request({ evidence: complete(record("G11", { issuedAt })), evaluatedAt: at(15) }), saved(lost));
     assertGates(back, expected ? { G11: ["outdated-authorization"] } : {}, [], issuedAt);
+  }
+});
+
+test("an authorization that starts later counts from then on if nothing else changed", () => {
+  const evidence = complete(record("G11", { evidenceSha256: digest("G11", 2), issuedAt: at(14) }));
+  const listed = evaluateLaunchReadiness(request({ evidence }), saved(ready()));
+  assertGates(listed, { G11: ["not-yet-valid"] }, [], "listed");
+  assert.deepEqual([saved(listed).newestAuthorization, saved(listed).spentAuthorization], [at(14), null]);
+  const started = evaluateLaunchReadiness(request({ evidence, evaluatedAt: at(14) }), saved(listed));
+  assertGates(started, {}, [], "started");
+  assertGates(evaluateLaunchReadiness(request({ evidence, evaluatedAt: at(15) }), saved(started)), {}, [], "later");
+  // When a gate is lost, the report says that waiting is not enough.
+  const withoutG3 = evidence.filter(entry => entry.gate !== "G3");
+  const lost = evaluateLaunchReadiness(request({ evidence: withoutG3, evaluatedAt: at(13) }), saved(ready()));
+  assertGates(lost, { G3: ["missing"], G11: ["not-yet-valid", "outdated-authorization"] }, ["G3"], "lost");
+});
+
+test("a listed authorization never covers evidence that changes after the listing", () => {
+  type Step = readonly [hour: number, evidence: readonly LaunchEvidence[], revocations?: readonly LaunchRevocation[]];
+  const later = record("G11", { evidenceSha256: digest("G11", 2), issuedAt: at(14) });
+  const backup = record("G3", { evidenceSha256: digest("G3", 2), issuedAt: at(5.5) });
+  const fresh = record("G3", { evidenceSha256: digest("G3", 3), issuedAt: at(13) });
+  const revoked = [revoke(record("G3"))];
+  const without = (...changed: readonly LaunchEvidence[]) => complete(...changed).filter(entry => entry.gate !== "G3");
+  // The last step has sound evidence for G1-G10 and an authorization newer than all of it.
+  const stories: Readonly<Record<string, readonly Step[]>> = {
+    "first listed with the loss": [[10, complete()], [13, complete(later), revoked], [15, complete(backup, later), revoked]],
+    "missing and back": [[10, complete(later)], [12, without(later)], [15, complete(later)]],
+    "revoked, then new evidence": [[10, complete(later)], [12, complete(later), revoked], [15, complete(fresh, later), revoked]],
+    "revoked and replaced in one step": [[10, complete(later)], [15, complete(fresh, later), revoked]],
+    "replaced without a revocation": [[10, complete(later)], [15, complete(backup, later)]],
+    "not listed with the loss": [[10, complete(later)], [12, complete(), revoked], [15, complete(fresh, later), revoked]],
+    "first listed after the loss": [[10, complete()], [11, complete(), revoked], [12, complete(later), revoked], [15, complete(fresh, later), revoked]],
+    "started before the new evidence came": [[10, complete()], [12, without(later)], [14.5, without(later)], [15, complete(fresh, later)]],
+    "listed before the gate ever counted": [[10, without(later)], [15, complete(fresh, later)]],
+    "in effect before the gate ever counted": [[10, without()], [15, complete()]],
+  };
+  for (const [label, steps] of Object.entries(stories)) {
+    let history: LaunchHistory = NEW_LAUNCH_HISTORY;
+    let result: LaunchReadiness | undefined;
+    for (const [hour, evidence, revocations = []] of steps) {
+      result = evaluateLaunchReadiness(request({ evidence, revocations, evaluatedAt: at(hour) }), history);
+      assert.deepEqual(result.refusals, [], label);
+      history = saved(result);
+    }
+    const [, evidence, revocations = []] = steps.at(-1)!;
+    assertGates(result!, { G11: ["outdated-authorization"] }, [], label);
+    const again = evaluateLaunchReadiness(request({ evidence, revocations, evaluatedAt: at(16) }), history);
+    assertGates(again, { G11: ["outdated-authorization"] }, [], label + " again");
+    // Only a new decision by Charlie makes the launch ready again.
+    const signed = record("G11", { evidenceSha256: digest("G11", 3), issuedAt: at(16.5) });
+    const decided = evidence.map(entry => entry.gate === "G11" ? signed : entry);
+    assertGates(evaluateLaunchReadiness(request({ evidence: decided, revocations, evaluatedAt: at(17) }), saved(again)), {}, [], label + " signed");
   }
 });
 
@@ -422,9 +477,12 @@ test("a missing, damaged or impossible history is refused and stays refused", ()
       { latest: null }, { latest: [{}] }, { latest: [...good.latest, record("G1")] }, { latest: [...good.latest, record("G1", { issuedAt: at(4) })] },
       { latest: [...rest, ...tied] }, { latest: rest }, { latest: [...rest, ...tied.slice(0, 2)], counted: ["G3"] },
       { counted: null }, { counted: ["G12"] }, { counted: ["G1", "G1"] }, { counted: [...ids, "G1"] },
-      { spentAuthorization: "" }, { spentAuthorization: at(11) }, { revocations: null }, { revocations: [{}] },
+      { newestAuthorization: null }, { newestAuthorization: "" }, { newestAuthorization: at(14) + " " }, { newestAuthorization: at(5) },
+      { spentAuthorization: "" }, { spentAuthorization: at(11) }, { newestAuthorization: at(14), spentAuthorization: at(15) },
+      { revocations: null }, { revocations: [{}] },
     ].map(fields => ({ ...good, ...fields })),
     { ...NEW_LAUNCH_HISTORY, counted: ["G1"] }, { ...NEW_LAUNCH_HISTORY, latest: [record("G1")] }, { ...NEW_LAUNCH_HISTORY, spentAuthorization: at(1) },
+    { ...NEW_LAUNCH_HISTORY, newestAuthorization: at(1) },
   ];
   // `rest` alone is a valid history unless G3 counted, so give that case a counted G3.
   const cases = histories.map(entry => entry !== null && typeof entry === "object" && (entry as LaunchHistory).latest === rest ? { ...entry, counted: ["G3"] } : entry);
@@ -521,6 +579,8 @@ test("random launch stories agree with an independent model", () => {
     let wasReady = true;
     /** The authorization that the most recent ready evaluation had. */
     let used: LaunchEvidence | undefined;
+    /** The sound evidence for G1-G10 at the time each authorization was first listed. */
+    const coveredBy = new Map<string, string>([[digest("G11"), JSON.stringify(complete().slice(0, 10))]]);
     const current = complete();
     const shown: LaunchEvidence[] = [...current];
     const revoked: LaunchRevocation[] = [];
@@ -532,13 +592,14 @@ test("random launch stories agree with an independent model", () => {
         version += 1;
         return record(gate, { build, evidenceSha256: digest(gate, version), issuedAt: at(hour), expiresAt: at(hour + 40), ...fields });
       };
-      const action = next(9);
+      const action = next(10);
       if (action === 0) revoked.push(revoke(current[slot]!));
       else if (action === 1) build = build === BUILD ? OTHER_BUILD : BUILD;
       else if (action === 2) current[slot] = shown[next(shown.length)]!;
       else if (action === 3) current[slot] = issue(id, { result: "failed" });
       else if (action === 4) hour += 15;
       else if (action === 5) current[slot] = { ...current[slot]!, expiresAt: at(hour + 90) };
+      else if (action === 6) current[10] = issue("G11", { issuedAt: at(hour + 0.5) });
       else {
         // A full repair: fresh evidence for exactly the gates that need it, then a new final authorization.
         const { needsFreshEvidence } = evaluateLaunchReadiness(request({
@@ -550,7 +611,8 @@ test("random launch stories agree with an independent model", () => {
       }
       const evidence = current.filter((entry, index) => entry.gate === ids[index]);
       const now = at(hour);
-      shown.push(...evidence);
+      // An authorization that still waits does not displace the current one, so it is not shown yet.
+      shown.push(...evidence.filter(entry => entry.issuedAt <= now));
       const result = evaluateLaunchReadiness(request({ build, evidence, revocations: revoked, evaluatedAt: now }), history);
       assert.deepEqual(result.refusals, []);
 
@@ -561,9 +623,12 @@ test("random launch stories agree with an independent model", () => {
           (other.evidenceSha256 !== entry.evidenceSha256 || "expiresAt" in other && other.expiresAt !== entry.expiresAt)));
       assert.deepEqual(result.needsFreshEvidence, work.filter(gate => !sound(gate)), `story ${story} step ${step}`);
       const authorization = evidence.find(entry => entry.gate === "G11");
+      const covered = JSON.stringify(evidence.filter(entry => entry.gate !== "G11" && sound(entry.gate)));
+      if (authorization !== undefined && !coveredBy.has(authorization.evidenceSha256)) coveredBy.set(authorization.evidenceSha256, covered);
       if (result.launchReady) {
         assert.ok(ids.every(sound), `story ${story} step ${step}`);
         assert.ok(authorization !== undefined && evidence.every(entry => entry === authorization || entry.issuedAt < authorization.issuedAt));
+        assert.equal(coveredBy.get(authorization.evidenceSha256), covered, `story ${story} step ${step}`);
         // Readiness that was lost never comes back on the authorization that it had.
         if (!wasReady && used !== undefined) assert.ok(authorization.issuedAt > used.issuedAt, `story ${story} step ${step}`);
         used = authorization;
@@ -576,7 +641,7 @@ test("random launch stories agree with an independent model", () => {
         }
       }
       // A repair always works, so the rules cannot lock out a launch forever.
-      if (action > 5) assert.equal(result.launchReady, true, `story ${story} step ${step}`);
+      if (action > 6) assert.equal(result.launchReady, true, `story ${story} step ${step}`);
       wasReady = result.launchReady;
       history = saved(result);
     }

@@ -6,6 +6,7 @@
  * - A listed revocation counts at once, and it can never be taken back.
  * - Only the newest record of a gate counts, so an older record cannot replace a revoked or failed one.
  * - When the evidence behind G1-G10 changes, the launch needs a new G11 from Charlie as well.
+ *   A G11 that was listed before the change does not count, even if it starts later.
  * - A failed read, an older clock or an older revocation list makes the launch not ready.
  *
  * As in the snapshot, records are the caller's claims and a ready result is a comparison, not a permission.
@@ -44,7 +45,12 @@ export interface LaunchHistory {
   readonly latest: readonly LaunchEvidence[];
   /** The gates that did not block in the last evaluation. */
   readonly counted: readonly LaunchGateId[];
-  /** Changes to G1-G10 made every G11 record void that was issued at or before this instant. */
+  /** The latest `issuedAt` of any G11 record that was ever listed. It can be later than `evaluatedAt`. */
+  readonly newestAuthorization: string | null;
+  /**
+   * Changes to G1-G10 made every G11 record void that was issued at or before this instant.
+   * It can be later than `evaluatedAt`: a void G11 with a late start also voids those that start before it.
+   */
   readonly spentAuthorization: string | null;
   /** Every revocation that was ever read. */
   readonly revocations: readonly LaunchRevocation[];
@@ -55,7 +61,8 @@ export interface LaunchHistory {
  * A missing or unreadable saved history is not a new launch, so null and undefined are refused.
  */
 export const NEW_LAUNCH_HISTORY: LaunchHistory = Object.freeze({
-  evaluatedAt: null, latest: Object.freeze([]), counted: Object.freeze([]), spentAuthorization: null, revocations: Object.freeze([]),
+  evaluatedAt: null, latest: Object.freeze([]), counted: Object.freeze([]),
+  newestAuthorization: null, spentAuthorization: null, revocations: Object.freeze([]),
 });
 
 /** The largest number of different revocations of one launch. */
@@ -65,8 +72,10 @@ export const MAX_LAUNCH_REVOCATIONS = 1024;
  * Why a gate blocks. The snapshot problems keep their meaning. The others are:
  * - `revoked`: a record uses a revoked artefact.
  * - `superseded`: another record of this gate is not older. It was seen before or is revoked.
- * - `outdated-authorization`: only for G11. It is not newer than all evidence for G1-G10, or some of that
- *   evidence stopped counting while this authorization was already in effect.
+ * - `outdated-authorization`: only for G11. It is not newer than all evidence for G1-G10, or it is void.
+ *   A change to the counted evidence voids every authorization that an earlier evaluation listed.
+ *   A gate that stops counting also voids the one listed now and all that were issued up to now.
+ *   An authorization that is not newer than a void one is void as well.
  */
 export type LaunchReadinessProblem = LaunchGateProblem | "revoked" | "superseded" | "outdated-authorization";
 
@@ -144,23 +153,31 @@ function newestPerGate(records: readonly LaunchEvidence[]): readonly LaunchEvide
   }));
 }
 
+function newestInstant(...instants: readonly (string | null)[]): string | null {
+  return instants.reduce((a, b) => (b ?? "") > (a ?? "") ? b : a, null);
+}
+
 /** Read a saved history into a frozen copy. Refuse one that this module could not have returned. */
 function readHistory(value: unknown): LaunchHistory | undefined {
-  const raw = copyExact(value, ["evaluatedAt", "latest", "counted", "spentAuthorization", "revocations"]);
+  const raw = copyExact(value, ["evaluatedAt", "latest", "counted", "newestAuthorization", "spentAuthorization", "revocations"]);
   if (raw === undefined) return undefined;
-  const { evaluatedAt, spentAuthorization } = raw;
+  const { evaluatedAt, newestAuthorization, spentAuthorization } = raw;
   const latest = readAll(raw.latest, 2 * LAUNCH_GATES.length, readEvidence);
   const counted = readAll(raw.counted, LAUNCH_GATES.length, id => isGateId(id) ? id : undefined);
   const revocations = readAll(raw.revocations, MAX_LAUNCH_REVOCATIONS, readRevocation);
   if (latest === undefined || counted === undefined || revocations === undefined ||
       !(evaluatedAt === null || isInstant(evaluatedAt)) ||
+      !(newestAuthorization === null || isInstant(newestAuthorization)) ||
       !(spentAuthorization === null || isInstant(spentAuthorization))) return undefined;
   // Before the first evaluation nothing was seen, so then no instant is early enough.
   const seen = (instant: string) => evaluatedAt !== null && instant <= evaluatedAt;
   if (!latest.every(record => seen(record.issuedAt)) || newestPerGate(latest).length !== latest.length ||
       !counted.every((id, at) => counted.indexOf(id) === at && latest.filter(record => record.gate === id).length === 1) ||
-      !(spentAuthorization === null || seen(spentAuthorization))) return undefined;
-  return Object.freeze({ evaluatedAt, latest, counted, spentAuthorization, revocations });
+      // A final authorization is remembered from the moment it is listed, so these two can be later than the clock.
+      evaluatedAt === null && newestAuthorization !== null ||
+      !latest.every(record => record.gate !== FINAL_GATE || record.issuedAt <= (newestAuthorization ?? "")) ||
+      !(spentAuthorization === null || seen(spentAuthorization) || spentAuthorization <= (newestAuthorization ?? ""))) return undefined;
+  return Object.freeze({ evaluatedAt, latest, counted, newestAuthorization, spentAuthorization, revocations });
 }
 
 /** True when the gate has no problem and still rests on the record of the last evaluation. */
@@ -198,13 +215,15 @@ function judge(
   const rows = snapshot.gates.map(row =>
     withProblem(withProblem(row, "revoked", row.evidence.some(isRevoked)), "superseded", row.evidence.some(isSuperseded)));
 
-  // The final authorization covers only the evidence it was given for. A change to that evidence spends it.
-  const changed = known.counted.some(id => id !== FINAL_GATE && !stillStands(id, rows, known));
-  const authorization = known.latest.find(record => record.gate === FINAL_GATE);
-  // A gate that counted and now blocks spends every authorization up to now, also one that is not listed.
+  // An authorization covers only the evidence that counted when it was first listed, whenever it starts.
+  // So a gate that starts or stops counting, or counts on another record, spends all that were listed before.
+  const changed = rows.some(row => row.gate !== FINAL_GATE &&
+    (known.counted.includes(row.gate) ? !stillStands(row.gate, rows, known) : !row.blocking));
+  // A gate that counted and now blocks also spends those listed now, and every unlisted one up to now.
   const lost = rows.some(row => row.gate !== FINAL_GATE && row.blocking && known.counted.includes(row.gate));
-  const spent = lost ? now : changed ? authorization?.issuedAt ?? null : null;
-  const spentAuthorization = spent !== null && spent > (known.spentAuthorization ?? "") ? spent : known.spentAuthorization;
+  const listed = rows.flatMap(row => row.gate === FINAL_GATE ? row.evidence.map(record => record.issuedAt) : []);
+  const spentAuthorization = newestInstant(
+    known.spentAuthorization, changed ? known.newestAuthorization : null, ...(lost ? [now, ...listed] : []));
   const covered = rows.filter(row => row.gate !== FINAL_GATE).flatMap(row => row.evidence);
   const isOutdated = (record: LaunchEvidence) => covered.some(evidence => evidence.issuedAt >= record.issuedAt) ||
     spentAuthorization !== null && spentAuthorization >= record.issuedAt;
@@ -223,6 +242,7 @@ function judge(
       evaluatedAt: now,
       latest,
       counted: Object.freeze(gates.filter(row => !row.blocking).map(row => row.gate)),
+      newestAuthorization: newestInstant(known.newestAuthorization, ...listed),
       spentAuthorization,
       revocations,
     }),
