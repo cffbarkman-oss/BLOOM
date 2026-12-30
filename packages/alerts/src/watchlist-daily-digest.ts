@@ -380,7 +380,8 @@ function viewDay<T>(feed: Feed<T> | undefined, day: LocalDay, maxAge: number): D
   const { fromAt, toAt, when } = day;
   const points = (feed?.points ?? []).filter(point => point.at >= fromAt - DAY && point.at < toAt);
   const usable = points.flatMap(({ at, value }): Known<T>[] => value === null ? [] : [{ at, value }]);
-  const used = usable.slice(Math.max(0, usable.filter(({ at }) => at <= fromAt).length - 1));
+  // A reading at midnight belongs to this day alone, so only this day can compare the step to it.
+  const used = usable.slice(Math.max(0, usable.filter(({ at }) => at < fromAt).length - 1));
   const failed = points.filter(point => point.value === null && point.at >= fromAt).length + (feed?.refused ?? 0);
   const failures = failed === 0 ? [] : [String(failed) + (failed === 1 ? " reading was" : " readings were") + " not usable"];
 
@@ -435,7 +436,8 @@ function tellPrice(view: DayView<Price>, when: LocalDay["when"]): Told<Watchlist
     return { fact, size: -1n, text: "Price change unknown" + why(fact) };
   };
   if (first === undefined || last === undefined) return unknown();
-  if (first === last) return unknown("only one usable reading");
+  // By time, because the same reading can be given twice.
+  if (first.at === last.at) return unknown("only one usable reading");
   if (used.some(({ value }) => value.unit !== first.value.unit)) return unknown("the readings use more than one unit");
   if (first.value.price === 0n) return unknown("the first price was zero");
 
@@ -455,7 +457,7 @@ function tellPrice(view: DayView<Price>, when: LocalDay["when"]): Told<Watchlist
 function tellLiquidity(view: DayView<number>, when: LocalDay["when"], minDropBps: number): Told<WatchlistLiquidityDay> {
   const { used } = view;
   const first = used[0], end = used.at(-1);
-  if (first === undefined || end === undefined || first === end) {
+  if (first === undefined || end === undefined || first.at === end.at) {
     const fact: WatchlistLiquidityDay = { label: view.label === "stale" ? "stale" : "unknown", warning: null,
       reasons: [...(end === undefined ? [] : ["only one usable reading"]), ...view.reasons], last: end === undefined ? null : { usd: end.value, at: end.at } };
     const seen = end === undefined ? "" : " Last reading " + dollars(end.value) + " at " + when(end.at) + ".";

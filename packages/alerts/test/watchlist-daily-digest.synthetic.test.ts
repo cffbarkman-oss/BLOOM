@@ -362,11 +362,11 @@ describe("watchlist daily digest: unknown, stale and partial data", () => {
       const { price: told } = tokenOf(build(feed));
       // Written apart from the module: walk the day minute by minute and ask how old the newest price is.
       const inOrder = [...made].sort((a, b) => a.minute - b.minute).filter(({ minute }) => minute >= -1_440 && minute < 1_440);
-      const good = inOrder.filter(({ value }) => value !== null), opening = good.filter(({ minute }) => minute <= 0).at(-1);
+      const good = inOrder.filter(({ value }) => value !== null), opening = good.filter(({ minute }) => minute < 0).at(-1);
       let newest = opening?.minute ?? 0, whole = inOrder.every(({ minute, value }) => minute < 0 || value !== null);
       for (const { minute } of good.filter(({ minute }) => minute > newest)) { whole &&= minute - newest <= maxAge; newest = minute; }
       whole &&= 1_440 - newest <= maxAge && good.length > 0 && inOrder.at(-1)?.value !== null;
-      const used = opening === undefined ? good : [opening, ...good.filter(({ minute }) => minute > 0)];
+      const used = opening === undefined ? good : [opening, ...good.filter(({ minute }) => minute >= 0)];
       assert.equal(told.label === "complete", whole && used.length >= 2);
       const first = used[0]?.value, last = used.at(-1)?.value;
       assert.equal(told.change === null, used.length < 2);
@@ -472,6 +472,28 @@ describe("watchlist daily digest: price and liquidity", () => {
     assert.equal(tokenOf(run({ liquidity: old })).liquidity.warning, null, "a reading older than a day before is not a start");
   });
 
+  test("a fall next to midnight is in exactly one of the two digests", () => {
+    const before = SLOTS.map(at => at - DAY);
+    // The fall is first seen by the last reading of the 13th, by the one at midnight, or by the next one.
+    for (const [seenAt, day] of [[FROM - HOUR / 2, "2027-01-13"], [FROM, "2027-01-14"], [FROM + HOUR / 2, "2027-01-14"]] as const) {
+      const times = [...before, ...SLOTS], value = (at: number) => at < seenAt ? 1_000 : 50;
+      const feeds = { prices: times.map(at => price(A, at, BigInt(value(at)))), liquidity: times.map(at => ({ mint: A, usd: value(at), observedAt: at })) };
+      const told = [NOW - DAY, NOW].map(now => digestOf(run({ now, ...feeds })));
+      assert.deepEqual(told.map(digest => [digest.day, digest.complete]), [["2027-01-13", true], ["2027-01-14", true]]);
+      for (const digest of told) {
+        const { price: { change: moved }, liquidity, text } = digest.tokens[0]!;
+        if (digest.day === day) {
+          assert.deepEqual(liquidity.warning, { dropBps: 9_500, fromUsd: 1_000, toUsd: 50, fromAt: seenAt - HOUR / 2, at: seenAt });
+          assert.deepEqual([moved?.direction, moved?.bps], ["down", "-9500"]);
+          assert.doesNotMatch(text, ALL_CLEAR);
+        } else {
+          assert.deepEqual([liquidity.warning, moved?.direction], [null, "flat"]);
+        }
+      }
+      assert.deepEqual(told[1]!.tokens[0]!.price.change?.first, told[0]!.tokens[0]!.price.change?.last, "the second day starts where the first one ended");
+    }
+  });
+
   test("the warning share is inclusive, and a missing read is no fall to zero", () => {
     const end = (usd: number | null, minLiquidityDropBps?: number) =>
       tokenOf(run({ liquidity: liquid(A, slot => slot === 30 ? usd : 1_000), ...(minLiquidityDropBps === undefined ? {} : { minLiquidityDropBps }) })).liquidity.warning?.dropBps ?? null;
@@ -490,6 +512,22 @@ describe("watchlist daily digest: price and liquidity", () => {
     const { liquidity, text } = tokenOf(run({ liquidity: [{ mint: A, usd: 5, observedAt: TO - 60 }] }));
     assert.deepEqual([liquidity.label, liquidity.warning, liquidity.last], ["unknown", null, { usd: 5, at: TO - 60 }]);
     assert.match(text, /Liquidity change unknown: only one usable reading; .*\. Last reading 5\.00 USD at 23:59\./u);
+  });
+
+  test("one reading that is given twice is still one reading", async () => {
+    const noon = FROM + DAY / 2;
+    // A host that joins several lists can ask for a token more than once.
+    const { readings } = await new LiquidityWatch().poll([A, A], async () => 1_000, noon);
+    assert.equal(readings.length, 2);
+    for (const [maxAgeSeconds, label] of [[undefined, "stale"], [DAY / 2, "unknown"]] as const) {
+      const result = run({ prices: [price(A, noon, 5n), price(A, noon, 5n)], liquidity: readings, ...(maxAgeSeconds === undefined ? {} : { maxAgeSeconds }) });
+      const { price: told, liquidity, text } = tokenOf(result);
+      assert.deepEqual([told.label, told.change, told.reasons[0]], [label, null, "only one usable reading"]);
+      assert.deepEqual([liquidity.label, liquidity.warning, liquidity.reasons[0]], [label, null, "only one usable reading"]);
+      assert.deepEqual(liquidity.last, { usd: 1_000, at: noon });
+      assert.equal(digestOf(result).complete, false);
+      assert.doesNotMatch(text, ALL_CLEAR);
+    }
   });
 });
 
