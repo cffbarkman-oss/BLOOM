@@ -38,9 +38,63 @@ export type ClaimResult =
   | { ok: true; amount: bigint }
   | { ok: false; reason: "unknown-bucket" | "not-authorized" | "destination-not-canonical" | "insufficient-balance" | "non-positive-amount" };
 
+/** Where a claim may be paid. Never mainnet. */
+export type ClaimNetwork = "devnet" | "localnet";
+
+export function isClaimNetwork(value: unknown): value is ClaimNetwork {
+  return value === "devnet" || value === "localnet";
+}
+
+/** What the host observed about the transaction that pays one claim. */
+export interface ClaimPaymentEvidence {
+  network: ClaimNetwork;
+  /** Transaction signature in base58. */
+  signature: string;
+  slot: number;
+  commitment: "processed" | "confirmed" | "finalized";
+  outcome: "succeeded" | "failed" | "unknown";
+  /** The account that received the payment, written exactly as the policy writes it. */
+  destination: string;
+  /** Base units that arrived there. */
+  amount: bigint;
+}
+
+/** The transaction that proved a payment. Destination and amount are the claim's own. */
+export type ClaimPayment = Readonly<Pick<ClaimPaymentEvidence, "network" | "signature" | "slot">>;
+
+/** One successful claim. Its payment stays null until evidence proves that the money arrived. */
+export interface ReleasedClaim {
+  readonly amount: bigint;
+  readonly payment: ClaimPayment | null;
+}
+
+export type ClaimPaymentResult =
+  | { ok: true }
+  | {
+    ok: false;
+    reason: "unknown-bucket" | "unknown-claim" | "network-not-allowed" | "payment-not-proven" | "malformed-evidence" |
+      "destination-not-canonical" | "amount-mismatch" | "already-paid" | "signature-already-used";
+  };
+
+/** Checks the shape only. All ones is the empty signature of an unsigned transaction. */
+const SIGNATURE = /^(?!1+$)[1-9A-HJ-NP-Za-km-z]{64,88}$/;
+
+/**
+ * Balances, owners and claims per bucket.
+ *
+ * Claims are numbered from 1 within their bucket. The open claim is the one still accruing. A
+ * successful `claim` releases it, and the next number opens with the balance that is left.
+ *
+ * Releasing a claim lowers the balance. That does not show that anybody was paid. Only
+ * `recordPayment` does, from evidence of the finalized transaction.
+ */
 export class ClaimLedger {
   private readonly balances = new Map<FeeBucket, bigint>();
-  private readonly policies = new Map<FeeBucket, ClaimPolicy>();
+  private readonly policies = new Map<FeeBucket, Readonly<ClaimPolicy>>();
+  /** Claim n sits at index n - 1. An entry is replaced, never edited. */
+  private readonly released = new Map<FeeBucket, ReleasedClaim[]>();
+  /** Signatures already recorded, in any bucket. */
+  private readonly usedSignatures = new Set<string>();
 
   /**
    * Declares who owns a bucket. Must be set before anything accrues into it.
@@ -64,11 +118,16 @@ export class ClaimLedger {
         : "the claim policy of a bucket cannot change after funds have accrued into it");
     }
     // stored as a copy so a caller cannot change the owner through the object it passed in
-    this.policies.set(bucket, {
+    this.policies.set(bucket, Object.freeze({
       claimer: policy.claimer,
       permissionless: policy.permissionless,
       canonicalDestination: policy.canonicalDestination,
-    });
+    }));
+  }
+
+  /** The declared owner, frozen. It is final once the bucket has accrued anything. */
+  policy(bucket: FeeBucket): Readonly<ClaimPolicy> | undefined {
+    return this.policies.get(bucket);
   }
 
   /**
@@ -138,6 +197,61 @@ export class ClaimLedger {
       return { ok: false, reason: "insufficient-balance" };
     }
     this.balances.set(bucket, available - requested);
+    const entry: ReleasedClaim = Object.freeze({ amount: requested, payment: null });
+    const earlier = this.released.get(bucket);
+    if (earlier === undefined) this.released.set(bucket, [entry]);
+    else earlier.push(entry);
     return { ok: true, amount: requested };
+  }
+
+  /** The number of the claim that is still accruing. Every lower number, down to 1, is released. */
+  openClaim(bucket: FeeBucket): number {
+    return (this.released.get(bucket)?.length ?? 0) + 1;
+  }
+
+  /** A released claim, or undefined when the bucket has not released that number. */
+  releasedClaim(bucket: FeeBucket, claim: number): ReleasedClaim | undefined {
+    return Number.isSafeInteger(claim) ? this.released.get(bucket)?.[claim - 1] : undefined;
+  }
+
+  /**
+   * Records that a released claim was paid.
+   *
+   * Only a finalized, successful transaction counts. It must have moved the exact amount to the
+   * canonical destination. A payment that is one unit short, for example after a fee, is
+   * refused. One transaction proves one claim: the evidence cannot tell two equal claims apart.
+   *
+   * A refusal changes nothing, so an unproven claim stays unproven and a paid one stays paid.
+   * Recording the same evidence again is accepted. No balance moves here. Nor does a failed
+   * transaction return its amount to the balance.
+   */
+  recordPayment(bucket: FeeBucket, claim: number, evidence: ClaimPaymentEvidence): ClaimPaymentResult {
+    const policy = this.policies.get(bucket);
+    if (policy === undefined) return { ok: false, reason: "unknown-bucket" };
+    const entry = this.releasedClaim(bucket, claim);
+    if (entry === undefined) return { ok: false, reason: "unknown-claim" };
+
+    // The copy reads each own field once and inherits nothing. Missing evidence becomes empty.
+    const seen: ClaimPaymentEvidence = Object.assign(Object.create(null), evidence);
+    const { network, signature, slot, commitment, outcome, destination, amount } = seen;
+    if (!isClaimNetwork(network)) return { ok: false, reason: "network-not-allowed" };
+    if (outcome !== "succeeded" || commitment !== "finalized") return { ok: false, reason: "payment-not-proven" };
+    if (typeof signature !== "string" || !SIGNATURE.test(signature) || !Number.isSafeInteger(slot) || slot <= 0) {
+      return { ok: false, reason: "malformed-evidence" };
+    }
+    if (destination !== policy.canonicalDestination) return { ok: false, reason: "destination-not-canonical" };
+    if (amount !== entry.amount) return { ok: false, reason: "amount-mismatch" };
+
+    const paid = entry.payment;
+    if (paid !== null) {
+      return paid.network === network && paid.signature === signature && paid.slot === slot
+        ? { ok: true }
+        : { ok: false, reason: "already-paid" };
+    }
+    if (this.usedSignatures.has(signature)) return { ok: false, reason: "signature-already-used" };
+    this.usedSignatures.add(signature);
+    const payment: ClaimPayment = Object.freeze({ network, signature, slot });
+    this.released.get(bucket)![claim - 1] = Object.freeze({ amount: entry.amount, payment });
+    return { ok: true };
   }
 }
