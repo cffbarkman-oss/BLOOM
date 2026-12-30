@@ -1,5 +1,7 @@
-import type { EventEnvelope, TradePayload } from "@bark/stream";
-import { assertFixtureEvent, type FixtureEvent, type FixturePayload } from "./source.js";
+import { canonicalEventId, tradeFactsFromEvent, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
+import { assertFixtureEvent, type Commitment, type FixtureEvent, type FixturePayload } from "./source.js";
+import { isPublicAddress } from "./projection-live-balances.js";
+import { assertLive, isTransactionSignature, type LiveTradeFacts, type LiveTradeRecord } from "./projection-live-trade-pipeline.js";
 
 /** Explicit caller-supplied binding for a synthetic transaction fixture. This is not
  * an RPC provenance or project-identity resolver and does not qualify real data. */
@@ -54,4 +56,64 @@ export function fixtureTradeFromIndexer(event: EventEnvelope, binding: FixtureTr
   };
   assertFixtureEvent(result);
   return result;
+}
+
+/** What the host knows about a live delivery, beyond what the events say. */
+export interface LiveTradeBinding {
+  readonly programId: string;
+  /** The event sources that this program's decoder may name. */
+  readonly sources: readonly EventSource[];
+  readonly commitment: Commitment;
+  /** Epoch milliseconds. */
+  readonly observedAt: number;
+}
+
+/** Why an event of a live source cannot become a trade of any token. */
+export type LiveTradeRefusal =
+  /** The envelope is malformed, its time is no date, or its signature or mint is not a canonical base58 value. */
+  | "invalid-event"
+  /** Not a trade. */
+  | "unsupported-kind"
+  /** The event names a venue other than that of the program. */
+  | "venue-source-mismatch";
+
+const U64_MAX = (1n << 64n) - 1n;
+const units = (value: bigint | undefined): boolean => value === undefined || value <= U64_MAX;
+
+/** The facts of a trade event, or null when any of them is invalid. */
+function liveTradeFacts(event: EventEnvelope): LiveTradeFacts | null {
+  try {
+    const { baseSize, quoteSize, quoteMint: quote, quoteDecimals, price, side, trader, layout } = tradeFactsFromEvent(event);
+    // Decoders write "unknown" for a quote token that they cannot name.
+    const quoteMint = quote === "unknown" ? undefined : quote;
+    const pool = event.pool;
+    if (!units(baseSize) || !units(quoteSize) || quoteMint === event.mint ||
+        ![quoteMint, trader, pool].every(value => value === undefined || isPublicAddress(value))) return null;
+    return { baseSize, quoteSize: quoteSize ?? null, quoteMint: quoteMint ?? null, quoteDecimals: quoteDecimals ?? null, price,
+      side: side ?? null, trader: trader ?? null, pool: pool ?? null, layout: layout ?? null };
+  } catch { return null; }
+}
+
+/**
+ * One trade event of a live indexer. Nothing is added or guessed. This is the live counterpart of
+ * `fixtureTradeFromIndexer`: neither accepts what the other one is for.
+ *
+ * An event with a synthetic marker throws. An event that names no usable trade gives the reason. When only
+ * the payload is bad, the token and the transaction are still known: the result then has `facts: null`, so
+ * that the token can show an unread trade instead of hiding it.
+ */
+export function liveTradeFromIndexer(event: EventEnvelope, binding: LiveTradeBinding): LiveTradeRecord | LiveTradeRefusal {
+  assertLive(event, "event");
+  if (typeof event !== "object" || event === null || typeof event.signature !== "string" ||
+      validateEvent(event).length > 0) return "invalid-event";
+  assertLive(event.payload, "event payload");
+  const { kind, source, mint, signature, slot, index, blockTime, transactionIndex } = event;
+  if (kind !== "trade") return "unsupported-kind";
+  if (!binding.sources.includes(source)) return "venue-source-mismatch";
+  if (!isTransactionSignature(signature) || !isPublicAddress(mint) || !Number.isSafeInteger(blockTime) ||
+      Number.isNaN(new Date(blockTime * 1000).getTime())) return "invalid-event";
+  const facts = liveTradeFacts(event);
+  return { id: canonicalEventId(event), source, programId: binding.programId, mint, signature, slot, index, blockTime,
+    ...(transactionIndex === undefined ? {} : { transactionIndex }), commitment: binding.commitment, observedAt: binding.observedAt,
+    balancesRead: false, facts, problem: facts === null ? "unreadable" : null };
 }
