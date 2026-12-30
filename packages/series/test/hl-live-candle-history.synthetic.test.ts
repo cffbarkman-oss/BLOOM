@@ -124,6 +124,14 @@ async function live(options: Setup = {}) {
   return { ...all, connection };
 }
 
+/** Lets time pass without a trade. The answers to pings show that the connection is alive. */
+async function idle({ clock, connection }: { clock: ReturnType<typeof fakeClock>; connection: HyperliquidCandleConnection }, ms: number) {
+  for (let left = ms; left > 0; left -= 30 * SECOND) {
+    await clock.pass(Math.min(left, 30 * SECOND));
+    connection.receive(pong);
+  }
+}
+
 test("history and live candles make one candle per interval, and a missing interval stays a gap", async () => {
   // The history lacks 00:08. It ends inside the current minute, and the live candles repeat that minute.
   const { clock, connection, view, requests } = await live({ standing: holding(...history.filter(({ t }) => t !== SIX + 2 * MINUTE)) });
@@ -332,8 +340,7 @@ test("a hole behind a later trade is asked for once", async () => {
   const { clock, connection, view, requests } = await live({
     replies: [holding(...history), holding(...history), { body: [quiet(TEN + MINUTE, "60.3"), traded] }],
   });
-  await clock.pass(3 * MINUTE);
-  connection.receive(pong);
+  await idle({ clock, connection }, 3 * MINUTE);
   assert.deepEqual(brief(view()).slice(2), ["missing", "missing", "missing ~"], "a quiet market sends nothing");
   assert.equal(requests.length, 2);
   // Now somebody trades, and the venue can say what 00:11 and 00:12 were.
@@ -356,8 +363,7 @@ test("a hole that only the backfill shows is asked for too", async () => {
   const { clock, connection, connect, view, requests } = await live({
     replies: [holding(...history), holding(...history)], standing: holding(...after),
   });
-  await clock.pass(newest + 5 * SECOND - clock.nowMs());
-  connection.receive(pong);
+  await idle({ clock, connection }, newest + 5 * SECOND - clock.nowMs());
   connection.lost();
   await clock.pass(10 * SECOND);
   connect();
@@ -411,7 +417,7 @@ test("the venue has the last word on a candle that was added up here", async () 
   assert.deepEqual(brief(view()).slice(3), ["60.0 60.0 60.0 60.0 1.0 1 venue", "60.5 60.5 60.5 60.5 1.0 1 venue ~"]);
 });
 
-test("silence turns into stale, and any message ends it", async () => {
+test("silence turns into stale, and a message ends it once the history is read", async () => {
   const { clock, connection, view, changes } = await live();
   // The last message came at NOW. A minute after that is still fine.
   await clock.pass(MINUTE - 2_500);
@@ -422,18 +428,66 @@ test("silence turns into stale, and any message ends it", async () => {
   assert.deepEqual(brief(view()).slice(3), ["60.2 60.3 60.2 60.3 2.0 3 venue ?", "missing ? ~"]);
   const before = changes();
   connection.receive(pong);
-  assert.equal(view().status, "live");
+  assert.equal(view().status, "catching-up", "trades from the silence can be missing");
   assert.equal(changes(), before + 1);
+  assert.deepEqual(brief(view()).slice(3), ["60.2 60.3 60.2 60.3 2.0 3 venue ?", "missing ? ~"]);
+  await clock.pass(2_500);
+  assert.equal(view().status, "live");
+  assert.equal(changes(), before + 2);
   assert.deepEqual(brief(view()).slice(3), ["60.2 60.3 60.2 60.3 2.0 3 venue", "missing ~"]);
   connection.receive(pong);
   connection.receive(push(candle(TEN, ["1.0", "1.0", "1.0", "1.0"], "1.0", 1, { s: "BTC" })));
-  assert.equal(changes(), before + 1, "no change, no call");
+  assert.equal(changes(), before + 2, "no change, no call");
   // Setting the clock back must not turn silence into a sign of life.
   clock.set(clock.nowMs() - 2_001);
   assert.equal(view().status, "stale");
   const strict = await live({ maxSilenceMs: 5_000 });
   await strict.clock.pass(2_501);
   assert.equal(strict.view().status, "stale");
+});
+
+test("a message after a long silence says nothing about the trades before it", async () => {
+  // Three trades of 00:10 arrive, and then nothing for four minutes. In truth, it had 50.
+  const truth = [candle(TEN, ["60.2", "61.0", "60.0", "60.9"], "40.0", 50), ...[1, 2, 3, 4].map((at) => quiet(TEN + at * MINUTE, "60.9"))];
+  for (const breaks of [true, false]) {
+    const { clock, connection, connect, view, requests } = await live({
+      replies: [holding(...history), holding(...history)], standing: holding(...truth),
+    });
+    await clock.pass(4 * MINUTE);
+    assert.equal(view().status, "stale");
+    // This one was sent before the silence, and waited somewhere.
+    connection.receive(push(candle(TEN, ["60.2", "60.4", "60.2", "60.4"], "2.5", 5)));
+    assert.deepEqual([view().status, brief(view())[0]], ["catching-up", "60.2 60.4 60.2 60.4 2.5 5 venue ?"]);
+    assert.deepEqual(view().covered, { fromMs: SIX, toMs: NOW + 500 }, "not further than before the silence");
+    if (breaks) {
+      connection.lost();
+      connect();
+    }
+    await clock.pass(2_500);
+    assert.deepEqual(requests.slice(2).map(({ req }) => req.startTime), [TEN]);
+    assert.deepEqual([view().status, view().problem], ["live", null]);
+    assert.deepEqual(brief(view()), ["60.2 61.0 60.0 60.9 40.0 50 venue", "no-trades", "no-trades", "no-trades", "no-trades ~"]);
+  }
+});
+
+test("a long silence is not covered by a read that began before it", async () => {
+  // The device sleeps while the answer is under way, so not even the time limit of the read runs.
+  const slow: ((body: unknown) => void)[] = [];
+  const { clock, connect, view } = setup({ read: () => new Promise((resolve) => { slow.push((body) => { resolve({ body, receivedAtMs: clock.nowMs() }); }); }) });
+  await clock.pass(0);
+  slow[0]!(history);
+  const connection = connect();
+  await clock.pass(2_500);
+  clock.set(NOW + 4 * MINUTE);
+  connection.receive(push(candle(TEN, ["60.2", "60.4", "60.2", "60.4"], "2.5", 5)));
+  slow[1]!([history[4]]);
+  await clock.pass(0);
+  assert.deepEqual([view().status, brief(view())[0]], ["catching-up", "60.2 60.4 60.2 60.4 2.5 5 venue ?"]);
+  assert.deepEqual(view().covered, { fromMs: SIX, toMs: NOW + 500 }, "as far as the read goes");
+  await clock.pass(2_500);
+  slow[2]!([candle(TEN, ["60.2", "61.0", "60.0", "60.9"], "40.0", 50)]);
+  await clock.pass(0);
+  assert.deepEqual([view().status, brief(view())[0]], ["live", "60.2 61.0 60.0 60.9 40.0 50 venue"]);
 });
 
 test("an interval closes two seconds late, because its last trades can still be on their way", async () => {
@@ -715,6 +769,7 @@ test("at most ten reads a minute, however often the connection breaks", async ()
 
 test("the number of kept candles stays bounded", async () => {
   const { clock, connection, view, requests } = await live({ replies: [holding(...history), holding(...history)], standing: new Error("offline") });
+  connection.receive(pong);
   for (let minute = 1; minute <= 300; minute += 1) {
     await clock.pass(MINUTE);
     connection.receive(push(candle(TEN + minute * MINUTE, flat, minute + ".0", 1)));
@@ -733,14 +788,37 @@ test("the number of kept candles stays bounded", async () => {
 });
 
 test("a jump of the clock deletes nothing", async () => {
-  const { clock, connection, view } = await live();
+  const { clock, connection, view, requests } = await live();
   const before = brief(view());
   clock.set(NOW + 1_000 * MINUTE);
   connection.receive(pong);
   assert.ok(view().slots.every(({ status }) => status === "missing"));
   clock.set(NOW + 3 * SECOND);
   connection.receive(pong);
+  // The jump looks like a long silence. Every candle is still there, and only the last one needs the history.
+  assert.deepEqual(brief(view()), [...before.slice(0, 4), "60.2 60.3 60.2 60.3 2.0 3 venue ? ~"]);
+  await clock.pass(2_500);
   assert.deepEqual(brief(view()), before);
+  assert.deepEqual(requests.slice(2).map(({ req }) => req.startTime), [TEN]);
+});
+
+test("what was read while the clock ran ahead is not trusted after its correction", async () => {
+  for (const minutes of [2, 1_000]) {
+    const { clock, connection, view, requests } = await live();
+    const before = brief(view());
+    clock.set(NOW + minutes * MINUTE);
+    connection.receive(pong);
+    await clock.pass(2_500);
+    assert.equal(view().covered?.toMs, NOW + minutes * MINUTE + 500);
+    clock.set(NOW + 10 * SECOND);
+    connection.receive(pong);
+    assert.deepEqual([view().status, view().covered], ["catching-up", null]);
+    assert.ok(brief(view()).every((slot) => slot.includes("?")), "the minute that still runs is not final");
+    await clock.pass(2_500);
+    assert.deepEqual([view().status, brief(view())], ["live", before]);
+    assert.deepEqual(view().covered, { fromMs: SIX, toMs: NOW + 10_500 });
+    assert.deepEqual(requests.at(-1)?.req, { coin: "SOL", interval: "1m", startTime: SIX, endTime: TEN + MINUTE - 1 });
+  }
 });
 
 test("a time in the future is refused and named", async () => {

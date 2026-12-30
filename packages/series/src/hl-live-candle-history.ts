@@ -14,16 +14,17 @@
  *   the candle with more trades replaces the other one. Candles are never added up.
  * - A trade arrives just before its candle does. When every trade since the start of an interval was
  *   seen, they add up to that candle, and are shown until it arrives.
- * - The live channels only speak when somebody trades, so a loss is silent. After each subscription the
- *   history is read again, from where the last connection stopped.
+ * - The live channels only speak when somebody trades, so a loss is silent. After each subscription,
+ *   and after each long silence, the history is read again from where the live data stopped.
  * - An interval without a candle stays "missing". Between two trades, the history fills quiet intervals
  *   with empty candles. So once a later trade shows such a hole, the history is asked for it, once.
  *
  * Prices and sizes stay the exact decimal strings of the venue.
  *
  * Known limits: the clock must be right to about a second. When the venue silently drops a subscription
- * but keeps the connection, this looks like a quiet market. Spot, outcome and builder-deployed markets
- * (`dex:COIN`) are refused.
+ * but keeps the connection, this looks like a quiet market. A message that comes over two seconds late is
+ * only noticed after a silence above `maxSilenceMs`. Spot, outcome and builder-deployed markets (`dex:COIN`)
+ * are refused.
  */
 
 import type { HyperliquidFundingReply } from "./hl-funding-trends.js";
@@ -75,7 +76,8 @@ export interface HyperliquidCandleOptions {
   /** Called after each change, when `view` already answers with it. Time alone also changes a view, for
    * example to "stale", and causes no call. So a screen must read on a timer too. Must not throw. */
   readonly changed?: () => void;
-  /** After a longer silence, a connection is "stale". Default: a minute. The caller has to send pings. */
+  /** After a longer silence, a connection is "stale", and the next message leads to another read of the
+   * history. Default: a minute. The caller has to send pings more often than that. */
   readonly maxSilenceMs?: number;
   readonly nowMs?: () => number;
   /** Runs a function later, and returns a function that cancels this. Default: `setTimeout`. */
@@ -84,7 +86,8 @@ export interface HyperliquidCandleOptions {
 
 /**
  * live: subscribed, and joined to the history without a gap.
- * catching-up: subscribed, but trades since the last connection can be missing. The history is read soon.
+ * catching-up: subscribed, but trades since the last connection or during a long silence can still be missing.
+ * The history is read soon.
  * stale: nothing arrived for a while, but the connection was not reported as lost.
  * disconnected: there is no connection, or the venue has not confirmed both subscriptions yet.
  * failed: like catching-up, but the history could not be read. The next connection tries again.
@@ -393,6 +396,8 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
   /** From now on, trades can be missing until the history is read again. */
   const doubt = (at: Link, atMs: number): void => {
     covered = coveredNow();
+    // Measured by a clock that ran ahead and was set back. Then only a new read can tell.
+    if (covered !== undefined && covered.toMs > atMs) covered = undefined;
     at.joined = false;
     at.sureSinceMs = atMs;
     at.tape = undefined;
@@ -542,12 +547,16 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
   };
   timer = { dueMs: 0, cancel: schedule(start, 0) };
 
+  /** Whether nothing arrived for too long. A clock that was set back cannot tell, so it counts as well. */
+  const isSilent = (at: Link, atMs: number): boolean => {
+    const silentMs = atMs - at.heardAtMs;
+    return silentMs < -AHEAD_MS || silentMs > maxSilenceMs;
+  };
   const statusAt = (atMs: number): HyperliquidCandleStatus => {
     if (closed) return "closed";
     if (link === undefined || !subscribed()) return "disconnected";
     if (!link.joined) return failures > MAX_FAILURES ? "failed" : "catching-up";
-    const silentMs = atMs - link.heardAtMs;
-    return silentMs >= -AHEAD_MS && silentMs <= maxSilenceMs ? "live" : "stale";
+    return isSilent(link, atMs) ? "stale" : "live";
   };
   const readingOf = (candle: Candle | undefined): HyperliquidCandleReading => {
     if (candle === undefined) return { status: "missing" };
@@ -581,6 +590,8 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
         receive(message) {
           if (link !== at) return;
           const receivedMs = clock(), wasStale = statusAt(receivedMs) === "stale";
+          // The message can be older than the silence. So it proves nothing about the trades in between.
+          if (isSilent(at, receivedMs)) doubt(at, receivedMs);
           let news = true;
           try {
             news = take(at, message, receivedMs) || wasStale;
