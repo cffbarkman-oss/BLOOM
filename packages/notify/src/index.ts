@@ -9,3 +9,9 @@ export {
 } from "./order-sources.js";
 export * from "./delivery.js";
 export * from "./order-routing-preview.js";
+export {
+  MARKET_TRADE_NOTICE_COPY, previewMarketTradeNotice, type MarketTradeChannelRoute, type MarketTradeNoticePreview,
+  type MarketTradeNoticeText, type MarketTradeQuote, type MarketTradeQuoteRefusal, type MarketTradeRefusal, type MarketTradeSide,
+  type MarketTradeTicket, type MarketTradeTicketRefusal,
+} from "./market-trade-preview.js";
+export * from "./market-trade-receipt-preview.js";
