@@ -15,11 +15,16 @@ import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
 import { keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
+import {
+  asksForLive, createLiveMarket, LIVE_MARKET_TYPE, type LiveMarketSource, type LiveMarketVersion, type LivePosition,
+} from "../../server-live-market-portfolio.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
   readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist"> & Partial<Pick<MarketService, "listingWorkflow" | "candles">>;
   readonly idempotency: IdempotencyStore;
+  /** Default off. Serves GET /market/discovery as LIVE_MARKET_TYPE; the plain JSON never reads it. */
+  readonly live?: LiveMarketSource;
 }
 
 export interface MarketResponse {
@@ -42,8 +47,8 @@ function queryKeys(url: URL, allowed: readonly string[]): void {
     if (!allowed.includes(key) || url.searchParams.getAll(key).length !== 1) badInput();
 }
 
-function listingQuery(url: URL, search: boolean): { query: string; sort?: MarketSort; limit?: number } {
-  queryKeys(url, search ? ["q", "sort", "limit"] : ["sort", "limit"]);
+function listingQuery(url: URL, own: readonly string[]): { query: string; sort?: MarketSort; limit?: number } {
+  queryKeys(url, [...own, "sort", "limit"]);
   const query = (url.searchParams.get("q") ?? "").trim();
   const sort = url.searchParams.get("sort");
   const limitText = url.searchParams.get("limit");
@@ -53,6 +58,13 @@ function listingQuery(url: URL, search: boolean): { query: string; sort?: Market
     return badInput();
   return { query, sort: sort === null ? undefined : sort as MarketSort,
     limit: limitText === null ? undefined : Number(limitText) };
+}
+
+/** The live list takes at most one position: a page of a snapshot, or the snapshot to continue from. */
+function liveQuery(url: URL): LivePosition & { readonly sort: MarketSort } {
+  const { sort = "recency", limit = DEFAULT_LIMIT } = listingQuery(url, ["cursor", "resume"]);
+  const [cursor, resume] = [url.searchParams.get("cursor") ?? undefined, url.searchParams.get("resume") ?? undefined];
+  return cursor !== undefined && resume !== undefined ? badInput() : { sort, limit, cursor, resume };
 }
 
 function identifier(value: string | null | undefined): value is string {
@@ -230,6 +242,9 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
+  // Public marketplace lists that a client may still page through or continue from. Bounded; gone with the process.
+  const liveVersions = new Map<string, LiveMarketVersion>();
+  const live = options?.live === undefined ? null : createLiveMarket(options.live, liveVersions);
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number,
     requestId: string): Promise<MarketResponse> => {
     const admin = match.route.marketScope === "admin";
@@ -332,13 +347,17 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       }
       if (match.route.path === "/market/search" || match.route.path === "/market/discovery") {
         const search = match.route.path === "/market/search";
-        const { query, sort, limit } = listingQuery(url, search);
-        if (!options) return unconfigured();
+        const position = !search && asksForLive(req.headers.accept, LIVE_MARKET_TYPE) ? liveQuery(url) : null;
+        const { query, sort, limit } = position === null ? listingQuery(url, search ? ["q"] : []) : { ...position, query: "" };
+        // A missing live source is never answered from the other service.
+        if (!options || (position !== null && live === null)) return unconfigured();
         requireReconCompliance("promotion");
-        const result = search ? await options.service.search(query, sort, limit)
+        const result = position !== null && live !== null ? live(position, now)
+          : search ? await options.service.search(query, sort, limit)
           : await options.service.discovery(sort, limit);
         requireReconCompliance("promotion");
-        return reply(200, result);
+        const response = reply(200, result);
+        return position === null ? response : { ...response, headers: { ...headers, "content-type": LIVE_MARKET_TYPE } };
       }
       if (projectId === undefined) return badInput();
       if (match.route.path === "/market/projects/:projectId/quote") {
