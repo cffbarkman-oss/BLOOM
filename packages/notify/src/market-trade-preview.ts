@@ -61,8 +61,8 @@ export type MarketTradeQuoteRefusal =
   | "quote-unavailable"
   | "quote-expired";
 
-/** Why a ticket produces no route. */
-export type MarketTradeRefusal =
+/** Why a ticket gives no marketplace notice at all, before or after its order. */
+export type MarketTradeTicketRefusal =
   /** The binding does not name this ticket, its API key and a valid owner. */
   | "unbound-owner"
   /** The preferences belong to another account than the ticket owner. */
@@ -73,7 +73,11 @@ export type MarketTradeRefusal =
   | "unknown-side"
   | "bark-fee-not-zero"
   /** The Bark fee is missing or is not a number. It is never assumed to be zero. */
-  | "bark-fee-unknown"
+  | "bark-fee-unknown";
+
+/** Why a ticket produces no route. */
+export type MarketTradeRefusal =
+  | MarketTradeTicketRefusal
   | MarketTradeQuoteRefusal
   /** The owner opted in to no channel for order alerts. */
   | "no-enabled-channel"
@@ -160,7 +164,8 @@ function checkSettings(settings: OrderRoutingSettings): { readonly ownerId: unkn
   return { ownerId, byChannel };
 }
 
-function feeRefusal(fee: unknown): "bark-fee-not-zero" | "bark-fee-unknown" | null {
+/** Null for a Bark fee of exactly zero. Package-internal, for the receipt preview. */
+export function feeRefusal(fee: unknown): "bark-fee-not-zero" | "bark-fee-unknown" | null {
   if (fee === 0 || fee === 0n) return null;
   return typeof fee === "bigint" || Number.isFinite(fee) ? "bark-fee-not-zero" : "bark-fee-unknown";
 }
@@ -175,16 +180,15 @@ function quoteExpiry(quote: MarketTradeQuote | null | undefined, now: number): n
   return now < expiresAt ? expiresAt : "quote-expired";
 }
 
-/** The schedule of previewOrderFinalRouting, cut off at the quote's expiry. The test suite holds
- * the two to the same instants. */
-function channelRoute(channel: NotificationChannel, preference: Preference | undefined, now: number,
-  expiresAt: number): MarketTradeChannelRoute {
-  const skip = (skipped: MarketTradeChannelRoute["skipped"]): MarketTradeChannelRoute => Object.freeze({ channel, delivery: null,
-    skipped, notBefore: null, deferredSeconds: null, deferredBy: Object.freeze([]) });
-  if (preference === undefined) return skip("no-preference");
-  if (!preference.enabled) return skip("disabled");
+function skippedRoute<S extends string>(channel: NotificationChannel, skipped: S):
+  Omit<OrderChannelRoute, "skipped"> & { readonly skipped: S } {
+  return Object.freeze({ channel, delivery: null, skipped, notBefore: null, deferredSeconds: null, deferredBy: Object.freeze([]) });
+}
+
+function channelRoute(channel: NotificationChannel, preference: Preference | undefined, now: number): OrderChannelRoute {
+  if (preference === undefined) return skippedRoute(channel, "no-preference");
+  if (!preference.enabled) return skippedRoute(channel, "disabled");
   const notBefore = nextNotificationTime(preference, now);
-  if (notBefore >= expiresAt) return skip("quote-expires-first");
   // The same schedule without quiet hours isolates the digest slot, so each cause is named exactly.
   const { quietHours, ...withoutQuiet } = preference;
   const digestSlot = quietHours === undefined ? notBefore : nextNotificationTime(withoutQuiet, now);
@@ -193,6 +197,39 @@ function channelRoute(channel: NotificationChannel, preference: Preference | und
   if (notBefore > digestSlot) deferredBy.push("quiet-hours");
   return Object.freeze({ channel, delivery: channel === "in-app" ? "in-app" : "external-disabled", skipped: null, notBefore,
     deferredSeconds: notBefore - now, deferredBy: Object.freeze(deferredBy) });
+}
+
+/** One route per channel, on the schedule of previewOrderFinalRouting. The test suites hold the two
+ * to the same instants. Package-internal, for the receipt preview. */
+export function channelRoutes(byChannel: CheckedMarketTrade["byChannel"], now: number): readonly OrderChannelRoute[] {
+  return Object.freeze(NOTIFICATION_CHANNELS.map((channel, position) => channelRoute(channel, byChannel[position], now)));
+}
+
+/** What both marketplace notices read from a ticket and from its owner's settings. */
+export interface CheckedMarketTrade {
+  readonly side: MarketTradeSide;
+  /** The single host-bound owner. */
+  readonly recipientId: string;
+  /** In NOTIFICATION_CHANNELS order. Undefined marks a channel with no saved row. */
+  readonly byChannel: readonly (Preference | undefined)[];
+}
+
+/** The checks that every marketplace notice shares, in this order: owner binding, preference owner,
+ * network, side, Bark fee. The first that fails is the refusal. Package-internal. */
+export function checkMarketTrade(ticket: Omit<MarketTradeTicket, "quote">, owner: OrderOwnerBinding,
+  settings: OrderRoutingSettings, now: number): CheckedMarketTrade | MarketTradeTicketRefusal {
+  if (!isNotificationTime(now)) throw new Error("Invalid notification clock");
+  const { ownerId, byChannel } = checkSettings(settings);
+  if (!ticket) return "unbound-owner";
+  // One read per field: what is checked is what is shown.
+  const { requestId, principal, network, side, barkFeeBps } = ticket;
+  // orderAlertOwner reads only these two fields of a record.
+  const recipientId = orderAlertOwner({ requestId, principal } as OrderAlertSource, owner);
+  if (recipientId === null) return "unbound-owner";
+  if (ownerId !== recipientId) return "preferences-not-owner";
+  if (network !== "devnet") return "network-not-devnet";
+  if (side !== "buy" && side !== "sell") return "unknown-side";
+  return feeRefusal(barkFeeBps) ?? { side, recipientId, byChannel };
 }
 
 function none(refusal: MarketTradeRefusal, known: Partial<MarketTradeNoticePreview> = {}): MarketTradeNoticePreview {
@@ -211,24 +248,15 @@ function none(refusal: MarketTradeRefusal, known: Partial<MarketTradeNoticePrevi
  */
 export function previewMarketTradeNotice(ticket: MarketTradeTicket, owner: OrderOwnerBinding,
   settings: OrderRoutingSettings, now: number): MarketTradeNoticePreview {
-  if (!isNotificationTime(now)) throw new Error("Invalid notification clock");
-  const { ownerId, byChannel } = checkSettings(settings);
-  if (!ticket) return none("unbound-owner");
-  // One read per field: what is checked is what is shown.
-  const { requestId, principal, network, side, barkFeeBps, quote } = ticket;
-  // orderAlertOwner reads only these two fields of a record.
-  const recipientId = orderAlertOwner({ requestId, principal } as OrderAlertSource, owner);
-  if (recipientId === null) return none("unbound-owner");
-  if (ownerId !== recipientId) return none("preferences-not-owner");
-  if (network !== "devnet") return none("network-not-devnet");
-  if (side !== "buy" && side !== "sell") return none("unknown-side");
-  const fee = feeRefusal(barkFeeBps);
-  if (fee !== null) return none(fee);
-  const expiresAt = quoteExpiry(quote, now);
+  const trade = checkMarketTrade(ticket, owner, settings, now);
+  if (typeof trade === "string") return none(trade);
+  const { side, recipientId, byChannel } = trade;
+  const expiresAt = quoteExpiry(ticket.quote, now);
   if (typeof expiresAt === "string") return none(expiresAt, { side, barkFeeBps: 0, quote: "unknown" });
   const ready = { side, barkFeeBps: 0, quote: "fresh", text: MARKET_TRADE_NOTICE_COPY[side], recipientId } as const;
   if (!byChannel.some(preference => preference?.enabled === true)) return none("no-enabled-channel", ready);
-  const routes = NOTIFICATION_CHANNELS.map((channel, position) => channelRoute(channel, byChannel[position], now, expiresAt));
+  const routes = channelRoutes(byChannel, now).map((route): MarketTradeChannelRoute =>
+    route.notBefore !== null && route.notBefore >= expiresAt ? skippedRoute(route.channel, "quote-expires-first") : route);
   if (routes.every(route => route.delivery === null)) return none("quote-expires-before-delivery", ready);
   return Object.freeze({ synthetic: true, outcome: "routed", refusal: null, ...ready, routes: Object.freeze(routes) });
 }

@@ -1,0 +1,699 @@
+{
+  "schema": "bark.launchlab-devnet-layout-review.v1",
+  "recorded": true,
+  "synthetic": false,
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "commitment": "finalized",
+  "sourceHost": "api.devnet.solana.com",
+  "reviewedOn": "2026-12-30",
+  "evidence": "docs/frontier/devnet-launchlab-layout-review.md",
+  "deployment": {
+    "programId": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+    "programDataAddress": "8wUGvU4BkShhads6JsNkyQu5cz8T5sQXSfT4dtG5Qd6a",
+    "programDataSlot": 535460444,
+    "programDataLength": 999285,
+    "executableSha256": "254eca2ed3932f828810c6782f4ce78c24863da7ca26a125b305cf08725d0924",
+    "upgradeAuthority": "DRayw6sn9fCvbhx5ZLtAVGAgAk6qAAX7UT7urzkXTeM5",
+    "readAtSlot": 538715990
+  },
+  "source": {
+    "repository": "https://github.com/raydium-io/raydium-docs-v1",
+    "commit": "8d93a0cff56e46b079729c023c9a9ce201c03e15",
+    "path": "public/idl/launchlab/2026-12-21-2/raydium_launchpad.json",
+    "release": "2026-12-21-2",
+    "sha256": "46c800c254f4f566858ef9c3085ab79021e65446b1d892839af13eea2d6a6fca",
+    "licence": "MIT",
+    "notice": "packages/venues/idl/LICENSE.raydium-docs-v1",
+    "scope": "Layout only: discriminators, arguments, account names, flags, fixed addresses, seeds and the types they use. Every docs field is removed. No program code.",
+    "remainingAccounts": {
+      "path": "products/launchlab/instructions.mdx",
+      "sections": ["Trade remaining accounts", "CPMM migration remaining accounts"],
+      "sha256": "0b5010292c9efa7edbd28cb858ffd6a48d296ebeada98272d2a1f26200022ca0",
+      "use": "facts cited, not copied (CC-BY-4.0, packages/venues/idl/NOTICE)"
+    }
+  },
+  "idlSha256": {
+    "2026-09-09": "94f2405a89d172ef6cf632682076455dba927f9c103ed32178d0b237c643b3bb",
+    "2026-12-07": "ea68c063a88afb4c2c0685dd801c99473d35d8727dc8faa75bdd83a037d76f7a",
+    "2026-12-21": "a1e16ae53de0a2508939b3106b167ebad939561339572f8625142d0233e5067a",
+    "2026-12-21-2": "46c800c254f4f566858ef9c3085ab79021e65446b1d892839af13eea2d6a6fca"
+  },
+  "devnetPrograms": {
+    "note": "The IDL names the mainnet CPMM and LP-Lock programs. Recorded devnet migrations pass these ids in the same positions.",
+    "cpswap_program": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb",
+    "lock_program": "DRay25Usp3YJAi7beckgpGUC7mGJ2cR1AVPxhYfwVCUX"
+  },
+  "observed": {
+    "fromSlot": 535570682,
+    "toSlot": 538692358,
+    "transactions": 293,
+    "succeeded": { "initialize_v2": 13, "buy_exact_in": 68, "sell_exact_in": 50, "migrate_to_cpswap": 3, "claim_creator_fee": 31, "claim_platform_fee_from_vault": 29 }
+  },
+  "layout": {
+    "address": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj",
+    "instructions": [
+      {
+        "name": "initialize_v2",
+        "discriminator": [67,153,175,39,218,16,38,32],
+        "accounts": [
+          { "name": "payer", "writable": true, "signer": true },
+          { "name": "creator" },
+          { "name": "global_config" },
+          { "name": "platform_config" },
+          { "name": "authority", "pda": {"seeds": [{"kind": "const", "value": [118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}]} },
+          {
+            "name": "pool_state",
+            "writable": true,
+            "pda": { "seeds": [{"kind": "const", "value": [112,111,111,108]},{"kind": "account", "path": "base_mint"},{"kind": "account", "path": "quote_mint"}] }
+          },
+          { "name": "base_mint", "writable": true, "signer": true },
+          { "name": "quote_mint" },
+          {
+            "name": "base_vault",
+            "writable": true,
+            "pda": { "seeds": [{"kind": "const", "value": [112,111,111,108,95,118,97,117,108,116]},{"kind": "account", "path": "pool_state"},{"kind": "account", "path": "base_mint"}] }
+          },
+          {
+            "name": "quote_vault",
+            "writable": true,
+            "pda": { "seeds": [{"kind": "const", "value": [112,111,111,108,95,118,97,117,108,116]},{"kind": "account", "path": "pool_state"},{"kind": "account", "path": "quote_mint"}] }
+          },
+          { "name": "metadata_account", "writable": true },
+          { "name": "base_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
+          { "name": "quote_token_program" },
+          { "name": "metadata_program", "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s" },
+          { "name": "system_program", "address": "11111111111111111111111111111111" },
+          { "name": "rent_program", "address": "SysvarRent111111111111111111111111111111111" },
+          { "name": "event_authority" },
+          { "name": "program" }
+        ],
+        "args": [
+          { "name": "base_mint_param", "type": {"defined": {"name": "MintParams"}} },
+          { "name": "curve_param", "type": {"defined": {"name": "CurveParams"}} },
+          { "name": "vesting_param", "type": {"defined": {"name": "VestingParams"}} },
+          { "name": "amm_fee_on", "type": {"defined": {"name": "AmmCreatorFeeOn"}} }
+        ]
+      },
+      {
+        "name": "buy_exact_in",
+        "discriminator": [250,234,13,123,213,156,19,236],
+        "accounts": [
+          { "name": "payer", "writable": true, "signer": true },
+          { "name": "authority", "pda": {"seeds": [{"kind": "const", "value": [118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}]} },
+          { "name": "global_config" },
+          { "name": "platform_config" },
+          { "name": "pool_state", "writable": true },
+          { "name": "user_base_token", "writable": true },
+          { "name": "user_quote_token", "writable": true },
+          { "name": "base_vault", "writable": true },
+          { "name": "quote_vault", "writable": true },
+          { "name": "base_token_mint" },
+          { "name": "quote_token_mint" },
+          { "name": "base_token_program" },
+          { "name": "quote_token_program" },
+          { "name": "event_authority" },
+          { "name": "program" }
+        ],
+        "args": [{"name": "amount_in", "type": "u64"},{"name": "minimum_amount_out", "type": "u64"},{"name": "share_fee_rate", "type": "u64"}]
+      },
+      {
+        "name": "sell_exact_in",
+        "discriminator": [149,39,222,155,211,124,152,26],
+        "accounts": [
+          { "name": "payer", "writable": true, "signer": true },
+          { "name": "authority", "pda": {"seeds": [{"kind": "const", "value": [118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}]} },
+          { "name": "global_config" },
+          { "name": "platform_config" },
+          { "name": "pool_state", "writable": true },
+          { "name": "user_base_token", "writable": true },
+          { "name": "user_quote_token", "writable": true },
+          { "name": "base_vault", "writable": true },
+          { "name": "quote_vault", "writable": true },
+          { "name": "base_token_mint" },
+          { "name": "quote_token_mint" },
+          { "name": "base_token_program" },
+          { "name": "quote_token_program" },
+          { "name": "event_authority" },
+          { "name": "program" }
+        ],
+        "args": [{"name": "amount_in", "type": "u64"},{"name": "minimum_amount_out", "type": "u64"},{"name": "share_fee_rate", "type": "u64"}]
+      },
+      {
+        "name": "migrate_to_cpswap",
+        "discriminator": [136,92,200,103,28,218,144,140],
+        "accounts": [
+          { "name": "payer", "writable": true, "signer": true },
+          { "name": "base_mint", "writable": true },
+          { "name": "quote_mint" },
+          { "name": "platform_config" },
+          { "name": "cpswap_program", "address": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C" },
+          { "name": "cpswap_pool", "writable": true },
+          {
+            "name": "cpswap_authority",
+            "pda": {
+              "seeds": [{"kind": "const", "value": [118,97,117,108,116,95,97,110,100,95,108,112,95,109,105,110,116,95,97,117,116,104,95,115,101,101,100]}],
+              "program": { "kind": "account", "path": "cpswap_program" }
+            }
+          },
+          {
+            "name": "cpswap_lp_mint",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "const", "value": [112,111,111,108,95,108,112,95,109,105,110,116]},{"kind": "account", "path": "cpswap_pool"}],
+              "program": { "kind": "account", "path": "cpswap_program" }
+            }
+          },
+          {
+            "name": "cpswap_base_vault",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "const", "value": [112,111,111,108,95,118,97,117,108,116]},{"kind": "account", "path": "cpswap_pool"},{"kind": "account", "path": "base_mint"}],
+              "program": { "kind": "account", "path": "cpswap_program" }
+            }
+          },
+          {
+            "name": "cpswap_quote_vault",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "const", "value": [112,111,111,108,95,118,97,117,108,116]},{"kind": "account", "path": "cpswap_pool"},{"kind": "account", "path": "quote_mint"}],
+              "program": { "kind": "account", "path": "cpswap_program" }
+            }
+          },
+          { "name": "cpswap_config" },
+          { "name": "cpswap_create_pool_fee", "writable": true },
+          {
+            "name": "cpswap_observation",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "const", "value": [111,98,115,101,114,118,97,116,105,111,110]},{"kind": "account", "path": "cpswap_pool"}],
+              "program": { "kind": "account", "path": "cpswap_program" }
+            }
+          },
+          { "name": "lock_program", "address": "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE" },
+          {
+            "name": "lock_authority",
+            "pda": {
+              "seeds": [{"kind": "const", "value": [108,111,99,107,95,99,112,95,97,117,116,104,111,114,105,116,121,95,115,101,101,100]}],
+              "program": { "kind": "account", "path": "lock_program" }
+            }
+          },
+          { "name": "lock_lp_vault", "writable": true },
+          { "name": "authority", "writable": true, "pda": {"seeds": [{"kind": "const", "value": [118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}]} },
+          {
+            "name": "pool_state",
+            "writable": true,
+            "pda": { "seeds": [{"kind": "const", "value": [112,111,111,108]},{"kind": "account", "path": "base_mint"},{"kind": "account", "path": "quote_mint"}] }
+          },
+          { "name": "global_config" },
+          { "name": "base_vault", "writable": true },
+          { "name": "quote_vault", "writable": true },
+          { "name": "pool_lp_token", "writable": true },
+          { "name": "token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" },
+          { "name": "token_program_2022", "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" },
+          { "name": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL" },
+          { "name": "system_program", "address": "11111111111111111111111111111111" },
+          { "name": "rent_program", "address": "SysvarRent111111111111111111111111111111111" },
+          { "name": "metadata_program", "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s" }
+        ],
+        "args": []
+      },
+      {
+        "name": "claim_creator_fee",
+        "discriminator": [26,97,138,203,132,171,141,252],
+        "accounts": [
+          { "name": "creator", "writable": true, "signer": true },
+          {
+            "name": "fee_vault_authority",
+            "pda": { "seeds": [{"kind": "const", "value": [99,114,101,97,116,111,114,95,102,101,101,95,118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}] }
+          },
+          {
+            "name": "creator_fee_vault",
+            "writable": true,
+            "pda": {
+              "seeds": [
+                { "kind": "const", "value": [99,114,101,97,116,111,114,95,102,101,101,95,118,97,117,108,116,95,115,101,101,100] },
+                { "kind": "account", "path": "creator" },
+                { "kind": "account", "path": "quote_mint" }
+              ]
+            }
+          },
+          {
+            "name": "recipient_token_account",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "account", "path": "creator"},{"kind": "account", "path": "token_program"},{"kind": "account", "path": "quote_mint"}],
+              "program": { "kind": "const", "value": [140,151,37,143,78,36,137,241,187,61,16,41,20,142,13,131,11,90,19,153,218,255,16,132,4,142,123,216,219,233,248,89] }
+            }
+          },
+          { "name": "quote_mint" },
+          { "name": "token_program" },
+          { "name": "system_program", "address": "11111111111111111111111111111111" },
+          { "name": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL" }
+        ],
+        "args": []
+      },
+      {
+        "name": "claim_platform_fee_from_vault",
+        "discriminator": [117,241,198,168,248,218,80,29],
+        "accounts": [
+          { "name": "platform_fee_wallet", "writable": true, "signer": true },
+          {
+            "name": "fee_vault_authority",
+            "pda": { "seeds": [{"kind": "const", "value": [112,108,97,116,102,111,114,109,95,102,101,101,95,118,97,117,108,116,95,97,117,116,104,95,115,101,101,100]}] }
+          },
+          { "name": "platform_config" },
+          {
+            "name": "platform_fee_vault",
+            "writable": true,
+            "pda": {
+              "seeds": [
+                { "kind": "const", "value": [112,108,97,116,102,111,114,109,95,102,101,101,95,118,97,117,108,116,95,115,101,101,100] },
+                { "kind": "account", "path": "platform_config" },
+                { "kind": "account", "path": "quote_mint" }
+              ]
+            }
+          },
+          {
+            "name": "recipient_token_account",
+            "writable": true,
+            "pda": {
+              "seeds": [{"kind": "account", "path": "platform_fee_wallet"},{"kind": "account", "path": "token_program"},{"kind": "account", "path": "quote_mint"}],
+              "program": { "kind": "const", "value": [140,151,37,143,78,36,137,241,187,61,16,41,20,142,13,131,11,90,19,153,218,255,16,132,4,142,123,216,219,233,248,89] }
+            }
+          },
+          { "name": "quote_mint" },
+          { "name": "token_program" },
+          { "name": "system_program", "address": "11111111111111111111111111111111" },
+          { "name": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL" }
+        ],
+        "args": []
+      }
+    ],
+    "accounts": [
+      { "name": "PoolState", "discriminator": [247,237,227,245,215,195,222,70] },
+      { "name": "GlobalConfig", "discriminator": [149,8,156,202,160,252,176,217] },
+      { "name": "PlatformConfig", "discriminator": [160,78,128,0,248,83,230,160] }
+    ],
+    "types": [
+      { "name": "AmmCreatorFeeOn", "type": {"kind": "enum", "variants": [{"name": "QuoteToken"},{"name": "BothToken"}]} },
+      {
+        "name": "ConstantCurve",
+        "type": {
+          "kind": "struct",
+          "fields": [{"name": "supply", "type": "u64"},{"name": "total_base_sell", "type": "u64"},{"name": "total_quote_fund_raising", "type": "u64"},{"name": "migrate_type", "type": "u8"}]
+        }
+      },
+      {
+        "name": "CurveParams",
+        "type": {
+          "kind": "enum",
+          "variants": [
+            { "name": "Constant", "fields": [{"name": "data", "type": {"defined": {"name": "ConstantCurve"}}}] },
+            { "name": "Fixed", "fields": [{"name": "data", "type": {"defined": {"name": "FixedCurve"}}}] },
+            { "name": "Linear", "fields": [{"name": "data", "type": {"defined": {"name": "LinearCurve"}}}] }
+          ]
+        }
+      },
+      { "name": "FixedCurve", "type": {"kind": "struct", "fields": [{"name": "supply", "type": "u64"},{"name": "total_quote_fund_raising", "type": "u64"},{"name": "migrate_type", "type": "u8"}]} },
+      {
+        "name": "GlobalConfig",
+        "type": {
+          "kind": "struct",
+          "fields": [
+            { "name": "epoch", "type": "u64" },
+            { "name": "curve_type", "type": "u8" },
+            { "name": "index", "type": "u16" },
+            { "name": "migrate_fee", "type": "u64" },
+            { "name": "trade_fee_rate", "type": "u64" },
+            { "name": "max_share_fee_rate", "type": "u64" },
+            { "name": "min_base_supply", "type": "u64" },
+            { "name": "max_lock_rate", "type": "u64" },
+            { "name": "min_base_sell_rate", "type": "u64" },
+            { "name": "min_base_migrate_rate", "type": "u64" },
+            { "name": "min_quote_fund_raising", "type": "u64" },
+            { "name": "quote_mint", "type": "pubkey" },
+            { "name": "protocol_fee_owner", "type": "pubkey" },
+            { "name": "migrate_fee_owner", "type": "pubkey" },
+            { "name": "migrate_to_amm_wallet", "type": "pubkey" },
+            { "name": "migrate_to_cpswap_wallet", "type": "pubkey" },
+            { "name": "padding_alignment", "type": {"array": ["u8",8]} },
+            { "name": "padding", "type": {"array": ["u64",15]} }
+          ]
+        }
+      },
+      { "name": "LinearCurve", "type": {"kind": "struct", "fields": [{"name": "supply", "type": "u64"},{"name": "total_quote_fund_raising", "type": "u64"},{"name": "migrate_type", "type": "u8"}]} },
+      {
+        "name": "MintParams",
+        "type": { "kind": "struct", "fields": [{"name": "decimals", "type": "u8"},{"name": "name", "type": "string"},{"name": "symbol", "type": "string"},{"name": "uri", "type": "string"}] }
+      },
+      {
+        "name": "PlatformConfig",
+        "type": {
+          "kind": "struct",
+          "fields": [
+            { "name": "epoch", "type": "u64" },
+            { "name": "platform_fee_wallet", "type": "pubkey" },
+            { "name": "platform_nft_wallet", "type": "pubkey" },
+            { "name": "platform_scale", "type": "u64" },
+            { "name": "creator_scale", "type": "u64" },
+            { "name": "burn_scale", "type": "u64" },
+            { "name": "fee_rate", "type": "u64" },
+            { "name": "name", "type": {"array": ["u8",64]} },
+            { "name": "web", "type": {"array": ["u8",256]} },
+            { "name": "img", "type": {"array": ["u8",256]} },
+            { "name": "cpswap_config", "type": "pubkey" },
+            { "name": "creator_fee_rate", "type": "u64" },
+            { "name": "transfer_fee_extension_auth", "type": "pubkey" },
+            { "name": "platform_vesting_wallet", "type": "pubkey" },
+            { "name": "platform_vesting_scale", "type": "u64" },
+            { "name": "platform_cp_creator", "type": "pubkey" },
+            { "name": "restrict_global_config", "type": "u8" },
+            { "name": "restrict_curve_param", "type": "u8" },
+            { "name": "curve_rule_manager", "type": "pubkey" },
+            { "name": "padding", "type": {"array": ["u8",78]} }
+          ]
+        }
+      },
+      {
+        "name": "PoolState",
+        "type": {
+          "kind": "struct",
+          "fields": [
+            { "name": "epoch", "type": "u64" },
+            { "name": "auth_bump", "type": "u8" },
+            { "name": "status", "type": "u8" },
+            { "name": "base_decimals", "type": "u8" },
+            { "name": "quote_decimals", "type": "u8" },
+            { "name": "migrate_type", "type": "u8" },
+            { "name": "supply", "type": "u64" },
+            { "name": "total_base_sell", "type": "u64" },
+            { "name": "virtual_base", "type": "u64" },
+            { "name": "virtual_quote", "type": "u64" },
+            { "name": "real_base", "type": "u64" },
+            { "name": "real_quote", "type": "u64" },
+            { "name": "total_quote_fund_raising", "type": "u64" },
+            { "name": "quote_protocol_fee", "type": "u64" },
+            { "name": "platform_fee", "type": "u64" },
+            { "name": "migrate_fee", "type": "u64" },
+            { "name": "vesting_schedule", "type": {"defined": {"name": "VestingSchedule"}} },
+            { "name": "global_config", "type": "pubkey" },
+            { "name": "platform_config", "type": "pubkey" },
+            { "name": "base_mint", "type": "pubkey" },
+            { "name": "quote_mint", "type": "pubkey" },
+            { "name": "base_vault", "type": "pubkey" },
+            { "name": "quote_vault", "type": "pubkey" },
+            { "name": "creator", "type": "pubkey" },
+            { "name": "token_program_flag", "type": "u8" },
+            { "name": "amm_creator_fee_on", "type": {"defined": {"name": "AmmCreatorFeeOn"}} },
+            { "name": "platform_vesting_share", "type": "u64" },
+            { "name": "padding", "type": {"array": ["u8",54]} }
+          ]
+        }
+      },
+      {
+        "name": "VestingParams",
+        "type": { "kind": "struct", "fields": [{"name": "total_locked_amount", "type": "u64"},{"name": "cliff_period", "type": "u64"},{"name": "unlock_period", "type": "u64"}] }
+      },
+      {
+        "name": "VestingSchedule",
+        "type": {
+          "kind": "struct",
+          "fields": [
+            { "name": "total_locked_amount", "type": "u64" },
+            { "name": "cliff_period", "type": "u64" },
+            { "name": "unlock_period", "type": "u64" },
+            { "name": "start_time", "type": "u64" },
+            { "name": "allocated_share_amount", "type": "u64" }
+          ]
+        }
+      }
+    ]
+  },
+  "remainingAccounts": {
+    "buy_exact_in": [
+      { "role": "system_program", "signer": false, "writable": false },
+      { "role": "platform_fee_vault", "signer": false, "writable": true },
+      { "role": "creator_fee_vault", "signer": false, "writable": true }
+    ],
+    "sell_exact_in": [
+      { "role": "system_program", "signer": false, "writable": false },
+      { "role": "platform_fee_vault", "signer": false, "writable": true },
+      { "role": "creator_fee_vault", "signer": false, "writable": true }
+    ],
+    "migrate_to_cpswap": [
+      { "role": "platform_nft_owner", "signer": false, "writable": true },
+      { "role": "platform_nft_mint", "signer": true, "writable": true },
+      { "role": "platform_nft_token_account", "signer": false, "writable": true },
+      { "role": "platform_locked_liquidity", "signer": false, "writable": true },
+      { "role": "platform_nft_metadata", "signer": false, "writable": true },
+      { "role": "launch_creator", "signer": false, "writable": true },
+      { "role": "cpswap_permission", "signer": false, "writable": false },
+      { "role": "platform_cp_creator", "signer": false, "writable": false },
+      { "role": "support_mint_0", "signer": false, "writable": false },
+      { "role": "support_mint_1", "signer": false, "writable": false }
+    ]
+  },
+  "recordedInstructions": [
+    {
+      "name": "initialize_v2",
+      "transaction": "3mqU3sGs...DbVH2S71",
+      "slot": 538309116,
+      "succeeded": true,
+      "dataHex": "4399af27da1026200606000000507275656261030000005052421a00000068747470733a2f2f6578616d706c652e636f6d2f6d2e6a736f6e000080c6a47e8d03000078c5fb51d1020080841e00000000000100000000000000000000000000000000000000000000000000",
+      "accounts": [
+        { "role": "payer", "address": "ANDDGzrMvAggH45iqqJng9uUWBDgseDKMkxWxaevMh5E", "signer": true, "writable": true },
+        { "role": "creator", "address": "AZd5BuCNH2uv8nCaZx8Z2Nc2NY6sqE8PsKGhymxWp8Z3", "signer": false, "writable": false },
+        { "role": "global_config", "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "signer": false, "writable": false },
+        { "role": "platform_config", "address": "CzFmhExAhJsPw98zLjwr1tJuC3BqTU8g2WXxQk88GJz9", "signer": false, "writable": false },
+        { "role": "authority", "address": "5xqNaZXX5eUi4p5HU4oz9i5QnwRNT2y6oN7yyn4qENeq", "signer": false, "writable": false },
+        { "role": "pool_state", "address": "BgBwvnTuNYKuDveSSaJnQCRdXMd5T9oiNx3K6jwyNFfG", "signer": false, "writable": true },
+        { "role": "base_mint", "address": "61rJKsowPGDbaaHkBHzt4xeCimkhfL5TTQD5pXSoq1rv", "signer": true, "writable": true },
+        { "role": "quote_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "base_vault", "address": "DdzDGjtQknzxgxmBxKKzt3UD54uF3XakodGjiK7cmi9", "signer": false, "writable": true },
+        { "role": "quote_vault", "address": "G5nATQf5ZZGZtcQWTL52k92sthxZkbxXN5yiP7jMQCue", "signer": false, "writable": true },
+        { "role": "metadata_account", "address": "GSyQM1Em351Whyj3wZcuX4RGGJYrHCwgHwHyRHrzf35Y", "signer": false, "writable": true },
+        { "role": "base_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "quote_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "metadata_program", "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "rent_program", "address": "SysvarRent111111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "event_authority", "address": "4uAB7seenFJKPUXqYewAdfra2u6baBgjiXU8x1SC7Ycz", "signer": false, "writable": false },
+        { "role": "program", "address": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6", "signer": false, "writable": false }
+      ]
+    },
+    {
+      "name": "buy_exact_in",
+      "transaction": "62sqEEap...j2q7wbmy",
+      "slot": 535904580,
+      "succeeded": true,
+      "dataHex": "faea0d7bd59c13ec48213700000000004e1bb22d520700000000000000000000",
+      "accounts": [
+        { "role": "payer", "address": "GtzpnhqSPKzxZLDa4rBMRnEAxgiTauAiPBYc8pQurHar", "signer": true, "writable": true },
+        { "role": "authority", "address": "5xqNaZXX5eUi4p5HU4oz9i5QnwRNT2y6oN7yyn4qENeq", "signer": false, "writable": false },
+        { "role": "global_config", "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "signer": false, "writable": false },
+        { "role": "platform_config", "address": "2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a", "signer": false, "writable": false },
+        { "role": "pool_state", "address": "EkTsqWPmrxioUaVSBXsM8HgbBjLqvJ64zvnzKWGYSpxF", "signer": false, "writable": true },
+        { "role": "user_base_token", "address": "E2ZGnDLuVKSaiFBjgUCpRSyAoxGV4bXdRo2NJfpaAXLU", "signer": false, "writable": true },
+        { "role": "user_quote_token", "address": "3zbrcY9THRFL2ikDhk44Eid1Dw5xt9ef54nxiBdQXWd9", "signer": false, "writable": true },
+        { "role": "base_vault", "address": "CJcughMAKKJTdiCbCUE5aexXGMh3sY4KUmKxRruyYFMU", "signer": false, "writable": true },
+        { "role": "quote_vault", "address": "D7wMjXWzBL9a19JnHM9DAZVbZi5aTyhzeW9XoVLrVWKh", "signer": false, "writable": true },
+        { "role": "base_token_mint", "address": "HEDRZb4mqwkyHLqsPzBXjCTAYCp3Tt2b2Z84bf2mrmsi", "signer": false, "writable": false },
+        { "role": "quote_token_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "base_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "quote_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "event_authority", "address": "4uAB7seenFJKPUXqYewAdfra2u6baBgjiXU8x1SC7Ycz", "signer": false, "writable": false },
+        { "role": "program", "address": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "platform_fee_vault", "address": "AzuWNRVzQPtmeVPHCuKpFXn7HtdDsrCVvbino71Mcv7V", "signer": false, "writable": true },
+        { "role": "creator_fee_vault", "address": "4sdgJ9xeci59c968qebwdrMEUTt9dKBNZbN6L26ucZe4", "signer": false, "writable": true }
+      ]
+    },
+    {
+      "name": "sell_exact_in",
+      "transaction": "4x96VQ66...7RKNbaGe",
+      "slot": 535901926,
+      "succeeded": true,
+      "dataHex": "9527de9bd37c981a0043a1322109000073803a00000000000000000000000000",
+      "accounts": [
+        { "role": "payer", "address": "GtzpnhqSPKzxZLDa4rBMRnEAxgiTauAiPBYc8pQurHar", "signer": true, "writable": true },
+        { "role": "authority", "address": "5xqNaZXX5eUi4p5HU4oz9i5QnwRNT2y6oN7yyn4qENeq", "signer": false, "writable": false },
+        { "role": "global_config", "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "signer": false, "writable": false },
+        { "role": "platform_config", "address": "2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a", "signer": false, "writable": false },
+        { "role": "pool_state", "address": "EkTsqWPmrxioUaVSBXsM8HgbBjLqvJ64zvnzKWGYSpxF", "signer": false, "writable": true },
+        { "role": "user_base_token", "address": "E2ZGnDLuVKSaiFBjgUCpRSyAoxGV4bXdRo2NJfpaAXLU", "signer": false, "writable": true },
+        { "role": "user_quote_token", "address": "3zbrcY9THRFL2ikDhk44Eid1Dw5xt9ef54nxiBdQXWd9", "signer": false, "writable": true },
+        { "role": "base_vault", "address": "CJcughMAKKJTdiCbCUE5aexXGMh3sY4KUmKxRruyYFMU", "signer": false, "writable": true },
+        { "role": "quote_vault", "address": "D7wMjXWzBL9a19JnHM9DAZVbZi5aTyhzeW9XoVLrVWKh", "signer": false, "writable": true },
+        { "role": "base_token_mint", "address": "HEDRZb4mqwkyHLqsPzBXjCTAYCp3Tt2b2Z84bf2mrmsi", "signer": false, "writable": false },
+        { "role": "quote_token_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "base_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "quote_token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "event_authority", "address": "4uAB7seenFJKPUXqYewAdfra2u6baBgjiXU8x1SC7Ycz", "signer": false, "writable": false },
+        { "role": "program", "address": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "platform_fee_vault", "address": "AzuWNRVzQPtmeVPHCuKpFXn7HtdDsrCVvbino71Mcv7V", "signer": false, "writable": true },
+        { "role": "creator_fee_vault", "address": "4sdgJ9xeci59c968qebwdrMEUTt9dKBNZbN6L26ucZe4", "signer": false, "writable": true }
+      ]
+    },
+    {
+      "name": "migrate_to_cpswap",
+      "transaction": "27gS2YxE...qkSoHcFo",
+      "slot": 535857726,
+      "succeeded": true,
+      "dataHex": "885cc8671cda908c",
+      "accounts": [
+        { "role": "payer", "address": "DRayP1Yav394wpS47WQJ5Qm6d95WTQFtGGh54cVQFmhF", "signer": true, "writable": true },
+        { "role": "base_mint", "address": "8NGHeUeuLsckZf54tKMZwh6agB6hnn7UaP3fEuggekFE", "signer": false, "writable": true },
+        { "role": "quote_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "platform_config", "address": "9UqmxUNdX67Qu4Y1dYggzDCy2cKYvvh1ZXE27FCCWGcm", "signer": false, "writable": false },
+        { "role": "cpswap_program", "address": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb", "signer": false, "writable": false },
+        { "role": "cpswap_pool", "address": "CwZhuMZywuVMFqdNNBrTVE7zsWyinWo79z4xVFFMrbK8", "signer": false, "writable": true },
+        { "role": "cpswap_authority", "address": "CXniRufdq5xL8t8jZAPxsPZDpuudwuJSPWnbcD5Y5Nxq", "signer": false, "writable": false },
+        { "role": "cpswap_lp_mint", "address": "6cECz7xmDNRYE24fLBYSiPSkV8LosQzqW7zx95drwgLs", "signer": false, "writable": true },
+        { "role": "cpswap_base_vault", "address": "Ht9MbLMAfR7iFHkQLUqsqSVkHPhDRtbPCQrckdY4mm1v", "signer": false, "writable": true },
+        { "role": "cpswap_quote_vault", "address": "CNq6o7QGTqQN9ho16SvbzpLdYfJ4j37tUHkmSbKjYNfb", "signer": false, "writable": true },
+        { "role": "cpswap_config", "address": "G7YfJJp1TX1VtzN4V2yhPNSU23AKPSy1U2miRdwAByK5", "signer": false, "writable": false },
+        { "role": "cpswap_create_pool_fee", "address": "3oE58BKVt8KuYkGxx8zBojugnymWmBiyafWgMrnb6eYy", "signer": false, "writable": true },
+        { "role": "cpswap_observation", "address": "65YwZiHonzDeyGSrN2xyoWwQi77MUxViUpKhG1owhAMB", "signer": false, "writable": true },
+        { "role": "lock_program", "address": "DRay25Usp3YJAi7beckgpGUC7mGJ2cR1AVPxhYfwVCUX", "signer": false, "writable": false },
+        { "role": "lock_authority", "address": "7qWVV8UY2bRJfDLP4s37YzBPKUkVB46DStYJBpYbQzu3", "signer": false, "writable": false },
+        { "role": "lock_lp_vault", "address": "D1PgxLcCtHwEWunDxwAF67tazNMWjLcrJJNh8w3JbJDJ", "signer": false, "writable": true },
+        { "role": "authority", "address": "5xqNaZXX5eUi4p5HU4oz9i5QnwRNT2y6oN7yyn4qENeq", "signer": false, "writable": true },
+        { "role": "pool_state", "address": "HgfbsK4NhGJpUVRLS1J3KCPfB16pDPK3ouLzoJzs6fhg", "signer": false, "writable": true },
+        { "role": "global_config", "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "signer": false, "writable": true },
+        { "role": "base_vault", "address": "AGfhQbkukUYz4j2tNoTU4Aez63z7qGKAd1xNwyqrakx4", "signer": false, "writable": true },
+        { "role": "quote_vault", "address": "BqT6ocFAPJ2uj5FbtQKLLAM7FC8Ew2rXYLS38NiEmF2H", "signer": false, "writable": true },
+        { "role": "pool_lp_token", "address": "BvB4qxDhCv2TMpXmqQvn8vxRfVkG6nYDio9K7iASMCrz", "signer": false, "writable": true },
+        { "role": "token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "token_program_2022", "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", "signer": false, "writable": false },
+        { "role": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "rent_program", "address": "SysvarRent111111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "metadata_program", "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s", "signer": false, "writable": false },
+        { "role": "platform_nft_owner", "address": "BcY6esoaBzLaLXQZq42nokN4NfPpJxvvBv2Gjf5URnYR", "signer": false, "writable": true },
+        { "role": "platform_nft_mint", "address": "8h4KCthFJrXHacJVibGSQKoBXzgXycqTuv3sbd1nuqEQ", "signer": true, "writable": true },
+        { "role": "platform_nft_token_account", "address": "2hE8jD26rbpfNYnSPWGvHygFFMbhdBxL5GJcNKJG9pSv", "signer": false, "writable": true },
+        { "role": "platform_locked_liquidity", "address": "3sDC7ubXpaLCZxxmYbp9JJVGZKcAaqX8K1SzBCF9NgmQ", "signer": false, "writable": true },
+        { "role": "platform_nft_metadata", "address": "GggsMhWKWT5cRbpFdhFWtuBww2a5ehS8iorzoeTiq7p1", "signer": false, "writable": true },
+        { "role": "launch_creator", "address": "3tiKTt5UTBmqj8kiTjGWQzcbVHdKoM2mkRrt45bbtT5V", "signer": false, "writable": true },
+        { "role": "cpswap_permission", "address": "7BCZCNvf2TnXavEAtrf7JRAZyLGJ3mJsqQhyLkuqC1Tb", "signer": false, "writable": false },
+        { "role": "platform_cp_creator", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "support_mint_0", "address": "6sv7PSfU84AJkLkavd2hRphdwpSqwmixFsL6fEddg7oK", "signer": false, "writable": false },
+        { "role": "support_mint_1", "address": "5t1F44sHXmJo97mcLw33n713yKZ3SP9JYHz6X6PzFbRY", "signer": false, "writable": false }
+      ]
+    },
+    {
+      "name": "claim_creator_fee",
+      "transaction": "3VqXQbcP...8Ep9K2R1",
+      "slot": 538692267,
+      "succeeded": true,
+      "dataHex": "1a618acb84ab8dfc",
+      "accounts": [
+        { "role": "creator", "address": "HVsL4AgbwYk6xJ3es2eooytq3fwYYdwWAsCfYytKzc4S", "signer": true, "writable": true },
+        { "role": "fee_vault_authority", "address": "AnWhtzWn6RxXXYAJW3UCMYvyvC7hGNWHUJzVWKfT2GBX", "signer": false, "writable": false },
+        { "role": "creator_fee_vault", "address": "GEzyjxQFFsjkE1u8P5JTZUpmWNQMQZSiFwYKsEFHVkjz", "signer": false, "writable": true },
+        { "role": "recipient_token_account", "address": "3mGkMrb2cq5MNnN846jbcGNLwA1hEBc4mNvDqwc5U9Wv", "signer": false, "writable": true },
+        { "role": "quote_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", "signer": false, "writable": false }
+      ]
+    },
+    {
+      "name": "claim_platform_fee_from_vault",
+      "transaction": "3yqhnyQB...oiMhGkdy",
+      "slot": 538395209,
+      "succeeded": true,
+      "dataHex": "75f1c6a8f8da501d",
+      "accounts": [
+        { "role": "platform_fee_wallet", "address": "HSHQy7KcvZHuMbUrsZvHqBYsNQeT9FfC1oHW8bCwN5uK", "signer": true, "writable": true },
+        { "role": "fee_vault_authority", "address": "9JkxvRLjBnnjxmdQQ8iZVP3GUFfe4xtXNRigkPPZ8wyd", "signer": false, "writable": false },
+        { "role": "platform_config", "address": "CzFmhExAhJsPw98zLjwr1tJuC3BqTU8g2WXxQk88GJz9", "signer": false, "writable": false },
+        { "role": "platform_fee_vault", "address": "6FkiweqRPHNfY8jwwfPSd4cJJCCrXStXQjKe1FEydvnV", "signer": false, "writable": true },
+        { "role": "recipient_token_account", "address": "GifwLQqQJVD4UYtdVxMkskMXEopMzD2i6CK6xkCi9Upi", "signer": false, "writable": true },
+        { "role": "quote_mint", "address": "So11111111111111111111111111111111111111112", "signer": false, "writable": false },
+        { "role": "token_program", "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "signer": false, "writable": false },
+        { "role": "system_program", "address": "11111111111111111111111111111111", "signer": false, "writable": false },
+        { "role": "associated_token_program", "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", "signer": false, "writable": false }
+      ]
+    }
+  ],
+  "accountRead": { "slot": 538716149, "blockTime": 1798625953, "method": "getMultipleAccounts" },
+  "recordedAccounts": [
+    {
+      "id": "trade_pool",
+      "address": "EkTsqWPmrxioUaVSBXsM8HgbBjLqvJ64zvnzKWGYSpxF",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 1434275,
+      "size": 429,
+      "dataSha256": "0dba495ae7cc4cfccf57ef620bf5b8eda0ccbeffb69227d8454bc75956a33916",
+      "dataHex": "f7ede3f5d7c3de46d804000000000000ff000609010080c6a47e8d03000078c5fb51d10200fc27103ee9cf030051c4e111000000000000000000000000460000000000000080f8a932000000005a4f2b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006173ec0b615bbfce432f28e52f020789644ce7b4fc4098517cf1a9c10c1c067d1374d0669b52cfecd2ec99eda984aea32c0e59b6a561bbce462b18bc83360d7bf11d96af5ec829b47400986b1c49c0ff455dafb2575b75e431d3ef8e9c55d735069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001a7f4081a052e4a78fb23fb5e952d5c881d2c7253bb8f5f01644172a27c8268b3b41330ae208c4b42ee9947839971c014c7cc34650a1959a453326882032664a0ec314e900a81f304011b297c453295fb11d039775e718edd04383177c0c9b47300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "migrated_pool",
+      "address": "HgfbsK4NhGJpUVRLS1J3KCPfB16pDPK3ouLzoJzs6fhg",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 1434275,
+      "size": 429,
+      "dataSha256": "9b0c54733393210cf575d687ce6da78f9bb63b8f4e927d65b5f833dae845835d",
+      "dataHex": "f7ede3f5d7c3de46d804000000000000ff020609010080c6a47e8d030000c05773a57c02000040e1074e7b0300002d31010000000000c05773a57c020081f0fa020000000080f0fa0200000000812a0200000000000000000000000000000000000000000000407a10f35a000000000000000000008033e101000000005a672a6b0000000000407a10f35a00006173ec0b615bbfce432f28e52f020789644ce7b4fc4098517cf1a9c10c1c067d7dff53d3b5b3b76a63db68544e8343ee618b9f333df9633d372d2a5a7b92c2ce6d744a6117754fe38c7eb8709933c7cd0cada2c4f8c3d6394249d23810c5a05d069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f0000000000189bca620cd5a5bbd4e3051c3a4bc117c7e31bcadaeee7dd8abc132f6cec99ebda0fe4270c1527e12689302d47c0dd635c49d519c0eb84533d5809b2dfe35d4522af6b6c292600b320ba42d361421c6e850b31ce39777d6a679ac27ace216c58400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "launch_pool",
+      "address": "BgBwvnTuNYKuDveSSaJnQCRdXMd5T9oiNx3K6jwyNFfG",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 1434275,
+      "size": 429,
+      "dataSha256": "c077c8b9c450a3130df557f76d38131a64e73f32cd21750c6ce060c42da38762",
+      "dataHex": "f7ede3f5d7c3de46de04000000000000ff020609010080c6a47e8d03000078c5fb51d10200c7725b44e9cf03006ec50a00000000000078c5fb51d102007f841e000000000080841e0000000000d51300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006173ec0b615bbfce432f28e52f020789644ce7b4fc4098517cf1a9c10c1c067db21b5d0b9b8fe2fecfac65c446e9d5d93621d0c6a8c559d8629ad0c93604b4be4a822d4718da62c0da58c7cb0b578964384bd94f51d184d23be0b9fb75fdf94f069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001033cca55d22ac0798a3d53eab8e75b4c22248778ce8da5d150467b80416b82dae018b17092deac42a739178902d9c8e5d34a6b9d268249f74c6e3edf101385118e148e219ff36e02549c43bb1eed56899576b1320561f837fc32eefa548bf5c600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "global_config_index_0",
+      "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 3473040,
+      "size": 371,
+      "dataSha256": "61fee016c2ad874adc691a4c0ea906f326d6a796aa9b5a24d4ffd56150ea585e",
+      "dataHex": "95089ccaa0fcb0d9e1030000000000000000000000000000000000c409000000000000102700000000000080969800000000003f420f0000000000010000000000000001000000000000000100000000000000069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001b898989910294fc017305d8c5ca7c2dbe6416aeed679c6857f538519f3ed6765b8989ab1c96f8a260e01f8a4266d879782dde3fc74d7a1b4259c8a167ad85ce3b898971e72d318d290871fdbb4757295ff34e395d17e47b12a8eb0dce3f2f808b89898490b8e81eb1f8f02dac8fcdc7736efdc4b3f18eadac807669945d2d5ae0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "global_config_index_1",
+      "address": "DQe2B8w3RYKsUkWBRipt1iNCuy6YwmN6krgdQspQBfrd",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 3473040,
+      "size": 371,
+      "dataSha256": "89f6ee31cccb1d991af6a9e8d0040b4536dee13501372fdb547fcdf0150058a2",
+      "dataHex": "95089ccaa0fcb0d914040000000000000001000000000000000000c40900000000000010270000000000008096980000000000e093040000000000400d030000000000400d03000000000000ac23fc06000000069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001b898989910294fc017305d8c5ca7c2dbe6416aeed679c6857f538519f3ed6765b8989ab1c96f8a260e01f8a4266d879782dde3fc74d7a1b4259c8a167ad85ce3b898971e72d318d290871fdbb4757295ff34e395d17e47b12a8eb0dce3f2f808b89898490b8e81eb1f8f02dac8fcdc7736efdc4b3f18eadac807669945d2d5ae0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "platform_config_zero_fee",
+      "address": "8xwHxbTGBT6KcSezZCwPuGiMcQsTNoRPyT3hqJ5CwuVa",
+      "owner": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+      "lamports": 2760400,
+      "size": 944,
+      "dataSha256": "ba9edb720befb0bf7da93d63a9a0f1764c42ba5f4c3861e7d77180bcd00b67ff",
+      "dataHex": "a04e8000f853e6a0cb04000000000000e96cea0659e899bf249a5c6024693b65e92a53b6a4fa12b58fcd3130cf723edae96cea0659e899bf249a5c6024693b65e92a53b6a4fa12b58fcd3130cf723eda0000000000000000000000000000000040420f00000000000000000000000000d0a2d0b5d181d18220d0b2d0bdd0b5d188d0bdd0b8d0b90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040ccefb95c1e29767b6e03168559a0b8f829d878b619470933ee8a4a48763c8c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "creator_fee_vault",
+      "address": "4sdgJ9xeci59c968qebwdrMEUTt9dKBNZbN6L26ucZe4",
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "lamports": 754475,
+      "size": 165,
+      "dataSha256": "b001c64f6efbbbeb43680d47dd9c79b795618568395a4eaf06e175d1e458fa12",
+      "dataHex": "069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f000000000019161e80b35724b4445279370089073e4d9d623be3453936b4a765dfbc3ee0e06000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000002b830b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    { "id": "creator_fee_vault_legacy", "address": "4FqHK1Y2xh6sq6xdvEjnJ3zevLWeGb3wiy5pJogPuFrm", "absent": true },
+    {
+      "id": "platform_fee_vault",
+      "address": "AzuWNRVzQPtmeVPHCuKpFXn7HtdDsrCVvbino71Mcv7V",
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "lamports": 108590737289,
+      "size": 165,
+      "dataSha256": "ba1fb6c007c712890778f98d43843fa856e908b091a428f582b24028a5858325",
+      "dataHex": "069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f000000000017b6a14604c2f1079c8c11e3bfdd80644ef3480c9e60a39d6a5aa3abd9af28d445ea477481900000000000000000000000000000000000000000000000000000000000000000000000000000001010000002b830b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    { "id": "platform_fee_vault_legacy", "address": "C9KxgZFeFiB7ZwV6p4uoh4NeRprn1REVKeQk3qWpXFpT", "absent": true }
+  ]
+}
