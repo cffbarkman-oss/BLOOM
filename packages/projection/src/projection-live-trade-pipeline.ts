@@ -277,7 +277,8 @@ export interface LiveTradeFact extends Omit<TradeFact, "quoteSize" | "extension"
  */
 export interface LiveProjectTrack extends Omit<ProjectTrack, "holderSnapshotReference" | "holderSnapshot" | "tradeHistory"> {
   readonly holderSnapshot: Observation<LiveHolderFact>;
-  /** The newest trades in replay order, oldest first. "truncated" when older ones were dropped. */
+  /** The newest trades in replay order, oldest first. It is "truncated" when older ones
+   * were dropped, or may have been dropped with the token. */
   readonly tradeHistory: Observation<readonly Observed<LiveTradeFact>[]>;
 }
 export interface LiveProject {
@@ -351,7 +352,7 @@ export interface LiveTrackInput {
   /** Each trade once, in any order. */
   readonly trades: readonly LiveTradeRecord[];
   readonly maxTrades: number;
-  /** Older trades than these were dropped before. */
+  /** Older trades than these were dropped before, or may have been. */
   readonly tradesDropped: boolean;
   /** The holders, given how many of the shown trades came without token balances. */
   readonly holders: (unreadTrades: number) => Observation<LiveHolderFact>;

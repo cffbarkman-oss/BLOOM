@@ -176,7 +176,8 @@ export interface LiveUnsettledAccount extends Omit<LiveHolderAccount, "amount"> 
 export interface LiveHolderFact {
   readonly method: "transaction-token-balances";
   readonly coverage: "partial";
-  /** Accounts with a balance were left out because of the limit. */
+  /** The feed dropped accounts of this token to stay within a limit, or dropped tokens before it listed this
+   * one. Accounts with a balance can therefore be missing. */
   readonly truncated: boolean;
   /** Accounts with a balance, largest first. */
   readonly accounts: readonly LiveHolderAccount[];

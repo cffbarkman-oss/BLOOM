@@ -52,6 +52,11 @@ function reply({ tx, slot, mint = MINT, balances = [] }: Spec) {
 function seenAs(commitment: Commitment, ...specs: readonly Spec[]): LiveObservation {
   return { commitment, programId: specs[0]?.program ?? PUMP, events: specs.map(spec => trade(spec)), transactions: specs.map(reply) };
 }
+/** Finalized deliveries that prove that a transaction made no trade: it failed, or it only holds none. */
+function withoutTrade(spec: Spec): { readonly failed: LiveObservation; readonly none: LiveObservation } {
+  const seen = seenAs("finalized", spec), good = reply(spec);
+  return { failed: { ...seen, transactions: [{ ...good, meta: { ...good.meta, err: { InstructionError: [0, "Custom"] } } }] }, none: { ...seen, events: [] } };
+}
 function feed(options: Partial<LiveProjectionOptions> = {}): LiveProjectionFeed {
   return new LiveProjectionFeed({ network: "devnet", now: () => NOW, ...options });
 }
@@ -199,7 +204,7 @@ function ledger(moves: readonly { mint: number; account: number; delta: number; 
 const MOVES = fc.array(fc.record({ mint: fc.nat(1), account: fc.nat(1), delta: fc.integer({ min: -2, max: 2 }), gap: fc.nat(2) }), { minLength: 1, maxLength: 14 });
 
 test("any order, duplicates, forks and a rollback give the same read model as the settled chain", () => {
-  let withRollback = 0, withFork = 0;
+  let withRollback = 0, withFork = 0, withoutAny = 0;
   fc.assert(fc.property(MOVES, fc.array(fc.nat(5), { minLength: 14, maxLength: 14 }), fc.infiniteStream(fc.nat()), (moves, fates, random) => {
     const chain = ledger(moves);
     const last = chain[chain.length - 1]!.slot;
@@ -222,6 +227,13 @@ test("any order, duplicates, forks and a rollback give the same read model as th
       if (fate === 2) { withFork++; first.push(() => live.observe(seenAs("confirmed", { ...spec, slot: spec.slot + 1, balances: [[ALICE, 0n, 999n]] }))); }
       // A transaction that exists only on the abandoned fork.
       if (fate === 3) { withRollback++; first.push(() => live.observe(seenAs("confirmed", { ...spec, tx: "ghost " + at, slot: good + 1 + at }))); }
+      // One that traded on a fork only. On the settled chain it failed or did something else.
+      if (fate === 5) {
+        withoutAny++;
+        const lost = { ...spec, tx: "lost " + at }, { failed, none } = withoutTrade(lost);
+        lane.push(() => live.observe(at % 2 === 0 ? failed : none));
+        (random.next().value % 2 === 0 ? first : second).push(() => live.observe(seenAs("confirmed", { ...lost, slot: spec.slot + 1 })));
+      }
     });
     settled.finalizedThrough(end);
     lane(first, random).forEach(run => run());
@@ -230,7 +242,7 @@ test("any order, duplicates, forks and a rollback give the same read model as th
     assert.deepEqual(content(live), content(settled));
     assert.equal(live.status().counts.subscriberFailures, 0);
   }), { seed: 20261230, numRuns: 250 });
-  assert.ok(withRollback > 50 && withFork > 50, "the runs must cover forks and rollbacks");
+  assert.ok(withRollback > 50 && withFork > 50 && withoutAny > 50, "the runs must cover forks, rollbacks and transactions without a trade");
 });
 function lane<T>(items: readonly T[], random: { next(): { value: number } }): T[] {
   return items.map(item => ({ item, at: random.next().value })).sort((a, b) => a.at - b.at).map(({ item }) => item);
@@ -328,6 +340,35 @@ test("the finalized copy replaces confirmed ones from any slot, also when they c
   live.observe(seenAs("finalized", { tx: 1, slot: 104, balances: [[ALICE, 0n, 11n]] }));
   assert.deepEqual(live.read().projects, before.projects);
   assert.equal(live.status().counts.contradictory, 1);
+});
+
+test("a finalized transaction without a trade removes its confirmed copies, in either order", () => {
+  const confirmed = seenAs("confirmed", { tx: 1, slot: 105, balances: [[ALICE, 0n, 99n]] });
+  const other = seenAs("confirmed", { tx: 2, slot: 104, balances: [[BOB, 0n, 1n]] });
+  for (const [name, final] of Object.entries(withoutTrade({ tx: 1, slot: 106, balances: [[ALICE, 0n, 0n]] }))) {
+    for (const order of [[confirmed, final], [final, confirmed]]) {
+      const live = feed();
+      for (const observation of order) live.observe(observation);
+      assert.equal(live.read().projects.size, 0, name);
+      assert.equal(live.status().unfinalizedTransactions, 0, name);
+      const { revision } = live.read();
+      live.observe(final);
+      assert.equal(live.read().revision, revision, "a repeat is not a change");
+    }
+    const live = feed();
+    for (const observation of [other, confirmed, final]) live.observe(observation);
+    assert.deepEqual(signaturesOf(track(live, "confirmed")), [signature(2)], "another transaction of the token stays");
+    assert.deepEqual(amountsOf(track(live, "confirmed")), { [BOB]: 1n });
+
+    // The same through the callbacks of a live indexer, whose decoder finds no trade.
+    const connected = feed();
+    const port = connected.connect({ programId: PUMP, decode: () => ({ trades: [] }) });
+    connected.observe(confirmed);
+    port.decode(final.transactions![0]);
+    port.commit({ events: [] });
+    assert.equal(connected.read().projects.size, 0, name);
+    assert.equal(connected.status().unfinalizedTransactions, 0, name);
+  }
 });
 
 test("a balance or list that rests on a confirmed transaction does not say finalized", () => {
@@ -640,6 +681,14 @@ test("limits leave out old and small items and never show an outdated value", ()
   tokens.observe(seenAs("finalized", { tx: "older", slot: 12, mint: mint(1), balances: [[ALICE, 0n, 500n]] }));
   assert.deepEqual(amountsOf(track(tokens, "finalized", mint(1))), { [BOB]: 2n }, "the feed may have dropped a newer balance with the token");
 
+  // The token was gone for a while, so the new list may be incomplete. The reader must see that.
+  for (const commitment of ["confirmed", "finalized"] as const) {
+    const back = track(tokens, commitment, mint(1));
+    assert.deepEqual(tradesOf(back).map(item => item.signature), [signature("older"), signature("again")]);
+    assert.deepEqual([back.tradeHistory.coverage, holdersOf(back).truncated, back.holderSnapshot.coverage], ["truncated", true, "truncated"]);
+    assert.equal(holdersOf(back).unreadTrades, 0, "the balances were read, so only the flag tells that one is missing");
+  }
+
   const open = feed({ limits: { maxTransactions: 10 } });
   for (let n = 1; n <= 11; n++) open.observe(seenAs("confirmed", { tx: n, slot: n }));
   assert.equal(open.status().unfinalizedTransactions, 9);
@@ -648,6 +697,33 @@ test("limits leave out old and small items and never show an outdated value", ()
   assert.equal(open.status().unfinalizedTransactions, 0, "without the finalized signatures a late copy would look new");
   open.observe(seenAs("confirmed", { tx: 20, slot: 20 }));
   assert.equal(open.status().unfinalizedTransactions, 0);
+});
+
+test("holders say truncated once an account limit can hide a balance", () => {
+  const at = (n: number) => address("holder " + n);
+  const full = () => {
+    const live = feed({ limits: { maxAccountsPerToken: 2 } });
+    for (const n of [1, 2]) live.observe(seenAs("finalized", { tx: n, slot: 100 + n, balances: [[at(n), BigInt(n), 0n]] }));
+    return live;
+  };
+  const exact = holdersOf(track(full(), "finalized"));
+  assert.deepEqual([exact.truncated, exact.accounts.length], [false, 0], "nothing was left out yet");
+
+  // Only empty accounts are dropped. After that, an older balance of an unlisted account is refused.
+  const late: Spec = { tx: "late", slot: 101, balances: [[at(9), 0n, 600n]] };
+  for (const commitment of ["confirmed", "finalized"] as const) {
+    const live = full();
+    live.observe(seenAs("finalized", { tx: 3, slot: 103, balances: [[at(3), 0n, 3n]] }));
+    live.observe(seenAs(commitment, late));
+    const from = track(live, commitment);
+    assert.ok(tradesOf(from).some(item => item.signature === signature("late")), "the trade itself is listed");
+    assert.deepEqual(amountsOf(from), { [at(3)]: 3n });
+    assert.deepEqual([holdersOf(from).truncated, holdersOf(from).unreadTrades, from.holderSnapshot.coverage], [true, 0, "truncated"]);
+    const { revision } = live.read();
+    for (const n of [1, 2]) live.observe(seenAs("finalized", { tx: n, slot: 100 + n, balances: [[at(n), BigInt(n), 0n]] }));
+    live.observe(seenAs(commitment, late));
+    assert.equal(live.read().revision, revision, "a repeat after the limit is not a change");
+  }
 });
 
 test("subscribers get every change, and a failing one does not stop the source or the others", () => {

@@ -928,9 +928,10 @@ interface LiveToken {
   /** Unfinalized transactions that trade this token. */
   readonly unfinalized: Set<string>;
   lastSlot: number;
+  /** Older trades were dropped, or may have been when the token itself was. */
   tradesDropped: boolean;
-  holdersDropped: boolean;
-  /** The newest slot of an account that was dropped. Nothing older may add an account: it could be outdated. */
+  /** The newest slot of an account that was dropped, or -1. Nothing older may add an account: it could be outdated.
+   * So once this is set, an account with a balance can be missing. */
   accountFloor: number;
 }
 
@@ -951,8 +952,8 @@ const keepBelow = (limit: number): number => Math.max(1, Math.floor(limit * 0.9)
  *
  * - The same observations give the same read model in any order, repeated or not. Only a limit can make
  *   the order matter. It then decides what is left out, and never makes a shown value wrong.
- * - The transaction is the unit. A finalized copy replaces every confirmed one. Among confirmed copies the
- *   newest slot counts, since a transaction can land again on another fork.
+ * - The transaction is the unit. A finalized copy replaces every confirmed one, also when it has no trade.
+ *   Among confirmed copies the newest slot counts, since a transaction can land again on another fork.
  * - After a rollback a transaction can be observed and shown again. So a source must report
  *   a rollback in its own order, after what the abandoned fork delivered and before what replaces it.
  *
@@ -1151,8 +1152,12 @@ export class LiveProjectionFeed {
       this.counts.repeated += repeated;
       this.report(ranges, holes);
       if (commitment === "finalized") {
-        // A transaction without any trade was delivered too, so it is no longer missing.
-        for (const [signature, replies] of readings) this.deliver(signature, replies[0]!.slot);
+        // A transaction without any trade was delivered too. It is no longer missing, and its confirmed copies do not
+        // count any more. They came from a fork that lost, or the source of another program will deliver the trade.
+        for (const [signature, replies] of readings) {
+          this.deliver(signature, replies[0]!.slot);
+          this.forget(signature, () => true);
+        }
         this.advance([...copies.values()].reduce((newest, copy) => Math.max(newest, copy.slot), this.finalizedSlot));
       }
       this.limitTransactions();
@@ -1170,9 +1175,10 @@ export class LiveProjectionFeed {
     let token = this.tokens.get(mint);
     if (!token) {
       if (slot <= this.tokenFloor) return null;
-      // The token may have been here before, with newer balances than an old transaction would now bring.
-      token = {trades: new Map(), accounts: new Map(), unfinalized: new Set(), lastSlot: slot, tradesDropped: false,
-        holdersDropped: false, accountFloor: this.tokenFloor};
+      // Once tokens were pushed out, this one may have been here before, with more trades and with newer balances
+      // than an old transaction would now bring.
+      token = {trades: new Map(), accounts: new Map(), unfinalized: new Set(), lastSlot: slot, tradesDropped: this.tokenFloor >= 0,
+        accountFloor: this.tokenFloor};
       this.tokens.set(mint, token);
     }
     token.lastSlot = Math.max(token.lastSlot, slot);
@@ -1336,10 +1342,9 @@ export class LiveProjectionFeed {
       const amount = history.reduce((most, {slot: at, after}) => at === slot && after > most ? after : most, 0n);
       return {address, slot, amount};
     }).sort((a, b) => a.amount === b.amount ? a.slot - b.slot || compareText(a.address, b.address) : a.amount < b.amount ? -1 : 1);
-    for (const {address, slot, amount} of rows.slice(0, rows.length - keepBelow(maxAccountsPerToken))) {
+    for (const {address, slot} of rows.slice(0, rows.length - keepBelow(maxAccountsPerToken))) {
       token.accounts.delete(address);
       token.accountFloor = Math.max(token.accountFloor, slot);
-      if (amount > 0n) token.holdersDropped = true;
     }
   }
   private limitTokens(): void {
@@ -1368,7 +1373,7 @@ export class LiveProjectionFeed {
     const track = (commitment: Commitment, trades: readonly LiveTradeRecord[], balances: LiveToken["accounts"]) => liveTrack({
       chain: this.chain, mint, commitment, trades, maxTrades: this.limits.maxTradesPerToken, tradesDropped: token.tradesDropped,
       isCurve: programId => this.curves.has(programId), view: record => this.view(record),
-      holders: unreadTrades => liveHolderFact([...balances.values()], {commitment, truncated: token.holdersDropped, unreadTrades}),
+      holders: unreadTrades => liveHolderFact([...balances.values()], {commitment, truncated: token.accountFloor >= 0, unreadTrades}),
     });
     return frozen({synthetic: false, id: liveProjectId(this.chain, mint), network: this.network,
       confirmed: track("confirmed", confirmedTrades, accounts), finalized: track("finalized", finalizedTrades, token.accounts)});
