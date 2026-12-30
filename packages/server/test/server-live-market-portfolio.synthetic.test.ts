@@ -306,6 +306,79 @@ test("a snapshot that is no longer held refuses its pages and turns a resume int
   assert.deepEqual([resumed.resync, ids(resumed.items), resumed.total], [true, ["p0", "p4"], 5]);
 });
 
+test("updates send a row again that a page left out, however pages and market changes interleave", () => {
+  const fake = madeUpMarket(template());
+  const read = createLiveMarket(liveSource(fake), new Map<string, LiveMarketVersion>());
+  const get = <Kind extends LiveMarketBody["kind"]>(kind: Kind, position: { cursor?: string; resume?: string } = {}) => {
+    const body = read({ sort: "recency", limit: 2, ...position }, NOW);
+    assert.equal(body.kind, kind);
+    return body as Of<LiveMarketBody, Kind>;
+  };
+  /** Every page of one snapshot. The market can change before each later page. */
+  const readAll = (between: (page: number) => void): { rows: readonly LiveMarketRow[]; resume: string } => {
+    let page = get("snapshot");
+    const { resume } = page;
+    let rows = page.items;
+    for (let next = 1; page.nextCursor !== undefined; next += 1) {
+      between(next);
+      page = get("snapshot", { cursor: page.nextCursor });
+      rows = [...rows, ...page.items];
+    }
+    return { rows, resume };
+  };
+  const newest = () => [...fake.rows].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
+  const shown = (rows: readonly LiveMarketRow[]) => rows.map(({ id, observedAt }) => ({ id, at: observedAt }));
+  const five = (): void => { fake.rows.splice(0, Infinity, ...[1, 2, 3, 4, 5].map(at => ({ id: "p" + at, at }))); };
+
+  // The market is back at the very list of the snapshot, so nothing but the memory of the page tells the difference.
+  five();
+  const away = { id: "p2", at: 2 };
+  const back = readAll(page => { if (page === 1) fake.rows.splice(1, 1); });
+  assert.deepEqual(ids(back.rows), ["p5", "p4", "p3", "p1"]);
+  fake.rows.push(away);
+  const updates = get("updates", { resume: back.resume });
+  assert.deepEqual([ids(updates.set), updates.removed, updates.order], [["p2"], [], ["p5", "p4", "p3", "p2", "p1"]]);
+  assert.deepEqual(shown(applyUpdates(back.rows, updates)), newest());
+  const quiet = get("updates", { resume: updates.resume });
+  assert.deepEqual([quiet.set, quiet.removed, quiet.order, quiet.resume], [[], [], null, updates.resume], "it is sent once");
+
+  // The same, but the snapshot is dropped in between. What its pages left out is then unknown, so start over.
+  five();
+  const dropped = readAll(page => { if (page === 1) fake.rows.splice(1, 1); });
+  for (let at = 100; at < 100 + MAX_LIVE_MARKET_VERSIONS; at += 1) { fake.rows[0]!.at = at; get("snapshot"); }
+  five();
+  assert.equal(get("snapshot", { resume: dropped.resume }).resync, true);
+
+  // Any mix: projects leave, return unchanged, trade and arrive while clients page and follow.
+  let state = 11;
+  const random = (below: number): number => { state = Math.imul(state ^ (state >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; return (state >>> 0) % below; };
+  const gone: { id: string; at: number }[] = [];
+  let [clock, returned, unchanged] = [1_000, 0, 0];
+  const move = (): void => {
+    const pick = random(fake.rows.length);
+    const what = random(5);
+    if (what < 2 && fake.rows.length > 3) gone.push(...fake.rows.splice(pick, 1));
+    else if (what < 4 && gone.length > 0) fake.rows.push(...gone.splice(random(gone.length), 1));
+    else if (random(4) === 0) fake.rows.push({ id: "n" + clock, at: clock++ });
+    else if (random(4) === 0) fake.rows[pick]!.at = clock++;
+  };
+  for (let round = 0; round < 400; round += 1) {
+    let { rows, resume } = readAll(move);
+    for (let step = 0; step < 2; step += 1) {
+      if (step > 0 || random(2) === 0) move();
+      const before = ids(rows);
+      const next = get("updates", { resume });
+      rows = applyUpdates(rows, next);
+      assert.deepEqual(shown(rows), newest(), "round " + round + " step " + step);
+      if (step === 0) returned += next.set.filter(({ id, observedAt }) => !before.includes(id) && observedAt! < clock - 1).length;
+      unchanged += next.order === null ? 1 : 0;
+      resume = next.resume;
+    }
+    fake.rows.splice(8);
+  }
+  assert.ok(returned > 50 && unchanged > 50, "the mix must reach both: " + returned + " " + unchanged);
+});
+
 test("a live market read refuses malformed, foreign and conflicting positions", async t => {
   const live = marketplace(["a", "b", "c"]);
   for (const id of ["a", "b", "c"]) live.launch(id);

@@ -29,6 +29,7 @@
  * With "unavailable" it has no facts at all. No client can mistake that for an empty market or wallet.
  */
 
+import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { decodeCursor, encodeCursor, MAX_LIMIT } from "@bark/api";
 import { CompliancePendingError, publicView, type PublicBody } from "@bark/compliance";
@@ -129,7 +130,8 @@ export type LiveMarketBody =
       readonly kind: "snapshot";
       /** True when the given `resume` is no longer held. Replace everything shown so far. */
       readonly resync: boolean;
-      /** Best first. Projects that left the list since the snapshot are left out, so a page can be short. */
+      /** Best first. Projects that left the list since the snapshot are left out, so a page can be short.
+       * If one is listed again later, the updates send it. */
       readonly items: readonly LiveMarketRow[];
       readonly nextCursor?: string;
       readonly resume: string;
@@ -149,12 +151,17 @@ interface HeldRow {
   readonly digest: string;
   readonly item: LiveMarketRow;
 }
-/** One immutable marketplace list that clients may still be paging through. Public rows only. */
+/** One marketplace list that clients may still be paging through. Public rows only. */
 export interface LiveMarketVersion {
+  /** Random, so a list that was dropped and comes back is a new version. What its pages left out is forgotten by then. */
   readonly id: string;
+  /** The hash of the facts and rows. */
+  readonly digest: string;
   readonly observedAt: number;
   readonly facts: LiveMarketFacts;
   readonly rows: readonly HeldRow[];
+  /** Ids of rows that a page left out. A client may lack them, so the updates since this version send them again. */
+  readonly leftOut: string[];
 }
 
 /** Whether an Accept header asks for the live type by name. The rule is that of `orderRepresentation`:
@@ -200,7 +207,7 @@ function invalidCursor(): never {
   throw new LaunchpadInputError("invalid_cursor", "invalid live cursor");
 }
 
-/** Cursors name a version by its content. The scope ties them to one list or wallet and to one use. */
+/** Cursors name a version by its id. The scope ties them to one list or wallet and to one use. */
 function readPosition({ cursor, resume }: LivePosition, scope: string) {
   const page = cursor === undefined ? null : /^([0-9a-f]{64}):([1-9][0-9]{0,8})$/u.exec(decodeCursor(cursor, scope + ":page") ?? "");
   const since = resume === undefined ? null : /^[0-9a-f]{64}$/u.exec(decodeCursor(resume, scope + ":resume") ?? "");
@@ -252,8 +259,10 @@ export function createLiveMarket(source: LiveMarketSource, versions: Map<string,
     });
     if (rows.length > MAX_LIMIT || Object.keys(byId(rows)).length !== rows.length) return broken("a list that is too long or repeats a project");
     const facts = { sort, total: found.total, truncated: found.total > rows.length, streamCoverage: sharedCoverage(found.results, network) };
-    const id = fingerprint("live-market:version", network, { facts, rows: rows.map(({ digest }) => digest) });
-    const version = { id, observedAt, facts, rows };
+    const digest = fingerprint("live-market:version", network, { facts, rows: rows.map(row => row.digest) });
+    // The same list keeps its id, unless its pages left out a row. The updates then lead to a new id, so they send the row once.
+    const id = [...versions.values()].find(held => held.digest === digest && held.leftOut.length === 0)?.id ?? randomBytes(32).toString("hex");
+    const version = { id, digest, observedAt, facts, rows, leftOut: [] };
     // A Map keeps insertion order. Insert again, so that a current list goes last.
     versions.delete(id);
     versions.set(id, version);
@@ -291,6 +300,8 @@ export function createLiveMarket(source: LiveMarketSource, versions: Map<string,
       const { shown, cursors } = pageOf(version.rows, from, position.limit, version.id, scope);
       // Never show a project again that has left the list, for example because it was delisted.
       const listed = byId(newest.rows);
+      for (const { item } of shown)
+        if (listed[item.id] === undefined && !version.leftOut.includes(item.id)) version.leftOut.push(item.id);
       return { kind: "snapshot", ...liveFacts(source, version.observedAt, asOf, reported), ...version.facts, resync,
         items: shown.filter(({ item }) => listed[item.id] !== undefined).map(({ item }) => item), ...cursors };
     };
@@ -304,9 +315,9 @@ export function createLiveMarket(source: LiveMarketSource, versions: Map<string,
     const [before, after] = [byId(base.rows), byId(newest.rows)];
     const order = newest.rows.map(({ item }) => item.id);
     return { kind: "updates", ...liveFacts(source, newest.observedAt, asOf, reported), ...newest.facts,
-      set: newest.rows.filter(({ item, digest }) => before[item.id]?.digest !== digest).map(({ item }) => item),
+      set: newest.rows.filter(({ item, digest }) => before[item.id]?.digest !== digest || base.leftOut.includes(item.id)).map(({ item }) => item),
       removed: base.rows.flatMap(({ item }) => after[item.id] === undefined ? [item.id] : []),
-      order: isDeepStrictEqual(order, base.rows.map(({ item }) => item.id)) ? null : order,
+      order: base.leftOut.length === 0 && isDeepStrictEqual(order, base.rows.map(({ item }) => item.id)) ? null : order,
       resume: encodeCursor(newest.id, scope + ":resume") };
   };
 }
