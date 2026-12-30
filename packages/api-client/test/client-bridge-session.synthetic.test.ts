@@ -157,6 +157,8 @@ type Level = "processed" | "confirmed" | "finalized";
 interface Fact {
   readonly approval: BridgeSessionApproval;
   readonly transferId: string;
+  /** Who paid, as the reader sees it. */
+  payer: string;
   paid: Level | null;
   delivered: Level | null;
   refunded: Level | null;
@@ -167,6 +169,7 @@ interface Fact {
 interface Ask { readonly request: BridgeSessionRecoveryRequest; landed: boolean; dead: boolean }
 /** sent and not-sent: the wallet answers. lost: it was sent, but the answer never came. dropped: neither. */
 type Wallet = "sent" | "not-sent" | "lost" | "dropped";
+type Unpaid = "not-seen" | "nothing" | "throws";
 
 const nextStep = async (): Promise<void> => { await new Promise((done) => { setImmediate(done); }); };
 
@@ -182,6 +185,9 @@ function createWorld() {
     waits: [] as number[],
     /** Replaces the observed time of the destination reading. */
     deliveryReadAt: null as number | null,
+    /** What the reader says while no chain knows the order. Only a reader that copies its question can say
+     * "not-seen" then. One that takes the identity from the chain has nothing to report, or it fails. */
+    unpaid: "not-seen" as Unpaid,
     /** Changes each timeline on its way to the session. */
     bend: (timeline: BridgeSessionTimeline): unknown => timeline,
     get fact(): Fact { return this.facts.at(-1)!; },
@@ -220,7 +226,7 @@ function createWorld() {
       return seen(step, { payment: level === null ? null : { receiptId, accountId, amount: { asset: on, units }, commitment: level } }, at);
     };
     return {
-      source: payment("paid", fact.paid, request.sender, sourceAsset, request.amount),
+      source: payment("paid", fact.paid, fact.payer, sourceAsset, request.amount),
       destination: payment("delivered", fact.delivered, request.recipient, destinationAsset, route.minReceive, world.deliveryReadAt ?? world.now),
       refund: payment("back", fact.refunded, request.sender, sourceAsset, fact.refundUnits),
       expiry: seen("expiry", {
@@ -240,7 +246,9 @@ function createWorld() {
       { cluster: "devnet", request: async ({ query }: { query: Query }) => ({ status: 200, body: dlnBody(query) }) }, signal),
     timeline: async (transfer) => {
       const fact = world.facts.find(({ transferId }) => transferId === transfer.transferId);
-      return world.bend(bridgeTransferTimeline(transfer, fact === undefined ? {} : observations(fact))) as BridgeSessionTimeline;
+      const known = fact !== undefined && (fact.paid !== null || world.unpaid === "not-seen");
+      if (!known && world.unpaid === "throws") throw new Error("synthetic: no such order");
+      return world.bend(bridgeTransferTimeline(transfer, known ? observations(fact) : {})) as BridgeSessionTimeline;
     },
     attempt: async ({ kind, id }) => {
       if (kind === "recovery") {
@@ -258,7 +266,8 @@ function createWorld() {
       assert.ok(world.saved?.includes(approval.id), "the order is saved before the wallet is asked");
       if (world.wallet === "not-sent") return { status: "not-sent" };
       const transferId = "0x" + String(world.facts.length + 1).padStart(64, "0");
-      world.facts.push({ approval, transferId, paid: world.wallet === "lost" ? "processed" : null, delivered: null, refunded: null,
+      world.facts.push({ approval, transferId, payer: approval.route.request.sender,
+        paid: world.wallet === "lost" ? "processed" : null, delivered: null, refunded: null,
         refundUnits: approval.route.refund.units ?? 1n, dead: false });
       if (world.wallet !== "sent") throw new Error("synthetic wallet failure");
       return { status: "sent", transferId };
@@ -795,6 +804,60 @@ test("a payment that was sent but never lands is released by the same proofs, an
   await assertBlocked(other);
 });
 
+test("a sent payment that no chain knows is released by both proofs, whether the reader is silent or fails", async () => {
+  for (const [unpaid, problem] of [["nothing", null], ["throws", "read-failed"]] as const) {
+    const world = createWorld();
+    world.unpaid = unpaid;
+    const attempts: BridgeSessionAttempt[] = [];
+    const read: BridgeSessionReadPort = { ...world.read, attempt: (attempt, signal) => {
+      attempts.push(attempt);
+      return world.read.attempt(attempt, signal);
+    } };
+    const { session, view } = await start(world, "mayan-swift", { read });
+    for (let n = 0; n < 2; n += 1) {
+      const now = await session.refresh();
+      assert.deepEqual([now.status, now.problem, now.message], ["unknown", problem, "Outcome unknown. Don't retry."], unpaid);
+      await assertBlocked(session);
+    }
+    assert.deepEqual(attempts[0], { kind: "payment", id: world.fact.approval.id, order: view.order, transferId: world.fact.transferId });
+
+    world.fact.dead = true;
+    const reloaded = await world.open({ read });
+    for (const tab of [reloaded, session]) {
+      const now = await tab.refresh();
+      assert.deepEqual([now.status, now.problem, now.canStart, world.saved], ["not-executed", null, true, null], unpaid);
+    }
+    assert.deepEqual(world.calls, [`send mayan-swift ${AMOUNT}`]);
+  }
+});
+
+test("no proof releases a payment that was confirmed earlier or that a reader sees", async () => {
+  for (const unpaid of ["nothing", "throws"] as const) {
+    const world = createWorld();
+    world.unpaid = unpaid;
+    const { session } = await start(world, "mayan-swift", { read: { ...world.read,
+      attempt: async () => ({ status: "not-executed", expired: true, searched: true }) } });
+    // Seen, not confirmed, and the rest of the timeline is unclear.
+    world.fact.paid = "processed";
+    world.bend = (timeline) => ({ ...timeline, status: "unknown" });
+    assert.deepEqual([(await session.refresh()).status, session.view().timeline?.steps[0]?.status], ["unknown", "unconfirmed"]);
+    await assertBlocked(session);
+
+    world.bend = (timeline) => timeline;
+    // The timeline hides a payment from another account, but something was paid under this order id.
+    world.fact.payer = STRANGER;
+    const { status, timeline } = await session.refresh();
+    assert.deepEqual([status, timeline?.steps[0]?.status, timeline?.steps[0]?.payment], ["unknown", "mismatched", null]);
+    await assertBlocked(session);
+
+    Object.assign(world.fact, { payer: SENDER, paid: "confirmed" } satisfies Partial<Fact>);
+    assert.equal((await session.refresh()).status, "in-transit");
+    world.fact.paid = null;                           // a node that lags behind
+    assert.equal((await session.refresh()).status, "unknown", unpaid);
+    await assertBlocked(session);
+  }
+});
+
 test("a wallet or a reader that never answers is given up in time", async (t: TestContext) => {
   const world = createWorld();
   t.mock.timers.enable({ apis: ["setTimeout"] });
@@ -1146,8 +1209,10 @@ test("no order of clicks, tabs, failures and lagging nodes pays twice or recover
     act: fc.constantFrom("start", "start", "refresh", "recover", "recover", "recover", "both", "reload", "pay", "pay", "pay", "deliver",
       "refund", "refund", "time", "prove", "lag", "saving"),
   });
-  await fc.assert(fc.asyncProperty(fc.array(operation, { minLength: 10, maxLength: 60 }), async (operations) => {
+  const reader = fc.constantFrom<Unpaid>("not-seen", "nothing", "throws");
+  await fc.assert(fc.asyncProperty(fc.array(operation, { minLength: 10, maxLength: 60 }), reader, async (operations, unpaid) => {
     const world = createWorld();
+    world.unpaid = unpaid;
     /** `old` is what a lagging node will answer once. `lagged` tells whether that happened in this step. */
     let failSaving = false, lagged = false, old: Fact | undefined;
     const { send, recover } = world.execution, { swap } = world.hold, { timeline } = world.read;

@@ -927,6 +927,10 @@ export async function openClientBridgeSession(options: BridgeSessionOptions): Pr
     const unsure = (problem: BridgeSessionProblem): void => {
       Object.assign(at, { status: "unknown", problem, recoverable: false, offer: null } satisfies Partial<Open>);
     };
+    /** An order that is on no chain can stay unreadable forever, so the two proofs must count without a timeline.
+     * They do not count against a payment that was confirmed. A refused timeline may show one, so it never asks. */
+    const neverPaid = async (): Promise<boolean> =>
+      at.proven.length === 0 && (await fateOf(at, "payment", at.order.id)).status === "not-executed";
     if (at.transferId === null) {
       const fate = await fateOf(at, "payment", at.order.id);
       if (fate.status === "not-executed") { finish(at, "not-executed"); return; }
@@ -937,7 +941,11 @@ export async function openClientBridgeSession(options: BridgeSessionOptions): Pr
     let answer: unknown, reading: BridgeSessionReading;
     try {
       answer = await within(readTimeoutMs, (stop) => read.timeline(transferOf(order, transferId), stop));
-    } catch { unsure("read-failed"); return; }
+    } catch {
+      unsure("read-failed");
+      if (await neverPaid()) finish(at, "not-executed");
+      return;
+    }
     try { reading = toReading(answer, order, transferId); } catch { unsure("reading-refused"); return; }
     // One node can lag behind another. A payment that was confirmed does not disappear because of that.
     if (at.proven.some((name) => stepOf(reading, name).status === "not-seen")) { unsure("reading-contradicts"); return; }
@@ -947,9 +955,9 @@ export async function openClientBridgeSession(options: BridgeSessionOptions): Pr
     at.status = reading.status;
     at.problem = null;
     if (reading.final) { finish(at, reading.status); return; }
-    if (reading.status === "awaiting-source" && reading.steps.every(({ payment }) => payment === null)) {
-      if ((await fateOf(at, "payment", order.id)).status === "not-executed") { finish(at, "not-executed"); return; }
-    }
+    // The timeline hides a payment that does not match, so a mismatched step can stand for one.
+    const noneSeen = reading.steps.every(({ status, payment }) => payment === null && status !== "mismatched");
+    if (noneSeen && await neverPaid()) { finish(at, "not-executed"); return; }
     at.recoverable = permitsRecovery(reading, order);
     if (!at.recoverable) { at.offer = null; return; }
     if (at.recoveryId !== null && at.asked !== "sending") {
