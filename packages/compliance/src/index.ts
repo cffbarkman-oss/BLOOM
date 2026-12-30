@@ -40,3 +40,5 @@ export {
   checkNoticeAgreement,
   noticeAgreed,
 } from "./alpha-notice.js";
+export type { PublicBody, PublicSurface, PublicView, PublicViewRefusal } from "./gate-private-discovery.js";
+export { publicView, PublicViewError } from "./gate-private-discovery.js";

@@ -1,0 +1,5 @@
+# Protected source changes: p2-m7-c4-web-buy-sell
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:apps/web/ | dfadd79ae1b34fc47e279cb7176b38b33f8ea0d60389d3232b6544fd6a4425f9 | self | p2-m7-c4-web-buy-sell: devnet buy and sell tickets on the web (market-trade-ticket.tsx, stateless), opened from the marketplace and shown on the quote review screen with a Back link; each ticket shows side, token, exact amount, expected and worst output, a Bark fee of exactly 0 bps, venue and network fees with unknown and unavailable kept apart, and quote freshness; an expired, unknown, unavailable or mismatched quote, a nonzero or missing Bark fee, or paused reads disable the review and say why; marking a ticket as reviewed only records it in memory; synthetic devnet examples with a frozen clock; package.json gains preview:archive, which serves the archive workspace on the loopback address; no network, no signing, no sending, no fee change | frontier review: pending |

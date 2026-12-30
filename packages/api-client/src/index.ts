@@ -7,6 +7,8 @@ export { readOperationIds } from "./generated.js";
 export { schemaProblems, type Schema } from "./schema.js";
 export * from "./amount.js";
 export * from "./read-model.js";
+export * from "./hyperliquid-market-data.js";
+export * from "./hl-live-subscriptions.js";
 
 export type FetchTransport = typeof fetch;
 
