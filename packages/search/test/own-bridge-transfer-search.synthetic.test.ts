@@ -262,6 +262,14 @@ test("a stale or undated status is labelled, never shown as current", () => {
   const mixed = record("one", { outcome: "delivered" });
   const steps = mixed.timeline.steps.map((step, i) => i === 2 ? { ...step, evidence: { observedAt: iso(NOW - 61) } } : step);
   assert.equal(only(listOf(altered(mixed, { steps }))).status.reading, "stale");
+  // One reading from the future leaves the age unknown, whichever step it is. The older ones do not hide it.
+  for (const outcome of ["delivered", "delivered-final"] as const) for (const late of [0, 1, 2, 3]) {
+    const own = record("one", { outcome });
+    const skewed = own.timeline.steps.map((step, i) => i === late ? { ...step, evidence: { observedAt: iso(NOW + 1) } } : step);
+    const { value, reading, lastObserved, freshness, ageSeconds, notice } = only(listOf(altered(own, { steps: skewed })), "mayan").status;
+    assert.deepEqual([value, reading, lastObserved, freshness, ageSeconds, notice !== null], outcome === "delivered"
+      ? ["unknown", "unknown", "completed", "unknown", null, true] : ["completed", "final", "completed", "unknown", null, false], outcome + late);
+  }
   // A stale transfer is found by its last status and by its label. Another status may be true by now.
   const old = listOf(record("old", { readAt: NOW - 500 }));
   for (const query of ["in transit", "stale", "unknown"]) assert.deepEqual(ids(search(old, query)), ["old"], query);

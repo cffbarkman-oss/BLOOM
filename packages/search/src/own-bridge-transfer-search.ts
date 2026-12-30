@@ -241,7 +241,9 @@ function statusOf(status: unknown, final: unknown, steps: unknown, { now, freshn
   });
   const whole = times.length === STEPS.length;
   const seen = whole ? STATUSES.find(word => word === status) ?? null : null;
-  const age = marketAge(times.length === 0 ? null : Math.min(...times), now, freshnessLimitSeconds);
+  // A reading from the future has no known age, and an older one may not hide it.
+  const counted = times.some(second => second > now) ? Math.max(...times) : Math.min(...times);
+  const age = marketAge(times.length === 0 ? null : counted, now, freshnessLimitSeconds);
   const reading = times.length === 0 ? failed ? "unavailable" : "unknown"
     : !whole ? "partial"
     : seen === null ? "unknown"
