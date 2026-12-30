@@ -815,6 +815,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/harness/src/seed.ts](../../packages/harness/src/seed.ts) | `dataset.synthetic.json` |
 | [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `../locales/en.json`, `../locales/sv.json` |
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `events.jsonl`, `labels.jsonl` |
+| [packages/launch/src/launch-migration-readiness.ts](../../packages/launch/src/launch-migration-readiness.ts) | `config` |
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `../../../../config/ledger.json` |
 | [packages/ledger/test-kit/index.ts](../../packages/ledger/test-kit/index.ts) | `claims-ledger.md` |
 | [packages/lifecycle/src/policy.ts](../../packages/lifecycle/src/policy.ts) | `../../../../config/lifecycle-policy.json` |
@@ -1306,6 +1307,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/launch/src/config.ts](../../packages/launch/src/config.ts) | `validateLaunchConfig` |
 | [packages/launch/src/fees.ts](../../packages/launch/src/fees.ts) | `BigInt` |
+| [packages/launch/src/launch-migration-readiness.ts](../../packages/launch/src/launch-migration-readiness.ts) | `text` |
 | [packages/launch/src/migration.ts](../../packages/launch/src/migration.ts) | `BigInt`, `validateMigrationConfig` |
 | [packages/launch/src/reserved.ts](../../packages/launch/src/reserved.ts) | `BigInt`, `validateReserved` |
 | [packages/launch/src/routes.ts](../../packages/launch/src/routes.ts) | `BigInt`, `validateRoutes` |
