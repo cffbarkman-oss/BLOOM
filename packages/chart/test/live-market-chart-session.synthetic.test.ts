@@ -594,6 +594,105 @@ test("a missing revision takes back what the clock claimed since the last one, e
   assert.deepEqual(brief(late.view()).slice(-2), ["180 read -", "240 gap 1@6"]);
 });
 
+test("a message lost before the connection opens voids the start that it states then", async () => {
+  const [first, second] = [trade(1, 245, 5_000n), trade(2, 250, 6_000n)];
+  const early = async (...messages: unknown[]): Promise<Live> => {
+    const chart = live(290);
+    chart.session.select(MARKET, "1m");
+    await chart.ask().answer(listing([], 240));
+    for (const message of messages) chart.link().send(message);
+    await chart.link().open(T0 + 241);
+    chart.link().send(clock(290));
+    return chart;
+  };
+  const snapshot = (rows: unknown[], resync = false) => ({ status: "snapshot", resync, snapshot: { network: "devnet", revision: 1, rows } });
+  // Messages that all arrive leave the stated start as it is.
+  const whole = await early(snapshot([first, second]));
+  assert.deepEqual(brief(whole.view()).slice(-2), ["180 read -", "240 read 2@6"]);
+  assert.equal(whole.view().history, "ready");
+
+  const losses: [string, unknown, string[], number][] = [
+    ["unreadable row", snapshot([first, second, { ...first, id: "other", mint: undefined }]), ["180 read -", "240 gap -"], 241],
+    ["first revision is 2", { status: "updates", updates: [{ revision: 2, changes: [set(second)] }] }, ["180 read -", "240 gap 1@6"], 241],
+    ["resync", snapshot([second], true), ["180 read -", "240 gap 1@6"], 241],
+    ["gap without an end", { status: "gap", from: T0 + 200, to: null }, ["180 gap -", "240 gap -"], 200],
+  ];
+  for (const [name, message, slots, from] of losses) {
+    // An early clock message before the loss does not save the start either.
+    for (const before of [[], [clock(230)]]) {
+      const chart = await early(...before, message);
+      assert.equal(chart.view().stream, "live", name);
+      assert.deepEqual(brief(chart.view()).slice(-2), slots, name);
+      assert.notEqual(chart.view().slots[4]!.finality, "finalized", name);
+      assert.match(caption(renderLiveMarketChart(chart.view())), /history loading - [12] of 5 buckets have gaps$/, name);
+      // The history is asked for all of it, and that repairs the bucket.
+      await chart.pass(1);
+      assert.deepEqual([chart.ask().request.from, chart.ask().request.to], [T0 + from, T0 + 290], name);
+      await chart.ask().answer(listing([first, second], 290));
+      assert.deepEqual(brief(chart.view()).slice(-2), ["180 read -", "240 pending 2@6"], name);
+    }
+  }
+});
+
+test("a lost update that no revision revealed is a gap once the connection ends", async () => {
+  // Nothing unfinalized is held, so only the clock messages show how far back a loss can go.
+  const start = async (): Promise<Live> => {
+    const chart = await running([]);
+    chart.update(set(trade(1, 290, 5_000n)));
+    chart.skipRevision();
+    await chart.pass(9);
+    chart.link().send(clock(299));
+    assert.deepEqual(brief(chart.view()).slice(-1), ["240 read 1@5"], "nobody can know of the loss yet");
+    return chart;
+  };
+  const reopened = async (chart: Live): Promise<void> => {
+    chart.link().send({ status: "ended" });
+    await flush();
+    const count = chart.asked.length;
+    await chart.pass(1);
+    chart.restart();
+    await chart.link().open(T0 + 300);
+    chart.link().send(clock(300));
+    assert.equal(chart.view().stream, "live");
+    assert.deepEqual(brief(chart.view()).slice(-2), ["240 gap 1@5", "300 read -"]);
+    assert.equal(chart.view().slots[3]!.finality, "provisional");
+    assert.equal(chart.asked.length, count + 1);
+    assert.equal(chart.ask().request.from, T0 + 291);
+    await chart.ask().answer(listing([trade(2, 295, 6_000n)], 300));
+    assert.deepEqual(brief(chart.view()).slice(-2), ["240 read 2@6", "300 read -"]);
+    assert.equal(chart.view().slots[3]!.finality, "finalized");
+  };
+  await reopened(await start());
+
+  // An unreadable message in between clears the stream's position, but not what its clock claimed before.
+  const torn = await start();
+  torn.link().send(null);
+  await reopened(torn);
+  const revealed = await start();
+  revealed.link().send(null);
+  revealed.skipRevision();
+  revealed.update();
+  revealed.link().send(clock(299));
+  assert.deepEqual(brief(revealed.view()).slice(-1), ["240 gap 1@5"]);
+});
+
+test("a gap without an end and a rollback reach every claimed second, also after a lost message", async () => {
+  const at = (n: number, second: number) => set(trade(n, second, 5_000n, { slot: 2_000 + second }));
+  const notices: [unknown, number][] = [
+    [{ status: "gap", from: T0 + 200, to: null }, 200], [{ status: "rollback", slot: 2_250 }, 250],
+  ];
+  for (const [notice, from] of notices) {
+    for (const before of [[], [null]]) {
+      const chart = await running([]);
+      chart.update(at(1, 250));
+      for (const message of [...before, notice]) chart.link().send(message);
+      chart.link().send(clock(290));
+      await chart.pass(1);
+      assert.deepEqual([chart.ask().request.from, chart.ask().request.to], [T0 + from, T0 + 290], JSON.stringify([before, notice]));
+    }
+  }
+});
+
 test("a resync drops the unfinalized trades the stream no longer lists", async () => {
   const chart = await running([trade(1, 100, 5_000n)]);
   const [kept, lost] = [trade(2, 250, 6_000n, { commitment: "confirmed" }), trade(3, 255, 7_000n, { commitment: "confirmed" })];
@@ -985,7 +1084,7 @@ test("property: a bucket is read exactly when every second of it was claimed and
 type Listings = "finalized" | "confirmed" | "mixed";
 
 /** A small chain with forks and losses, and two honest sources that watch it. Everything follows from the seed. */
-async function simulate(seed: number, level: "processed" | "confirmed", listings: Listings): Promise<{ final: number; forks: number; losses: number }> {
+async function simulate(seed: number, level: "processed" | "confirmed", listings: Listings): Promise<Record<"final" | "forks" | "losses" | "hidden" | "early", number>> {
   let state = seed;
   const random = (): number => {
     state = (state + 0x6d2b79f5) | 0;
@@ -998,10 +1097,13 @@ async function simulate(seed: number, level: "processed" | "confirmed", listings
   /** The chain as it is now, by id. A trade is final once it is 13 seconds old. */
   const chain = new Map<string, LiveChartTrade>();
   const FINAL = 13;
-  let [now, count, lost, open, joined] = [0, 0, false, false, 0];
-  const seen = { final: 0, forks: 0, losses: 0 };
+  /** Few trades, each delivered once. Nothing repairs a loss by chance, and often no held trade shows how far back it goes. */
+  const quiet = seed % 3 === 0;
+  let [now, count, lost, listening, open, joined] = [0, 0, false, false, false, 0];
+  const seen = { final: 0, forks: 0, losses: 0, hidden: 0, early: 0 };
   const pending: { asked: Asked; due: number; page: LiveChartHistoryPage }[] = [];
   let [known, connection] = [0, 0];
+  let stated: number | null = null;
 
   const page = ({ from, to, limit, cursor }: LiveChartHistoryRequest): LiveChartHistoryPage => {
     const final = listings === "finalized" || (listings === "mixed" && cursor !== undefined);
@@ -1017,9 +1119,10 @@ async function simulate(seed: number, level: "processed" | "confirmed", listings
       commitment: final ? "finalized" : "confirmed", ...(rows.length > limit ? { next: String(place(trades.at(-1)!)) } : {}),
     });
   };
-  /** Each bucket that the chart calls final must hold exactly the trades on chain. */
+  /** Each bucket that the chart calls final must hold exactly the trades on chain, unless a loss is still hidden from it. */
   const check = (): void => {
     const view = chart.view();
+    if (lost) return;
     const size = view.slots[1]!.time - view.slots[0]!.time;
     for (const { time, finality, candle, coverage, volumeBase } of view.slots) {
       const inside = [...chain.values()].filter(({ blockTime }) => blockTime >= time && blockTime < time + size);
@@ -1048,27 +1151,45 @@ async function simulate(seed: number, level: "processed" | "confirmed", listings
       }
       seen.forks += 1;
     }
-    for (let n = Math.floor(random() * 3); n > 0; n -= 1) {
+    for (let n = quiet ? Number(chance(0.1)) : Math.floor(random() * 3); n > 0; n -= 1) {
       count += 1;
       const row = trade(count, now, BigInt(1 + Math.floor(random() * 9_000)));
       chain.set(row.id, row);
       changes.push(set({ ...row, commitment: level }));
     }
-    for (const row of chain.values()) if (row.blockTime === T0 + now - FINAL) changes.push(set(row));
-    if (connection !== chart.opened.length) { connection = chart.opened.length; open = false; chart.restart(); }
-    if (!open && (honest || chance(0.5)) && !chart.link().signal.aborted) {
-      open = true;
+    for (const row of chain.values()) if (!quiet && row.blockTime === T0 + now - FINAL) changes.push(set(row));
+    if (connection !== chart.opened.length) { connection = chart.opened.length; listening = open = lost = false; chart.restart(); }
+    if (!listening && (honest || chance(0.5)) && !chart.link().signal.aborted) {
+      listening = true;
       joined = now + 1;
-      await chart.link().open(chance(0.5) ? T0 + joined : null);
-    } else if (open) {
-      if (!honest && chance(0.04)) { chart.link().send({ status: "ended" }); await flush(); open = false; seen.losses += 1; }
-      else if (!honest && chance(0.05)) { chart.skipRevision(); lost = true; seen.losses += 1; }
-      else {
-        // The clock message after a lost update comes only with the next revision, which reveals the loss.
-        if (changes.length > 0 || lost) chart.update(...changes);
-        lost = false;
-        chart.link().send(clock(now));
+      stated = chance(0.5) ? T0 + joined : null;
+    } else if (listening) {
+      if (!honest && chance(0.04)) {
+        chart.link().send({ status: "ended" });
+        await flush();
+        listening = open = lost = false;
+        seen.losses += 1;
+      } else if (!honest && chance(quiet && changes.length > 0 ? 0.4 : open ? 0.05 : 0.2)) {
+        chart.skipRevision();
+        seen.losses += 1;
+        if (chance(0.5)) {
+          chart.link().send(chance(0.5) ? null : { status: "gap", from: T0 + now, to: null });
+        } else {
+          // Nothing reveals this loss before the next revision, or the end of the connection. The clock may go on.
+          lost = true;
+          seen.hidden += 1;
+          if (chance(0.7)) chart.link().send(clock(now));
+        }
+      } else {
+        if (changes.length > 0 || (lost && (honest || !quiet))) { chart.update(...changes); lost = false; }
+        if (open || chance(0.3)) chart.link().send(clock(now));
+        if (!open) seen.early += 1;
       }
+    }
+    // Messages can come before the source says it is open.
+    if (listening && !open && !chart.link().signal.aborted && (honest || chance(0.5))) {
+      open = true;
+      await chart.link().open(stated);
     }
     for (; known < chart.asked.length; known += 1) {
       const asked = chart.asked[known]!;
@@ -1099,7 +1220,7 @@ async function simulate(seed: number, level: "processed" | "confirmed", listings
     assert.equal(candle?.volumeQuote ?? 0n, inside.reduce((sum, { quoteSize }) => sum + quoteSize!, 0n));
     assert.equal(coverage, "read", "seed " + seed + " at " + (time - T0));
     // Nobody reads a confirmed trade again when the notice of its finality was lost, so its bucket stays provisional.
-    assert.ok(finality === "unknown" || finality === "finalized" || time - T0 + 60 > now - FINAL || listings !== "finalized",
+    assert.ok(finality === "unknown" || finality === "finalized" || time - T0 + 60 > now - FINAL || listings !== "finalized" || quiet,
       "seed " + seed + ": not final at " + (time - T0));
   }
   chart.session.close();
@@ -1107,23 +1228,23 @@ async function simulate(seed: number, level: "processed" | "confirmed", listings
 }
 
 test("random forks, losses and late answers never make a wrong bucket final, and the chart recovers", async () => {
-  const total = { final: 0, forks: 0, losses: 0 };
+  const total = { final: 0, forks: 0, losses: 0, hidden: 0, early: 0 };
   for (let seed = 1; seed <= 24; seed += 1) {
     const seen = await simulate(seed, seed % 2 === 0 ? "processed" : "confirmed", "finalized");
-    for (const key of ["final", "forks", "losses"] as const) total[key] += seen[key];
+    for (const key of ["final", "forks", "losses", "hidden", "early"] as const) total[key] += seen[key];
   }
   // The faults really happened, and the chart called many buckets final.
-  assert.ok(total.final > 1_000 && total.forks > 100 && total.losses > 100, JSON.stringify(total));
+  assert.ok(total.final > 1_000 && total.forks > 100 && total.losses > 100 && total.hidden > 50 && total.early > 50, JSON.stringify(total));
 });
 
 test("confirmed pages, also with finalized ones below them, never make a wrong bucket final or keep a dead trade", async () => {
   for (const listings of ["confirmed", "mixed"] as const) {
-    const total = { final: 0, forks: 0, losses: 0 };
+    const total = { final: 0, forks: 0, losses: 0, hidden: 0, early: 0 };
     for (let seed = 1; seed <= 12; seed += 1) {
       const seen = await simulate(seed, seed % 2 === 0 ? "processed" : "confirmed", listings);
-      for (const key of ["final", "forks", "losses"] as const) total[key] += seen[key];
+      for (const key of ["final", "forks", "losses", "hidden", "early"] as const) total[key] += seen[key];
     }
-    assert.ok(total.final > 500 && total.forks > 50 && total.losses > 50, listings + " " + JSON.stringify(total));
+    assert.ok(total.final > 500 && total.forks > 50 && total.losses > 50 && total.hidden > 25 && total.early > 25, listings + " " + JSON.stringify(total));
   }
 });
 

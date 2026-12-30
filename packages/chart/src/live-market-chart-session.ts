@@ -166,7 +166,8 @@ export interface LiveChartSource {
   history(request: LiveChartHistoryRequest, signal: AbortSignal): Promise<LiveChartHistoryPage>;
   /**
    * Resolves once the stream is open. `since` is the first block time from which it delivers every trade, or
-   * null when nobody knows. An abort after that closes the stream. It must not reconnect by itself.
+   * null when nobody knows. Messages may come before that, and when one of them was lost, `since` does not count.
+   * An abort after that closes the stream. It must not reconnect by itself.
    */
   subscribe(
     request: { readonly network: LiveChartNetwork; readonly market: LiveChartMarket },
@@ -327,6 +328,8 @@ interface Link {
   revision: number | undefined;
   /** The first second claimed by a clock message since the last revision came. A missing revision takes the claim back. */
   claimed: number | undefined;
+  /** Whether messages were lost. The start that the source states on opening then proves nothing. */
+  lost: boolean;
 }
 
 /** What is known about one market. */
@@ -677,6 +680,11 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
     feed.ordered = undefined;
   }
 
+  /** The last second that a source has claimed, or -1. A loss clears `next`, but earlier claims stay in `read`. */
+  function lastClaimed(feed: Feed): number {
+    return Math.max((feed.next ?? 0) - 1, feed.read.at(-1)?.to ?? -1);
+  }
+
   /** Counts [from, to] as read, except what is in doubt. */
   function cover(feed: Feed, from: number, to: number): void {
     const read = feed.doubtful.reduce<readonly Span[]>(
@@ -746,7 +754,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
     if (during !== undefined) during.slot = Math.min(during.slot, slot);
     // Blocks above the slot are no older than any block at or below it.
     let from = (feed.settled.at(-1)?.to ?? -1) + 1;
-    let to = (feed.next ?? 0) - 1;
+    let to = lastClaimed(feed);
     for (const trade of Object.values(feed.held)) {
       if (trade.slot <= slot) {
         from = Math.max(from, trade.timestamp);
@@ -766,9 +774,10 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
     const { feed } = run;
     const times = ordered(feed).filter(({ commitment }) => commitment !== "finalized").map(({ timestamp }) => timestamp);
     const from = Math.min(claimed, times[0] ?? Infinity);
-    const to = Math.max(times.at(-1) ?? 0, (feed.next ?? 0) - 1);
+    const to = Math.max(times.at(-1) ?? 0, lastClaimed(feed));
     if (from <= to) doubt(run, from, to);
     feed.next = null;
+    if (feed.link !== undefined) feed.link.lost = true;
   }
 
   /** Reads a whole message before anything changes. The result applies it. */
@@ -803,7 +812,8 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
         if (to !== null && to < from) throw new RangeError("a gap ends before it starts");
         if (Math.max(from, to ?? 0) > latest) throw new RangeError("a gap is ahead of the clock");
         return () => {
-          doubt(run, from, to ?? Math.max(from, (feed.next ?? 0) - 1));
+          doubt(run, from, to ?? Math.max(from, lastClaimed(feed)));
+          if (to === null) link.lost = true;
           if (feed.next !== null) feed.next = to === null ? null : Math.max(feed.next, to + 1);
         };
       }
@@ -914,7 +924,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       const over = new Promise<void>((done) => { resolve = done; });
       const link: Link = {
         end: () => { link.ended = true; resolve(); }, ended: false, open: false, proven: false, heard: 0, revision: undefined,
-        claimed: undefined,
+        claimed: undefined, lost: false,
       };
       const stop = (): void => { controller.abort(); link.end(); };
       signal.addEventListener("abort", stop, { once: true });
@@ -927,8 +937,8 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
         if (signal.aborted) return;
         if (since !== null) ordinal(since, "stream start");
         link.open = true;
-        // After an early clock message, the claim starts behind that one.
-        if (feed.next === null) feed.next = since;
+        // After an early clock message, the claim starts behind that one. After an early loss, behind the next one.
+        if (feed.next === null && !link.lost) feed.next = since;
         if (current !== undefined) { hurry(current); start(current); }
         changed();
         for (let heard = -1; !link.ended && heard !== link.heard;) {
@@ -946,7 +956,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       }
       if (link.proven) attempt = 0;
       feed.link = undefined;
-      if (current?.feed === feed) { lose(current); start(current); }
+      if (current?.feed === feed) { lose(current, link.claimed); start(current); }
       changed();
     }
   }
