@@ -29,8 +29,9 @@ const iso = (at: number): string => new Date(at * 1000).toISOString();
 
 const market = (value: "open" | "paused" | "closed" = "open", age = 5, venue = "pumpswap"): LiveTradingObservation =>
   ({ state: "observed", value, venue, observedAt: iso(NOW - age) });
-const pool = (quoteUnits: bigint, age = 5, quoteMint = SOL, venue = "pumpswap"): LiveLiquidityObservation =>
-  ({ state: "observed", venue, quoteMint, quoteUnits, observedAt: iso(NOW - age) });
+const heldBy = (role?: "curve" | "pool") => (quoteUnits: bigint, age = 5, quoteMint = SOL, venue = "pumpswap"): LiveLiquidityObservation =>
+  ({ state: "observed", venue, quoteMint, quoteUnits, observedAt: iso(NOW - age), role });
+const pool = heldBy("pool"), curve = heldBy("curve");
 const scored = (level: "low" | "medium" | "high" | "critical" | "unknown", age = 5, observed = 6, transfersChecked = true): LiveRiskObservation =>
   ({ state: "observed", level, coverage: { observed, total: 6 }, transfersChecked, observedAt: iso(NOW - age) });
 /** A tradable asset with known liquidity and risk, unless a field says otherwise. */
@@ -146,6 +147,7 @@ test("an asset whose tradability or liquidity is unknown is not listed as tradab
     ["failed liquidity read", { liquidity: { state: "unavailable" } }, "liquidity-unknown"],
     ["stale liquidity read", { liquidity: pool(10n ** 18n, 61) }, "liquidity-unknown"],
     ["liquidity of another market", { liquidity: pool(10n ** 18n, 5, SOL, "raydium") }, "liquidity-unknown"],
+    ["nothing held by a market of unknown kind", { liquidity: heldBy()(0n) }, "liquidity-unknown"],
   ];
   for (const [name, fields, reason] of cases) {
     const index = indexOf(asset(1, fields), asset(2));
@@ -165,6 +167,27 @@ test("an asset whose tradability or liquidity is unknown is not listed as tradab
   }
   // Without a freshness limit nothing is known to be fresh.
   assert.equal(find(indexOf(asset(1)), { tradableOnly: true }, { freshnessLimitSeconds: null }).total, 0);
+});
+
+test("an open curve with nothing raised is tradable and an empty pool is not", () => {
+  const onCurve = (value: "open" | "paused" | "closed" = "open", age = 5) => market(value, age, "pumpfun");
+  const nothingRaised = (age = 5, venue = "pumpfun") => curve(0n, age, SOL, venue);
+  const index = indexOf(asset(1, { trading: onCurve(), liquidity: nothingRaised() }), asset(2, { liquidity: pool(0n) }));
+  const page = find(index, { tradableOnly: true });
+  assert.deepEqual([ids(page), page.total, page.unknownExcluded], [[id(1)], 1, 0]);
+  const [fresh, empty] = find(index).items as [LiveMarketHit, LiveMarketHit];
+  assert.deepEqual([fresh.availability, empty.availability], [{ state: "tradable", reason: null }, { state: "not-tradable", reason: "no-liquidity" }]);
+  // The amount stays zero, so a buyer who asks for a minimum does not get it.
+  assert.deepEqual(fresh.liquidity.lastObserved, { venue: "pumpfun", quoteMint: SOL, quoteUnits: 0n });
+  assert.deepEqual(ids(find(index, { tradableOnly: true, quoteMint: SOL, minimumLiquidityUnits: 1n })), []);
+  // Every other rule holds for a curve too.
+  const others: [Partial<LiveAssetObservation>, string][] = [[{ trading: onCurve("paused") }, "paused"], [{ trading: onCurve("closed") }, "closed"],
+    [{ trading: onCurve("open", 61) }, "trading-unknown"], [{ liquidity: nothingRaised(61) }, "liquidity-unknown"],
+    [{ liquidity: nothingRaised(5, "launchlab") }, "liquidity-unknown"]];
+  for (const [fields, reason] of others) {
+    const other = indexOf(asset(1, { trading: onCurve(), liquidity: nothingRaised(), ...fields }));
+    assert.deepEqual([find(other, { tradableOnly: true }).total, only(other).availability.reason], [0, reason]);
+  }
 });
 
 test("the liquidity minimum is exact and needs a known amount in that asset", () => {
@@ -408,11 +431,32 @@ test("an older reading does not reopen a market, and a failed one ends it", () =
   assert.deepEqual(now(), [103, "liquidity-unknown", null, null]);
 });
 
+test("a fact dated in the future never blocks the correct readings after it", () => {
+  const ahead = { trading: market("open", -3_600), liquidity: pool(9_999n, -3_600), risk: scored("low", -3_600) };
+  // Only the facts have a wrong clock, or the whole row has.
+  for (const observedAt of [iso(NOW - 5), iso(NOW + 3_600)]) {
+    const index = indexOf(asset(1, { observedAt, ...ahead }));
+    assert.equal(only(index).availability.reason, "trading-unknown");
+    index.observeLiveAssets([asset(1, { slot: 101, observedAt: iso(NOW - 4), trading: market("paused", 4), liquidity: pool(7n, 4), risk: scored("critical", 4) })]);
+    const { availability, liquidity, risk } = only(index);
+    assert.deepEqual([availability, liquidity.state, liquidity.lastObserved?.quoteUnits, risk.state, risk.lastObserved?.level],
+      [{ state: "not-tradable", reason: "paused" }, "known", 7n, "known", "critical"]);
+    assert.equal(index.searchLiveAssets(mint(1), everyone, options).items[0]!.trading.state, "paused");
+    // When the future time arrives, the market does not look open.
+    const then = { now: NOW + 3_600 };
+    assert.equal(find(index, { tradableOnly: true }, then).total, 0);
+    assert.deepEqual([only(index, {}, then).trading.state, only(index, {}, then).trading.lastObserved], ["unknown", "paused"]);
+    // A correct reading still outlasts an older cached one, also in a row read in the same second.
+    index.observeLiveAssets([asset(1, { slot: 102, observedAt: iso(NOW - 4), trading: market("open", 9), liquidity: pool(8n, 9), risk: scored("low", 9) })]);
+    assert.deepEqual([only(index).availability.reason, only(index).liquidity.lastObserved?.quoteUnits, only(index).risk.lastObserved?.level], ["paused", 7n, "critical"]);
+  }
+});
+
 test("a malformed liquidity or risk fact refuses the row and withdraws the asset", () => {
   const bad: Record<string, unknown>[] = [
     { liquidity: null }, { liquidity: { state: "safe" } }, { liquidity: pool(-1n) }, { liquidity: pool(MAX_LIVE_UNITS + 1n) }, { liquidity: { ...pool(1n), quoteUnits: 1 } },
     { liquidity: { ...pool(1n), quoteUnits: "1" } }, { liquidity: pool(1n, 5, mint(1)) }, { liquidity: pool(1n, 5, "SOL") }, { liquidity: pool(1n, 5, SOL, "a b") },
-    { liquidity: { ...pool(1n), observedAt: "now" } }, { risk: null }, { risk: { state: "ok" } }, { risk: { ...scored("low"), level: "none" } },
+    { liquidity: { ...pool(1n), observedAt: "now" } }, { liquidity: { ...pool(1n), role: "amm" } }, { liquidity: { ...pool(1n), role: null } }, { risk: null }, { risk: { state: "ok" } }, { risk: { ...scored("low"), level: "none" } },
     { risk: { ...scored("low"), coverage: { observed: 7, total: 6 } } }, { risk: { ...scored("low"), coverage: { observed: 0, total: 0 } } },
     { risk: { ...scored("low"), coverage: { observed: 1.5, total: 6 } } }, { risk: { ...scored("low"), coverage: undefined } },
     { risk: { ...scored("low"), transfersChecked: "yes" } }, { risk: { ...scored("low"), observedAt: null } },

@@ -10,7 +10,8 @@
  * - A filter needs a known value. An unknown, failed, stale or partial fact never
  *   passes one. `unknownExcluded` says how many assets were left out for that.
  * - An asset is `tradable` only when its market is open and that same market is
- *   known to hold liquidity.
+ *   known to hold liquidity. A bonding curve sells its own tokens, so an open one
+ *   is also `tradable` before anything is raised.
  * - Liquidity is an exact amount of one payment asset. Amounts in different
  *   payment assets are never compared or added up.
  * - A cursor stands for the assets already shown. While those still come first,
@@ -186,12 +187,15 @@ function riskOf({ risk }: LiveAsset, now: number, limitSeconds: number | null): 
     lastObserved: { level, coverage, transfersChecked }, ...age };
 }
 
-function availabilityOf(trading: LiveTradingAvailability, liquidity: LiveMarketLiquidity): LiveMarketAvailability {
+function availabilityOf(asset: LiveAsset, trading: LiveTradingAvailability, liquidity: LiveMarketLiquidity): LiveMarketAvailability {
   if (trading.state === "paused" || trading.state === "closed") return { state: "not-tradable", reason: trading.state };
   if (trading.state !== "open") return { state: "unknown", reason: "trading-unknown" };
   // Liquidity of another market does not show that this one can fill a trade.
   if (liquidity.state !== "known" || liquidity.lastObserved?.venue !== trading.venue) return { state: "unknown", reason: "liquidity-unknown" };
-  return liquidity.lastObserved.quoteUnits === 0n ? { state: "not-tradable", reason: "no-liquidity" } : { state: "tradable", reason: null };
+  const role = asset.liquidity.state === "observed" ? asset.liquidity.role : null;
+  if (liquidity.lastObserved.quoteUnits > 0n || role === "curve") return { state: "tradable", reason: null };
+  // Zero ends an empty pool. In a market of unknown kind it may be a new curve.
+  return role === "pool" ? { state: "not-tradable", reason: "no-liquidity" } : { state: "unknown", reason: "liquidity-unknown" };
 }
 
 /** The usable amount in one payment asset, or null. */
@@ -255,7 +259,7 @@ export function liveMarketPage(matches: readonly LiveAssetMatch[], request: Chec
   const judged = matches.map(match => {
     const trading = availability(match.asset, now, freshnessLimitSeconds);
     const liquidity = liquidityOf(match.asset, now, freshnessLimitSeconds);
-    const facts = { trading, liquidity, risk: riskOf(match.asset, now, freshnessLimitSeconds), availability: availabilityOf(trading, liquidity) };
+    const facts = { trading, liquidity, risk: riskOf(match.asset, now, freshnessLimitSeconds), availability: availabilityOf(match.asset, trading, liquidity) };
     return { ...match, facts, pass: passes(facts, request) };
   });
   const ranked = judged.filter(match => match.pass === true);

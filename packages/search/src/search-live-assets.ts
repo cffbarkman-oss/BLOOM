@@ -17,7 +17,7 @@
  * `SearchIndex.searchLiveMarket`.
  */
 import { marketAge, type LaunchOrigin, type MarketAge } from "@bark/market";
-import { isObservationTime } from "@bark/projection";
+import { isObservationTime, type VenueDefinition } from "@bark/projection";
 import { isMintAddress, type AssetQuery } from "./paste-resolve.js";
 import { MAX_ID_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH, confusableSkeleton, foldTitle, tokenize, wellFormed } from "./tokenizer.js";
 import type { SearchDocument, SearchHit, SearchState, SearchVisibility } from "./types.js";
@@ -61,7 +61,12 @@ export type LiveRiskLevel = typeof LIVE_RISK_LEVELS[number];
  * example wrapped SOL. The amount is exact, in base units. It says nothing about
  * other markets of the same asset. */
 export type LiveLiquidityObservation =
-  | { readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint; readonly observedAt: string }
+  | {
+    readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint; readonly observedAt: string;
+    /** `curve`: a bonding curve, which sells its own tokens, also before anything
+     * is raised. `pool`: a pool, which fills nothing when it is empty. Absent means unknown. */
+    readonly role?: VenueDefinition["role"];
+  }
   | { readonly state: "unknown" }
   | { readonly state: "unavailable" };
 
@@ -140,7 +145,10 @@ export interface LiveAsset {
     | { readonly state: "observed"; readonly value: LiveTradingValue; readonly venue: string; readonly observedAt: number }
     | { readonly state: "unknown" | "unavailable" };
   readonly liquidity:
-    | { readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint; readonly observedAt: number }
+    | {
+      readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint;
+      readonly role: VenueDefinition["role"] | null; readonly observedAt: number;
+    }
     | { readonly state: "unknown" | "unavailable" };
   readonly risk:
     | {
@@ -263,10 +271,10 @@ function liquidity(raw: LiveLiquidityObservation | undefined, mint: string): Liv
   const { state } = raw;
   if (state === "unknown" || state === "unavailable") return Object.freeze({ state });
   if (state !== "observed") throw new TypeError("invalid live asset liquidity");
-  const { venue, quoteMint, quoteUnits, observedAt } = raw;
-  if (!tag(venue) || typeof quoteMint !== "string" || !isMintAddress(quoteMint) || quoteMint === mint ||
+  const { venue, quoteMint, quoteUnits, observedAt, role } = raw;
+  if (!(role === undefined || role === "curve" || role === "pool") || !tag(venue) || typeof quoteMint !== "string" || !isMintAddress(quoteMint) || quoteMint === mint ||
       typeof quoteUnits !== "bigint" || quoteUnits < 0n || quoteUnits > MAX_LIVE_UNITS) throw new TypeError("invalid live asset liquidity");
-  return Object.freeze({ state, venue, quoteMint, quoteUnits, observedAt: seconds(observedAt) });
+  return Object.freeze({ state, venue, quoteMint, quoteUnits, role: role ?? null, observedAt: seconds(observedAt) });
 }
 
 function risk(raw: LiveRiskObservation | undefined): LiveAsset["risk"] {
@@ -285,16 +293,19 @@ function risk(raw: LiveRiskObservation | undefined): LiveAsset["risk"] {
 }
 
 /** Of two readings of one fact, the later one. A failed or missing read has no
- * time. It always replaces the old value, so nobody relies on that any more. */
-function later<Fact extends LiveAsset["trading"] | LiveAsset["liquidity"] | LiveAsset["risk"]>(prior: Fact, next: Fact): Fact {
-  return prior.state === "observed" && next.state === "observed" && next.observedAt < prior.observedAt ? prior : next;
+ * time. It always replaces the old value, so nobody relies on that any more.
+ * `readAt` is when the new row was read. An old value dated after that came from a
+ * wrong clock. It is dropped, or it would block every correct reading until then. */
+function later<Fact extends LiveAsset["trading"] | LiveAsset["liquidity"] | LiveAsset["risk"]>(prior: Fact, next: Fact, readAt: number): Fact {
+  return prior.state === "observed" && next.state === "observed" && next.observedAt < prior.observedAt && prior.observedAt <= readAt ? prior : next;
 }
 
 /** `next` with the latest reading of each fact. A row with a newer slot can still
  * carry an older cached fact, and that must not reopen a market seen paused since. */
 export function withLatestFacts(prior: LiveAsset, next: LiveAsset): LiveAsset {
-  return Object.freeze({ ...next, trading: later(prior.trading, next.trading),
-    liquidity: later(prior.liquidity, next.liquidity), risk: later(prior.risk, next.risk) });
+  const readAt = next.observedAt;
+  return Object.freeze({ ...next, trading: later(prior.trading, next.trading, readAt),
+    liquidity: later(prior.liquidity, next.liquidity, readAt), risk: later(prior.risk, next.risk, readAt) });
 }
 
 export type LiveAssetReading =
