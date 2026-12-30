@@ -15,3 +15,9 @@ export * from "./risk-section.js";
 export * from "./holders-section.js";
 export * from "./venues-section.js";
 export * from "./tokenpage-trade-panel.js";
+// By name, because the module also holds checks shared with the trade panel.
+export { buildGraduationSection, graduationFacts, GRADUATION_STALE_AFTER_SECONDS } from "./tokenpage-graduation-progress.js";
+export type {
+  GraduationCurveAmounts, GraduationCurveReading, GraduationEvidence, GraduationMarket, GraduationMigration, GraduationProgressInput,
+  GraduationRaise, GraduationReadings, GraduationSection,
+} from "./tokenpage-graduation-progress.js";
