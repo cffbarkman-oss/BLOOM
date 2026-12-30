@@ -267,6 +267,24 @@ describe("tape freshness: rollbacks", () => {
     assert.deepEqual([labels()["sig-d"], labels()["sig-e"], label().label], ["live", "live", "rolled-back"]);
   });
 
+  test("a late copy is not live under the label that was sent before it", () => {
+    const { tape, label, labels } = bench();
+    deliver(tape, "sig-z", { slot: 100 });
+    deliver(tape, "sig-a", { slot: 102 });
+    const beforeRollback = label();
+    tape.rollback({ slot: 100 });
+    const afterRollback = label();
+    // A trade of the abandoned block that the tape never held. No label sent so far can name it.
+    deliver(tape, "sig-b", { slot: 102 });
+    assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), afterRollback) },
+      { "sig-z": "stale", "sig-a": "rolled-back", "sig-b": "stale" });
+    // One read brings the rollback and the late copy together.
+    deliver(tape, "sig-a", { slot: 102 });
+    assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), beforeRollback) },
+      { "sig-z": "stale", "sig-a": "stale", "sig-b": "stale" });
+    assert.deepEqual(labels(), { "sig-z": "live", "sig-a": "rolled-back", "sig-b": "rolled-back" });
+  });
+
   test("a later block or a stronger commitment makes a rolled-back trade live again", () => {
     const proofs: [string, StreamCommitment, Spec, string][] = [
       ["repeat of a processed trade", "processed", { slot: 102 }, "rolled-back"],
@@ -406,6 +424,39 @@ describe("tape freshness: evicted trades", () => {
     assert.deepEqual([ghost.labels(), ghost.tape.awaiting(), ghost.label().label], [{ "sig-c": "live" }, [], "live"]);
   });
 
+  test("an evicted trade that returns is not live under the label that was sent before it", () => {
+    const { tape, label, labels } = evicted();
+    const sent = label();
+    assert.equal(sent.label, "live");
+    deliver(tape, "sig-a", { slot: 102 });
+    for (const elapsed of [0, MAX_AGE_MS]) {
+      assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), ageLiveTapeFreshness(sent, elapsed)) },
+        { "sig-c": "stale", "sig-a": "stale" }, String(elapsed));
+    }
+    assert.deepEqual(labels(), { "sig-c": "live", "sig-a": "rolled-back" });
+  });
+
+  test("a held trade that is final in an older block never returns as live", () => {
+    const finality: [string, (tape: LiveTape) => LiveTapeStep][] = [
+      ["status", (tape) => tape.notice(status("sig-a", "finalized", 99, 103))],
+      ["trade", (tape) => deliver(tape, "sig-a", { slot: 99, at: 0, level: "finalized" })],
+    ];
+    for (const [name, settle] of finality) {
+      const { tape, label, labels } = bench({ maxTrades: 2 });
+      deliver(tape, "sig-b", { slot: 100, at: 0, level: "finalized" });
+      deliver(tape, "sig-c", { slot: 101, at: 0, level: "finalized" });
+      deliver(tape, "sig-a", { slot: 103, at: 0 });
+      assert.deepEqual(labels(), { "sig-c": "live", "sig-a": "live" }, name);
+      assert.equal(settle(tape).status, "applied", name);
+      assert.deepEqual([labels(), label().label], [{ "sig-c": "live" }, "live"], name);
+      for (const level of ["processed", "confirmed"] as const) {
+        deliver(tape, "sig-a", { slot: 103, at: 0, level });
+        assert.deepEqual([labels(), label().label],
+          [{ "sig-c": "live", "sig-a": "rolled-back" }, "rolled-back"], name + " " + level);
+      }
+    }
+  });
+
   test("the memory of departed trades is bounded and keeps the newest", () => {
     const { tape, label } = bench({ maxTrades: 3 });
     for (let n = 0; n < 500; n += 1) {
@@ -452,14 +503,15 @@ describe("tape freshness: the page", () => {
     assert.equal(ageLiveTapeFreshness(bench().label(), MAX_AGE_MS * 2).label, "empty");
   });
 
-  test("a page with newer rows keeps the label, and an unknown label means stale", () => {
-    const { tape, label } = bench();
+  test("a label covers its own revision only, and an unknown label means stale", () => {
+    const { tape, label, labels } = bench();
     deliver(tape, "sig-a");
     const sent = label();
     deliver(tape, "sig-b");
-    assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), sent) }, { "sig-a": "live", "sig-b": "live" });
+    assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), sent) }, { "sig-a": "stale", "sig-b": "stale" });
+    assert.deepEqual(labels(), { "sig-a": "live", "sig-b": "live" });
     for (const other of ["empty", "fresh", undefined]) {
-      assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), { ...sent, label: other as never }) }, { "sig-a": "stale", "sig-b": "stale" });
+      assert.deepEqual({ ...liveTapeLabels(tape.snapshot(), { ...label(), label: other as never }) }, { "sig-a": "stale", "sig-b": "stale" });
     }
   });
 
@@ -501,6 +553,7 @@ describe("tape freshness: random synthetic traffic", () => {
       const first = page.subscription.take();
       if (first.status !== "snapshot") throw new Error("expected a snapshot");
       let held = first.snapshot;
+      let previous = label();
       // What the test knows without the labels.
       let silentMs = Number.POSITIVE_INFINITY;
       const taken: Record<string, { slot: number; level: StreamCommitment }> = {};
@@ -559,6 +612,10 @@ describe("tape freshness: random synthetic traffic", () => {
         const read = page.subscription.take();
         if (read.status === "updates") for (const update of read.updates) held = applyLiveTapeUpdate(held, update)!;
         assert.deepEqual(liveTapeLabels(held, JSON.parse(JSON.stringify(given)) as LiveTapeFreshness), labels);
+        // With the label of the step before, no row is live that the new label rolls back.
+        const behind = liveTapeLabels(held, previous);
+        for (const each of given.rolledBack) assert.notEqual(behind[each], "live", each);
+        previous = given;
       }
     }
     for (const [name, count] of Object.entries(tally)) assert.ok(count > 40, name + " was hardly tested: " + count);

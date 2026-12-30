@@ -16,8 +16,10 @@
  * history (a block more than maxUnfinalizedSlots behind the newest one). The tape cannot tell a quiet market from a
  * dead trade subscription, so both read stale. A page shows ageMs to say how long nothing has changed.
  *
- * Time passes without an update, so the host sends the label on a timer too, always after the updates it has taken.
- * A page that hears nothing ages its last label itself:
+ * A label describes the rows of its own revision only. Under any other label no row is live. It can be a late copy
+ * that the label does not list yet. So the host takes the updates and the label in one turn, and sends both in the same
+ * message. If it sends them apart, the rows read stale in between. Time passes without an update, so the host does
+ * this on a timer too, also when there is no update. A page that hears nothing ages its last label itself:
  *
  *   const aged = ageLiveTapeFreshness(freshness, performance.now() - receivedAt);
  *   const labels = liveTapeLabels(snapshot, aged);
@@ -36,7 +38,7 @@ export type LiveTapeLabel = LiveTapeRowLabel | "empty";
 /** Plain JSON data, frozen. */
 export interface LiveTapeFreshness {
   readonly label: LiveTapeLabel;
-  /** The snapshot revision that this describes. */
+  /** The snapshot revision that this describes. It says nothing about the rows of another one. */
   readonly revision: number;
   /** Milliseconds since the last update. Null when that is unknown: no update yet, or the clock was set back. */
   readonly ageMs: number | null;
@@ -98,14 +100,15 @@ export function ageLiveTapeFreshness(freshness: LiveTapeFreshness, elapsedMs: nu
 
 /**
  * The label of every transaction that is in the snapshot, awaited or rolled back. A signature without an entry has
- * nothing to show. A snapshot older than the label lacks updates, so it has no live rows.
+ * nothing to show. No row is live unless the snapshot and the label have the same revision. An older snapshot lacks
+ * updates, and a newer one can hold a late copy that the label does not know.
  */
 export function liveTapeLabels(
   snapshot: Pick<LiveTapeSnapshot, "revision" | "rows">,
   freshness: LiveTapeFreshness,
 ): Readonly<Record<string, LiveTapeRowLabel>> {
   const { label, revision, awaiting, rolledBack } = freshness;
-  const current = (label === "live" || label === "awaiting" || label === "rolled-back") && snapshot.revision >= revision;
+  const current = (label === "live" || label === "awaiting" || label === "rolled-back") && snapshot.revision === revision;
   // Null-prototype record: no signature can reach Object.prototype.
   const labels: Record<string, LiveTapeRowLabel> = Object.create(null);
   for (const { signature } of snapshot.rows) labels[signature] = current ? "live" : "stale";
@@ -132,7 +135,7 @@ interface AbandonedTransaction {
 export interface DepartedTransactions {
   /** A rollback to this slot removed these transactions. */
   rolledBack(tracks: readonly CommitmentTrack[], above: number): void;
-  /** A finalized transaction made room for newer ones. */
+  /** The tape gave up a finalized transaction, for newer ones or because its block is too old. */
   finalizedLeft(signature: string): void;
   hasFinalizedLeft(signature: string): boolean;
   /** The proof that a new observation still lacks, if anything speaks against its block. */

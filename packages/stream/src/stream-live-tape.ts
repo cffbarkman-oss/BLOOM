@@ -40,7 +40,8 @@
  *
  * Freshness. freshness(maxAgeMs) labels the tape live, stale, empty, awaiting or rolled-back. liveTapeLabels labels
  * each transaction. See stream-tape-freshness-label.ts. No update carries the label, because it changes with time
- * alone: send it after every read, and once a second or so.
+ * alone. It covers one revision only, so send it in the same message as the read, or the rows read stale in between.
+ * Repeat both, take() and label, once a second or so.
  *
  * Subscribers. The first read is a snapshot, and later reads are updates for applyLiveTapeUpdate. A subscriber
  * that falls behind loses its queue, not its place: its next read is a fresh snapshot with `resync: true`.
@@ -49,8 +50,9 @@
  *     await subscription.ready();
  *     const read = subscription.take();
  *     if (read.status === "ended") break;
- *     if (read.status === "snapshot") await send(read);      // resync: replace everything shown so far
- *     if (read.status === "updates") await send(read.updates);
+ *     const label = tape.freshness(maxAgeMs);                // before any await, so it describes what was read
+ *     if (read.status === "snapshot") await send(read, label);      // resync: replace everything shown so far
+ *     if (read.status === "updates") await send(read.updates, label);
  *   }
  *
  * Rows, updates and snapshots are frozen and shared, and an unchanged row stays the same object. Amounts are
@@ -626,6 +628,7 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
       if (below || (level === "finalized" ? departed.hasFinalizedLeft(signature) : maybeEvicted)) {
         if (known === undefined) return ignored("older-than-tape");
         // Its real block is one the tape has given up, where it may have been final. The row of the dead block goes.
+        if (level === "finalized") departed.finalizedLeft(signature);
         letGo(known, "evicted");
         return publish([known]);
       }
