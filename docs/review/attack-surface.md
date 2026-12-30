@@ -779,6 +779,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
+| [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `config` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `config` |
 | [packages/cli/src/backup.ts](../../packages/cli/src/backup.ts) | `checkpoint.synthetic.json`, `manifest.synthetic.json` |
 | [packages/cli/src/commands/basis.ts](../../packages/cli/src/commands/basis.ts) | `.bark-basis.jsonl` |
@@ -1157,8 +1158,9 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
 | [packages/auth/src/wallet-proof.ts](../../packages/auth/src/wallet-proof.ts) | `BigInt`, `Buffer.from`, `JSON.stringify`, `decodeAddress` |
 | [packages/authenticity/src/claims.ts](../../packages/authenticity/src/claims.ts) | `Buffer.from`, `JSON.stringify`, `TextEncoder` |
+| [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
-| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
+| [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
 | [packages/chart/src/observed-samples.ts](../../packages/chart/src/observed-samples.ts) | `BigInt` |
