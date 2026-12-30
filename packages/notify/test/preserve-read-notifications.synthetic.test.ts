@@ -316,6 +316,20 @@ test("one user's wrong copy cannot block an event for others", () => {
   late.ingest(notice("read-1"), NOW + 20);
   assert.deepEqual(late.loadNotifications("user-a", wrong, NOW + 20), report("partial", 1, 0, 1));
   assert.equal(labels(late, NOW + 20)[rowId("read-1")], "unknown");
+  // A source that stamps the retry time makes a read event look new. The copy shows that it is not.
+  const restamped = start();
+  assert.deepEqual(restamped.listInbox("user-a", NOW + 20), []);
+  restamped.ingest(notice("read-1", NOW + 21), NOW + 21);
+  assert.equal(labels(restamped, NOW + 21)[rowId("read-1")], "unread");
+  assert.deepEqual(restamped.loadNotifications("user-a", current(saved), NOW + 22), report("partial", 1, 0, 1));
+  assert.deepEqual(labels(restamped, NOW + 22), { [rowId("read-1")]: "unknown", [rowId("open-1")]: "unread" });
+  assert.equal(restamped.ackInbox("user-a", rowId("read-1"), NOW + 23)?.acknowledgedAt, NOW + 23);
+  assert.equal(labels(restamped, NOW + 23)[rowId("read-1")], "read");
+  // Once the copy is loaded, such a retry changes nothing.
+  const loaded = start();
+  loaded.loadNotifications("user-a", current(saved), NOW + 20);
+  loaded.ingest(notice("read-1", NOW + 21), NOW + 21);
+  assert.deepEqual(labels(loaded, NOW + 21), { [rowId("read-1")]: "read", [rowId("open-1")]: "unread" });
 });
 
 test("an unknown notice is settled by its owner, not by another save and load", () => {
@@ -498,6 +512,10 @@ test("preferences are listed per user and are not part of a saved copy", () => {
   assert.deepEqual(engine.listPreferences("user-a"), [optIn({ digest: "immediate" }), optIn({ category: "support", enabled: false, digest: "immediate" })]);
   assert.deepEqual(engine.listPreferences("user-b"), [optIn({ digest: "immediate" })]);
   assert.deepEqual(engine.listPreferences("user-c"), []);
+  // Stored preferences go back in as they came out.
+  const next = start({ preference: null });
+  for (const preference of JSON.parse(JSON.stringify(engine.listPreferences("user-a")))) next.setPreference("user-a", preference);
+  assert.deepEqual(next.listPreferences("user-a"), engine.listPreferences("user-a"));
   const { saved } = firstProcess();
   assert.deepEqual(Object.keys(saved), ["synthetic", "version", "userId", "savedAt", "coverage", "completeFrom", "events"]);
   engine.loadNotifications("user-b", current({ ...saved, userId: "user-b", events: [] }), NOW + 20);

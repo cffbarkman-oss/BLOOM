@@ -21,4 +21,4 @@ The new file `packages/notify/src/preserve-read-notifications.ts` only checks an
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `notifications` | `packages/notify/src/engine.ts` | `ca699c069d0987c0-d8622694910eac3f-8f591e70ebfdfdd2-2494d951901cc87a` |
+| `notifications` | `packages/notify/src/engine.ts` | `ff79ac2471e91ae8-804e0c8b0e66365a-d8bcbdf5f6e10cd1-9959f499be99ef14` |

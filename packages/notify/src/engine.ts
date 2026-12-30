@@ -594,19 +594,22 @@ export class NotificationEngine {
     const rows: PrivateInboxRow[] = [];
     const cancelled: PrivateInboxRow[] = [];
     const replaced: PrivateInboxRow[] = [];
+    const doubtful: PrivateInboxRow[] = [];
     const windows = new Map<string, number>();
     for (const { eventId, category, subjectId, observedAt, notice } of copy.events) {
       const expiresAt = observedAt + retentionSeconds;
       if (expiresAt <= nowSeconds) continue;
       const seen = this.#seen.get(key(userId, eventId));
       const known = this.#eventIdentities.get(eventId) ?? seen;
+      const here = this.#inbox.get(idFor(userId, eventId, "in-app"));
       if (known && (known.category !== category || known.subjectId !== subjectId || known.observedAt !== observedAt)) {
+        // The owner may have read this notice when its event carried other details.
+        if (here) doubtful.push(here);
         refused++;
         continue;
       }
       // Only this user's record. A bad copy of one user cannot make ingest refuse the event for others.
       if (!seen) handled.push({ userId, eventId, category, subjectId, observedAt, expiresAt });
-      const here = this.#inbox.get(idFor(userId, eventId, "in-app"));
       const label = here && this.#readLabel(here, before);
       if (notice === null) {
         // The event was refused before, so a redelivery must not have brought it in.
@@ -649,6 +652,7 @@ export class NotificationEngine {
     for (const row of [...cancelled, ...replaced]) this.#closeWindow(row.opened);
     for (const event of handled) this.#storeSeen(event);
     for (const row of rows) this.#storeInbox(row);
+    for (const row of doubtful) this.#storeInbox({ ...row, read: "unknown" });
     for (const [suppressionKey, end] of windows) if (end > (this.#dedupe.get(suppressionKey) ?? 0)) {
       this.#dedupe.set(suppressionKey, end);
       this.#firstExpiry = Math.min(this.#firstExpiry, end);
