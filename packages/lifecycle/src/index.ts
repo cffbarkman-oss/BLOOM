@@ -7,5 +7,6 @@ export * from "./log.js";
 export * from "./guards.js";
 export * from "./transition.js";
 export * from "./reconciliation.js";
+export * from "./bridge-progress.js";
 export * from "./policy.js";
 export * from "./provider.js";
