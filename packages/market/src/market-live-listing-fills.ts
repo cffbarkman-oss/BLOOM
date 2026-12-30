@@ -109,7 +109,8 @@ export interface HeldListingEvents {
   readonly events: Map<string, readonly HeldEvent[]>;
   /** The events in all lists. */
   size: number;
-  /** Events up to this slot may have been dropped, so an older snapshot is not used. -1 before that. */
+  /** Events up to this slot may be missing here: dropped to make room, or not held because a snapshot included them
+   * already. So an older snapshot is not used. -1 before that. */
   floor: number;
   /** The unbroken slots, both ends included, that the last "caught-up" notices vouch for. */
   coverage: { readonly from: number; readonly to: number; readonly observedAt: number } | null;
@@ -273,7 +274,11 @@ export function liveListings(network: SellListingNetwork, held: HeldListingEvent
         return "unreadable";
       const counted = snapshot?.slot ?? held.floor;
       let event = heldEvent(notice, listingId, seller, counted + 1);
-      if (event.slot <= counted) return "already-counted";
+      if (event.slot <= counted) {
+        // It is not held, so a snapshot that lacks it is not used from now on.
+        held.floor = Math.max(held.floor, event.slot);
+        return "already-counted";
+      }
 
       const events = held.events.get(listingId) ?? [];
       const known = events.find(other => other.signature === event.signature && other.index === event.index && other.seller === seller);

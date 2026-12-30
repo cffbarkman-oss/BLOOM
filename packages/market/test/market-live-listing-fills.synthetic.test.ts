@@ -232,6 +232,28 @@ test("a reconnect continues from a fresh snapshot", () => {
   assert.deepEqual([offer().price.units, own().soldUnits, own().slot], [40n, 60n, 532]);
 });
 
+test("a snapshot that steps back does not offer units again that an earlier one showed as sold", () => {
+  const { read, observe, refusal, saleOf } = setup();
+  read(505, listed({ soldUnits: 100n }));
+  assert.deepEqual(observe(filled(503, 100n), caughtUp(501, 506, NOW)), ["already-counted", "applied"]);
+  assert.equal(refusal(), "sold");
+  read(502, listed());
+  assert.deepEqual([refusal(), saleOf().state, saleOf().available], ["source-unavailable", "unknown", null], "slot 502 lacks the purchase");
+  read(503, listed({ soldUnits: 100n }));
+  assert.equal(refusal(), "sold", "slot 503 includes it");
+
+  // Two services share one marketplace, and the host of the second one reads from a slower node.
+  const market = marketplace();
+  const ahead = setup([], market), behind = setup([], market);
+  ahead.read(505, listed({ soldUnits: 40n }));
+  behind.read(502, listed());
+  assert.deepEqual(ahead.observe(filled(503, 40n)), ["already-counted"]);
+  assert.deepEqual([ahead.offer().price.units, behind.refusal()], [60n, "source-unavailable"]);
+  assert.deepEqual(behind.observe(filled(506, 10n)), ["waiting"]);
+  behind.read(503, listed({ soldUnits: 40n }));
+  assert.deepEqual([ahead.offer().price.units, behind.offer().price.units], [50n, 50n]);
+});
+
 test("caught-up notices keep listings fresh, and only over unbroken slots", () => {
   const { host, read, observe, offer, refusal } = setup([listed(), listed({ id: "listing-2" })]);
   for (let n = 1; n <= 5; n++) {
@@ -414,6 +436,30 @@ test("on one snapshot an ended listing stays ended, and what is offered at the e
     assert.deepEqual({ ...view, slot: 500 }, expected);
   }), { numRuns: 300, seed: 20261230 });
   assert.ok(exact > 60, String(exact));
+});
+
+test("while the snapshot moves back and forth, each offer at the end is exact", () => {
+  const market = marketplace();
+  const seen = { exact: 0, ended: 0, refused: 0 };
+  fc.assert(fc.property(history.chain(model => arrival(model.events).chain(order => fc.record({
+    model: fc.constant(model), order: fc.constant(order),
+    snapshots: fc.array(fc.integer({ min: 0, max: model.states.length - 1 }), { minLength: order.length + 1, maxLength: order.length + 1 }),
+  }))), ({ model: { states }, order, snapshots }) => {
+    const s = setup([], withFreshEvents(market));
+    const expected = setup([states.at(-1)!], market).sales.listing("listing-1");
+    const goTo = (n: number): void => s.read(500 + n, states[n]);
+    goTo(snapshots[0]!);
+    order.forEach((notice, n) => { s.observe(notice); goTo(snapshots[n + 1]!); });
+    const newest = Math.max(...snapshots);
+    states.forEach((_, n) => {
+      goTo(n);
+      const view = s.sales.listing("listing-1");
+      if (view.state === "available") { assert.deepEqual({ ...view, slot: 500 }, expected); seen.exact++; }
+      else if (view.reason === "source-unavailable") { assert.ok(n < newest, "a snapshot as new as the newest one always counts"); seen.refused++; }
+      else seen.ended++;
+    });
+  }), { numRuns: 300, seed: 20261230 });
+  assert.ok(Object.values(seen).every(count => count > 100), JSON.stringify(seen));
 });
 
 test("the events held are bounded, and an overflow stops every offer until a snapshot covers it", () => {
