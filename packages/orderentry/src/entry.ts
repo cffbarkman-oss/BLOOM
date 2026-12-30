@@ -91,7 +91,11 @@ export class OrderEntry {
     if (!isAmount(quote.amount, 1n)) throw new OrderEntryError("buy amount must be a positive u64");
     const entry = new OrderEntry();
     entry.receiveQuote(quote, entry.requestQuote());
-    const snapshot = Object.freeze({ ...quote, ...preview(quote, quote.expectedOut) });
+    const costs = preview(quote, quote.expectedOut);
+    const snapshot = Object.freeze({
+      ...quote, ...costs,
+      sentence: `spend ${quote.amount} base units of ${quote.quoteMint}, ${costs.sentence} for fees and rent`,
+    });
     entry.#currentPreview = snapshot;
     return Object.freeze({
       preview: snapshot,

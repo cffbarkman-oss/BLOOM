@@ -9,6 +9,8 @@ export interface MarketBuyQuote extends Readonly<Quote> {
   readonly tokenMint: string;
   /** Base units of quoteMint. The outputs are in tokenMint base units. */
   readonly amount: bigint;
+  /** Fees and rent only. Excludes the spend even for wrapped SOL. */
+  readonly totalLamports: bigint;
   readonly barkFeeBps: bigint;
   /** First invalid Unix second. */
   readonly expiresAt: number;
@@ -43,16 +45,20 @@ const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 /** A Solana mint must decode to exactly 32 bytes, including leading zero bytes. */
 function isMint(text: string): boolean {
   if (typeof text !== "string" || text.length < 32 || text.length > 44) return false;
-  let bytes = 0;
-  while (text[bytes] === "1") bytes++;
-  let value = 0n;
-  for (let i = bytes; i < text.length; i++) {
-    const digit = BASE58.indexOf(text[i]);
-    if (digit < 0) return false;
-    value = value * 58n + BigInt(digit);
+  let zeros = 0;
+  while (text[zeros] === "1") zeros++;
+  const bytes: number[] = [];
+  for (let i = zeros; i < text.length; i++) {
+    let carry = BASE58.indexOf(text[i]);
+    if (carry < 0) return false;
+    for (let j = 0; j < bytes.length; j++) {
+      carry += bytes[j] * 58;
+      bytes[j] = carry & 255;
+      carry >>= 8;
+    }
+    if (carry) bytes.push(carry);
   }
-  for (; value > 0n; value >>= 8n) bytes++;
-  return bytes === 32;
+  return zeros + bytes.length === 32;
 }
 
 /** Snapshot all caller data once. OrderEntry validates the shared quote fields. */

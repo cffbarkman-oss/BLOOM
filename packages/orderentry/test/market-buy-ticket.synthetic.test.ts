@@ -24,6 +24,8 @@ const quote: MarketBuyQuote = {
   quotedAt: start,
   expiresAt: end,
 };
+const sentence = "spend 25001 base units of " + quote.quoteMint + ", receive about 10001, at least 9999 " +
+  "(up to 2 bps of slippage); wallet needs 5000 lamports for fees and rent";
 
 test("fresh buy binds the displayed terms to an unsigned devnet intent", () => {
   const review = OrderEntry.marketBuy(quote);
@@ -31,7 +33,7 @@ test("fresh buy binds the displayed terms to an unsigned devnet intent", () => {
   assert.deepEqual(shown, {
     ...quote,
     slippageBps: 2,
-    sentence: "receive about 10001, at least 9999 (up to 2 bps of slippage); wallet needs 5000 lamports",
+    sentence,
   });
   const ticket: MarketBuyTicket = review.prepareTicket(last, end - 1, shown);
   assert.deepEqual(ticket, { ...shown, status: "unsigned", checkedAt: end - 1, checkedBlockHeight: last });
@@ -78,11 +80,23 @@ test("missing and foreign previews cannot substitute for the original", () => {
   assert.equal(review.prepareTicket(last, start, shown).minOut, quote.minOut);
 });
 
+test("a change in spend requires a different confirmation", () => {
+  const previous = OrderEntry.marketBuy({ ...quote, amount: 1n }).preview;
+  for (const change of [{ amount: 2_000_000_000n }, { amount: 1n, quoteMint: "3".repeat(44) }]) {
+    const terms = { ...quote, ...change };
+    const review = OrderEntry.marketBuy(terms);
+    assert.notEqual(review.preview.sentence, previous.sentence);
+    assert.ok(review.preview.sentence.startsWith(`spend ${terms.amount} base units of ${terms.quoteMint}, `));
+    assert.throws(() => review.prepareTicket(last, start, previous), /exact quote preview/);
+    assert.equal(review.prepareTicket(last, start, review.preview).sentence, review.preview.sentence);
+  }
+});
+
 test("cancellation and replacement invalidate identical preview text", () => {
   const previous = OrderEntry.marketBuy(quote);
   previous.cancel();
   assert.throws(() => previous.prepareTicket(last, start, previous.preview), /cancelled/);
-  for (const change of [{}, { requestId: "synthetic-next" }, { amount: quote.amount + 1n },
+  for (const change of [{}, { requestId: "synthetic-next" },
     { tokenMint: "1".repeat(31) + "4" }, { expiresAt: end + 1 }]) {
     const current = OrderEntry.marketBuy({ ...quote, ...change });
     assert.equal(current.preview.sentence, previous.preview.sentence);
@@ -114,9 +128,21 @@ test("quote mutations and extra provider fields never enter the ticket", () => {
   Object.assign(input, { amount: 1n, minOut: 2n, expiresAt: end + 1, network: "mainnet", barkFeeBps: 5n });
   const ticket = review.prepareTicket(last, start, review.preview);
   assert.deepEqual(ticket, {
-    ...quote, ...preview(quote, quote.expectedOut), status: "unsigned", checkedAt: start, checkedBlockHeight: last,
+    ...quote, ...preview(quote, quote.expectedOut), sentence, status: "unsigned", checkedAt: start, checkedBlockHeight: last,
   });
   assert.throws(() => review.prepareTicket(last, end, review.preview), /expired/);
+});
+
+test("mint decoding counts leading zeroes and carries without BigInt conversions", t => {
+  const conversions = t.mock.method(globalThis, "BigInt");
+  // Base58 5Q and 5R encode 255 and 256 respectively.
+  for (const [suffix, zeros] of [["5Q", 31], ["5R", 30]] as const) {
+    const tokenMint = "1".repeat(zeros) + suffix;
+    assert.equal(OrderEntry.marketBuy({ ...quote, tokenMint }).preview.tokenMint, tokenMint);
+    assert.throws(() => OrderEntry.marketBuy({ ...quote, tokenMint: tokenMint.slice(1) }), /mint addresses/);
+    assert.throws(() => OrderEntry.marketBuy({ ...quote, tokenMint: "1" + tokenMint }), /mint addresses/);
+  }
+  assert.equal(conversions.mock.callCount(), 0);
 });
 
 test("only observed devnet buys with distinct mints qualify", () => {
@@ -140,6 +166,7 @@ test("u64 endpoints preserve single units in the ticket", () => {
     const review = OrderEntry.marketBuy(terms);
     const ticket = review.prepareTicket(terms.lastValidBlockHeight, start, review.preview);
     assert.equal(ticket.amount, terms.amount);
+    assert.ok(ticket.sentence.startsWith(`spend ${terms.amount} base units of ${terms.quoteMint}, `));
     assert.equal(ticket.expectedOut, terms.expectedOut);
     assert.equal(ticket.minOut, terms.minOut);
     assert.equal(ticket.totalLamports, terms.totalLamports);
