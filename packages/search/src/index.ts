@@ -17,3 +17,8 @@ export {
   LIVE_MARKET_SORTS, type LiveMarketAvailability, type LiveMarketHit, type LiveMarketLiquidity, type LiveMarketOptions,
   type LiveMarketRequest, type LiveMarketResponse, type LiveMarketRisk, type LiveMarketSale, type LiveMarketSort, type LiveMarketTarget,
 } from "./search-live-market-buyers.js";
+export {
+  MAX_OWN_BRIDGE_TRANSFERS, type OwnBridgeAsset, type OwnBridgeNetwork, type OwnBridgeProviderId, type OwnBridgeStatusWord,
+  type OwnBridgeTimeline, type OwnBridgeTransferHit, type OwnBridgeTransferList, type OwnBridgeTransferRecord,
+  type OwnBridgeTransferResponse, type OwnBridgeTransferStatus,
+} from "./own-bridge-transfer-search.js";
