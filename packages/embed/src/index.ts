@@ -21,3 +21,8 @@ export {
   type BridgeStatusTransfer,
   type BridgeStatusUnavailableReason,
 } from "./bridge-status-embed.js";
+export {
+  dlnRecoveryEmbedView,
+  type DlnRecoveryReading,
+  type DlnRecoveryStatus,
+} from "./embed-dln-recovery-view.js";
