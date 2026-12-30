@@ -6,4 +6,5 @@
 
 export * from "./costs.js";
 export * from "./rpc-budget.js";
+export * from "./gate-rpc-budget.js";
 export * from "./plan-compare.js";
