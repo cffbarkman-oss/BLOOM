@@ -336,3 +336,21 @@ export {
   type HyperliquidFundingSpan,
   type HyperliquidFundingTrends,
 } from "./hl-funding-trends.js";
+
+export {
+  createHyperliquidCandleHistory,
+  HYPERLIQUID_CANDLE_INTERVALS,
+  HYPERLIQUID_CANDLE_MAX_BARS,
+  type HyperliquidCandleConnection,
+  type HyperliquidCandleHistory,
+  type HyperliquidCandleInterval,
+  type HyperliquidCandleOptions,
+  type HyperliquidCandleProblem,
+  type HyperliquidCandleReader,
+  type HyperliquidCandleReading,
+  type HyperliquidCandleRequest,
+  type HyperliquidCandleSlot,
+  type HyperliquidCandleStatus,
+  type HyperliquidCandleSubscription,
+  type HyperliquidCandleView,
+} from "./hl-live-candle-history.js";
