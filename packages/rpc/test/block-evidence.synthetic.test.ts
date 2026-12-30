@@ -337,17 +337,18 @@ describe("block evidence beside the history fetcher", () => {
     return { fetchImpl, asked };
   }
 
-  test("positions equal those that createRpcFetcher assigns for the same block", async () => {
-    const blocks: Array<[unknown[], boolean]> = [
-      [["other-1", ...listed, "other-2"], true],
-      [[...listed].reverse(), true],
-      [["other-1", "sig-b"], true],
-      [[], true],
-      [[...listed, "sig-a"], false],
-      [["", ...listed], false],
-      [[...listed, 7], false],
+  test("positions equal those that createRpcFetcher assigns for the same block, if it has every listed row", async () => {
+    const blocks: Array<[unknown[], boolean, boolean]> = [
+      [["other-1", ...listed, "other-2"], true, true],
+      [[...listed].reverse(), true, true],
+      // The rows it lacks are in the block, so it counts "sig-b" wrong. Only the fetcher can know that.
+      [["other-1", "sig-b"], true, false],
+      [[], true, false],
+      [[...listed, "sig-a"], false, false],
+      [["", ...listed], false, false],
+      [[...listed, 7], false, false],
     ];
-    for (const [signatures, usable] of blocks) {
+    for (const [signatures, usable, whole] of blocks) {
       const { fetchImpl, asked } = provider(signatures);
       const batch = await createRpcFetcher({ url: "https://rpc.test", address: "Acct1", fetchImpl }).fetchBatch();
       const evidence = await readBlockEvidence(
@@ -357,7 +358,9 @@ describe("block evidence beside the history fetcher", () => {
       assert.equal(evidence.status, usable ? "observed" : "unavailable");
       const positions = evidence.status === "observed" ? evidence.positions : null;
       assert.equal(batch.length, listed.length);
-      for (const { signature, transactionIndex } of batch) assert.equal(positions?.[signature], transactionIndex, signature);
+      for (const { signature, transactionIndex } of batch) {
+        assert.equal(transactionIndex, whole ? positions?.[signature] : undefined, signature);
+      }
       // Both ask the same question. The fetcher still reads finalized blocks only.
       const question = [SLOT, { commitment: "finalized", transactionDetails: "signatures", rewards: false }];
       assert.deepEqual(asked, [question, question]);

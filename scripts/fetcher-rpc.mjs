@@ -94,7 +94,7 @@ function decodeNow(transaction) {
   const detailed = decodePumpfunTransactionDetailed(transaction);
   const trades = detailed.trades;
   // report the sampled format when checked, and why when there is no trade to report
-  const outcome = { trades, unreadable: detailed.unreadable };
+  const outcome = { trades, unreadable: detailed.unreadable, unpriceable: detailed.unpriceable };
   if (transaction.version !== undefined) outcome.version = String(transaction.version);
   if (trades.length === 0) outcome.reason = detailed.reason;
   return outcome;

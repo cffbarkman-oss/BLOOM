@@ -121,7 +121,7 @@ test("what is not a loss leaves no gap", async (t) => {
     return result.loss;
   };
   grow(3);
-  answer((newest) => [newest[1]!, newest[0]!, ...newest.slice(2), newest[4]!]);
+  answer((newest) => [newest[1]!, newest[0]!, ...newest.slice(2, -1), newest[4]!]);
   assert.deepEqual(await loss(), [], "swapped and repeated rows");
   grow(PAGE);
   answer((newest) => [...newest.slice(0, 8), newest[10]!, newest[8]!, newest[9]!]);
@@ -394,17 +394,20 @@ test("malformed listing errors fall back to getTransaction instead of becoming f
   assert.equal(rows.length, 4);
 });
 
-test("oversized provider replies are bounded to PAGE reads and record loss when unseen rows exceed PAGE", async (t) => {
+test("a listing longer than asked for is refused before any read, and the next one starts from the same place", async (t) => {
   const { rows, grow, poll, answer } = setup(t);
   grow(20);
   await poll();
   grow(42);
   answer(() => rows.slice(-42).reverse());
-  const { batch, loss, calls } = await poll();
-  const txCalls = calls.filter((c) => c.startsWith("getTransaction") && !c.includes("sample"));
-  assert.equal(txCalls.length, PAGE, "never reads more than PAGE transactions");
-  assert.equal(batch.length, PAGE);
-  assert.ok(loss.length >= 2 && loss[0] === null, "records unknown extent and skipped slot");
+  const refused = await poll();
+  assert.ok(refused.error instanceof RpcError);
+  assert.deepEqual(refused.calls, ["getSignaturesForAddress ADDR"]);
+  assert.deepEqual(refused.loss, [null], "the refusal itself is on record");
+  answer((newest) => newest);
+  const { batch, loss } = await poll();
+  assert.deepEqual(batch.map((row) => row.signature), rows.slice(-PAGE).map((row) => row.signature));
+  assert.deepEqual(loss, [rows.at(-PAGE - 1)!.slot], "the rows it could not reach are still a loss");
 });
 
 test("delayed timers during active pacing never recreate a burst", async (t) => {

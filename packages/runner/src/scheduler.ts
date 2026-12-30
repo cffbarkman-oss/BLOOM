@@ -15,7 +15,7 @@
  *    not return before the write finished.
  */
 
-import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type HistoryBatch, type RunOptions, type RunResult } from "./runner.js";
+import { decodeAttemptLimit, fetchEvidence, prepareRun, recordFetchGaps, unknownFetchGap, type HistoryBatch, type RunOptions, type RunResult } from "./runner.js";
 import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
@@ -218,6 +218,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   /** Listed by the fetcher and not read yet. Not a gap: the next polls may still deliver them. */
   let waitingGaps: HistoryGap[] = [];
   let waitingRecorded = true;
+  /** Asks the fetcher what it learned after its last batch. */
+  let outstanding: SchedulerBatch["outstanding"];
   /** This loop wrote the marker that is on disk now. */
   let ownMarker = false;
   let pendingWrite: ReturnType<typeof prepareRun> | null = null;
@@ -253,6 +255,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     pendingMarkerRecorded = true;
   };
   const takeWaitingGaps = (from: unknown): void => {
+    outstanding = (from as SchedulerBatch | undefined)?.outstanding ?? outstanding;
     // A poll that did not get as far as listing says nothing about the rows that waited before it.
     if ((from as SchedulerBatch | undefined)?.waitingGaps === undefined) return;
     waitingGaps = fetchEvidence(from, options.source, "waitingGaps");
@@ -267,8 +270,34 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   };
   const persistRejectedFetchGaps = (): void => {
     if (pendingRejectedFetchGaps.length === 0) return;
-    options.store.recordHistoryGaps(pendingRejectedFetchGaps);
+    recordFetchGaps(options.store, pendingRejectedFetchGaps);
     pendingRejectedFetchGaps = [];
+  };
+  /**
+   * A look back can end after its batch, with rows and losses that no batch has carried. No poll follows a stop,
+   * so ask for them now. False means that the deadline came first, so what is missing is not known.
+   */
+  const takeOutstanding = async (): Promise<boolean> => {
+    if (outstanding === undefined) return true;
+    const deadline = stopDeadline;
+    let expire!: () => void;
+    // One turn later, so that an answer which is already there still counts.
+    const expired = new Promise<undefined>((resolve) => { expire = () => { setImmediate(resolve, undefined); }; });
+    if (deadline?.aborted) expire();
+    else deadline?.addEventListener("abort", expire, { once: true });
+    const evidence = await Promise.race([expired, Promise.resolve().then(outstanding)
+      .catch((): Pick<SchedulerBatch, "historyGaps" | "waitingGaps"> => ({ historyGaps: [{ slot: null, reason: "fetch-unavailable" }] }))]);
+    deadline?.removeEventListener("abort", expire);
+    if (evidence === undefined) return false;
+    pendingRejectedFetchGaps = pendingRejectedFetchGaps.concat(fetchEvidence(evidence, options.source));
+    const now = evidence.waitingGaps === undefined ? waitingGaps : fetchEvidence(evidence, options.source, "waitingGaps");
+    if (now.length !== waitingGaps.length || now.some(({ slot }, at) => slot !== waitingGaps[at]!.slot)) {
+      waitingGaps = now;
+      waitingRecorded = false;
+      // The marker of a batch that could not be written has to name these rows too.
+      pendingMarkerRecorded = false;
+    }
+    return true;
   };
 
   const status = (): SchedulerStatus => ({
@@ -410,6 +439,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
       controller.abort();
       // awaiting the loop lets an in-flight batch finish writing before stop resolves
       await currentBatch;
+      const complete = await takeOutstanding();
       if (!stopDeadline?.aborted) {
         try {
           persistRejectedFetchGaps();
@@ -421,7 +451,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
           throw new Error("indexer stopped with unpersisted history evidence");
         }
       }
-      if (pendingGaps().length > 0 || pendingRejectedFetchGaps.length > 0 || (!waitingRecorded && waitingGaps.length > 0)) {
+      if (!complete || pendingGaps().length > 0 || pendingRejectedFetchGaps.length > 0 || (!waitingRecorded && waitingGaps.length > 0)) {
         throw new Error("indexer stopped with unpersisted history");
       }
     },

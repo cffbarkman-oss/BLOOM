@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import type { RpcTransaction } from "@bark/indexer";
 import { readGapJournal, readPendingMarker } from "../src/history.js";
+import { runOnce } from "../src/runner.js";
 import { startScheduler, type SchedulerBatch } from "../src/scheduler.js";
 import { FileEventStore } from "../src/store.js";
 
@@ -177,4 +178,109 @@ test("a stop that cannot write the waiting rows says so", async (t) => {
   const { run } = setup(t);
   // Once in the poll, once in the stop.
   await assert.rejects(run([failure([7])], () => {}, ["recordPendingBatch", "recordPendingBatch"]), /unpersisted/);
+});
+
+const unknown = { slot: null, reason: "fetch-expired" as const };
+/** A batch or an error whose fetcher learned more after it. */
+const later = <T extends object>(from: T, outstanding: () => Promise<Pick<SchedulerBatch, "historyGaps" | "waitingGaps">>): T =>
+  Object.assign(from, { outstanding });
+
+test("what a fetcher learns after its last batch is on record before a stop resolves, and after a restart", async (t) => {
+  for (const [name, answers] of [
+    ["a batch", (found: Parameters<typeof later>[1]) => [later(batch([9], [5]), found)]],
+    ["an earlier batch", (found: Parameters<typeof later>[1]) => [later(batch([9], [5]), found), batch([], [5]), failure()]],
+    ["an error", (found: Parameters<typeof later>[1]) => [later(failure([5]), found)]],
+  ] as const) {
+    const { file, run, marker, journal } = setup(t);
+    let asked = 0;
+    await run(answers(async () => {
+      asked += 1;
+      return { historyGaps: [unknown], waitingGaps: [5, 6, 7].map(row) };
+    }));
+    assert.equal(asked, 1, name);
+    assert.deepEqual(marker(), [5, 6, 7], name);
+    assert.ok(journal().includes(null), name);
+    const reopened = new FileEventStore(file).historyStatus();
+    assert.deepEqual([reopened.unknownIntervals, reopened.unknownExtent], [[{ from: 5, to: 7, status: "unknown" }], true]);
+    await run([batch([20], [])]);
+    assert.deepEqual(marker(), []);
+    assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, reopened.unknownIntervals, "for good");
+  }
+});
+
+test("a stop whose late evidence cannot be read or written does not pass for a clean one", async (t) => {
+  const found = async () => ({ historyGaps: [unknown], waitingGaps: [row(5)] });
+  const broken = setup(t);
+  await broken.run([later(batch([9], []), () => Promise.reject(new Error("synthetic")))]);
+  assert.deepEqual(broken.journal(), [null], "that it is not known is on record");
+  for (const step of ["recordHistoryGaps", "recordPendingBatch"] as const) {
+    const { run } = setup(t);
+    const faults: Step[] = [];
+    await assert.rejects(run([later(batch([], []), found)], () => { faults.push(step); }, faults), /unpersisted/, step);
+  }
+  const { run, marker } = setup(t);
+  await assert.rejects(run([later(batch([9], [5]), async () => ({ waitingGaps: [5, 6].map(row) }))], () => {}, ["append"]), /unpersisted/);
+  assert.deepEqual(marker(), [9, 5, 6], "beside the batch that could not be written");
+});
+
+test("a stop waits for late evidence no longer than its deadline", async (t) => {
+  for (const [name, outstanding, resolves] of [
+    ["never answers", () => new Promise<never>(() => {}), false],
+    ["has more", async () => ({ historyGaps: [], waitingGaps: [5, 6].map(row) }), false],
+    ["has nothing new", async () => ({ historyGaps: [], waitingGaps: [row(5)] }), true],
+  ] as const) {
+    for (const aborted of [true, false]) {
+      const { file, marker } = setup(t);
+      let polled!: () => void;
+      const once = new Promise<void>((resolve) => { polled = resolve; });
+      const scheduler = startScheduler({
+        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, decode: () => [],
+        fetchBatch: async () => later(batch([9], [5]), outstanding),
+        sleep: () => { polled(); return new Promise<void>(() => {}); },
+      });
+      await once;
+      const deadline = new AbortController();
+      if (aborted) deadline.abort();
+      const stopped = scheduler.stop(deadline.signal);
+      if (name === "never answers") deadline.abort();
+      // Before the deadline there is time to write what is new.
+      if (resolves || (!aborted && name === "has more")) await stopped;
+      else await assert.rejects(stopped, /unpersisted/, name);
+      assert.deepEqual(marker(), !aborted && name === "has more" ? [5, 6] : [5], name);
+    }
+  }
+});
+
+test("lost reads fill at most a thousand rows of the journal, each signature once", async (t) => {
+  const { file } = setup(t);
+  const store = new FileEventStore(file);
+  const rows = () => readGapJournal(file + ".history-gaps.jsonl").gaps;
+  const missing = (from: number, attempts: number) => Object.assign([tx(1_000_000 + from)], {
+    historyGaps: Array.from({ length: 10 }, (_, at) => ({
+      signature: "s" + (from + at), slot: from + at, reason: attempts < 3 ? "fetch-unavailable" as const : "fetch-expired" as const, attempts,
+    })),
+  });
+  const cut = { trades: [], unreadable: 1, unpriceable: 1 };
+  for (let round = 0; round < 300; round += 1) {
+    for (const attempts of [1, 2, 3]) runOnce(store, missing(10 * round, attempts), "pumpfun", () => cut);
+    if (round === 9) assert.equal(rows().length, 110, "ten that were never read and one that was not readable, per round");
+  }
+  assert.equal(rows().length, 1_000);
+  assert.deepEqual(rows().at(-1), { source: "pumpfun", ...unknown });
+  const named = rows().map((gap) => gap.signature).slice(0, -1);
+  assert.equal(new Set(named).size, 999);
+  const { unknownExtent, unknownIntervals } = new FileEventStore(file).historyStatus();
+  assert.deepEqual([unknownExtent, unknownIntervals[0]!.from], [true, 0]);
+  // A new process has room again, and removes nothing.
+  runOnce(new FileEventStore(file), missing(5_000, 1), "pumpfun", () => []);
+  assert.equal(rows().length, 1_010);
+});
+
+test("rejected polls share the same thousand rows, and a failed write does not count", async (t) => {
+  const { run, journal } = setup(t);
+  const polls = Array.from({ length: 300 }, (_, at) => Object.assign(failure(), {
+    historyGaps: Array.from({ length: 5 }, (_, more) => ({ signature: "s" + (5 * at + more), slot: 5 * at + more, reason: "fetch-unavailable" as const, attempts: 1 })),
+  }));
+  await run([...polls, batch([])], () => {}, ["recordHistoryGaps"]);
+  assert.deepEqual(journal(), [...Array.from({ length: 999 }, (_, at) => at), null]);
 });

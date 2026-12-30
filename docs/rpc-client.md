@@ -105,11 +105,17 @@ but moving download gets no spare.
   it, but a provider that serves one request at a time makes the next poll wait. There is one such list
   per spare episode, and none after one has failed, until the fetcher is created again. While the
   provider is fast, each poll then reads at most five of the rows it found, beside its own page. Rows that wait are counted in `status().unresolved`. They are not
-  `historyGaps`, because nobody has tried to read them.
-- If the extra list fails, takes longer than `spareAfterMs` or does not reach back far enough, rows can
-  stay missing, as without the option. The next batch then carries one loss row in `historyGaps`,
-  `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after each
-  later spare. A process that stops while the list is under way records nothing.
+  `historyGaps`, because nobody has tried to read them. Their slots are `waitingGaps` instead (see below).
+- If the extra list fails, takes longer than `spareAfterMs`, brings more rows than asked for or does not reach
+  back far enough, rows can stay missing, as without the option. The next batch then carries one loss row in
+  `historyGaps`, `{ slot: null, reason: "fetch-expired" }`: an unknown number is missing. So does the batch after
+  each later spare.
+- **A stop keeps what the extra list found.** It can end after its batch, when no later batch follows. With this
+  option or `catchUp`, each batch and each error of a failed poll therefore carry `outstanding()`. It waits for the
+  list, unless the signal of that poll is aborted, which ends the list at once. Then it returns the losses that no
+  batch has reported, and the slots of all rows that still wait. A list that was cut off or never sent counts as a
+  failed one. The scheduler asks when it stops, and writes the answer to disk before its `stop()` resolves. If the
+  answer does not come before the deadline of the stop, `stop()` rejects. A crash still loses it.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
 five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
@@ -130,15 +136,21 @@ shows whether the page starts right after the last one, so exactly `limit` new r
 of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
 `limit` 1000, which has no room for the extra row). By default they stay unread. The batch then carries gaps without a
 signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
-each such poll the known skipped slot(s) of the stretch. A process records strictly at most 1,000 loss rows, because
-every health check reads the gap journal. A first poll, a failed listing, an empty answer and a node that is
-behind the last listing leave no such gap. With catch-up on, a listing longer than asked for is refused before any transaction is read, and the next poll
-can read a valid listing from the same place. With catch-up off, it is cut before any row is read. What
-is cut off leaves such a gap, also in the first poll. Listings are put in newest-slot order before continuity is checked.
-A delivered transaction whose event data cannot be decoded keeps its readable trades and leaves a history gap.
-Incomplete delivered transactions and the additional oversized-listing losses have a separate limit of 1,000 rows
-per fetcher process; unreadable decoded events have a limit of 1,000 rows per store in the runner process.
-When either limit is reached, a final row with a null slot records the unknown extent.
+each such poll the known skipped slot(s) of the stretch. A first poll, a failed listing, an empty answer and a node
+that is behind the last listing leave no such gap. Listings are put in newest-slot order before continuity is checked.
+
+**A listing longer than asked for is refused**, with catch-up on or off. No transaction is read from it, the poll
+fails with a loss row, and the next poll starts from the same place. The two extra lists follow the same rule: such
+an answer counts as a failed list. Nothing in it is read, and the loss is recorded.
+
+**Incomplete transactions leave a gap.** If the runtime cut the logs of a transaction ("Log truncated"), they stay cut in
+every later read. It is delivered once, with its readable trades and a gap. The same holds for event data that cannot
+be decoded, and for a trade that moved nothing and so has no price.
+
+**The gap journal has one limit.** Every health check reads all of it. So one process adds at most 1,000 rows per
+store for lost, incomplete and undecodable transactions together, whoever reports them. Each signature is written once. The
+last row has a null slot, which says that more is missing than the journal names. This limit does not cover
+conflicting events and the marker of an earlier process.
 
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
@@ -163,21 +175,26 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   older rows only if it can read some.
 - **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time, or
   with an error, is read alone. If that answer has no logs or time either, the read counts as failed: it is
-  retried, and after `maxReadAttempts` there is a gap. It is never taken as seen.
-- **Positions of a slot come from one list.** If a block lacks a signature that must be in the slot, or has one at
-  another position than it was delivered with, all its positions are dropped. A complete signature list replaces
-  them if a row of the slot is read alone in the same poll. Otherwise they stay unknown.
+  retried, and after `maxReadAttempts` there is a gap. It is never taken as seen. Only cut logs are final.
+- **Positions of a slot come from one list**, with catch-up on or off. If that list lacks a signature that the
+  fetcher knows to be in the slot, or has one at another position than it was delivered with, all its positions are
+  dropped. A complete signature list replaces those of a whole block if a row of the slot is read alone in the same
+  poll. Otherwise they stay unknown.
+- **The second list may be out of order.** It is judged as a whole, so new rows behind a known row stay. A row
+  from before the last listing is not read, and its slot becomes a gap. A provider that ignores `until` is the
+  exception: its older rows are old history.
 - **Newest first.** What does not fit waits for later polls, at most `maxUnresolved` rows and 750 slots
   (5 minutes). `status().unresolved` counts it. After a failed poll the rows that were already in hand wait too,
   under the same limit.
 - **Waiting is on record.** Each poll puts the slots of all waiting rows on the batch, or on the error of a
   failed poll, as `waitingGaps` (`{ slot, reason: "fetch-unavailable" }`). The scheduler keeps them in
   `<events>.pending.json` between polls, so `/health` says `degraded` from the end of the poll that leaves rows
-  waiting until they are stored. A stop or a crash leaves the file. The next process cannot read those rows any
+  waiting until they are stored. Rows that the extra list after a spare found are included, even without `catchUp`.
+  A stop or a crash leaves the file. The next process cannot read those rows any
   more and records them as gaps for good. What a poll listed when a stop cut it off, before it ended, is on no
   record.
 - Rows that are given up, or that the listing did not reach, leave gaps without a signature: the slots at both ends
-  of the stretch. If the listing fails, the page is read as before and the loss is recorded.
+  of the stretch. If the second list fails, the page is read as before and the loss is recorded.
 
 Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
 no logs or accounts, and the indexer counts them as `failed`.

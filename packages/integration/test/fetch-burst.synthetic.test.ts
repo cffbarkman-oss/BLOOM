@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createRpcFetcher, type FetchLike } from "@bark/rpc";
-import { FileEventStore, runOnce, startScheduler, type HistoryBatch } from "@bark/runner";
+import { FileEventStore, runOnce, startScheduler } from "@bark/runner";
 
 for (const catchUp of [false, true]) test("a stretch that was never listed is recorded as unknown history, and survives a restart, catchUp " + catchUp, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "bark-fetch-burst-synthetic-"));
@@ -257,45 +257,227 @@ test("serve.mjs does not start with any other value", (t) => {
   }
 });
 
-test("the served decoder keeps readable evidence and persists unreadable event data as a history gap", () => {
-  const dir = mkdtempSync(join(tmpdir(), "bark-fetch-partial-synthetic-"));
-  try {
-    const code = [
-      'const program = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";',
-      'const logs = ["Program " + program + " invoke [1]", "Program data: AA==", "Program " + program + " success"];',
-      'globalThis.fetch = async (_url, init) => {',
-      ' const { method } = JSON.parse(init.body);',
-      ' const result = method === "getSignaturesForAddress"',
-      '  ? [{ signature: "partial", slot: 100, blockTime: 105, err: null }]',
-      '  : method === "getTransaction"',
-      '   ? { slot: 100, blockTime: 105, transaction: { signatures: ["partial"], message: { accountKeys: ["fixture-address"] } },',
-      '       meta: { err: null, logMessages: logs, innerInstructions: [] } }',
-      '   : { signatures: ["partial"] };',
-      ' return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));',
-      '};',
-      'const adapter = await import(process.argv[1]);',
-      'const batch = await adapter.fetchBatch();',
-      'const { FileEventStore, runOnce } = await import(process.argv[2]);',
-      'runOnce(new FileEventStore(process.argv[3]), batch, "pumpfun", adapter.decode);',
-      'console.log(JSON.stringify(adapter.decode(batch[0])));',
-    ].join("\n");
+/** A made-up trade event in the oldest known layout. One that moved no tokens has no price. */
+function tradeLine(tokens: bigint): string {
+  const event = Buffer.alloc(225, 1);
+  Buffer.from("bddb7fd34ee661ee", "hex").copy(event);
+  event.writeBigUInt64LE(5_000n, 40);
+  event.writeBigUInt64LE(tokens, 48);
+  event.writeBigInt64LE(105n, 89);
+  return "Program data: " + event.toString("base64");
+}
+
+/** Serves one transaction through the script, with the logs of the case, and stores what the runner makes of it. */
+const servedPartial = `
+  const program = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
+  const logs = ["Program " + program + " invoke [1]", ...JSON.parse(process.argv[4]), "Program " + program + " success"];
+  globalThis.fetch = async (_url, init) => {
+    const { method } = JSON.parse(init.body);
+    const result = method === "getSignaturesForAddress"
+      ? [{ signature: "partial", slot: 100, blockTime: 105, err: null }]
+      : method === "getTransaction"
+        ? { slot: 100, blockTime: 105, transaction: { signatures: ["partial"], message: { accountKeys: ["fixture-address"] } },
+            meta: { err: null, logMessages: logs, innerInstructions: [] } }
+        : { signatures: ["partial"] };
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  };
+  const adapter = await import(process.argv[1]);
+  const batch = await adapter.fetchBatch();
+  const { FileEventStore, runOnce } = await import(process.argv[2]);
+  runOnce(new FileEventStore(process.argv[3]), batch, "pumpfun", adapter.decode);
+  const { trades, unreadable, unpriceable } = adapter.decode(batch[0]);
+  console.log(JSON.stringify({ trades: trades.length, unreadable, unpriceable }));
+`;
+
+for (const [name, lines, counts] of [
+  ["unreadable data alone", ["Program data: AA=="], { trades: 0, unreadable: 1, unpriceable: 0 }],
+  ["one unpriceable trade", [tradeLine(0n)], { trades: 0, unreadable: 0, unpriceable: 1 }],
+  ["an unpriceable and a readable trade", [tradeLine(7n), tradeLine(0n)], { trades: 1, unreadable: 0, unpriceable: 1 }],
+  ["readable trades", [tradeLine(7n), tradeLine(8n)], { trades: 2, unreadable: 0, unpriceable: 0 }],
+] as const) {
+  test("the served decoder keeps what is readable and leaves a gap for the rest: " + name, (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-partial-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
     for (const catchUp of ["0", "1"]) {
-      const result = spawnSync(process.execPath, ["--input-type=module", "--eval", code,
-        script.href, new URL("../../../runner/dist/src/index.js", import.meta.url).href, join(dir, catchUp + ".jsonl")],
+      const file = join(dir, catchUp + ".jsonl");
+      const result = spawnSync(process.execPath, ["--input-type=module", "--eval", servedPartial, script.href,
+        new URL("../../../runner/dist/src/index.js", import.meta.url).href, file, JSON.stringify(lines)],
         { env: environment(catchUp), encoding: "utf8", timeout: 20_000 });
       assert.equal(result.status, 0, result.stderr);
-      assert.equal((JSON.parse(result.stdout) as { unreadable: number }).unreadable, 1);
-      const journal = readFileSync(join(dir, catchUp + ".jsonl.history-gaps.jsonl"), "utf8");
-      assert.ok(journal.includes('"signature":"partial"'), journal);
-      assert.equal(new FileEventStore(join(dir, catchUp + ".jsonl")).historyStatus().unknownIntervals.length, 1);
+      assert.deepEqual(JSON.parse(result.stdout), counts);
+      const reopened = new FileEventStore(file);
+      assert.equal(reopened.size(), counts.trades);
+      const lost = counts.unreadable + counts.unpriceable > 0;
+      assert.deepEqual(reopened.historyStatus().unknownIntervals, lost ? [{ from: 100, to: 100, status: "unknown" }] : []);
+      if (lost) assert.equal(readFileSync(file + ".history-gaps.jsonl", "utf8").trim().split("\n").length, 1);
     }
-    // A complete decode adds no gap.
-    const file = join(dir, "complete.jsonl");
-    const complete: HistoryBatch = [{ signature: "complete", slot: 101, blockTime: 105,
-      transaction: { message: { accountKeys: ["fixture-address"] } }, meta: { err: null, logMessages: ["log"] } }];
-    runOnce(new FileEventStore(file), complete, "pumpfun", () => ({ trades: [], unreadable: 0 }));
-    assert.equal(new FileEventStore(file).historyStatus().unknownIntervals.length, 0);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  });
+}
+
+/** One row per slot, all of them listed as asked. `read` answers for a transaction, `listing` for a listing if it wants to. */
+function lineChain(read: (signature: string) => unknown, listing: (params: { limit: number; before?: string }) => Promise<unknown> | undefined = () => undefined) {
+  const chain = { newest: 0 };
+  const fetchImpl: FetchLike = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body) as {
+      method: string; params: [string, { limit: number; before?: string; until?: string; transactionDetails?: string }];
+    };
+    const answer = async (): Promise<unknown> => {
+      if (method === "getTransaction") return read(params[0]);
+      if (method === "getBlock") return params[1].transactionDetails === "full" ? null : { signatures: ["s" + params[0]] };
+      const own = listing(params[1]);
+      if (own !== undefined) return own;
+      const top = params[1].before === undefined ? chain.newest : Number(params[1].before.slice(1)) - 1;
+      const bottom = Math.max(params[1].until === undefined ? 0 : Number(params[1].until.slice(1)), top - params[1].limit);
+      return Array.from({ length: top - bottom }, (_, at) => ({ signature: "s" + (top - at), slot: top - at, blockTime: 1, err: null }));
+    };
+    const text = JSON.stringify({ jsonrpc: "2.0", id: 1, result: await answer() });
+    return { ok: true, status: 200, text: async () => text };
+  };
+  return { chain, fetchImpl };
+}
+const transaction = (signature: string, logMessages = ["log"]) => ({
+  slot: Number(signature.slice(1)), blockTime: 1, transaction: { message: { accountKeys: ["A"] } }, meta: { err: null, logMessages },
 });
+const journalOf = (file: string) => readFileSync(file + ".history-gaps.jsonl", "utf8").trim().split("\n")
+  .map((line) => JSON.parse(line) as { signature?: string; slot: number | null });
+
+for (const catchUp of [false, true]) {
+  for (const [name, read] of [
+    ["no transaction", () => null],
+    ["cut logs", (signature: string) => transaction(signature, ["log", "Log truncated"])],
+  ] as const) {
+    test("2,000 reads that bring " + name + " fill at most a thousand rows of the journal, catchUp " + catchUp, async (t) => {
+      const dir = mkdtempSync(join(tmpdir(), "bark-fetch-bound-synthetic-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const file = join(dir, "events.jsonl");
+      const { chain, fetchImpl } = lineChain(read);
+      const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 100, catchUp });
+      let polls = 0;
+      let done!: () => void;
+      const finished = new Promise<void>((resolve) => { done = resolve; });
+      const scheduler = startScheduler({
+        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+        sleep: () => {
+          polls += 1;
+          if (polls <= 20) chain.newest += 100;
+          if (polls < 24) return Promise.resolve();
+          done();
+          return new Promise<void>(() => {});
+        },
+      });
+      await finished;
+      await scheduler.stop();
+      assert.equal(fetcher.status().unresolved, 0);
+      assert.equal(name === "no transaction" ? fetcher.status().expired : fetcher.seen(), 2_000, "each was tried to the end");
+      const rows = journalOf(file);
+      assert.equal(rows.length, 1_000);
+      assert.deepEqual(rows.at(-1), { source: "pumpfun", slot: null, reason: "fetch-expired" });
+      assert.equal(new Set(rows.map((row) => row.signature)).size, 1_000, "none twice");
+      const { unknownExtent, unknownIntervals } = new FileEventStore(file).historyStatus();
+      assert.deepEqual([unknownExtent, unknownIntervals], [true, [{ from: 1, to: 999, status: "unknown" }]]);
+    });
+  }
+
+  test("trades of a slot whose signature list is incomplete are replayed without a claimed position, catchUp " + catchUp, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-replay-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    for (const [listed, positions] of [
+      [["s0", "s2"], [undefined, undefined, undefined]], [["other", "s0", "s1", "s2"], [1, 2, 3]],
+    ] as const) {
+      const file = join(dir, listed.length + ".jsonl");
+      const answers: Record<string, unknown> = {
+        getSignaturesForAddress: ["s2", "s1", "s0"].map((signature) => ({ signature, slot: 9, blockTime: 1, err: null })),
+        getTransaction: { ...transaction("s9"), meta: { err: null, logMessages: ["log"] } },
+        getBlock: { signatures: listed },
+      };
+      const fetcher = createRpcFetcher({
+        url: "https://rpc.invalid", address: "fixture-address", limit: 10, catchUp,
+        fetchImpl: async (_url, init) => {
+          const { method } = JSON.parse(init.body) as { method: string };
+          return { ok: true, status: 200, text: async () => JSON.stringify({ jsonrpc: "2.0", id: 1, result: answers[method] }) };
+        },
+      });
+      runOnce(new FileEventStore(file), await fetcher.fetchBatch(), "pumpfun", () => [{
+        mint: "A", price: 1, baseSize: 1n, quoteSize: 1n, trader: "T", side: "buy",
+      }]);
+      const store = new FileEventStore(file);
+      assert.deepEqual(store.all().map((event) => event.signature), ["s0", "s1", "s2"]);
+      assert.deepEqual(store.all().map((event) => event.transactionIndex), positions);
+      assert.equal(store.historyStatus().orderingUncertain, positions[0] === undefined);
+    }
+  });
+
+  for (const [name, ends] of [["ends between last poll and stop", true], ["is cut off by the stop", false]] as const) {
+    test("what a look back leaves is still on record after stop and restart: it " + name + ", catchUp " + catchUp, async (t) => {
+      const dir = mkdtempSync(join(tmpdir(), "bark-fetch-stop-synthetic-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const file = join(dir, "events.jsonl");
+      let clock = 0;
+      t.mock.method(performance, "now", () => clock);
+      t.mock.timers.enable({ apis: ["setTimeout"] });
+      const turns = async () => { for (let count = 0; count < 50; count += 1) await new Promise<void>((resolve) => { setImmediate(resolve); }); };
+      let stall = false;
+      let release: (() => void) | undefined;
+      const { chain, fetchImpl } = lineChain(transaction, ({ limit, before }) => {
+        // No older pages, so only the long list has the rows between two pages. It is held until the test lets it go.
+        if (before !== undefined) return Promise.reject(new Error("synthetic: no older pages"));
+        if (limit === 1_000) {
+          return new Promise((resolve) => {
+            release = () => resolve(Array.from({ length: chain.newest }, (_, at) => ({ signature: "s" + (chain.newest - at), slot: chain.newest - at, blockTime: 1, err: null })));
+          });
+        }
+        if (!stall) return undefined;
+        stall = false;
+        return new Promise(() => {});
+      });
+      const start = (enough: () => boolean) => {
+        const fetcher = createRpcFetcher({
+          url: "https://rpc.invalid", address: "fixture-address", fetchImpl, limit: 10, catchUp, spareAfterMs: 25_000,
+        });
+        let polls = 0;
+        let done!: () => void;
+        const finished = new Promise<void>((resolve) => { done = resolve; });
+        const scheduler = startScheduler({
+          store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, fetchBatch: fetcher.fetchBatch, decode: () => [],
+          sleep: () => {
+            polls += 1;
+            if (polls === 1) {
+              chain.newest += 40;
+              stall = true;
+            } else chain.newest += 4;
+            if (!enough()) return Promise.resolve();
+            done();
+            return new Promise<void>(() => {});
+          },
+        });
+        return { fetcher, scheduler, finished };
+      };
+      chain.newest = 30;
+      const { fetcher, scheduler, finished } = start(() => release !== undefined);
+      await turns();
+      clock += 25_000;
+      t.mock.timers.tick(25_000);
+      await finished;
+      const nulls = () => journalOf(file).filter((row) => row.slot === null).length;
+      assert.equal(nulls(), 1, "the rows between the two pages");
+      if (ends) {
+        release!();
+        await turns();
+        assert.ok(fetcher.status().unresolved >= 20);
+      }
+      const waits = fetcher.status().unresolved;
+      await scheduler.stop();
+      assert.equal(nulls(), ends ? 1 : 2, "one more only for the look back that did not end");
+      const last = chain.newest;
+      const unknown = () => new FileEventStore(file).historyStatus().unknownIntervals
+        .flatMap(({ from, to }) => Array.from({ length: to - from + 1 }, (_, at) => from + at)).filter((slot) => slot <= last);
+      const missed = unknown();
+      assert.ok(missed.length >= waits, missed.length + " slots for " + waits + " rows");
+      const next = start(() => true);
+      await next.finished;
+      await next.scheduler.stop();
+      assert.deepEqual(unknown(), missed, "for good");
+      assert.equal(new FileEventStore(file).historyStatus().unknownExtent, true);
+    });
+  }
+}

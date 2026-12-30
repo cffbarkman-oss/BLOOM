@@ -36,6 +36,8 @@ export type HistoryBatch = RpcTransaction[] & {
   readonly incompleteGaps?: readonly FetchHistoryGap[];
   /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
   readonly waitingGaps?: readonly FetchHistoryGap[];
+  /** What the fetcher learned after this batch, asked for once polling has stopped: losses, and the rows that wait now. */
+  readonly outstanding?: () => Promise<Pick<HistoryBatch, "historyGaps" | "waitingGaps">>;
 };
 
 export function unknownFetchGap(source: EventSource): HistoryGap {
@@ -95,8 +97,32 @@ export function decodeAttemptLimit(options: RunOptions): number {
   return attempts;
 }
 
-/** Decoded partial losses are bounded separately for each store, as health reads the whole journal. */
-const partialDecodeGaps = new WeakMap<FileEventStore, number>();
+/** Health reads the whole gap journal, so one process adds at most this many rows of fetch and decode losses. */
+const MAX_FETCH_GAP_ROWS = 1_000;
+const recordedFetchGaps = new WeakMap<FileEventStore, { rows: number; signatures: Set<string> }>();
+
+/**
+ * Write lost or incomplete reads to the gap journal: a signature once, not once per attempt or per reporter.
+ * The last row that fits has a null slot. It says that more is missing than the journal names.
+ */
+export function recordFetchGaps(store: FileEventStore, gaps: readonly HistoryGap[]): void {
+  const { rows, signatures } = recordedFetchGaps.get(store) ?? { rows: 0, signatures: new Set<string>() };
+  const fresh: HistoryGap[] = [];
+  const named = new Set<string>();
+  for (const gap of gaps) {
+    if (gap.signature !== undefined && (signatures.has(gap.signature) || named.has(gap.signature))) continue;
+    const left = MAX_FETCH_GAP_ROWS - rows - fresh.length;
+    if (left === 1) fresh.push({ source: gap.source, slot: null, reason: "fetch-expired" });
+    if (left <= 1) break;
+    fresh.push(gap);
+    if (gap.signature !== undefined) named.add(gap.signature);
+  }
+  if (fresh.length === 0) return;
+  store.recordHistoryGaps(fresh);
+  // Only what was written counts: a failed write is tried again.
+  for (const signature of named) signatures.add(signature);
+  recordedFetchGaps.set(store, { rows: rows + fresh.length, signatures });
+}
 
 /** Prepare a batch once, then retry its writes without re-running the decoder. */
 export function prepareRun(
@@ -135,9 +161,9 @@ export function prepareRun(
           for (let attempt = 0; attempt < attempts; attempt += 1) {
             try {
               const outcome = decode(tx);
+              const lost = outcome === null || Array.isArray(outcome) ? [] : [outcome.unreadable, outcome.unpriceable];
               if (tx.meta?.err === null && (Array.isArray(tx.meta.logMessages) && tx.meta.logMessages.includes("Log truncated")
-                  || (outcome !== null && !Array.isArray(outcome) && typeof outcome.unreadable === "number"
-                    && Number.isFinite(outcome.unreadable) && outcome.unreadable > 0))) {
+                  || lost.some((count) => Number.isFinite(count) && count! > 0))) {
                 partial.set(tx.signature, tx);
               }
               return outcome;
@@ -150,20 +176,8 @@ export function prepareRun(
         },
       });
       // Keep the trades that were readable, and persist a gap for those that were not.
-      const recorded = new Set(fetchGaps.map((gap) => gap.signature).filter((signature) => signature !== undefined));
       for (const tx of partial.values()) {
-        if (recorded.has(tx.signature)) continue;
-        const count = partialDecodeGaps.get(store) ?? 0;
-        if (count < 999) {
-          fetchGaps.push({ source, signature: tx.signature, slot: tx.slot, reason: "fetch-expired" });
-          partialDecodeGaps.set(store, count + 1);
-        } else {
-          if (count === 999) {
-            fetchGaps.push({ source, slot: null, reason: "fetch-expired" });
-            partialDecodeGaps.set(store, count + 1);
-          }
-          break;
-        }
+        fetchGaps.push({ source, signature: tx.signature, slot: tx.slot, reason: "fetch-expired" });
       }
       stage("legacy-decoded", stats.indexed);
       stage("legacy-deduplicated", stats.deduped);
@@ -175,7 +189,7 @@ export function prepareRun(
         try {
           // Do not acknowledge the fetched batch until both the gap evidence and events are written.
           if (!fetchGapsRecorded) {
-            if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps);
+            if (fetchGaps.length > 0) recordFetchGaps(store, fetchGaps);
             fetchGapsRecorded = true;
           }
           if (!failuresRecorded) {

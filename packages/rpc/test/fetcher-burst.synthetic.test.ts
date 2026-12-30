@@ -97,7 +97,7 @@ function createChain() {
 }
 let api: ReturnType<typeof createChain> | undefined;
 
-function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof createChain>) => Answer | Promise<Answer> | undefined, catchUp = true, options: { remember?: number; maxUnresolved?: number } = {}) {
+function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof createChain>) => Answer | Promise<Answer> | undefined, catchUp = true, options: { remember?: number; maxUnresolved?: number; spareAfterMs?: number } = {}) {
   const chain = createChain();
   api = chain;
   let calls: Call[] = [];
@@ -116,11 +116,11 @@ function setup(t: TestContext, answer?: (call: Call, chain: ReturnType<typeof cr
     chain, fetcher, fetchImpl, signals,
     pass(ms: number) { clock += ms; },
     /** One poll, a few seconds after the last one, and the requests it sent. */
-    async poll(): Promise<{ batch: RpcFetchBatch; error?: unknown; calls: Call[] }> {
+    async poll(signal?: AbortSignal): Promise<{ batch: RpcFetchBatch; error?: unknown; calls: Call[] }> {
       calls = [];
       clock += 4_000;
       try {
-        return { batch: await fetcher.fetchBatch(), calls };
+        return { batch: await fetcher.fetchBatch(signal), calls };
       } catch (error) {
         assert.ok(error instanceof RpcError);
         return { batch: Object.assign([], { historyGaps: error.historyGaps, waitingGaps: error.waitingGaps }), error, calls };
@@ -713,39 +713,28 @@ test("a block whose rewards look like its transactions is not believed", async (
 });
 
 for (const catchUp of [false, true]) {
-  test("200 listed rows instead of ten cost no more than a full page, catchUp " + catchUp, async (t) => {
+  test("two hundred rows instead of ten are refused after one request, and the next valid listing then recovers, catchUp " + catchUp, async (t) => {
     let oversized = true;
     const { chain, poll, fetcher } = setup(t, (call, world) => !oversized || call.method !== "getSignaturesForAddress" ? undefined
       : reply(json(world.rows.slice(-200).reverse().map((row) => ({ ...row, blockTime: 1 })))), catchUp);
     chain.grow(300);
-    if (catchUp) {
-      const refused = await poll();
-      assert.ok(refused.error instanceof RpcError);
-      assert.deepEqual(refused.calls.map((call) => call.method), ["getSignaturesForAddress"]);
-      assert.equal(fetcher.seen(), 0);
-      oversized = false;
-      const recovered = await poll();
-      assert.equal(recovered.error, undefined);
-      assert.ok(recovered.batch.length > 0);
-      return;
-    }
-    const told = new Set<string>();
-    let lost = 0;
-    for (const count of [0, 0, 5, 40, 0, 0, 0, 0, 0, 0]) {
+    // In the first poll and in later ones, again and again.
+    for (const count of [0, 5, 0]) {
       chain.grow(count);
-      const { batch, calls } = await poll();
-      assert.ok(calls.length <= FULL_PAGE_COST, calls.length + " requests");
-      for (const name of names(batch)) {
-        assert.ok(!told.has(name));
-        told.add(name);
-      }
-      if (told.size === PAGE) assert.ok(lossOf(batch).length > 0, "the first poll already says that it did not read all it was sent");
-      lost += lossOf(batch).length;
+      const { error, calls } = await poll();
+      assert.ok(error instanceof RpcError);
+      assert.deepEqual(calls.map((call) => call.method), ["getSignaturesForAddress"]);
+      assert.equal(fetcher.seen(), 0);
     }
-    assert.ok(lost > 0, "what it sent and nobody read is on record");
-    const fresh = names(chain.rows.slice(300));
-    if (catchUp) assert.deepEqual(fresh.filter((name) => !told.has(name)), []);
-    assert.equal(fetcher.status().unresolved, 0);
+    oversized = false;
+    assert.deepEqual(names((await poll()).batch), names(chain.rows.slice(-PAGE)));
+    chain.grow(4);
+    oversized = true;
+    assert.ok((await poll()).error instanceof RpcError);
+    oversized = false;
+    const { batch } = await poll();
+    assert.deepEqual(names(batch), names(chain.rows.slice(-4)), "nothing was skipped");
+    assert.deepEqual(lossOf(batch), []);
   });
 
   test("two version samples due in one poll with a retry: one waits for the next poll, catchUp " + catchUp, async (t) => {
@@ -767,17 +756,52 @@ for (const catchUp of [false, true]) {
   });
 }
 
-test("a second listing longer than asked for is cut, and the rest of it is on record", async (t) => {
-  const { chain, poll, fetcher } = setup(t, (call, world) => call.params[1].before === undefined ? undefined
-    : reply(json(world.rows.slice(30, world.rows.findIndex((row) => row.signature === call.params[1].before)).reverse().map((row) => ({ ...row, blockTime: 1 })))));
+test("a second listing longer than asked for is a failed one: nothing in it is read, and the stretch is a gap", async (t) => {
+  let extra = 0;
+  const { chain, poll, fetcher } = setup(t, (call, world) => {
+    if (extra === 0 || call.params[1].before === undefined) return undefined;
+    // The rows that were asked for, then known ones again until it is too long, then one new row at the very end.
+    const rows = world.list(call);
+    const known = Array.from({ length: 1_000 + extra - rows.length }, () => world.rows[29]!);
+    return reply(json([...rows.slice(0, -1), ...known, rows.at(-1)!].map((row) => ({ ...row, blockTime: 1 }))));
+  });
   chain.grow(30);
   await poll();
   const last = chain.rows.at(-1)!.slot;
-  chain.grow(3_000, 10);
-  const { batch, calls } = await poll();
-  assert.ok(calls.length <= FULL_PAGE_COST);
-  assert.ok(batch.length + fetcher.status().unresolved <= 1_000 + PAGE + 1);
-  assert.deepEqual(lossOf(batch), [null, last, chain.rows.at(-1_000 - PAGE - 1)!.slot]);
+  for (extra of [1, 9]) {
+    chain.grow(60, 6);
+    const { batch, calls, error } = await poll();
+    assert.equal(error, undefined);
+    assert.ok(calls.length <= FULL_PAGE_COST);
+    assert.deepEqual(names(chain.rows.slice(-PAGE - 1)).filter((signature) => !names(batch).includes(signature)), [], "the page itself arrives");
+    assert.equal(batch.length + fetcher.status().unresolved, PAGE + 1, "and nothing of the listing");
+    assert.deepEqual(lossOf(batch), extra === 1 ? [null, last, chain.rows.at(-PAGE - 1)!.slot] : [chain.rows[89]!.slot, chain.rows.at(-PAGE - 1)!.slot]);
+  }
+  extra = 0;
+  chain.grow(60, 6);
+  assert.equal((await poll()).calls.some((call) => call.params[1].before !== undefined), false, "and it is left alone for a while");
+});
+
+test("no new row is lost, wherever a known row and an old stranger stand in the second listing order", async (t) => {
+  for (let at = 0; at <= 9; at += 1) {
+    let odd = false;
+    const { chain, poll } = setup(t, (call, world) => {
+      if (!odd || call.params[1].before === undefined) return undefined;
+      // Row 5 is older than the last listing, which ends at row 20. No poll ever showed row 5.
+      const rows = world.list(call).filter((row) => Number(row.signature.slice(1)) >= 30);
+      rows.splice(at, 0, world.rows[29]!, world.rows[5]!);
+      return reply(json(rows.map((row) => ({ ...row, blockTime: 1 }))));
+    });
+    chain.grow(30);
+    await poll();
+    chain.grow(PAGE + 1 + 9, 10);
+    odd = true;
+    const { batch } = await poll();
+    assert.deepEqual(names(batch).sort(), names(chain.rows.slice(30)).sort(), "position " + at);
+    assert.deepEqual(lossOf(batch), [null, chain.rows[5]!.slot], "the stranger is on record, position " + at);
+    odd = false;
+    assert.equal((await poll()).batch.length, 0);
+  }
 });
 
 test("a rejected poll leaves no more rows waiting than allowed, and the rest is given up with a gap", async (t) => {
@@ -947,6 +971,13 @@ for (const catchUp of [false, true]) {
       const signature = chain.rows.at(-1)!.signature;
       const { batch } = await poll();
       if (catchUp) {
+        if (mode === 2) {
+          // Cut logs stay cut: a later read would bring no more.
+          assert.deepEqual(names(batch), [signature]);
+          assert.deepEqual(batch.incompleteGaps, [{ signature, slot: chain.rows.at(-1)!.slot, reason: "fetch-expired", attempts: 1 }]);
+          assert.equal(batch.historyGaps, undefined);
+          continue;
+        }
         assert.ok(!names(batch).includes(signature), "incomplete mode " + mode);
         assert.ok(namedGaps(batch).some((entry) => entry.signature === signature && entry.reason === "fetch-unavailable"),
           "retryable gap for mode " + mode);
@@ -1140,3 +1171,164 @@ test("incomplete transaction gaps stay bounded", async (t) => {
   assert.equal(gaps.length, 1_000);
   assert.deepEqual(gaps.at(-1), { slot: null, reason: "fetch-expired" });
 });
+
+for (const catchUp of [false, true]) {
+  test("transactions whose logs the runtime cut are read once and delivered with a gap each, catchUp " + catchUp, async (t) => {
+    const cut = (record: Record<string, unknown>) =>
+      ({ ...record, meta: { ...record.meta as object, logMessages: ["readable", "Log truncated"] } });
+    const { chain, poll, fetcher } = setup(t, (call, world) => {
+      if (world.rows.length <= 30 || call.params[1].encoding === "base64") return undefined;
+      if (call.full) {
+        const block = world.block(Number(call.target));
+        return streamed(json({ ...block, transactions: block.transactions.map((row) => row.meta === null ? row : cut(row)) }));
+      }
+      if (call.method !== "getTransaction") return undefined;
+      const row = world.rows[Number(call.target.slice(1))]!;
+      return reply(json({ slot: row.slot, blockTime: row.slot + 5, ...cut(world.record(row)) }));
+    }, catchUp);
+    chain.grow(30);
+    await poll();
+    // First alone, and then as one full block, which only catch-up reads whole.
+    for (const [count, expected] of [[1, 1], [30, catchUp ? 30 : PAGE]] as const) {
+      chain.grow(count, count);
+      const { batch, calls } = await poll();
+      const fresh = chain.rows.slice(-expected);
+      assert.deepEqual(names(batch).sort(), names(fresh).sort());
+      assert.ok(batch.every((row) => row.meta!.logMessages![0] === "readable"));
+      assert.deepEqual(batch.incompleteGaps?.map((entry) => "signature" in entry && entry.signature).sort(), names(fresh).sort());
+      assert.equal(fullReads(calls), Number(catchUp && count > PAGE));
+      const singles = calls.filter((call) => call.method === "getTransaction" && call.params[1].encoding === "json").length;
+      assert.equal(singles, catchUp && count > PAGE ? 0 : expected);
+      assert.equal(knownPositions(chain, batch), expected);
+      assert.equal(fetcher.status().unresolved, 0);
+    }
+    assert.equal((await poll()).calls.length, 1, "none is read again");
+  });
+
+  test("no row gets a position from a list that lacks a row of its slot, catchUp " + catchUp, async (t) => {
+    let missing = "";
+    let refused = "";
+    const { chain, poll } = setup(t, (call, world) => {
+      if (call.method === "getTransaction" && call.target === refused) return reply(json(null));
+      if (call.method !== "getBlock" || call.full || missing === "") return undefined;
+      return reply(json({ signatures: names(world.rows.filter((row) => row.slot === Number(call.target) && row.signature !== missing)) }));
+    }, catchUp);
+    const positions = (batch: RpcFetchBatch) => batch.map((row) => row.transactionIndex);
+    chain.grow(10);
+    await poll();
+    // A row of the same page, delivered or reverted.
+    for (const err of [null, "AccountInUse"]) {
+      chain.grow(3, 3, (at) => at === 1 ? err : null);
+      missing = chain.rows.at(-2)!.signature;
+      const { batch } = await poll();
+      assert.deepEqual(names(batch), names(chain.rows.slice(-3)));
+      assert.deepEqual(positions(batch), [undefined, undefined, undefined], String(err));
+    }
+    // A row that could not be read yet.
+    chain.grow(3, 3);
+    missing = refused = chain.rows.at(-2)!.signature;
+    assert.deepEqual(positions((await poll()).batch), [undefined, undefined]);
+    // One that an earlier poll delivered, before the rest of the slot was listed.
+    refused = "";
+    missing = "";
+    await poll();
+    chain.grow(3, 3);
+    const slot = chain.rows.at(-1)!.slot;
+    const late = chain.rows.splice(-2);
+    missing = "none";
+    await poll();
+    chain.rows.push(...late);
+    missing = chain.rows.at(-3)!.signature;
+    const { batch } = await poll();
+    assert.deepEqual(batch.map((row) => row.slot), [slot, slot]);
+    assert.deepEqual(positions(batch), [undefined, undefined]);
+    // And with the whole list, they are known.
+    missing = "";
+    chain.grow(3, 3);
+    assert.equal(knownPositions(chain, (await poll()).batch), 3);
+  });
+}
+
+const turns = async () => { for (let count = 0; count < 20; count += 1) await new Promise<void>((resolve) => { setImmediate(resolve); }); };
+const nothing = (): Promise<Answer> => new Promise(() => {});
+
+/**
+ * One listing goes quiet and gets a spare. The rows between two pages are then in no listing but the long list
+ * that looks back. Returns the batch of that poll. `answerLong` answers the long list.
+ */
+async function afterSpare(t: TestContext, catchUp: boolean, answerLong: () => Answer | Promise<Answer> | undefined, fresh = 30, signal?: AbortSignal) {
+  let stall = false;
+  let longLists = 0;
+  const { chain, poll, fetcher, pass } = setup(t, (call) => {
+    if (call.method !== "getSignaturesForAddress") return undefined;
+    if (call.params[1].before !== undefined) return reply("no", 400);
+    if (call.params[1].limit === 1_000) {
+      longLists += 1;
+      return answerLong();
+    }
+    if (!stall) return undefined;
+    stall = false;
+    return nothing();
+  }, catchUp, { spareAfterMs: 25_000 });
+  chain.grow(30);
+  await poll(signal);
+  chain.grow(fresh);
+  stall = true;
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const running = poll(signal);
+  await turns();
+  pass(25_000);
+  t.mock.timers.tick(25_000);
+  let { batch } = await running;
+  const got = names(batch);
+  assert.deepEqual(got, names(chain.rows.slice(-got.length)));
+  // Whole blocks do not count as fast answers. It can take one more poll until the provider is trusted.
+  if (fresh >= PAGE && longLists === 0) {
+    chain.grow(4);
+    ({ batch } = await poll(signal));
+    got.push(...names(batch));
+  }
+  return { fetcher, batch, missed: chain.rows.slice(30).filter((row) => !got.includes(row.signature)), longLists: () => longLists };
+}
+
+for (const catchUp of [false, true]) {
+  test("rows that a look back finds after its batch are told to a stopping caller, catchUp " + catchUp, async (t) => {
+    let release!: (answer: Answer | undefined) => void;
+    const { fetcher, batch, missed, longLists } = await afterSpare(t, catchUp, () =>
+      new Promise((resolve) => { release = resolve as typeof release; }));
+    assert.deepEqual(waitingOf(batch), [], "the batch cannot know them yet");
+    let told: Awaited<ReturnType<NonNullable<RpcFetchBatch["outstanding"]>>> | undefined;
+    const asking = batch.outstanding!().then((answer) => { told = answer; });
+    await turns();
+    assert.equal(told, undefined, "it waits for the look back");
+    release(undefined);
+    await asking;
+    assert.equal(longLists(), 1);
+    assert.ok(missed.length >= 19);
+    assert.equal(fetcher.status().unresolved, missed.length);
+    assert.deepEqual(told!.waitingGaps, missed.map((row) => ({ slot: row.slot, reason: "fetch-unavailable" })));
+    assert.deepEqual(told!.historyGaps, []);
+  });
+
+  for (const [name, answer, stops] of [
+    ["fails", () => reply("no", 503), false],
+    ["is longer than asked for", () => reply(json(api!.rows.slice(-30).flatMap((row) => Array(34).fill({ ...row, blockTime: 1 })))), false],
+    ["is cut off by a stop, over a transport that ignores its signal", nothing, true],
+  ] as const) {
+    test("a look back that " + name + " leaves one unknown gap for a caller that stops, catchUp " + catchUp, async (t) => {
+      const caller = new AbortController();
+      const { fetcher, batch, longLists } = await afterSpare(t, catchUp, answer, 30, caller.signal);
+      if (stops) caller.abort();
+      assert.deepEqual(await batch.outstanding!(), { historyGaps: [{ slot: null, reason: "fetch-expired" }], waitingGaps: [] });
+      assert.equal(longLists(), 1);
+      assert.equal(fetcher.status().unresolved, 0, "nothing of it is read");
+      assert.deepEqual((await batch.outstanding!()).historyGaps, [], "once");
+    });
+  }
+
+  test("a look back still owed at a stop leaves the same gap, catchUp " + catchUp, async (t) => {
+    const { batch, longLists } = await afterSpare(t, catchUp, () => undefined, 3);
+    assert.equal(longLists(), 0, "the provider was not fast for long enough yet");
+    assert.deepEqual((await batch.outstanding!()).historyGaps, [{ slot: null, reason: "fetch-expired" }]);
+  });
+}
