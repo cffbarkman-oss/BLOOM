@@ -445,11 +445,20 @@ export interface MergeBatch {
   readonly gaps: readonly { readonly range: SlotRange }[];
 }
 
+/**
+ * What leaves an event merge first. "slots": the oldest event of all markets, once every market is complete up to it.
+ * "markets": the batch that has waited longest, whatever the other markets do.
+ */
+export type MergeOrder = "slots" | "markets";
+
 /** What can be delivered next. */
 export interface MergeStep<B extends MergeBatch> {
   /** Ordered by `compareEvents`, each event once. */
   readonly events: readonly EventEnvelope[];
-  /** True when the events lie at or below the frontier, so they have missed their place in the order. */
+  /**
+   * True when the events lie at or below the frontier, so they have missed their place in the order. In market order:
+   * they lie below their market's checkpoint, or so far back that `maxDelivered` cannot rule out a repeat.
+   */
   readonly late: boolean;
   /** The frontier after this step, or -1: every followed market that is not in `behind` is complete up to it. */
   readonly through: number;
@@ -469,6 +478,10 @@ export interface MergeStep<B extends MergeBatch> {
  * up to which that has happened. An event that turns up at or below it is late: it leaves at once, marked. So the
  * merge can run late or say who is missing, but it never holds an event back for good.
  *
+ * In market order no market waits for another. A step is the whole batch that was held first, so every market gets its
+ * turn, and its events keep the order of that market. There is no frontier: it stays -1, and so does `through`.
+ * A market is in `behind` until `rejoin`, and again after `setAside`.
+ *
  * It holds at most one batch per market and lives in process memory only.
  */
 export interface EventMerge<B extends MergeBatch> {
@@ -485,6 +498,8 @@ export interface EventMerge<B extends MergeBatch> {
   cover(market: string, through: number): boolean;
   /** Stops waiting for a market until it has caught up again. */
   setAside(market: string): void;
+  /** The market has caught up. Only market order needs this call: slot order sees it in `cover` and `hold`. */
+  rejoin(market: string): void;
   /** Forgets a market and what it holds. */
   forget(market: string): void;
   /** The next step, or null while the merge has to wait. It changes nothing until `settle`. */
@@ -502,7 +517,7 @@ export interface EventMerge<B extends MergeBatch> {
 }
 
 export interface MergePlace {
-  /** False while the market catches up. */
+  /** False while the market catches up. In market order nobody waits: true then means that it has caught up. */
   readonly waitedFor: boolean;
   /** Complete up to this slot, held events counted in, or -1. */
   readonly through: number;
@@ -517,6 +532,8 @@ interface HeldBatch<B extends MergeBatch> {
   readonly from: number;
   /** The last slot that the checkpoint passes with it, or -1. */
   readonly to: number;
+  /** Its number among all batches held so far. */
+  readonly turn: number;
   /** Events that have left. */
   left: number;
   told: boolean;
@@ -537,19 +554,23 @@ function lowestOf({ batch, from, to, left, told }: HeldBatch<MergeBatch>): numbe
   return told ? batch.events[left]?.slot ?? to : from;
 }
 
+/** The batches that one step takes from, and how many events of each have left after it. */
+type MergeParts<B extends MergeBatch> = readonly { readonly lane: MergeLane<B>; readonly held: HeldBatch<B>; readonly left: number }[];
+
 /** `maxDelivered` bounds the delivered event ids that are kept to recognise the same event from another market. */
-export function createEventMerge<B extends MergeBatch>(limits: { readonly maxDelivered: number }): EventMerge<B> {
+export function createEventMerge<B extends MergeBatch>(
+  { maxDelivered, order = "slots" }: { readonly maxDelivered: number; readonly order?: MergeOrder },
+): EventMerge<B> {
+  if (order !== "slots" && order !== "markets") throw new TypeError('order must be "slots" or "markets" when given');
   const lanes = new Map<string, MergeLane<B>>();
-  const delivered = createSignatureWindow({ maxWaiting: 1, maxSettled: limits.maxDelivered });
+  const delivered = createSignatureWindow({ maxWaiting: 1, maxSettled: maxDelivered });
   let frontier = -1;
   /** True once something has left in order. */
   let started = false;
-  /** What `next` returned, for `settle`. Each part says how many events of its batch have left by then. */
-  let step: {
-    readonly given: MergeStep<B>;
-    readonly bound: number;
-    readonly parts: readonly { readonly lane: MergeLane<B>; readonly held: HeldBatch<B>; readonly left: number }[];
-  } | null = null;
+  /** Batches held so far. */
+  let turns = 0;
+  /** What `next` returned, for `settle`. */
+  let step: { readonly given: MergeStep<B>; readonly bound: number; readonly parts: MergeParts<B> } | null = null;
 
   /** Everything held up to `bound` as one step, or null when there is nothing. */
   function take(bound: number, late: boolean, through: number): MergeStep<B> | null {
@@ -559,7 +580,23 @@ export function createEventMerge<B extends MergeBatch>(limits: { readonly maxDel
       const above = held.batch.events.findIndex((event, at) => at >= held.left && event.slot > bound);
       return [{ lane, held, left: above === -1 ? held.batch.events.length : above }];
     });
-    if (parts.length === 0) return null;
+    return parts.length === 0 ? null : stepOf(parts, bound, late, through);
+  }
+
+  /** The batch that was held first, in full, or null when there is none. */
+  function takeOldest(): MergeStep<B> | null {
+    let oldest: MergeParts<B>[number] | null = null;
+    for (const lane of lanes.values()) {
+      const { held } = lane;
+      if (held !== null && (oldest === null || held.turn < oldest.held.turn)) oldest = { lane, held, left: held.batch.events.length };
+    }
+    if (oldest === null) return null;
+    const { slots, events } = oldest.held.batch;
+    const isLate = slots === null || (events[0]?.slot ?? Infinity) < delivered.floorSlot();
+    return stepOf([oldest], Infinity, isLate, -1);
+  }
+
+  function stepOf(parts: MergeParts<B>, bound: number, late: boolean, through: number): MergeStep<B> {
     const found = parts.flatMap(({ held, left }) => held.batch.events.slice(held.left, left));
     const events = dedupe(orderEvents(found)).filter((event) => !delivered.isSettled(event.id));
     step = {
@@ -576,23 +613,23 @@ export function createEventMerge<B extends MergeBatch>(limits: { readonly maxDel
 
   return {
     follow(market) {
-      lanes.set(market, { market, waitedFor: !started, resumed: false, through: -1, held: null });
+      lanes.set(market, { market, waitedFor: order === "slots" && !started, resumed: false, through: -1, held: null });
     },
     resume(market, checkpoint) {
       const lane = lanes.get(market);
       if (lane === undefined || lane.resumed) return;
       lane.resumed = true;
-      frontier = Math.max(frontier, checkpoint);
+      if (order === "slots") frontier = Math.max(frontier, checkpoint);
     },
     hold(market, batch) {
       const lane = lanes.get(market);
       if (lane === undefined || lane.held !== null) throw new Error("the merge has no room for this batch");
       const { events, slots, gaps, splitsSlot } = batch;
       const low = [slots?.from, events[0]?.slot, ...gaps.map((gap) => gap.range.from)].filter((slot) => slot !== undefined);
-      lane.held = { batch, from: low.length === 0 ? -1 : Math.min(...low), to: slots?.to ?? -1, left: 0, told: false };
+      lane.held = { batch, from: low.length === 0 ? -1 : Math.min(...low), to: slots?.to ?? -1, turn: (turns += 1), left: 0, told: false };
       if (slots === null) return;
       lane.through = Math.max(lane.through, splitsSlot ? slots.to - 1 : slots.to);
-      if (lane.through >= frontier) lane.waitedFor = true;
+      if (order === "slots" && lane.through >= frontier) lane.waitedFor = true;
     },
     cover(market, through) {
       const lane = lanes.get(market);
@@ -606,9 +643,14 @@ export function createEventMerge<B extends MergeBatch>(limits: { readonly maxDel
       const lane = lanes.get(market);
       if (lane !== undefined) lane.waitedFor = false;
     },
+    rejoin(market) {
+      const lane = lanes.get(market);
+      if (lane !== undefined) lane.waitedFor = true;
+    },
     forget: (market) => void lanes.delete(market),
     next() {
       step = null;
+      if (order === "markets") return takeOldest();
       // What lies at or below the frontier has missed its place. Waiting cannot repair that.
       const late = take(frontier, true, frontier);
       if (late !== null) return late;
