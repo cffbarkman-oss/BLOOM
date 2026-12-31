@@ -1,5 +1,5 @@
 import { closeSync, constants, fstatSync, openSync, writeSync } from "node:fs";
-import { type ProductAnalyticsRecord, validateProductAnalyticsRecord } from "./product-events.js";
+import { type ProductAnalyticsRecord, storableProductAnalyticsRecord } from "./product-events.js";
 
 /** Internal post-ingestion port. The caller must enforce current consent first.
  * A normal return acknowledges a local append only, not durable or exactly-once storage. */
@@ -7,9 +7,10 @@ export interface ProductAnalyticsSink {
   append(record: ProductAnalyticsRecord): true;
 }
 
+/** Built-in sinks store only what this returns, also when a host skips the pipeline. */
 function checkedRecord(record: unknown): ProductAnalyticsRecord {
   try {
-    const checked = validateProductAnalyticsRecord(record);
+    const checked = storableProductAnalyticsRecord(record);
     if (checked !== null) return checked;
   } catch { /* Never expose validation diagnostics or caller-controlled errors. */ }
   throw new Error("invalid product analytics record");
