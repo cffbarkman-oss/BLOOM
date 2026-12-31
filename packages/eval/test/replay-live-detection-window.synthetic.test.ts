@@ -7,7 +7,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { compareEvents, eventId, type EventEnvelope, type EventKind } from "@bark/stream";
+import { applyRollback, compareEvents, eventId, type EventEnvelope, type EventKind } from "@bark/stream";
 import { mulberry32Uint32 } from "../src/bootstrap.js";
 import { replayLaunchCapture } from "../src/capture.js";
 import { auditJoinedDataset, joinDataset, readStoredMints, renderJoin, type DetectionWindow } from "../src/dataset.js";
@@ -68,6 +68,7 @@ function host(live: LiveDetection<Result>, stored = "", found: { detection: Dete
     },
     lost: (at: number) => append(live.lost(at)),
     resume: (at: number) => append(live.resume(at)),
+    retract: (id: string, at: number) => append(live.retract(id, at)),
     end: () => append(live.end()),
   };
 }
@@ -241,6 +242,7 @@ test("random runs with stops and restarts match the replay and an independent mo
   let restarts = 0;
   let late = 0;
   let ahead = 0;
+  let rolledBack = 0;
   for (let seed = 1; seed <= 300; seed += 1) {
     const next = mulberry32Uint32(seed);
     const roll = (sides: number): number => next() % sides;
@@ -249,13 +251,15 @@ test("random runs with stops and restarts match the replay and an independent mo
     let clock = 1_000;
     let run = begin(clock, policy);
     // Entries count only while their lines are stored. A stop removes what the file lost.
-    let history: { event: EventEnvelope; at: number; length: number }[] = [];
+    let history: { event: EventEnvelope; at: number; length: number; goneAt?: number }[] = [];
+    // Every stored retraction keeps the capture partial, even one for an unknown event.
+    let retractions: number[] = [];
     let holes: { from: number; to: number; length: number }[] = [{ from: 0, to: clock, length: 0 }];
     let lostAt: number | null = null;
     const past: EventEnvelope[] = [];
     for (let step = 0; step < 90; step += 1) {
       clock += roll(3);
-      const action = roll(20);
+      const action = roll(21);
       if (action < 12) {
         const copy = roll(3) === 0 && past.length > 0 ? past[roll(past.length)]! : undefined;
         const time = clock - roll(roll(5) === 0 ? 30 : 6) + roll(2);
@@ -270,7 +274,7 @@ test("random runs with stops and restarts match the replay and an independent mo
         const mint = "M" + roll(2);
         const detection = run.decide(mint, clock);
         const from = clock - policy.windowSeconds;
-        const expected = model(history, mint, from, clock);
+        const expected = model(history.filter((entry) => entry.goneAt === undefined), mint, from, clock);
         const missing: boolean = holes.some((hole) => hole.to > from) || lostAt !== null;
         const seen = (JSON.parse(detection.result.seen) as DetectionWindow).events.map((event) => event.signature);
         if (!small) {
@@ -292,6 +296,17 @@ test("random runs with stops and restarts match the replay and an independent mo
         const to = Math.min(Math.max(clock, time), clock + policy.windowSeconds);
         if (to > clock) ahead += 1;
         holes.push({ from: Math.min(clock, time), to, length: run.text().length - 1 });
+      } else if (action === 19) {
+        // The chain drops a recent event, an old one or one that never arrived.
+        const { id } = roll(4) > 0 && past.length > 0 ? past[past.length - 1 - roll(Math.min(past.length, 12))]! : { id: "never:pumpfun:trade:" + step };
+        run.retract(id, clock);
+        const length = run.text().length - 1;
+        for (const entry of history) {
+          if (entry.event.id !== id || entry.goneAt !== undefined) continue;
+          entry.goneAt = length;
+          if (entry.event.blockTime > clock - policy.windowSeconds) rolledBack += 1;
+        }
+        retractions.push(length);
       } else if (roll(2) === 0) {
         // The process dies. Its file keeps everything, or loses at most the last 300 characters.
         const text = run.text();
@@ -299,7 +314,10 @@ test("random runs with stops and restarts match the replay and an independent mo
         if (!stored.includes("\n", START.length)) continue;
         const resumed = resumeLiveDetection(stored, clock += roll(4), detect);
         const prefix = Buffer.from(stored, "utf8").subarray(0, resumed.keepBytes).toString("utf8");
-        history = history.filter((entry) => entry.length <= prefix.length);
+        // A retraction that the file lost never happened, so its event is back.
+        history = history.filter((entry) => entry.length <= prefix.length)
+          .map(({ goneAt, ...entry }) => (goneAt === undefined || goneAt > prefix.length ? entry : { ...entry, goneAt }));
+        retractions = retractions.filter((length) => length <= prefix.length);
         holes = holes.filter((entry) => entry.length <= prefix.length);
         run = host(resumed, prefix, run.storedBy(prefix.length));
         // The resume mark covers the arrivals in the lost end.
@@ -311,10 +329,10 @@ test("random runs with stops and restarts match the replay and an independent mo
     run.end();
     const replay = replayLiveDetection(run.text(), detect);
     assert.ok(replay.capture.status === "complete" || replay.capture.status === "partial");
-    assert.equal(replay.capture.status === "complete", holes.length === 1 && lostAt === null, "seed " + seed);
+    assert.equal(replay.capture.status === "complete", holes.length === 1 && lostAt === null && retractions.length === 0, "seed " + seed);
     assert.deepEqual(replay.detections, run.detections(), "seed " + seed);
   }
-  for (const [name, count] of Object.entries({ decisions, partial, whole: decisions - partial, conflicts, restarts, late, ahead })) {
+  for (const [name, count] of Object.entries({ decisions, partial, whole: decisions - partial, conflicts, restarts, late, ahead, rolledBack })) {
     assert.ok(count > 100, name + " happened only " + count + " times");
   }
 });
@@ -506,13 +524,14 @@ test("a detector that fails or writes to the capture leaves no decision mark", (
     if (mode === "fail") throw new Error("detector failed");
     if (mode === "observe") session.observe(trade("A", 96), 101);
     if (mode === "end") session.end();
+    if (mode === "retract") session.retract(trade("A", 95).id, 101);
     assert.equal(window.events.length, mode === "count" ? 2 : 1);
     if (mode === "edit") (window.events as EventEnvelope[]).pop();
     if (mode === "edit payload") (window.events[0]!.payload as { baseSize: string }).baseSize = "0";
     return window.events.length;
   });
   let text = session.start + session.observe(trade("A", 71), 100).text + session.observe(trade("A", 95), 100).text;
-  for (const [next, message] of [["fail", /detector failed/], ["observe", /must not change/], ["end", /must not change/],
+  for (const [next, message] of [["fail", /detector failed/], ["observe", /must not change/], ["end", /must not change/], ["retract", /must not change/],
     ["edit", TypeError], ["edit payload", TypeError]] as const) {
     mode = next;
     // The failed decision is later than the one below. It must not move the clock or drop an event.
@@ -679,6 +698,8 @@ test("a replay refuses marks that contradict what they stand for", () => {
     [[OPEN, { ...decision, mint: "A B" }], "line 3: a decision without a usable mint"],
     [[OPEN, { ...decision, mint: undefined }], "line 3: a decision without a usable mint"],
     ...[null, "110", 0].map((blockTime): [object[], string] => [[OPEN, { kind: "capture-dropped", at: 110, blockTime }], "line 3: a dropped event with an unusable time"]),
+    ...["", "a b", 5, null, undefined].map((id): [object[], string] => [[OPEN, { kind: "capture-retracted", at: 110, id }], "line 3: a retraction without a usable event id"]),
+    [[OPEN, clock, { kind: "capture-retracted", at: 109, id: event.id }], "line 4: a capture mark older than the one before it"],
     [[clock, decision], "line 3: a decision without a detection window"],
     [[clock, { ...OPEN, at: 110 }, decision], "line 3: a detection window that does not open the capture", 2],
     [[OPEN, OPEN], "line 3: a detection window that does not open the capture"],
@@ -746,10 +767,204 @@ test("captures from before the live window read as they did", () => {
     replayCaptureRecords(whole, () => null, (mark) => { marks.push(mark); });
     assert.deepEqual(marks, [{ kind: "capture-resume", at: 100 }, { kind: "capture-clock", at: 101 }]);
   }
-  for (const kind of ["capture-window", "capture-clock", "capture-decision", "capture-lost", "capture-resume", "capture-dropped"]) {
+  for (const kind of ["capture-window", "capture-clock", "capture-decision", "capture-lost", "capture-resume", "capture-dropped", "capture-retracted"]) {
     assert.throws(() => createCaptureWriter().record({ kind }), /capture frame kind/, kind);
   }
   assert.throws(() => createCaptureWriter().mark({ kind: "trade", at: 1 } as unknown as CaptureMark), /not a capture mark/);
+});
+
+test("a rolled-back event is left out of the next decision, which is not partial", () => {
+  const live = begin(60);
+  const [kept, dropped] = [trade("A", 95, {}, { side: "buy" }), trade("A", 96)];
+  live.observe(kept, 97);
+  live.observe(dropped, 97);
+  const before = live.decide("A", 98);
+  const { removed } = applyRollback([kept, dropped].map((event) => ({ event, commitment: "processed" as const })), { slot: kept.slot });
+  assert.deepEqual(removed.map(({ event }) => event), [dropped]);
+  const length = live.text().length;
+  for (const { event } of removed) live.retract(event.id, 99);
+  assert.equal(live.text().slice(length), "{\"kind\":\"capture-retracted\",\"at\":99,\"id\":\"sig96:pumpfun:trade:0\"}\n");
+  const after = live.decide("A", 99);
+  live.end();
+  assert.deepEqual([times(before), before.result.score, before.partial], [[95, 96], 0.5, false]);
+  assert.deepEqual([times(after), after.events, after.result.score, after.partial, after.gaps, after.conflicting], [[95], 1, 0, false, [], 0]);
+
+  // The replay gives both decisions as they were made. The earlier one keeps the event that the chain dropped later.
+  const replay = replayLiveDetection(live.text(), detect);
+  assert.deepEqual(replay.detections, [before, after]);
+  assert.deepEqual(replay.capture, { status: "partial", framed: true, records: 2, refused: 0, reason: "line 7: an event was rolled back" });
+
+  // The file still holds the dropped trade, so the label export gets no row from it and hears why.
+  const labels: LabelFile = { problems: [], records: [
+    { mint: "A", verdict: "rug", verifier: "synthetic", labelledAt: "2026-12-31T00:00:00Z", notes: "synthetic", evidence: [] },
+  ] };
+  const stored = readStoredMints(live.text());
+  assert.deepEqual([stored.mints, stored.malformed, stored.rejectedMints], [[], 1, ["A"]]);
+  const join = joinDataset(stored, labels);
+  assert.deepEqual([join.rows, join.labelsWithRejectedTrades], [[], ["A"]]);
+  assert.equal(auditJoinedDataset(join, 0).capture, "partial");
+  assert.equal(auditJoinedDataset(join, 0).blockers[0], "store capture partial: line 7: an event was rolled back");
+});
+
+test("an event that returns on another fork counts once, with its new slot", () => {
+  const first = trade("A", 95);
+  const returned = { ...first, slot: 191, blockTime: 96 };
+  const seen = (detection: Detection<Result>) => [detection.partial, detection.conflicting,
+    ...(JSON.parse(detection.result.seen) as DetectionWindow).events.map((event) => [event.slot, event.blockTime])];
+
+  // Without the retraction, the two slots contradict each other.
+  const unaware = begin(60);
+  unaware.observe(first, 97);
+  assert.equal(unaware.observe(returned, 98), "conflicting");
+  assert.deepEqual(seen(unaware.decide("A", 99)), [true, 1]);
+
+  const live = begin(60);
+  assert.equal(live.observe(first, 97), "added");
+  live.decide("A", 97);
+  live.retract(first.id, 98);
+  live.decide("A", 98);
+  assert.equal(live.observe(returned, 99), "added");
+  assert.equal(live.observe(returned, 99), "repeated");
+  live.decide("A", 99);
+  // A second rollback and a second return work the same way.
+  live.retract(first.id, 100);
+  live.decide("A", 100);
+  assert.equal(live.observe({ ...first, slot: 192 }, 101), "added");
+  live.decide("A", 101);
+  live.end();
+  assert.deepEqual(live.detections().map(seen), [[false, 0, [190, 95]], [false, 0], [false, 0, [191, 96]], [false, 0], [false, 0, [192, 95]]]);
+  assert.deepEqual(replayLiveDetection(live.text(), detect).detections, live.detections());
+  // For the dataset the copies are no contradiction either. The capture is partial, not damaged.
+  const stored = readStoredMints(live.text());
+  assert.deepEqual([stored.capture?.status, stored.capture?.reason, stored.conflictingTrades, stored.mints], ["partial", "line 6: an event was rolled back", 0, []]);
+
+  // A retraction excuses only the copies above it. Two later ones that disagree are still a contradiction.
+  const disputed = begin(60);
+  disputed.observe(first, 97);
+  disputed.retract(first.id, 98);
+  disputed.observe(returned, 99);
+  assert.equal(disputed.observe({ ...returned, slot: 193 }, 99), "conflicting");
+  assert.deepEqual(seen(disputed.decide("A", 99)), [true, 1]);
+  // They go together, for both tokens that they name.
+  disputed.observe({ ...returned, mint: "B" }, 99);
+  assert.deepEqual(seen(disputed.decide("B", 99)), [true, 1]);
+  disputed.retract(first.id, 100);
+  assert.deepEqual([seen(disputed.decide("A", 100)), seen(disputed.decide("B", 100))], [[false, 0], [false, 0]]);
+  disputed.end();
+  assert.deepEqual(replayLiveDetection(disputed.text(), detect).detections, disputed.detections());
+  assert.deepEqual([readStoredMints(disputed.text()).capture?.status, readStoredMints(disputed.text()).conflictingTrades], ["corrupt", 2]);
+});
+
+test("a resumed capture remembers exactly the retractions that were stored", () => {
+  const live = begin(60);
+  for (const time of [94, 95, 96]) live.observe(trade("A", time), 97);
+  live.retract(trade("A", 95).id, 98);
+  live.decide("A", 98);
+  live.retract(trade("A", 96).id, 99);
+  const whole = live.text();
+  const ends = [95, 96].map((time) => whole.indexOf(trade("A", time).id, whole.indexOf("capture-retracted")) + trade("A", time).id.length + "\"}".length);
+  const found = new Set<string>();
+  for (let length = whole.indexOf("capture-retracted") - 10; length <= whole.length; length += 1) {
+    const stored = whole.slice(0, length);
+    const next = resumeLiveDetection(stored, 100, detect);
+    const again = host(next, stored.slice(0, next.keepBytes), live.storedBy(next.keepBytes));
+    const left = times(again.decide("A", 101));
+    assert.deepEqual(left, [94, ...(length < ends[0]! ? [95] : []), ...(length < ends[1]! ? [96] : [])], "cut at " + length);
+    found.add(left.join());
+    // The host does the rollback again. A retraction that was stored before changes nothing.
+    for (const time of [95, 96]) again.retract(trade("A", time).id, 101);
+    assert.deepEqual(times(again.decide("A", 102)), [94], "cut at " + length);
+    again.end();
+    const replay = replayLiveDetection(again.text(), detect);
+    assert.deepEqual([replay.capture.status, replay.detections], ["partial", again.detections()], "cut at " + length);
+  }
+  assert.deepEqual([...found], ["94,95,96", "94,96", "94"]);
+});
+
+test("a retraction of an unknown event changes no decision, and a wrong one throws", () => {
+  const session = startLiveDetection(POLICY, 60, detect);
+  const live = host(session);
+  live.observe(trade("A", 95), 96);
+  live.observe(trade("A", 95, { kind: "launch" }), 96);
+  live.observe(trade("A", 95, { index: 10 }), 96);
+  const plain = live.decide("A", 97);
+  const wrong: Array<[() => unknown, RegExp | typeof TypeError]> = [
+    [() => session.retract("", 97), /usable event id/], [() => session.retract("a b", 97), /usable event id/],
+    ...[undefined, null, 5, new String(trade("A", 95).id), { toJSON: () => trade("A", 95).id }].map((id): [() => unknown, RegExp] =>
+      [() => session.retract(id as string, 97), /usable event id/]),
+    [() => session.retract(trade("A", 95).id, 96), /older than the one before/],
+    [() => session.retract(trade("A", 95).id, Number.NaN), /without a usable time/],
+    [() => session.retract(trade("A", 95).id, "97" as unknown as number), /must be a number/],
+  ];
+  for (const [call, message] of wrong) assert.throws(call, message);
+  assert.deepEqual(live.decide("A", 97), plain);
+  // None of these names an event of this window, although some come close.
+  for (const id of ["never:pumpfun:trade:0", "sig95:pumpswap:trade:0", "sig95:pumpfun:liquidity:0", "sig95:pumpfun:trade:1", "sig95:1", "sig9:0", "sig95", ":0", "0", ":"]) {
+    live.retract(id, 97);
+    assert.deepEqual(live.decide("A", 97), plain, id);
+  }
+  live.retract(trade("A", 95).id, 97);
+  assert.equal(live.decide("A", 97).events, 2);
+  live.end();
+  assert.throws(() => session.retract(trade("A", 95).id, 98), /has ended/);
+  const replay = replayLiveDetection(live.text(), detect);
+  assert.deepEqual([replay.capture.status, replay.capture.reason, replay.detections], ["partial", "line 9: an event was rolled back", live.detections()]);
+
+  // The window let this event go long ago. The file still has it, so the file must also get the retraction.
+  const old = begin(60);
+  old.observe(trade("A", 95), 96);
+  old.decide("A", 130);
+  old.retract(trade("A", 95).id, 131);
+  assert.deepEqual([old.decide("A", 131).events, old.decide("A", 131).partial], [0, false]);
+  old.end();
+  assert.deepEqual([readStoredMints(old.text()).capture?.status, readStoredMints(old.text()).mints], ["partial", []]);
+});
+
+test("a retraction by legacy id removes every event at that index of the transaction", () => {
+  // For an event stored in the old format, applyRollback gives back this old id.
+  const legacy = { ...trade("A", 95), id: "sig95:0" };
+  const others = [trade("A", 95, { index: 10 }), trade("A", 94)];
+  const live = begin(60);
+  for (const event of [legacy, trade("A", 95, { kind: "launch" }), ...others]) assert.equal(live.observe(event, 96), "added");
+  live.decide("A", 96);
+  const [removed] = applyRollback([{ event: legacy, commitment: "confirmed" }], { slot: 189 }).removed;
+  live.retract(removed!.event.id, 97);
+  live.decide("A", 97);
+  assert.equal(live.observe({ ...legacy, slot: 191 }, 98), "added");
+  live.end();
+  assert.deepEqual(live.detections().map((detection) => (JSON.parse(detection.result.seen) as DetectionWindow).events.map(({ id }) => id)), [
+    ["sig94:pumpfun:trade:0", "sig95:pumpfun:launch:0", "sig95:pumpfun:trade:0", "sig95:pumpfun:trade:10"],
+    ["sig94:pumpfun:trade:0", "sig95:pumpfun:trade:10"],
+  ]);
+  assert.deepEqual(replayLiveDetection(live.text(), detect).detections, live.detections());
+  assert.deepEqual([readStoredMints(live.text()).capture?.status, readStoredMints(live.text()).conflictingTrades], ["partial", 0]);
+});
+
+test("a full capture still records a retraction, and never ends as complete without it", () => {
+  const policy = { ...POLICY, maxBytes: 4_000 };
+  const ended = (live: ReturnType<typeof host>) => {
+    live.end();
+    assert.ok(Buffer.byteLength(live.text()) <= policy.maxBytes, "the capture has " + Buffer.byteLength(live.text()) + " bytes");
+    const { capture, detections } = replayLiveDetection(live.text(), detect);
+    assert.deepEqual(detections, live.detections());
+    return [capture.status, capture.reason];
+  };
+  const session = startLiveDetection(policy, 60, detect);
+  const live = host(session);
+  live.observe(trade("A", 95), 95);
+  assert.throws(() => live.observe(trade("A", 96, {}, { note: "x".repeat(3_000) }), 96), /the capture is full/);
+  live.retract(trade("A", 95).id, 96);
+  assert.deepEqual(ended(live), ["partial", "line 5: an event was rolled back"]);
+
+  // This id is too long for the room that a full capture keeps. A decision would still fit, and it would use the event.
+  const long = trade("A", 95, { signature: "s".repeat(1_200) });
+  const tight = host(startLiveDetection(policy, 60, detect));
+  tight.observe(long, 95);
+  assert.equal(tight.decide("A", 95).events, 1);
+  assert.throws(() => tight.retract(long.id, 96), /the capture is full/);
+  assert.throws(() => tight.decide("A", 96), /the capture is full/);
+  assert.throws(() => tight.observe(trade("A", 96), 96), /the capture is full/);
+  assert.deepEqual(ended(tight), ["partial", "line 6: an event could not be kept"]);
 });
 
 test("the package exports the live window and its replay", () => {

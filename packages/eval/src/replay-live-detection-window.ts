@@ -12,6 +12,7 @@
  *   const live = startLiveDetection({ windowSeconds: 300, maxEvents: 50_000, maxBytes: 64_000_000 }, now(), detect);
  *   append(live.start);
  *   append(live.observe(event, now()).text);           // for each event that arrives
+ *   append(live.retract(event.id, now()));             // for each event in `removed` of applyRollback (@bark/stream)
  *   const { detection, text } = live.decide(mint, now());
  *   append(text);                                      // store it before anyone acts on the detection
  *   append(live.end());                                // only when the capture is meant to stop
@@ -23,11 +24,15 @@
  * - Times are Unix seconds from one clock that never goes back. An older time throws and changes nothing.
  * - Call `lost` when the feed drops and `resume` after it is back again. A feed that goes quiet without an
  *   error looks like a quiet market here.
+ * - After a rollback, call `retract` for every removed event before the events of the new fork arrive. After a restart,
+ *   do it again for a rollback whose texts may not have been stored. A second retraction changes no decision.
  * - The detector is a plain function of its window: no clock, no provider and no memory of its own.
  *
  * A hole stays a hole. Nothing here fills it in, and a late event does not close it. Each decision whose window
- * touches a hole says so, and the capture stays partial. `readStoredMints` reads the same file, so `label export`
- * accepts a complete live capture. It refuses a partial one, and one with contradictory copies of an event.
+ * touches a hole says so, and the capture stays partial. A rolled-back event is no hole, because it is known to be
+ * gone. Later decisions leave it out and earlier ones keep it, since they were made with it. Its line stays in the
+ * file, which makes the capture partial as well. `readStoredMints` reads the same file, so `label export` accepts a
+ * complete live capture. It refuses a partial one, and one with contradictory copies of an event.
  */
 
 import { createEventWindow, type DetectionWindow, type EventWindow, type WindowOutcome } from "./dataset.js";
@@ -35,7 +40,7 @@ import {
   MAX_CAPTURE_BYTES, captureRecord, createCaptureWriter, replayCaptureRecords, resumeCaptureWriter,
   type CaptureMark, type CaptureRecord, type CaptureReplay, type CaptureWindowMark, type CaptureWriter,
 } from "./replay-capture-records.js";
-import { isObservationTime } from "./units.js";
+import { isObservationTime, isUnitMint } from "./units.js";
 
 /** Limits of one live capture. They are stored in it, so a resumed run and a replay use the same ones. */
 export type DetectionPolicy = Pick<CaptureWindowMark, "windowSeconds" | "maxEvents" | "maxBytes">;
@@ -62,7 +67,8 @@ export interface ObservedEvent {
 /**
  * A call that throws has changed nothing, with one exception. An event that does not fit makes the capture full for
  * good, and from then on `observe` and `decide` throw a RangeError. End the capture then, and start the next one with
- * that same event. The event belongs there. If more events are offered to the full capture, it ends as partial.
+ * that same event. The event belongs there. If more events are offered to the full capture, it ends as partial. The
+ * same goes for a mark of a loss or a retraction that does not fit.
  */
 export interface LiveDetection<R> {
   /** Append this before any other text. */
@@ -75,6 +81,12 @@ export interface LiveDetection<R> {
   lost(at: number): string;
   /** The feed is back. Without an earlier `lost`, the hole starts at the last time in the capture. */
   resume(at: number): string;
+  /**
+   * The chain dropped this event, so no later decision uses it. It may be observed again, with the slot of another
+   * fork. An id that the window does not hold changes no decision. It is recorded all the same, because the capture may
+   * hold an event that the window has already let go. The capture then ends as partial.
+   */
+  retract(id: string, at: number): string;
   /** The last line of the capture. In a full one, a mark for the events that it turned away may come first. */
   end(): string;
 }
@@ -171,6 +183,11 @@ function openLive<R>(writer: CaptureWriter, events: EventWindow, detect: Detecto
     },
     lost: (at) => mark({ kind: "capture-lost", at }),
     resume: (at) => mark({ kind: "capture-resume", at }),
+    retract(id, at) {
+      // Checked before it is written: an object that only turns into an id as JSON would not match in the live window.
+      if (!isUnitMint(id)) throw new TypeError("live detection: a retraction needs a usable event id");
+      return mark({ kind: "capture-retracted", at, id });
+    },
     end() {
       requireReady(0);
       return writer.end();
