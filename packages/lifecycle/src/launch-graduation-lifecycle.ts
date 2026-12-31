@@ -22,8 +22,9 @@
  *   says "unavailable", not "observed".
  * - An event is judged in full before the first write, so a refused one leaves no trace.
  *
- * Every statement is about the recorded, finalized events and says at which slot they end. A venue can pause a
- * pool later. The log keeps transitions only, so read the pool itself before a trade.
+ * Every statement is about the recorded, finalized events and says at which slot they end. "Closed" is permanent.
+ * That a phase was open is not: a venue can pause a pool later, and the log keeps transitions only. So nothing
+ * here says "open now". launch-phase-view.ts says it, from this status and a fresh reading.
  * This module observes. It asks no transition guard, because it performs no effect and permits none.
  */
 import type { Evidence, EvidenceReference, ProjectId } from "@bark/project";
@@ -32,6 +33,9 @@ import type { EvidencePurpose, LifecycleEvent, LifecycleEventType, LoggedLifecyc
 import { summarizeLifecycleTimeline } from "./log.js";
 import type { LifecycleEventLog } from "./log.js";
 import type { LaunchStage, LifecycleState } from "./states.js";
+
+// The package entry exports this file, and through it the view of its status.
+export * from "./launch-phase-view.js";
 
 /** The networks this module follows. There is no way to name another one. */
 export type LaunchNetwork = "devnet" | "localnet";
@@ -101,25 +105,36 @@ export interface LaunchVenue extends LaunchVenueAddress {
 }
 
 /**
- * - open: a finalized event showed trading in this phase, or for a successor pool that it can be traded.
+ * - seen-open: a finalized event showed trading in this phase at `slot`, or for a successor pool that it could be
+ *   traded. It is as old as `observedAt` and does not say that the phase is still open.
  * - closed: a finalized event ended this phase for good.
  * - unopened: the launch is followed, and nothing recorded has started this phase.
  * - unknown: the recorded events do not say. Never read it as open or as closed.
  */
 export interface LaunchTradingPhase {
-  readonly status: "open" | "closed" | "unopened" | "unknown";
+  readonly status: "seen-open" | "closed" | "unopened" | "unknown";
   readonly reason: string;
-  /** The slot of the event behind "open" or "closed", otherwise null. */
+  /** The slot of the event behind "seen-open" or "closed", otherwise null. */
   readonly slot: number | null;
+  /** When that event was read, otherwise null. */
+  readonly observedAt: string | null;
 }
+
+/** The recorded migration: the pool that it names, and the quote mint that this pool must hold. */
+export type LaunchMigration = Pick<LaunchChainEventOf<"migration">, "slot" | "signature" | "quoteMint" | "successor">;
 
 export interface LaunchTradingStatus {
   readonly launchId: ProjectId;
   readonly network: LaunchNetwork;
-  /** Where the log stands. "unknown" when it has no event of this launch. */
+  /** Where the log stands. "unknown" when it is disputed, or has no event of this launch at all. */
   readonly state: LifecycleState | "unknown";
+  /** Mint, curve account and slot of the recorded creation. Null together, when none can be read. */
   readonly mint: string | null;
-  /** Where the token trades now. Not observed between the migration and the verified pool. */
+  readonly curve: LaunchVenueAddress | null;
+  readonly createdSlot: number | null;
+  /** Null while no finalized migration is recorded. */
+  readonly migration: LaunchMigration | null;
+  /** The curve until a finalized event closes it, and then the verified pool. Not observed in between. */
   readonly venue: Evidence<LaunchVenue>;
   readonly curveTrading: LaunchTradingPhase;
   readonly postGraduationTrading: LaunchTradingPhase;
@@ -148,11 +163,12 @@ export type LaunchEventResult = { readonly status: LaunchTradingStatus } & (
   }
   | {
     readonly outcome: "unproven"; readonly reason: string;
-    readonly code: "not-finalized" | "outcome-unknown" | "migration-not-recorded" | "pool-not-recorded" | "swaps-not-enabled";
+    readonly code: "not-finalized" | "outcome-unknown" | "not-created" | "migration-not-recorded" | "pool-not-recorded" |
+      "swaps-not-enabled";
   }
   | {
     readonly outcome: "refused"; readonly reason: string;
-    readonly code: "wrong-network" | "venue-not-admitted" | "not-created" | "conflict" | "not-followed";
+    readonly code: "wrong-network" | "venue-not-admitted" | "conflict" | "not-followed";
   }
 ) | {
   readonly outcome: "refused"; readonly code: "invalid-event"; readonly reason: string;
@@ -236,7 +252,8 @@ const COMMON = Object.freeze(["launchId", "stepId", "network", "commitment", "ob
 const COMMITMENTS: readonly unknown[] = Object.freeze(["processed", "confirmed", "finalized"]);
 const LABEL_LIMIT = 256;
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
+/** All ones is the empty signature of a transaction that nobody has signed. */
+const SIGNATURE = /^(?!1+$)[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 
 // ---------------------------------------------------------------------------------------------------------
 // Untrusted input. Each field is read once, and everything after this works on the copy.
@@ -476,11 +493,14 @@ export function createLaunchGraduationLifecycle(options: LaunchGraduationOptions
   const venues = checkedVenues(options.venues);
   const foreign = refuse("wrong-network", "the event was not read on " + network);
 
-  /** Every reason why an event cannot belong to a launch with these recorded events. */
-  function objection(event: LaunchChainEvent, known: readonly LaunchChainEvent[]): Refusal | undefined {
+  /** Every reason why an event does not fit a launch with these recorded events. */
+  function objection(event: LaunchChainEvent, known: readonly LaunchChainEvent[]): Verdict | undefined {
     if (event.network !== network) return foreign;
     const creation = event.kind === "created" ? event : find(known, "created");
-    if (creation === undefined) return refuse("not-created", "no finalized creation of this launch is recorded");
+    if (creation === undefined) {
+      // Events can arrive out of order. The creation may still come, so this one is not refused for good.
+      return { outcome: "unproven", code: "not-created", reason: "no finalized creation of this launch is recorded" };
+    }
     const venue = venues.find(({ curveProgramId }) => curveProgramId === creation.curve.programId);
     if (venue === undefined) return refuse("venue-not-admitted", "the curve program is not an admitted venue");
     if (event.kind === "migration" && event.successor.programId !== venue.successorProgramId) {
@@ -498,7 +518,7 @@ export function createLaunchGraduationLifecycle(options: LaunchGraduationOptions
     const result = { state, reached: STAGES.indexOf(state), known, synthetic: timeline.synthetic === true };
     if (timeline.status === "disputed") {
       const [reason] = [...unreadable, ...entries].flatMap(entry => "reason" in entry ? [entry.reason] : []);
-      return { ...result, problem: "the lifecycle log is disputed for this launch: " + (reason ?? "no reason given") };
+      return { ...result, state: "unknown", problem: "the lifecycle log is disputed for this launch: " + (reason ?? "no reason given") };
     }
     if (result.reached < 0 && state !== "unknown") {
       return { ...result, problem: "the launch is " + state + ", and no chain event moves it from there" };
@@ -519,9 +539,17 @@ export function createLaunchGraduationLifecycle(options: LaunchGraduationOptions
   }
 
   function describe(launchId: ProjectId, { state, reached, known, synthetic, problem }: Followed): LaunchTradingStatus {
-    const creation = problem === undefined ? find(known, "created") : undefined;
-    const common = { launchId, network, state, mint: creation?.mint ?? null, ...(synthetic ? { synthetic: true as const } : {}) };
-    const phase = (status: LaunchTradingPhase["status"], reason: string, slot: number | null = null) => ({ status, reason, slot });
+    const usable = problem === undefined ? known : [];
+    const creation = find(usable, "created"), migration = find(usable, "migration");
+    const common = {
+      launchId, network, state, mint: creation?.mint ?? null, curve: creation?.curve ?? null, createdSlot: creation?.slot ?? null,
+      migration: migration === undefined ? null : {
+        slot: migration.slot, signature: migration.signature, quoteMint: migration.quoteMint, successor: migration.successor,
+      },
+      ...(synthetic ? { synthetic: true as const } : {}),
+    };
+    const phase = (status: LaunchTradingPhase["status"], reason: string, event?: LaunchChainEvent) =>
+      ({ status, reason, slot: event?.slot ?? null, observedAt: event?.observedAt ?? null });
     const venue = creation && venues.find(({ curveProgramId }) => curveProgramId === creation.curve.programId);
     if (creation === undefined || venue === undefined) {
       const reason = problem ?? "no finalized creation of this launch is recorded";
@@ -534,23 +562,23 @@ export function createLaunchGraduationLifecycle(options: LaunchGraduationOptions
     // A write that stopped half-way leaves the log behind its own evidence. The evidence counts.
     const furthest = Math.max(reached, ...known.map(({ kind }) => KINDS[kind].rank));
     const at = (name: LaunchStage) => furthest >= STAGES.indexOf(name);
-    const trade = find(known, "curve-trade"), migration = find(known, "migration"), pool = find(known, "successor-pool");
+    const trade = find(known, "curve-trade"), pool = find(known, "successor-pool");
     const closing = find(known, "curve-completed") ?? migration;
     const pending = "the curve has migrated, but no finalized reading of its successor pool is recorded";
     return {
       ...common,
       venue: pool !== undefined
         ? { status: "observed", value: { phase: "post-graduation", name: venue.successorVenue, ...pool.pool }, evidence: reference(pool) }
-        : at("migrating")
-          ? { status: "unavailable", reason: pending }
+        : at("graduation-pending")
+          ? { status: "unavailable", reason: at("migrating") ? pending : "the curve is complete, and its migration is not recorded" }
           : { status: "observed", value: { phase: "curve", name: venue.curveVenue, ...creation.curve }, evidence: reference(creation) },
       curveTrading: closing !== undefined
-        ? phase("closed", closing.kind === "migration" ? "the curve has migrated" : "the curve is complete", closing.slot)
+        ? phase("closed", closing.kind === "migration" ? "the curve has migrated" : "the curve is complete", closing)
         : trade !== undefined
-          ? phase("open", "a finalized trade on the curve is recorded, and nothing has completed it", trade.slot)
+          ? phase("seen-open", "a finalized trade on the curve is recorded, and nothing has completed it", trade)
           : phase("unknown", "the curve exists, but no finalized trade on it is recorded"),
       postGraduationTrading: pool !== undefined
-        ? phase("open", "the migration's successor pool was read with swaps enabled", pool.slot)
+        ? phase("seen-open", "the migration's successor pool was read with swaps enabled", pool)
         : at("migrating")
           ? phase("unknown", pending)
           : phase("unopened", "no finalized migration of the curve is recorded"),
@@ -595,7 +623,7 @@ export function createLaunchGraduationLifecycle(options: LaunchGraduationOptions
     if (event.kind === "pool-trade") {
       return find(known, "successor-pool") === undefined
         ? { outcome: "unproven", code: "pool-not-recorded", reason: "a trade does not verify its pool, and no reading of the pool is recorded" }
-        : { outcome: "unchanged", code: "no-transition", reason: "trading after graduation is already open" };
+        : { outcome: "unchanged", code: "no-transition", reason: "the launch has already graduated" };
     }
     if (event.kind === "successor-pool" && event.swapsEnabled !== true) {
       return {
