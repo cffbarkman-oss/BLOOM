@@ -560,7 +560,7 @@ async function connect(net: Devnet, balance = "2 devnet SOL") {
   await until("the wallet's balances", () => facts("Your wallet").SOL === balance);
   assert.equal(net.wallet.listeners.size, 1);
 }
-/** Reads the balances again and waits for the end of the reading. Until then the button has another name. */
+/** Reads the balances again and waits until that reading ends. Until then the button has another name. */
 async function refreshNow() {
   press("Refresh balances");
   await turns(1);
