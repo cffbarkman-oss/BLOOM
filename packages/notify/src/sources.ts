@@ -7,7 +7,7 @@ import { validateAbuseAssessment } from "@bark/community";
 import type { SocialRecord, SocialModerationRecord, SocialModerationAction, Appeal } from "@bark/community";
 import type { ClaimFact } from "@bark/ledger";
 import { listValues } from "./preferences.js";
-import type { NotificationEvent } from "./types.js";
+import type { NotificationEvent, NotificationIntake } from "./types.js";
 
 /** Trusted synthetic host binding. The host must resolve CURRENT view permission
  * (including blocks, moderation and privacy) for each recipient and the exact
@@ -38,6 +38,35 @@ export interface SupportAudience extends SourceAudience {
   readonly subjectId: string;
 }
 
+/** An event of socialNotificationEvent. The mark tells the engine which notices count for the friend request limit. */
+export interface SocialNotificationEvent extends NotificationEvent {
+  readonly friendRequest?: true;
+}
+
+export interface SocialNotificationIntake extends NotificationIntake {
+  /** How many of `unnoticed` were friend requests over the host's limit. Left out if none were. */
+  readonly limited?: number;
+}
+
+/** How many friend requests of one person may give the same recipient a notice.
+ * No period of windowSeconds holds more of them, in whatever order they arrive.
+ * The times are those of the requests, not of their delivery. */
+export interface FriendRequestLimit {
+  readonly maxNotices: number;
+  /** At most the retention period, since older requests are forgotten. */
+  readonly windowSeconds: number;
+}
+
+/** What the trusted host decides about social notices. */
+export interface SocialNoticeRules {
+  /** Whether this reader may see the content behind this notice now: the post, for a
+   * post notice. Asked on every read. Only `true` lists the notice. `eventId` is the
+   * socialNotificationId of the journal record. The lookup answers for every social
+   * notice, also for follows and friend requests. For an author's own post it is `true`. */
+  readonly canSee?: (userId: string, eventId: string) => boolean;
+  readonly friendRequests?: FriendRequestLimit;
+}
+
 const validId = (value: unknown): value is string => typeof value === "string" &&
   /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
 const sourceId = (value: unknown): value is string => typeof value === "string" && value.length > 0 &&
@@ -63,6 +92,17 @@ function timestamp(value: string): number {
   return Math.floor(Date.parse(value) / 1000);
 }
 
+/** Stable, source-separated occurrence identity. */
+const occurrenceId = (namespace: string, identity: readonly string[]): string =>
+  namespace + ":" + createHash("sha256").update(JSON.stringify(identity)).digest("hex");
+
+/** The event ID of the notice for one social journal record. With it a host finds
+ * the post behind a notice, also behind one from a saved copy. */
+export function socialNotificationId(recordId: string): string {
+  if (!sourceId(recordId)) throw new Error("Invalid social record identifier");
+  return occurrenceId("social", [recordId]);
+}
+
 function event(
   namespace: string, identity: readonly string[], sourceEventId: string, kind: NotificationEvent["kind"],
   subjectId: string, observedAt: number, audience: SourceAudience, allow: (recipientId: string) => boolean = () => true,
@@ -82,10 +122,10 @@ function event(
   const recipientIds = [...new Set(valid.filter(allow))].sort();
   // With only bad IDs the event still goes out, for nobody, so their count is not lost.
   if (recipientIds.length === 0 && skipped === 0) return null;
-  // Stable, source-separated occurrence identity. No source body, raw evidence
-  // reference, amount, actor content, moderation reason or destination is retained.
+  // The event retains no source body, raw evidence reference, amount, actor
+  // content, moderation reason or destination.
   return {
-    synthetic: true, eventId: namespace + ":" + createHash("sha256").update(JSON.stringify(identity)).digest("hex"),
+    synthetic: true, eventId: occurrenceId(namespace, identity),
     kind, subjectId, observedAt, recipientIds, ...(skipped > 0 ? { skippedRecipients: skipped } : {}),
   };
 }
@@ -188,9 +228,10 @@ function isFirstShared(version: PostVersion, journal: readonly SocialRecord[]): 
  * wallet sharing, mute/block feedback or friendship revocation.
  * A post gives one notice, on its first shared version, in whatever order its
  * records arrive. For an edit, `journal` must hold every earlier version of
- * it. A host can pass its whole social journal. The subject is the actor. */
+ * it. A host can pass its whole social journal. The subject is the actor.
+ * A friend request carries a mark, so the engine can limit repeated ones. */
 export function socialNotificationEvent(record: SocialRecord, audience: SourceAudience,
-  journal: readonly SocialRecord[] = []): NotificationEvent | null {
+  journal: readonly SocialRecord[] = []): SocialNotificationEvent | null {
   if (!isObject(record)) return null;
   switch (record.kind) {
     case "post": {
@@ -204,10 +245,13 @@ export function socialNotificationEvent(record: SocialRecord, audience: SourceAu
       if (!isObject(record.follow) || record.follow.enabled !== true) return null;
       return event("social", [record.id], record.id, "social", record.follow.followerId, record.at, audience,
         recipient => recipient === record.follow.targetId && recipient !== record.follow.followerId);
-    case "friendship":
-      if (record.action !== "request" && record.action !== "accept") return null;
-      return event("social", [record.id], record.id, "social", record.actorId, record.at, audience,
+    case "friendship": {
+      const { action } = record;
+      if (action !== "request" && action !== "accept") return null;
+      const notice = event("social", [record.id], record.id, "social", record.actorId, record.at, audience,
         recipient => recipient === record.targetId && recipient !== record.actorId);
+      return notice && action === "request" ? { ...notice, friendRequest: true } : notice;
+    }
     default: return null;
   }
 }
