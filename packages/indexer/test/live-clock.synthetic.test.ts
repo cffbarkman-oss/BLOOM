@@ -251,17 +251,22 @@ describe("a claim follows from the confirmed slots and their block times", () =>
     });
   }
 
-  test("an answer that comes after a newer one claims nothing", async () => {
-    const { claim, confirmed, times } = clockOn();
+  test("calls that overlap share one answer, so a slow node never has more than two reads open", async () => {
+    const { clock, confirmed, times, asked } = clockOn();
     let answer = (_: number): void => {};
     times[200] = () => new Promise<number>((resolve) => void (answer = resolve));
-    const slow = claim();
-    await settle();
-    confirmed[A] = { from: 100, to: 210 };
-    times[210] = T0 + 1_084;
-    assert.deepEqual(await claim(), [1_001, 1_083]);
+    const readings = [clock.read()];
+    for (let to = 210; to < 300; to += 10) {
+      await settle();
+      confirmed[A] = { from: 100, to };
+      times[to] = T0 + to * 10;
+      readings.push(clock.read());
+    }
+    assert.deepEqual(asked, [100, 200]);
     answer(T0 + 1_080);
-    assert.deepEqual([await slow, await claim()], [null, [1_001, 1_083]]);
+    for (const claim of await Promise.all(readings)) assert.deepEqual(claim, { fromSeconds: T0 + 1_001, throughSeconds: T0 + 1_079 });
+    // The next call goes by the newest status.
+    assert.deepEqual([await clock.read(), asked], [{ fromSeconds: T0 + 1_001, throughSeconds: T0 + 2_899 }, [100, 200, 290]]);
   });
 
   test("an unchanged status costs no read, a new slot costs one", async () => {
@@ -286,14 +291,35 @@ describe("a claim follows from the confirmed slots and their block times", () =>
   });
 
   test("an abort ends the reads at once, with no timer left", async () => {
-    const { clock, times, failures, virtual } = clockOn();
-    times[200] = never;
     const stop = new AbortController();
-    const reading = clock.read(stop.signal);
+    const { claim, confirmed, times, asked, failures, virtual } = clockOn({ signal: stop.signal });
+    assert.deepEqual(await claim(), [1_001, 1_079]);
+    confirmed[A] = { from: 100, to: 210 };
+    times[210] = never;
+    const reading = claim();
     await settle();
     assert.equal(virtual.active.size, 1);
     stop.abort();
-    assert.deepEqual([await reading, await clock.read(stop.signal), virtual.active.size, failures], [null, null, 0, []]);
+    assert.deepEqual([await reading, virtual.active.size, failures], [null, 0, []]);
+    // Not even what it knows is told after that.
+    confirmed[A] = { from: 100, to: 200 };
+    assert.deepEqual([await claim(), asked], [null, [100, 200, 210]]);
+  });
+
+  test("the ports are read once, so a later change of the options brings in no other node", async () => {
+    let reads = 0;
+    const rpc = { offset: T0, get getBlockTime() {
+      reads += 1;
+      return async function (this: { readonly offset: number }, slot: number) { return this.offset + slot; };
+    } };
+    const endpoints = [{ id: "node-a", rpc }];
+    const markets = [A];
+    const { claim, confirmed } = clockOn({ endpoints, markets });
+    endpoints[0] = { id: "node-a", rpc: { offset: 0, getBlockTime: async () => T0 + 9_999 } as unknown as typeof rpc };
+    markets[0] = B;
+    assert.deepEqual(await claim(), [101, 199]);
+    confirmed[A] = { from: 100, to: 210 };
+    assert.deepEqual([await claim(), reads], [[101, 209], 1]);
   });
 
   test("an observer that throws or rejects does no harm", async () => {
@@ -311,7 +337,8 @@ describe("a claim follows from the confirmed slots and their block times", () =>
     const refused: readonly (readonly [object, RegExp])[] = [
       [{ feed: undefined }, /feed must have a status/u], [{ feed: {} }, /feed must have a status/u],
       [{ markets: [] }, /at least one address/u], [{ markets: A }, /at least one address/u],
-      [{ endpoints: undefined }, /every endpoint needs getBlockTime/u], [{ endpoints: [{ id: "a", rpc: {} }] }, /every endpoint needs getBlockTime/u],
+      [{ endpoints: undefined }, /endpoints must be a list/u], [{ endpoints: [{ id: "a", rpc: {} }] }, /every endpoint needs getBlockTime/u],
+      [{ endpoints: [{ id: "a" }] }, /every endpoint needs getBlockTime/u],
       ...[0, 1.5, 2 ** 31, Number.NaN, "5"].map((requestTimeoutMs) => [{ requestTimeoutMs }, /requestTimeoutMs must be/u] as const),
     ];
     for (const [change, why] of refused) assert.throws(() => createLiveClock({ ...good, ...change } as LiveClockOptions), why);

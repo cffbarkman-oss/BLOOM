@@ -22,7 +22,8 @@
  * For the host:
  * - Call `read` about once a second, or whenever the status has changed. After a claim, an unchanged status costs no
  *   further read. A slot whose time is still missing is asked for again.
- * - The `maxConcurrentReads` of the feed does not count these reads. One call makes two of them at most.
+ * - Calls that overlap share one answer. However slow the node is, a clock has at most two reads open. The
+ *   `maxConcurrentReads` of the feed does not count them.
  * - The `clock` message of a live chart takes `throughSeconds`. `fromSeconds` can jump past the end of the last claim. The
  *   seconds in between are not proven, so report them as a gap first.
  * - The two limits of the confirmation hold here too: see "Confirmation" in indexer-multi-market-feed.ts. When a node
@@ -60,14 +61,15 @@ export interface LiveClockOptions {
   readonly onFailure?: (failure: MultiMarketFailure) => void;
   /** Longest wait for one block time. 15 seconds by default. */
   readonly requestTimeoutMs?: number;
+  /** An abort ends the clock: it gives up open reads, and every later answer is null. */
+  readonly signal?: AbortSignal;
   readonly timers?: LiveDevnetTimers;
   /** The wall clock in Unix seconds. The system clock by default. */
   readonly nowSeconds?: () => number;
 }
 
 export interface LiveClock {
-  /** Never rejects. An abort of `signal` gives up the reads, and the answer is null. */
-  read(signal?: AbortSignal): Promise<LiveClockClaim | null>;
+  read(): Promise<LiveClockClaim | null>;
 }
 
 /** The slots confirmed for every market, and the endpoint to ask for their times. */
@@ -88,16 +90,24 @@ const LONGEST_TIMER_MS = 2_147_483_647;
 
 /** Bad options throw at once. The clock itself starts nothing: it reads only when it is asked. */
 export function createLiveClock(options: LiveClockOptions): LiveClock {
-  const { feed, markets, endpoints, onFailure, requestTimeoutMs = 15_000, timers, nowSeconds = () => Date.now() / 1_000 } = options;
+  const {
+    feed, markets, endpoints, onFailure, timers,
+    requestTimeoutMs = 15_000, signal = new AbortController().signal, nowSeconds = () => Date.now() / 1_000,
+  } = options;
   if (typeof feed?.status !== "function") throw new TypeError("feed must have a status");
   if (!Array.isArray(markets) || markets.length === 0) throw new TypeError("markets must name at least one address");
-  if (!Array.isArray(endpoints) || endpoints.some((endpoint) => typeof endpoint?.rpc?.getBlockTime !== "function")) {
-    throw new TypeError("every endpoint needs getBlockTime");
-  }
+  if (!Array.isArray(endpoints)) throw new TypeError("endpoints must be a list");
   if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > LONGEST_TIMER_MS) {
     throw new RangeError("requestTimeoutMs must be an integer from 1 to " + LONGEST_TIMER_MS);
   }
   const watched: readonly string[] = [...markets];
+  // Read once. A later change to the options cannot bring in a node that the feed has not verified.
+  const ports = endpoints.map((endpoint: LiveClockEndpoint) => {
+    const { id, rpc } = endpoint;
+    const getBlockTime = rpc?.getBlockTime;
+    if (typeof getBlockTime !== "function") throw new TypeError("every endpoint needs getBlockTime");
+    return { id, getBlockTime: getBlockTime.bind(rpc) };
+  });
   const { request } = createPortCalls(requestTimeoutMs, timers);
   /** The lowest confirmed slot with a known time. Claims start behind it. */
   let start: SlotSeconds | null = null;
@@ -105,6 +115,8 @@ export function createLiveClock(options: LiveClockOptions): LiveClock {
   let latest: SlotSeconds | null = null;
   /** The end of the last claim. */
   let claimedSeconds = -1;
+  /** The answer that is being worked out. */
+  let running: Promise<LiveClockClaim | null> | null = null;
 
   function confirmedSlots(): ConfirmedSlots | null {
     const { markets: known } = feed.status();
@@ -131,12 +143,12 @@ export function createLiveClock(options: LiveClockOptions): LiveClock {
   }
 
   /** The block time of a slot. Null when there is none to rely on. */
-  async function secondsOf(slot: number, endpoint: string | null, signal: AbortSignal): Promise<number | null> {
+  async function secondsOf(slot: number, endpoint: string | null): Promise<number | null> {
     for (const known of [start, latest]) if (known?.slot === slot) return known.seconds;
     try {
-      const port = endpoints.find((other) => other.id === endpoint);
+      const port = ports.find((other) => other.id === endpoint);
       if (port === undefined) throw new Error("the clock does not have the endpoint of the feed");
-      const seconds: unknown = await request("read-failed", signal, (own) => port.rpc.getBlockTime(slot, own));
+      const seconds: unknown = await request("read-failed", signal, (own) => port.getBlockTime(slot, own));
       if (seconds === null) return null;
       if (typeof seconds !== "number" || !Number.isSafeInteger(seconds) || seconds < 0) throw new Error("the reply is not a block time");
       if (!(seconds <= nowSeconds() + MAX_AHEAD_SECONDS)) throw new Error("the block time is ahead of the wall clock");
@@ -147,15 +159,13 @@ export function createLiveClock(options: LiveClockOptions): LiveClock {
     }
   }
 
-  async function read(signal: AbortSignal = new AbortController().signal): Promise<LiveClockClaim | null> {
-    const slots = confirmedSlots();
+  async function claim(): Promise<LiveClockClaim | null> {
+    const slots = signal.aborted ? null : confirmedSlots();
     if (slots === null) return null;
     const { from, to, endpoint } = slots;
     const needsStart = start === null || start.slot < from;
-    const [first, last] = await Promise.all([
-      needsStart ? secondsOf(from, endpoint, signal) : null, secondsOf(to, endpoint, signal),
-    ]);
-    // The feed can take its word back during a read, and another call can have claimed more by now.
+    const [first, last] = await Promise.all([needsStart ? secondsOf(from, endpoint) : null, secondsOf(to, endpoint)]);
+    // The feed can take its word back during a read.
     const now = confirmedSlots();
     if (last === null || now === null || now.from !== from || now.to < to) return null;
     latest = { slot: to, seconds: last };
@@ -166,5 +176,10 @@ export function createLiveClock(options: LiveClockOptions): LiveClock {
     return Object.freeze({ fromSeconds, throughSeconds });
   }
 
-  return { read };
+  return {
+    read() {
+      running ??= claim().finally(() => void (running = null));
+      return running;
+    },
+  };
 }
