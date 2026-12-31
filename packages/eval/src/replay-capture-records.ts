@@ -23,8 +23,9 @@
  *   {"kind":"capture-resume","at":T}              the feed is back, and what came in between is missing
  *   {"kind":"capture-dropped","at":T}             an event arrived at T that could not be kept. "blockTime" is its
  *                                                 own time, if it had a usable one
+ *   {"kind":"capture-retracted","at":T,"id":I}    the chain dropped event I. Records of it above this line do not count
  *
- * `at` is the arrival clock in Unix seconds, and it never goes back. The last three make a capture partial for good.
+ * `at` is the arrival clock in Unix seconds, and it never goes back. The last four make a capture partial for good.
  * Marks are not records: the end line does not count them and a record reader never sees them.
  *
  * A capture without a frame stays readable, but its completeness is reported as unknown.
@@ -60,9 +61,10 @@ export type CaptureMark =
   | CaptureWindowMark
   | { readonly kind: "capture-decision"; readonly at: number; readonly mint: string }
   | { readonly kind: "capture-dropped"; readonly at: number; readonly blockTime?: number }
+  | { readonly kind: "capture-retracted"; readonly at: number; readonly id: string }
   | { readonly kind: "capture-clock" | "capture-lost" | "capture-resume"; readonly at: number };
 
-/** Every mark kind. The text says what a mark of that kind proves missing, null for nothing. */
+/** Every mark kind. The text says why a capture with such a mark is partial, null for no reason. */
 const MARKS: Readonly<Record<CaptureMark["kind"], string | null>> = {
   "capture-window": null,
   "capture-clock": null,
@@ -70,6 +72,7 @@ const MARKS: Readonly<Record<CaptureMark["kind"], string | null>> = {
   "capture-lost": "the feed was lost",
   "capture-resume": "the capture was interrupted",
   "capture-dropped": "an event could not be kept",
+  "capture-retracted": "an event was rolled back",
 };
 
 function isMark(record: CaptureRecord): boolean {
@@ -78,7 +81,7 @@ function isMark(record: CaptureRecord): boolean {
 
 /**
  * - `complete`: framed, and every record is present, intact and accepted.
- * - `partial`: framed and intact, but the capture says that something is missing.
+ * - `partial`: framed and intact, but the capture says that something is missing or that an event was rolled back.
  * - `truncated`: the capture stops early. The last record is cut off, or there is no end line at all.
  * - `corrupt`: a line is damaged, refused or out of place, or the end line does not match.
  * - `unframed`: every line was accepted, but there may have been more lines after them.
@@ -130,6 +133,8 @@ function markProblem(mark: CaptureRecord, position: Position): string | null {
     if (!isUnitMint(mark.mint)) return "a decision without a usable mint";
   } else if (kind === "capture-dropped" && mark.blockTime !== undefined && !isObservationTime(mark.blockTime)) {
     return "a dropped event with an unusable time";
+  } else if (kind === "capture-retracted" && !isUnitMint(mark.id)) {
+    return "a retraction without a usable event id";
   }
   return null;
 }
@@ -293,7 +298,7 @@ export interface CaptureWriter {
 
 function openWriter(start: string, digest: Hash, position: Position): CaptureWriter {
   let ended = false;
-  /** Records that were turned away because the capture is full. */
+  /** Lines that were turned away because the capture is full. After two or more, `end` says that something is missing. */
   let turnedAway = 0;
   const requireOpen = (): void => {
     if (ended) throw new Error("capture writer: the capture has ended");
@@ -344,7 +349,12 @@ function openWriter(start: string, digest: Hash, position: Position): CaptureWri
       const content = JSON.stringify(checked) + "\n";
       // What is missing must still fit into a capture that is full of records.
       const loss = MARKS[checked.kind] !== null;
-      if ((turnedAway > 0 && !loss) || !fits(content, loss ? END_BYTES : SPARE_BYTES, maxBytes)) throw full();
+      if ((turnedAway > 0 && !loss) || !fits(content, loss ? END_BYTES : SPARE_BYTES, maxBytes)) {
+        // An event id has no length limit, so a retraction can be too long even for the spare room. Without it,
+        // no decision may follow and the capture must not end as complete.
+        if (loss) turnedAway += 2;
+        throw full();
+      }
       append(content);
       passMark(checked, position);
       return content;
