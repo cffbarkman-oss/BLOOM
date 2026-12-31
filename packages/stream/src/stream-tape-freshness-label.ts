@@ -4,17 +4,34 @@
  * LiveTape.freshness(maxAgeMs) gives the whole tape one label. The first one that is true wins:
  *
  *   empty         no row, and nothing is awaited or rolled back.
- *   stale         the last update is older than maxAgeMs, or its age is unknown.
+ *   stale         the newest update is older than maxAgeMs, or its age is unknown.
  *   rolled-back   the block of a transaction was abandoned, and nothing has proven it again.
  *   awaiting      a transaction landed in another block, which has not been read yet.
  *   live          none of these.
  *
- * liveTapeLabels gives each transaction its own label, so a rollback marks only the rows that it affects.
+ * liveTapeLabels gives each transaction its own label, so a rollback marks only the rows that it affects. A live row
+ * belongs to a live feed. That does not make its own block new, so a page shows the block time of each row as well.
  *
- * An update is new evidence that adds or changes a row. These are not updates, so none of them makes a stale tape
- * live: a clock notice, a repeat, a refused or ignored input, a row that leaves, a copy from an abandoned block, and
- * history (a block more than maxUnfinalizedSlots behind the newest one). The tape cannot tell a quiet market from a
- * dead trade subscription, so both read stale. A page shows ageMs to say how long nothing has changed.
+ * An update is a trade or a failed transaction that the tape did not hold from that block, with a known block time.
+ * These are not updates, so none of them makes a stale tape live: a clock notice, a repeat, a refused or ignored
+ * input, a row that leaves, a later commitment level or a filled field of a trade that is there already, a failed
+ * transaction while its block time is unknown, a copy from an abandoned block, and history (a block more than
+ * maxUnfinalizedSlots behind the newest one). The tape cannot tell a quiet market from a dead trade subscription, so
+ * both read stale. A page shows ageMs to say how long nothing has happened.
+ *
+ * The newest update is the one on the tape with the highest block time. Its age is the larger of two times: since it
+ * came in, and since its block. So an old block is old even when it arrived just now, and a wall clock that is set
+ * back cannot make a silent tape young. The age is unknown, and the tape stale, in each of these cases:
+ *
+ * - No slot clock notice came in within maxAgeMs. Only the chain clock shows that a block is recent. A host that
+ *   passes on no clock notices never gets a live tape. A repeated or lower slot does not count.
+ * - The clock shows that the update is history by now.
+ * - No block time is known, or the highest one is over 60 seconds ahead of the wall clock.
+ * - The arrival clock went back, or one of the clocks gave no time.
+ *
+ * A row that leaves takes its time with it, so an abandoned block never keeps the other rows live. When the tape has
+ * no proven row, the last known time still counts. It cannot make the tape live, because only awaited or rolled-back
+ * transactions are left then, and it lets the label name them.
  *
  * A label describes the rows of its own revision only. Under any other label no row is live. It can be a late copy
  * that the label does not list yet. So the host takes the updates and the label in one turn, and sends both in the same
@@ -40,7 +57,7 @@ export interface LiveTapeFreshness {
   readonly label: LiveTapeLabel;
   /** The snapshot revision that this describes. It says nothing about the rows of another one. */
   readonly revision: number;
-  /** Milliseconds since the last update. Null when that is unknown: no update yet, or the clock was set back. */
+  /** Milliseconds since the newest update: since its block or its arrival, the longer of both. Null when unknown. */
   readonly ageMs: number | null;
   /** The age limit. An age equal to it is not stale. */
   readonly maxAgeMs: number;
@@ -57,13 +74,22 @@ export interface LiveTapeFreshness {
 /** What the tape knows when it is asked for its label. */
 export interface LiveTapeFacts {
   readonly revision: number;
-  /** Not a number when there was no update yet. */
-  readonly ageMs: number;
+  /** Milliseconds since the last new slot clock notice. Not a number when there was none. */
+  readonly sinceClockMs: number;
+  /** Milliseconds since the newest update came in. Not a number when there was no update yet. */
+  readonly sinceArrivalMs: number;
+  /** Milliseconds since the block of that update, by the wall clock. Negative when the block is ahead of it. */
+  readonly sinceBlockMs: number;
+  /** The slot clock shows that this block is too old to be news. */
+  readonly isHistory: boolean;
   readonly maxAgeMs: number;
   readonly hasRows: boolean;
   readonly awaiting: readonly string[];
   readonly rolledBack: readonly string[];
 }
+
+/** Block times are whole seconds, voted on by validators, so they run a little ahead of a good wall clock at times. */
+const MAX_BLOCK_AHEAD_MS = 60_000;
 
 /** Null for an age that no clock can have given. */
 function knownAge(ageMs: number): number | null {
@@ -74,9 +100,17 @@ function isStale(ageMs: number | null, maxAgeMs: number): boolean {
   return ageMs === null || !(ageMs <= maxAgeMs);
 }
 
+/** The age of the newest update. Null unless a recent slot clock and both other clocks vouch for it. */
+function updateAge({ sinceClockMs, sinceArrivalMs, sinceBlockMs, isHistory, maxAgeMs }: LiveTapeFacts): number | null {
+  if (isHistory || isStale(knownAge(sinceClockMs), maxAgeMs)) return null;
+  const arrivalAge = knownAge(sinceArrivalMs);
+  if (arrivalAge === null || !Number.isFinite(sinceBlockMs) || sinceBlockMs < -MAX_BLOCK_AHEAD_MS) return null;
+  return Math.max(arrivalAge, sinceBlockMs);
+}
+
 export function labelLiveTape(facts: LiveTapeFacts): LiveTapeFreshness {
   const { revision, maxAgeMs, hasRows, awaiting, rolledBack } = facts;
-  const ageMs = knownAge(facts.ageMs);
+  const ageMs = updateAge(facts);
   let label: LiveTapeLabel = "live";
   if (!hasRows && awaiting.length === 0 && rolledBack.length === 0) label = "empty";
   else if (isStale(ageMs, maxAgeMs)) label = "stale";
@@ -89,7 +123,8 @@ export function labelLiveTape(facts: LiveTapeFacts): LiveTapeFreshness {
 
 /**
  * The same label after more time without news, for a page that has heard nothing for elapsedMs. A page whose
- * connection died therefore turns stale by itself. A negative or unknown elapsed time leaves the age unknown.
+ * connection died therefore turns stale by itself. A negative or unknown elapsed time leaves the age unknown. The slot
+ * clock is not aged here: it proved the update recent when the host made the label.
  */
 export function ageLiveTapeFreshness(freshness: LiveTapeFreshness, elapsedMs: number): LiveTapeFreshness {
   const { label, revision, ageMs: before, maxAgeMs, awaiting, rolledBack } = freshness;
