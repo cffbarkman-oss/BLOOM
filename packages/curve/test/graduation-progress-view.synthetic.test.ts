@@ -112,6 +112,40 @@ test("a completed curve shows its full raise but is never labelled graduated yet
   assert.deepEqual([exact.state, exact.raise?.bps, exact.raise?.remainingUnits], ["awaiting-migration", 10_000, 0n]);
 });
 
+test("a sold-out curve one unit below its target awaits migration", () => {
+  // Amounts of `launch_pool`, a finalized devnet account in the LaunchLab layout fixture of @bark/venues. It was
+  // recorded after its migration. This reading is the step before, with the same amounts sold and raised.
+  const sale = { ...launch, params: { ...params, saleInventory: 793_100_000_000_000n, netQuoteTarget: 2_000_000n } };
+  const reserves: CurveState = {
+    tokensSold: 793_100_000_000_000n, virtualTokenReserve: 279_925_711_305_415n,
+    virtualQuoteReserve: 2_705_901n, actualQuoteReserve: 1_999_999n,
+  };
+  const view = build(read({ status: "awaiting-migration", reserves }), { launch: sale });
+  assert.deepEqual([view.state, view.reason, view.buyBudget], ["awaiting-migration", null, null]);
+  // The last unit stays visible as missing. It is not rounded away.
+  assert.deepEqual(view.raise, {
+    basis: "quote-raised", ratio: { numerator: 1_999_999n, denominator: 2_000_000n }, bps: 9_999,
+    raisedUnits: 1_999_999n, targetUnits: 2_000_000n, remainingUnits: 1n,
+    tokensSold: 793_100_000_000_000n, tokensForSale: 793_100_000_000_000n,
+  });
+  // The same amounts under an open status, or with a token left under a closed one, still contradict it.
+  assertUnknown(build(read({ reserves }), { launch: sale }), "contradictory-reading");
+  const unsold = { ...reserves, tokensSold: reserves.tokensSold - 1n };
+  assertUnknown(build(read({ status: "awaiting-migration", reserves: unsold }), { launch: sale }), "contradictory-reading");
+});
+
+test("a curve at its target with tokens left is still open, and finishing it is never free", () => {
+  // Vector `integer_quote_target_before_sale` in docs/frontier/curve-engine-and-final-fill.md: 5 of 6 tokens sold,
+  // 8 of 8 raised, and 4 more needed for the last token.
+  const toy = { ...launch, params: { ...params, saleInventory: 6n, netQuoteTarget: 8n } };
+  const reserves: CurveState = { tokensSold: 5n, virtualTokenReserve: 4n, virtualQuoteReserve: 12n, actualQuoteReserve: 8n };
+  const at = (budget: bigint) => build(read({ reserves }), { launch: toy, engine: { graduationThreshold: () => budget } });
+  const view = at(4n);
+  assert.deepEqual([view.state, view.reason, view.raise?.bps, view.raise?.remainingUnits], ["funding", null, 10_000, 0n]);
+  assert.deepEqual(view.buyBudget, { status: "simulated", grossUnits: 4n });
+  assert.deepEqual(at(0n).buyBudget, { status: "unavailable", reason: "engine-refused" });
+});
+
 test("a migrated curve is graduated and its drained reserves never read as zero progress", () => {
   for (const reserves of [DRAINED, COMPLETE]) {
     const view = build(read({ status: "migrated", reserves }));
@@ -232,13 +266,16 @@ test("a replay shows each recorded step as it was, in any order and after a rest
 test("a status that its own reserves contradict is unknown", () => {
   const at = (status: GraduationReading["status"], tokensSold: bigint, actualQuoteReserve: bigint) =>
     build(read({ status, reserves: { ...RESERVES, tokensSold, actualQuoteReserve } }));
-  assertUnknown(at("funding", FOR_SALE - 1n, TARGET), "contradictory-reading", "open at the target");
   assertUnknown(at("funding", FOR_SALE, TARGET - 1n), "contradictory-reading", "open and sold out");
   assertUnknown(at("funding", FOR_SALE + 1n, 0n), "contradictory-reading", "oversold");
-  assertUnknown(at("awaiting-migration", FOR_SALE, TARGET - 1n), "contradictory-reading", "complete below the target");
+  assertUnknown(at("awaiting-migration", FOR_SALE - 1n, TARGET - 1n), "contradictory-reading", "complete below both limits");
   assertUnknown(at("awaiting-migration", FOR_SALE + 1n, TARGET), "contradictory-reading", "complete and oversold");
   assert.equal(at("funding", FOR_SALE - 1n, TARGET - 1n).state, "funding");
-  assert.equal(at("awaiting-migration", FOR_SALE, TARGET).state, "awaiting-migration");
+  assert.equal(at("funding", FOR_SALE - 1n, TARGET).state, "funding");
+  // One limit is enough to complete a curve.
+  for (const [sold, raised] of [[FOR_SALE, TARGET], [FOR_SALE, TARGET - 1n], [FOR_SALE - 1n, TARGET]] as const) {
+    assert.equal(at("awaiting-migration", sold, raised).state, "awaiting-migration", sold + " " + raised);
+  }
 });
 
 test("planning values in whole units cannot stand in for the launch's own targets", () => {
@@ -264,9 +301,10 @@ test("the buy budget is a labelled simulation of the curve engine", () => {
   }
   const missing = TARGET - RESERVES.actualQuoteReserve;
   const answer = (value: unknown) => build(read(), { engine: { graduationThreshold: () => value } });
-  assert.deepEqual(answer(missing).buyBudget, { status: "simulated", grossUnits: missing });
+  // Without fees, selling out the recorded LaunchLab curves costs a unit less than what is missing from the raise.
+  for (const grossUnits of [missing, missing - 1n]) assert.deepEqual(answer(grossUnits).buyBudget, { status: "simulated", grossUnits });
   const plain = build(read()).raise;
-  for (const value of [missing - 1n, 0n, -1n, 2n ** 64n, Number(missing), String(missing), null, undefined, Promise.resolve(missing)]) {
+  for (const value of [0n, -1n, 2n ** 64n, Number(missing), String(missing), null, undefined, Promise.resolve(missing)]) {
     const refused = answer(value);
     assert.deepEqual(refused.buyBudget, { status: "unavailable", reason: "engine-refused" }, String(value));
     assert.deepEqual([refused.state, refused.raise], ["funding", plain]);

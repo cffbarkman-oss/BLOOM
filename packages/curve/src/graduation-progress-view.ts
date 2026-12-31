@@ -8,12 +8,13 @@
  * contradict the reported one, the state is unknown.
  *
  * - funding: the curve still takes trades. The token has not graduated.
- * - awaiting-migration: the raise is complete, but the curve has not migrated. The token has not graduated.
+ * - awaiting-migration: the curve is complete, but it has not migrated. The token has not graduated.
  * - graduated: the curve has migrated into its pool. That is final once finalized, so this state does not expire.
  * - unknown: no whole, finalized and current reading of this curve exists. `reason` says what is wrong.
  *
- * Progress is the quote raised against the launch's own target, in bigint base units. The target comes from the
- * launch's `CurveParams`. `ConfigurationA` cannot supply it: those are planning values in whole units.
+ * Progress is the quote raised against the launch's own target, in bigint base units. It never decides the state:
+ * a curve that sells out is complete too, and rounding can leave its raise below the target. The target comes
+ * from the launch's `CurveParams`. `ConfigurationA` cannot supply it: those are planning values in whole units.
  *
  * For a recorded M2 run, `network` is the recording's target. Its launch step names the `mint`, and names the `curve`
  * as the pool. `asOfSlot` is the newest finalized slot of the recording. @bark/lifecycle keeps the history of a launch.
@@ -74,18 +75,24 @@ export interface GraduationRaise {
   readonly basis: "quote-raised";
   /** Raised / target. Exact, not reduced, and never above 1. */
   readonly ratio: ExactRational;
-  /** The ratio in basis points, cut and not rounded. So 10,000 means that the target is reached. */
+  /**
+   * The ratio in basis points, cut and not rounded. So 10,000 means that the target is reached. The state says whether
+   * the curve is complete: a sold-out curve can end at 9,999, and an open one can show 10,000 while tokens are still left.
+   */
   readonly bps: number;
   /** The quote that backs the curve. A complete raise can exceed the target. */
   readonly raisedUnits: bigint;
   readonly targetUnits: bigint;
-  /** What is still missing. 0 once the target is reached. */
+  /** Target minus raised, and 0 once the target is reached. A sold-out curve can keep a small rest, which nobody will ever pay. */
   readonly remainingUnits: bigint;
   readonly tokensSold: bigint;
   readonly tokensForSale: bigint;
 }
 
-/** What buyers would still have to pay, fees included. The curve engine calculates it. It is neither an offer nor a fill. */
+/**
+ * What buyers would still have to pay, fees included. The curve engine calculates it. It is neither an offer nor a fill.
+ * Rounding can put it just below `remainingUnits`. It is above 0 even at the target, because tokens are left to sell.
+ */
 export type GraduationBuyBudget =
   | { readonly status: "simulated"; readonly grossUnits: bigint }
   /** "engine-pending": the engine is not implemented yet (F1). "engine-refused": it gave no usable answer. */
@@ -193,14 +200,12 @@ function measureRaise(reserves: CurveState, targetUnits: bigint, tokensForSale: 
 }
 
 /** Asks the engine for its one read-only estimate. Its answer never changes the state or the raise. */
-function estimateBuyBudget(
-  request: GraduationProgressRequest, params: CurveParams, reserves: CurveState, remainingUnits: bigint,
-): GraduationBuyBudget {
+function estimateBuyBudget(request: GraduationProgressRequest, params: CurveParams, reserves: CurveState): GraduationBuyBudget {
   try {
     const { engine = new StubCurveEngine() } = request;
     const grossUnits: unknown = engine.graduationThreshold(params, reserves);
-    // Buyers cannot complete the raise with less than what is missing from it.
-    if (isBalance(grossUnits, remainingUnits)) return Object.freeze({ status: "simulated", grossUnits });
+    // An open curve has tokens left, and they are never free. The rest of the raise is no lower limit: see `soldOut` below.
+    if (isBalance(grossUnits, 1n)) return Object.freeze({ status: "simulated", grossUnits });
     return Object.freeze({ status: "unavailable", reason: "engine-refused" });
   } catch (error) {
     return Object.freeze({ status: "unavailable", reason: isFrontierPending(error) ? "engine-pending" : "engine-refused" });
@@ -243,13 +248,14 @@ export function buildGraduationProgressView(request: GraduationProgressRequest):
   if (!isBalance(saleInventory, 1n) || !isBalance(netQuoteTarget, 1n)) return doubt("targets-unknown", slot, age);
   const reached = reserves.actualQuoteReserve >= netQuoteTarget;
   const soldOut = reserves.tokensSold >= saleInventory;
-  // The trade that reaches the target also completes the curve. An open curve is therefore still below both limits.
-  if (reserves.tokensSold > saleInventory || (status === "funding" ? reached || soldOut : !reached)) {
+  // Selling out completes a curve, whatever it raised. A finalized LaunchLab curve on devnet sold out with 1,999,999
+  // of 2,000,000 raised. Rounding can also reach the target while tokens are left, and then the curve is still open.
+  if (reserves.tokensSold > saleInventory || (status === "funding" ? soldOut : !reached && !soldOut)) {
     return doubt("contradictory-reading", slot, age);
   }
   const raise = measureRaise(reserves, netQuoteTarget, saleInventory);
   const current = { ...facts, readingSlot: slot, ageSlots: age, raise, reason: null };
   return status === "funding"
-    ? Object.freeze({ ...current, state: status, buyBudget: estimateBuyBudget(request, params as CurveParams, reserves, raise.remainingUnits) })
+    ? Object.freeze({ ...current, state: status, buyBudget: estimateBuyBudget(request, params as CurveParams, reserves) })
     : Object.freeze({ ...current, state: status, buyBudget: null });
 }
