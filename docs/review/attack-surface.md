@@ -1344,7 +1344,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/messaging/src/moderation.ts](../../packages/messaging/src/moderation.ts) | `validateAction` |
 | [packages/messaging/src/service.ts](../../packages/messaging/src/service.ts) | `JSON.stringify`, `URL`, `validateConversation`, `validateHistoricalContent`, `validateMessageText`, `validateRoomInput` |
 | [packages/messaging/test-kit/repository.ts](../../packages/messaging/test-kit/repository.ts) | `JSON.stringify` |
-| [packages/notify/src/engine.ts](../../packages/notify/src/engine.ts) | `JSON.stringify` |
+| [packages/notify/src/engine.ts](../../packages/notify/src/engine.ts) | `JSON.stringify`, `parseSocialRules` |
 | [packages/notify/src/lifecycle-kinds.ts](../../packages/notify/src/lifecycle-kinds.ts) | `JSON.stringify`, `text` |
 | [packages/notify/src/market-trade-receipt-preview.ts](../../packages/notify/src/market-trade-receipt-preview.ts) | `text` |
 | [packages/notify/src/preferences.ts](../../packages/notify/src/preferences.ts) | `parseNotificationConfig`, `parsePreference` |
@@ -1469,6 +1469,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/tokenpage/src/believe-record.ts](../../packages/tokenpage/src/believe-record.ts) | `parseBelieveCoinRecord`, `parseMarketSummary` |
 | [packages/tokenpage/src/demo.ts](../../packages/tokenpage/src/demo.ts) | `JSON.stringify`, `URL`, `encodeIdentifier`, `parseBase` |
 | [packages/tokenpage/src/identity-section.ts](../../packages/tokenpage/src/identity-section.ts) | `BigInt` |
+| [packages/tokenpage/src/jupiter-zero-fee-preview.ts](../../packages/tokenpage/src/jupiter-zero-fee-preview.ts) | `BigInt`, `text` |
 | [packages/txbuilder/src/launch-plan.ts](../../packages/txbuilder/src/launch-plan.ts) | `BigInt` |
 | [packages/txbuilder/src/signer.ts](../../packages/txbuilder/src/signer.ts) | `Buffer.from` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
@@ -1501,6 +1502,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/raydium-migration-events.ts](../../packages/venues/src/raydium-migration-events.ts) | `Buffer.from`, `decodeCpmmPoolInitialization`, `decodeLaunchLabMigration` |
 | [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `decode`, `decodeRugCheckReport` |
 | [packages/venues/src/venue-fee-configs.ts](../../packages/venues/src/venue-fee-configs.ts) | `BigInt`, `decodeCpmmAmmConfigFees`, `decodeDammV2ConfigFees`, `decodeDammV2PoolFees`, `decodeDbcPoolConfigFees`, `decodeLaunchLabGlobalConfigFees`, `decodeLaunchLabPlatformConfigFees` |
+| [packages/wallet-tracking/src/marketplace-fill-activity.ts](../../packages/wallet-tracking/src/marketplace-fill-activity.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |

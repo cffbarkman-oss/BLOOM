@@ -105,6 +105,9 @@ export interface TradeEvidence {
   readonly trader: string | undefined;
   /** Exact token amount in base units. The feed never shows it. */
   readonly baseSize: bigint;
+  readonly quoteSize: bigint;
+  /** Undefined when the event does not name it. It is not taken for SOL then. */
+  readonly quoteMint: string | undefined;
 }
 
 /** A trade the store attributes to one wallet on the caller's list. */
@@ -175,7 +178,7 @@ export function pageRequest(options: WalletActivityFeedOptions): {
 
 /** One trade is dated by its block. A first observation after `asOf` still makes it a future
  * trade, because one of the two clocks is wrong. */
-export function walletTradeFreshness(trade: Pick<WalletActivity, "blockTime" | "provenance">,
+export function walletTradeFreshness(trade: { readonly blockTime: number; readonly provenance: { readonly observedAt: string } },
   { asOf, maxAgeSeconds }: WalletFeedClock): Exclude<WalletFeedFreshness, "unknown"> {
   if (trade.blockTime > asOf || Math.floor(Date.parse(trade.provenance.observedAt) / 1000) > asOf) return "future";
   return asOf - trade.blockTime > maxAgeSeconds ? "stale" : "fresh";
@@ -219,7 +222,8 @@ function tradeEvidence(event: FixtureEvent): TradeEvidence | null {
       for (const trade of tradeHistory.value) {
         if (trade.evidence.id !== event.id) continue;
         const side = trade.value.side.status === "observed" ? trade.value.side.value : "unknown";
-        return { event, side, trader: trade.value.trader, baseSize: trade.value.baseSize };
+        const { trader, baseSize, quoteSize, quoteMint } = trade.value;
+        return { event, side, trader, baseSize, quoteSize, quoteMint };
       }
     }
   } catch {
