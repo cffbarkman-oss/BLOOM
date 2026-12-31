@@ -173,7 +173,7 @@ test("rows of a wrong commitment, network or token are refused as a whole", () =
   const live = newFeed();
   live.observe(seen("finalized", trade("1", 100), trade("2", 100, OTHER)));
   type Row = Record<string, any>;
-  /** The real rows with one change, made in the first finalized row. */
+  /** The real rows. Only the first finalized one has a change. */
   const wrong = (change: (row: Row) => void) => (model: LiveReadModel): LiveMarketRows => {
     const read = structuredClone(liveMarketRows(model));
     change(read.discovery.finalized[0]!);
