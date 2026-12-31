@@ -986,8 +986,8 @@ export class LiveProjectionFeed {
   private readonly tokens = new Map<string, LiveToken>();
   /** Confirmed copies by signature, newest slot first. */
   private readonly unfinalized = new Map<string, readonly LiveTransactionCopy[]>();
-  /** The slot of each recently finalized transaction, and the programs that have delivered it. */
-  private readonly finalized = new Map<string, { readonly slot: number; readonly programs: Set<string> }>();
+  /** The slot of each recently finalized transaction, and the programs that have delivered it: true if its reply was read too. */
+  private readonly finalized = new Map<string, { readonly slot: number; readonly programs: Map<string, boolean> }>();
   /** For the transactions in `finalized`: the confirmed trades that were seen in that slot, by id. One delivery is about one
    * program but ends the confirmed copies of all. So the finalized trade of another program can still come. */
   private readonly firstSeen = new Map<string, Map<string, FirstSeen>>();
@@ -1082,9 +1082,9 @@ export class LiveProjectionFeed {
         const deliveries = shares.map(({source, passed, ...share}) => {
           const said = {through, passed: new Map(passed), sold: new Set(share.events.map(event => event.signature)),
             missing: new Set(share.holes.map(hole => hole.signature))};
-          // A trade that the model still misses has not left, whatever a market says about its slot.
+          // A listing can lack a trade without a word. So a passed slot ends its wait only if the trade came before, with its reply.
           const over = [...waiting.values()].filter(decoded => decoded.source === source && isOver(decoded, said)
-            && (decoded.isEmpty || said.sold.has(decoded.signature) || !this.missing.get(decoded.signature)?.has(share.programId)));
+            && (decoded.isEmpty || said.sold.has(decoded.signature) || this.finalized.get(decoded.signature)?.programs.get(share.programId)));
           return {...share, over, arrived: over.filter(({signature, isEmpty}) => isEmpty || said.sold.has(signature)),
             replies: (signature: string) => waiting.get(keyOf(source, signature))?.replies ?? []};
         });
@@ -1237,7 +1237,7 @@ export class LiveProjectionFeed {
         const missing = new Set(holes.map(hole => hole.signature));
         for (const {signature, slot} of arrived) {
           if (missing.has(signature)) continue;
-          this.deliver(signature, slot, programId);
+          this.deliver(signature, slot, programId, true);
           this.forget(signature, () => true);
         }
       }
@@ -1369,9 +1369,9 @@ export class LiveProjectionFeed {
   }
 
   /** A program has delivered a finalized transaction, with or without trades. Its confirmed copies are about to go. */
-  private deliver(signature: string, slot: number, programId: string): void {
-    const final = this.finalized.get(signature) ?? {slot, programs: new Set<string>()};
-    final.programs.add(programId);
+  private deliver(signature: string, slot: number, programId: string, isRead = false): void {
+    const final = this.finalized.get(signature) ?? {slot, programs: new Map<string, boolean>()};
+    final.programs.set(programId, isRead || final.programs.get(programId) === true);
     this.finalized.set(signature, final);
     for (const copy of this.unfinalized.get(signature) ?? []) this.remember(copy);
     const named = this.missing.get(signature);

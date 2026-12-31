@@ -342,10 +342,12 @@ test("a decoded transaction waits until one of its own markets has delivered it"
   assert.deepEqual(amountsOf(live, MINT), bought(buy(1, 10), buy(2, 20), buy(3, 30)));
 
   // A listing without the trade proves nothing against it. The confirmed copy stays until the trade arrives.
-  const unsure = feed(), both = connected(unsure), trade = buy(1, 20, [CURVE, CURVE_B]);
-  unsure.observe({ commitment: "confirmed", programId: PUMP, events: heldBatch(both, "pumpfun", [trade]).events });
+  const unsure = feed(), both = connected(unsure), trade = buy(1, 20, [CURVE, CURVE_B]), waiting = heldBatch(both, "pumpfun", [trade]);
+  unsure.observe({ commitment: "confirmed", programId: PUMP, events: waiting.events });
   both.commit(only(CURVE_B, "pumpfun", heldBatch(both, "pumpfun", [buy(2, 19, CURVE_B, MINT_B), buy(3, 21, CURVE_B, MINT_B)])));
   assert.equal(unsure.status().unfinalizedTransactions, 1);
+  both.commit(only(CURVE, "pumpfun", waiting));
+  assert.deepEqual([amountsOf(unsure, MINT), unsure.status().unfinalizedTransactions], [bought(trade), 0]);
 
   // After a restart the stored trade comes back without balances. The feed then reads it again and brings them.
   const restarted = feed(), again = connected(restarted), stored = heldBatch(again, "pumpfun", [buy(1, 10)]);
@@ -354,6 +356,34 @@ test("a decoded transaction waits until one of its own markets has delivered it"
   assert.equal(track(restarted, MINT).holderSnapshot.status, "unknown");
   again.commit(only(CURVE, "pumpfun", stored));
   assert.deepEqual(amountsOf(restarted, MINT), bought(buy(1, 10)));
+});
+
+test("a market that passes a shared trade without listing it leaves the balances alone", () => {
+  const shared = buy("shared", 20, [CURVE, CURVE_B]);
+  for (const through of [null, 30]) {
+    for (const isStored of [false, true]) {
+      const live = feed(), port = connected(live), waits = heldBatch(port, "pumpfun", [shared]);
+      // After a restart the store has brought the trade back, but without balances. The feed reads it once more.
+      if (isStored) live.replay({ commitment: "finalized", programId: PUMP, events: waits.events });
+      // The node left it out of this listing, and no gap says so.
+      port.commit({ ...only(CURVE, "pumpfun", heldBatch(port, "pumpfun", [buy(2, 19, CURVE, MINT_B), buy(3, 21, CURVE, MINT_B)])), through });
+      port.commit({ ...only(CURVE_B, "pumpfun", waits), through });
+      assert.deepEqual(amountsOf(live, MINT), bought(shared), "stored before: " + isStored);
+      assert.equal(holdersOf(live, MINT).unreadTrades, 0);
+    }
+  }
+
+  // Once a trade has come with its balances, its repeat from the other market goes too. It takes no room for good.
+  const live = feed({ limits: { maxTransactions: 4 } }), port = connected(live), slow = buy("slow", 40, POOL, MINT_C);
+  const patient = heldBatch(port, "pumpfun", [slow]);
+  for (let tx = 1; tx < 9; tx += 1) {
+    const both = buy(tx, 20 + tx, [CURVE, CURVE_B]);
+    const first = only(CURVE, "pumpfun", heldBatch(port, "pumpfun", [both]));
+    for (const batch of [first, first]) port.commit(batch); // The feed repeats a batch when the host fails after this.
+    port.commit({ ...only(CURVE_B, "pumpfun", heldBatch(port, "pumpfun", [both])), events: [] });
+  }
+  port.commit(only(POOL, "pumpfun", patient));
+  assert.deepEqual(amountsOf(live, MINT_C), bought(slow));
 });
 
 test("a gap stays until its own program has delivered the transaction in full", () => {
@@ -445,7 +475,7 @@ const CHAIN = fc.array(fc.record({ gap: fc.nat(2), at: fc.integer({ min: 1, max:
 
 test("any timing of four markets gives the model of the same transactions observed one by one", () => {
   const markets = ["a", "b", "c", "d"].map((name, at) => ({ address: address("lane " + name), source: at < 2 ? "pumpfun" as const : "pumpswap" as const }));
-  let shared = 0, raced = 0, split = 0, late = 0, gaps = 0;
+  let shared = 0, unlisted = 0, raced = 0, split = 0, late = 0, gaps = 0;
   fc.assert(fc.property(CHAIN, fc.constantFrom(...ORDERS), fc.infiniteStream(fc.nat(99)), (rows, order, random) => {
     const dice = (below: number) => random.next().value as number % below;
     let slot = 100;
@@ -458,6 +488,15 @@ test("any timing of four markets gives the model of the same transactions observ
     });
     const live = feed(), port = connected(live), truth = feed(), merge = createEventMerge({ maxDelivered: 1_000, order });
     const lanes = markets.map(market => ({ ...market, rest: chain.filter(spec => spec.at.includes(market.address)), late: [] as Spec[], isHeld: false }));
+    // A listing can lack a shared transaction without a word. The other market of that program still delivers it.
+    for (const [one, other] of [[lanes[0]!, lanes[1]!], [lanes[2]!, lanes[3]!]] as const) {
+      for (const spec of one.rest.filter(item => other.rest.includes(item))) {
+        if (dice(4) > 0) continue;
+        const { rest } = dice(2) === 0 ? one : other;
+        rest.splice(rest.indexOf(spec), 1);
+        unlisted++;
+      }
+    }
     const isDone = () => lanes.every(lane => lane.rest.length + lane.late.length === 0 && !lane.isHeld);
     for (const lane of lanes) merge.follow(lane.address);
     /** One market reads its next transactions, decodes them and waits for its turn. */
@@ -507,5 +546,5 @@ test("any timing of four markets gives the model of the same transactions observ
     const { revision: _, ...model } = live.read(), { revision: __, ...expected } = truth.read();
     assert.deepEqual(model, expected);
   }), { seed: 20261231, numRuns: 300 });
-  assert.ok(Math.min(shared, raced, split, late, gaps) > 100, "the runs must cover shared transactions, races, split slots, late ones and gaps");
+  assert.ok(Math.min(shared, unlisted, raced, split, late, gaps) > 100, "the runs must cover shared, unlisted, late and split transactions, races and gaps");
 });

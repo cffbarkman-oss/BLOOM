@@ -109,9 +109,9 @@ export function decodedFacts(reply: unknown, outcome: unknown): Pick<DecodedTran
   return { accounts, isEmpty };
 }
 
-/** Whether the wait for a transaction is over after a batch. One with a trade waits for its event. If another market has
- * delivered that event before, it does not come again. The wait then ends when a market of the transaction has passed its slot
- * and all that this market held there has left. Without a trade, the word of any of its markets is enough for that. */
+/** Whether the wait for a transaction is over after a batch. One with a trade waits for its event. That does not come again if
+ * another market has delivered it before, which only the port knows. The wait then ends when a market of the transaction has
+ * passed its slot and all that it held there has left. Without a trade, the word of any of its markets is enough for that. */
 export function isOver({ signature, slot, accounts, isEmpty }: DecodedTransaction, { through, passed, sold, missing }: {
   readonly through: number | null;
   readonly passed: ReadonlyMap<string, SlotRange | null>;
