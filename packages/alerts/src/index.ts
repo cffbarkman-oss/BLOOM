@@ -31,3 +31,4 @@ export * from "./market-alerts.js";
 export * from "./risk-correlation.js";
 export * from "./price-cross-alert.js";
 export * from "./gate-live-alert-rollback.js";
+export * from "./watchlist-daily-digest.js";
