@@ -40,6 +40,44 @@ function serializeJson(value: unknown, space = 2): string {
   return json + "\n";
 }
 
+/** The public devnet root; main.ts reads it by default. */
+const DEVNET_ORIGIN = "https://api.devnet.solana.com";
+
+/**
+ * The network a live read counts as, for the unknown-layout rule (owner pick A8).
+ * `rpcUrl` is the endpoint argument, or empty for the default. `host` is the host the client really reads.
+ * Only the public devnet root and a loopback host are known. Anything else counts as mainnet: another
+ * provider, a malformed URL, or a client whose host differs from the argument.
+ * main.ts admits the same endpoints without BARK_MAINNET_READ=1. It also admits `.invalid` names, which
+ * prove no network.
+ */
+function readNetwork(rpcUrl: string, host: string | null): "mainnet" | "devnet" | "localnet" {
+  let url: URL;
+  try {
+    url = new URL(rpcUrl.length > 0 ? rpcUrl : DEVNET_ORIGIN);
+  } catch {
+    return "mainnet";
+  }
+  if (url.host !== host) return "mainnet";
+  if (url.origin === DEVNET_ORIGIN) return "devnet";
+  return ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) ? "localnet" : "mainnet";
+}
+
+/**
+ * The flag of a live account whose layout is longer than its decoder knows; no field for a known layout.
+ * Only a devnet or local read gets this far: the decoder refuses such an account on the mainnet path.
+ */
+function layoutFlag(layout: string): { warning?: string } {
+  return layout === "extended-unknown"
+    ? { warning: "unknown layout: the venue program may have changed, so values may be wrong" }
+    : {};
+}
+
+/** The flag as the first line of a text report, ahead of every number. Empty when there is none. */
+function flagLine(flag: { warning?: string }): string {
+  return flag.warning === undefined ? "" : "warning    " + flag.warning + String.fromCharCode(10);
+}
+
 export type { Args };
 
-export { fail, numericFlag, serializeJson };
+export { fail, flagLine, layoutFlag, numericFlag, readNetwork, serializeJson };
