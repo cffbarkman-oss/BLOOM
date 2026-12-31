@@ -25,6 +25,8 @@
     "  - From [src/holders-section.ts](../packages/tokenpage/src/holders-section.ts): `HOLDER_CONCENTRATION_THRESHOLDS`, `HoldersClusterFact`, `HoldersConcentrationLevel`, `HoldersDataAge`, `HoldersFact`, `HoldersFacts`, `HoldersSection`, `HoldersSectionClusterRow`, `HoldersSectionClusters`, `HoldersSectionConcentration`, `HoldersSectionCoverage`, `HoldersSectionIdentity`, `HoldersSectionInput`, `HoldersSectionRow`, `HoldersShareBound`, `composeHoldersSection`.",
     "  - From [src/venues-section.ts](../packages/tokenpage/src/venues-section.ts): `BARK_POOL_FEE_BPS`, `PoolFact`, `PoolLiquidity`, `VenuePoolLine`, `VenueRouteFact`, `VenuesCoverage`, `VenuesSection`, `VenuesSectionInput`, `buildVenuesSection`.",
     "  - From [src/tokenpage-trade-panel.ts](../packages/tokenpage/src/tokenpage-trade-panel.ts): `TradePanel`, `TradePanelFact`, `TradePanelInput`, `TradePanelNetwork`, `TradePanelPage`, `TradePanelPrice`, `TradePanelPriceText`, `TradePanelReading`, `TradePanelSide`, `TradePanelStatus`, `TradePanelTrade`, `TradePanelTradeLine`, `TradePanelTrades`, `buildTradePanel`.",
+    "  - From [src/tokenpage-graduation-progress.ts](../packages/tokenpage/src/tokenpage-graduation-progress.ts): `GRADUATION_STALE_AFTER_SECONDS`, `buildGraduationSection`, `graduationFacts`.",
+    "  - Types only from [src/tokenpage-graduation-progress.ts](../packages/tokenpage/src/tokenpage-graduation-progress.ts): `GraduationCurveAmounts`, `GraduationCurveReading`, `GraduationEvidence`, `GraduationMarket`, `GraduationMigration`, `GraduationProgressInput`, `GraduationRaise`, `GraduationReadings`, `GraduationSection`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
