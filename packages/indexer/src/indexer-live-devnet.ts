@@ -17,6 +17,11 @@
  * Announcements come from a connection whose cluster cannot be checked. They never become events. Every
  * event comes from a transaction read over the RPC port whose genesis hash was verified.
  *
+ * A node can fall behind: it answers, but with an old listing or an empty one. Its silence then looks like a quiet
+ * market. So every listing has to show the checkpoint transaction, or a newer one. Without either the feed is "behind",
+ * never "live". It lists again with growing waits, and after `maxAttempts` such rounds in a row it changes endpoints.
+ * The checkpoint stays where it is, so the next node goes on from there.
+ *
  * Each connection, the first one included, verifies the genesis hash before it subscribes. An endpoint
  * on another cluster is dropped for good. When no endpoint is left, the feed ends as "failed".
  *
@@ -106,7 +111,7 @@ export interface LiveDevnetEndpoint {
 export type LiveDevnetGapReason =
   /** The backfill reached its page limit before it reached the checkpoint. */
   | "backfill-limit"
-  /** The node's history ends above the checkpoint, so older transactions cannot be listed. */
+  /** The node lists newer transactions, but not the checkpoint: its history ends above it, or has a hole there. */
   | "history-unavailable"
   /** An announced transaction was read, but no listing reached its slot. */
   | "listing-behind"
@@ -155,6 +160,8 @@ export type LiveDevnetFailureCode =
   | "read-failed"
   /** The node's reply contradicts itself or the request. */
   | "read-invalid"
+  /** The node answers, but `maxAttempts` listings in a row ended before the checkpoint. */
+  | "endpoint-behind"
   | "commit-failed"
   /** The checkpoint store threw. */
   | "checkpoint-failed"
@@ -176,6 +183,7 @@ export interface LiveDevnetLimits {
   readonly requestTimeoutMs: number;
   /**
    * Most reads of one transaction per round, and most listings while the node's history ends too early.
+   * Also the rounds in a row in which the node may be behind the checkpoint before the feed changes endpoints.
    * Also the rounds in which reading one transaction may fail, while others can be read, before the feed goes
    * on without it.
    */
@@ -183,13 +191,19 @@ export interface LiveDevnetLimits {
   /** The first wait before a retry or a reconnect. It doubles each time, up to `backoffMaxMs`. */
   readonly backoffBaseMs: number;
   readonly backoffMaxMs: number;
-  /** The feed ends as "failed" after this many failures in a row without progress. */
+  /**
+   * The feed ends as "failed" after this many failures in a row without progress. Every completed round is progress,
+   * also one on a node that is behind: such a node answers and can catch up, so the feed does not give up on it.
+   */
   readonly maxFailures: number;
   /** Shortest time between two rounds, so a busy address costs at most one listing per interval. */
   readonly roundIntervalMs: number;
   /** Longest time without a round. A round then checks that a quiet subscription is not a dead one. */
   readonly idleMs: number;
-  /** Rounds an announced transaction may be missing from the listing before the feed reads it directly. */
+  /**
+   * Rounds an announced transaction may be missing from the listing before the feed reads it directly. Rounds on a
+   * node that is behind do not count.
+   */
   readonly maxUnlistedRounds: number;
   /** Where a feed without a checkpoint starts: at most this many of the newest transactions, whole slots only. */
   readonly initialTransactions: number;
@@ -272,8 +286,12 @@ export interface LiveDevnetCounts {
 }
 
 export interface LiveDevnetStatus {
-  /** "waiting" is the backoff between two connections. "stopped" and "failed" are final. */
-  readonly phase: "connecting" | "backfilling" | "live" | "waiting" | "stopped" | "failed";
+  /**
+   * "live": the last listing showed the checkpoint, and all that came after it is delivered or reported. "behind":
+   * that listing ended before the checkpoint, so newer trades can be missing. "waiting" is the backoff between two
+   * connections. "stopped" and "failed" are final.
+   */
+  readonly phase: "connecting" | "backfilling" | "live" | "behind" | "waiting" | "stopped" | "failed";
   /** The endpoint in use, or the last one used. */
   readonly endpoint: string | null;
   /** Endpoints dropped because they are on another cluster. */
@@ -290,6 +308,7 @@ export interface LiveDevnetFeed {
   status(): LiveDevnetStatus;
   /**
    * Asks for a round, as an announcement does. It runs once the current round and `roundIntervalMs` are over.
+   * While the feed is "behind", neither shortens its growing wait.
    * What such a round finds says nothing about the subscription, so it never counts as silent then.
    */
   refresh(): void;
@@ -374,7 +393,7 @@ interface TransactionRead extends CheckpointTransaction {
 interface Listing {
   /** Newest first, each signature once. */
   readonly found: readonly LiveDevnetSignature[];
-  /** Why the listing ends above the checkpoint. Null when it does not. */
+  /** Why rows after the checkpoint can be missing from the listing. Null when it shows them all, or none. */
   readonly short: "backfill-limit" | "history-unavailable" | null;
 }
 
@@ -673,19 +692,21 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
         startSlot = older.length < limit ? 0 : older.at(-1)!.slot + 1;
         return listing(null);
       }
-      // A row below the checkpoint slot proves that all newer ones are listed.
-      if (older.length > 0 && older.at(-1)!.slot < floor) return listing(null);
-      if (older.length === 0) {
+      const isEnd = older.length === 0;
+      if (isEnd || older.at(-1)!.slot < floor) {
         const listed = cursor?.slotSignatures;
-        const reached = floor === 0 || found.some((row) => row.slot === floor && (listed?.includes(row.signature) ?? true));
-        return listing(reached ? null : "history-unavailable");
+        const isReached = floor === 0 || found.some((row) => row.slot === floor && (listed?.includes(row.signature) ?? true));
+        // Only the checkpoint proves that all newer rows are listed. Older rows do not, because a node that was down has
+        // a hole in its history. When the listing has no newer row either, there is no gap, but the node is behind.
+        const isShort = !isReached && (isEnd || (cursor !== null && found[0]!.slot > floor));
+        return listing(isShort ? "history-unavailable" : null);
       }
       limit = limits.pageSize;
     }
     return listing("backfill-limit");
   }
 
-  /** A listing, asked for again while the node's history ends above the checkpoint. */
+  /** A listing, repeated while the node lists newer rows but not the checkpoint. */
   async function list(endpoint: LiveDevnetEndpoint): Promise<Listing> {
     for (let attempt = 1; ; attempt += 1) {
       const listing = await readListing(endpoint);
@@ -937,16 +958,32 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     return end > at ? end : most;
   }
 
+  /**
+   * Whether the listing ends before the checkpoint, so that the node has fallen behind. The phase says so at once: a
+   * round can go on for long after its listing. When the node has caught up, the rest of that round is a backfill.
+   */
+  function checkBehind(found: readonly LiveDevnetSignature[]): boolean {
+    const last = cursor;
+    const isBehind = last !== null && !found.some((row) => row.signature === last.signature || row.slot > last.slot);
+    if (isBehind) phase = "behind";
+    else if (phase === "behind") phase = "backfilling";
+    return isBehind;
+  }
+
   /** Lists, reads and commits everything after the checkpoint. */
-  async function runRound(endpoint: LiveDevnetEndpoint, isOpen: () => boolean): Promise<{ unannounced: number; unlisted: boolean }> {
+  async function runRound(
+    endpoint: LiveDevnetEndpoint, isOpen: () => boolean,
+  ): Promise<{ unannounced: number; unlisted: boolean; behind: boolean }> {
     if (cursorInDoubt) await loadCursor();
     const complete = group?.startRound(endpoint.id, cursor?.slot ?? null);
     const { found, short } = await list(endpoint);
+    const isOld = checkBehind(found);
     const from = cursor?.slot ?? startSlot ?? 0;
     const after = cursor === null ? found.filter((row) => row.slot >= from) : pendingAfter({ kind: "after", checkpoint: cursor }, found);
     const fresh = after.reverse();
     const late = found.filter(isLate).reverse();
-    const missing = signatures.unlisted(found);
+    // An old listing lacks every new transaction. So this round does not count against any of them.
+    const missing = isOld ? [] : signatures.unlisted(found);
 
     const read = (row: LiveDevnetSignature, signal: AbortSignal) => signatures.isSettled(row.signature)
       ? { signature: row.signature, slot: row.slot, transaction: null, missing: null, listed: true }
@@ -958,11 +995,11 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     }
     // Delivery runs oldest first. So when the oldest row is settled, all before it was delivered too.
     const isShort = short !== null && fresh.length > 0 && !signatures.isSettled(fresh[0]!.signature);
-    let slotGaps = isShort ? [gapOf(short, { from, to: found.at(-1)!.slot })] : [];
+    let slotGaps = isShort ? [gapOf(short, { from, to: lowestSlotOf(found.filter((row) => row.slot >= from))! })] : [];
     let unannounced = 0;
     for (let at = 0, end = 0; at < fresh.length; at = end) {
       // The rest is found again after the reconnect. Nothing would announce new transactions until then.
-      if (!isOpen()) return { unannounced, unlisted: false };
+      if (!isOpen()) return { unannounced, unlisted: false, behind: false };
       end = batchEnd(fresh, at);
       const splitsSlot = fresh[end]?.slot === fresh[end - 1]!.slot;
       unannounced += await deliver(endpoint, found, await readAll(fresh.slice(at, end), read), slotGaps, true, splitsSlot);
@@ -972,14 +1009,10 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     if (overdue.length > 0) await deliverUnlisted(endpoint, found, overdue, Math.max(from, found[0]?.slot ?? 0));
     // Every listed transaction is settled now, or else an earlier run covered it. Nobody has to wait for it.
     for (const { signature } of found) signatures.dismiss(signature);
-    if (complete !== undefined) {
-      // New rows have moved the checkpoint to the newest of them. So a listing without the checkpoint was no news:
-      // the node has fallen behind, and answers with older rows or with none.
-      const last = cursor?.signature;
-      const isCurrent = last === undefined || found.some((row) => row.signature === last);
-      complete(isCurrent ? lowestSlotOf(signatures.unreported(found, lowestSlot(), Number.MAX_SAFE_INTEGER)) : undefined);
-    }
-    return { unannounced, unlisted: missing.length > 0 };
+    // Again, because the checkpoint has moved: to the newest row, or past the whole listing after a direct read.
+    const behind = checkBehind(found);
+    complete?.(behind ? undefined : lowestSlotOf(signatures.unreported(found, lowestSlot(), Number.MAX_SAFE_INTEGER)));
+    return { unannounced, unlisted: missing.length > 0, behind };
   }
 
   async function peek(): Promise<number | null | undefined> {
@@ -1000,7 +1033,7 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
   }
 
   /** One connection, from the genesis check to its end. It always throws: a session has no other way to end. */
-  async function runSession(endpoint: LiveDevnetEndpoint, onRound: (first: boolean) => void): Promise<never> {
+  async function runSession(endpoint: LiveDevnetEndpoint, onRound: (settled: boolean) => void): Promise<never> {
     phase = "connecting";
     await verifyCluster(endpoint);
     const closed = new AbortController();
@@ -1028,14 +1061,23 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     counts.sessions += 1;
     phase = "backfilling";
     let idle = false;
+    /** Rounds in a row in which the node was behind. */
+    let lagging = 0;
     for (let first = true; !closed.signal.aborted; first = false) {
       wake = new AbortController();
-      const { unannounced, unlisted } = await runRound(endpoint, () => !closed.signal.aborted);
-      onRound(first);
+      const { unannounced, unlisted, behind } = await runRound(endpoint, () => !closed.signal.aborted);
+      onRound(!first && !behind);
       if (idle && unannounced > 0) throw new FeedFailure("subscription-silent");
-      if (!closed.signal.aborted) phase = "live";
+      if (closed.signal.aborted) break;
+      lagging = behind ? lagging + 1 : 0;
+      if (lagging >= limits.maxAttempts) {
+        throw new FeedFailure("endpoint-behind", new Error("no listing reached the checkpoint in " + lagging + " rounds"));
+      }
+      if (!behind) phase = "live";
       await pause(limits.roundIntervalMs, closed.signal);
-      idle = !unlisted && (await pause(limits.idleMs, wake.signal)) === "elapsed";
+      // `wake` does not count here. On a busy address the announcements would use up all attempts at once.
+      if (behind) await pause(backoff(lagging), closed.signal);
+      idle = !behind && !unlisted && (await pause(limits.idleMs, wake.signal)) === "elapsed";
     }
     throw new FeedFailure("subscription-closed");
   }
@@ -1059,15 +1101,15 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
       report(error);
       return "failed";
     }
-    /** Connections in a row that never got through a second round. Each one waits longer than the last. */
+    /** Connections in a row without a second round on a node that keeps up. Each one waits longer than the last. */
     let brief = 0;
     while (!ended.signal.aborted) {
       const endpoint = candidates[0]!;
       endpointId = endpoint.id;
       candidates = [...candidates.slice(1), endpoint];
-      const error: unknown = await runSession(endpoint, (first) => {
+      const error: unknown = await runSession(endpoint, (settled) => {
         stalled = 0;
-        if (!first) brief = 0;
+        if (settled) brief = 0;
       }).catch((reason: unknown) => reason);
       closeSession();
       if (ended.signal.aborted) {
