@@ -8,6 +8,15 @@
  * A record alone never proves a trade. Its row stays "unknown", without an amount, until the store lists the trade
  * and every trade of the token in that transaction is accounted for. The amount is then their exact sum.
  *
+ * A source numbers all trades (legs) of a transaction from zero. It does not matter who made them or in which token.
+ * So a number that is missing below another one is a lost leg, and nobody can say whose it was. The whole transaction
+ * is unknown then.
+ *
+ * A lost last leg cannot be detected: legs 0 and 1 of three look like a whole trade of two. The same goes for a leg that
+ * was dropped before the legs were numbered. So a host must never skip a leg silently that it refused or could not read.
+ * It must pass that leg on with its number and its token, and leave the payload undecoded. If it cannot name the token,
+ * it must leave out the whole transaction. The trade then reads as unknown, either way.
+ *
  * Read-only: nothing is fetched, kept, signed or sent. The portfolio store decides who may read. It has the privacy
  * gate, the ownership check and the deletion of a subject.
  */
@@ -187,7 +196,8 @@ function* listedActivity(tracking: WalletTrackingStore, userId: string, tracking
 /** Reads the recorded transactions from the evidence. The store decides which trades exist and whose they are.
  * The source states their token, side and amount. A trade that only one of the two knows leaves a transaction
  * unaccounted for, unless it is about another token or was made by another wallet. The same goes for a trade
- * that the source has only confirmed so far. A finalized trade replaces its confirmed copies. */
+ * that the source has only confirmed so far. A finalized trade replaces its confirmed copies. A lost leg leaves
+ * every token of its transaction unaccounted for. */
 function executions(tracking: WalletTrackingStore, userId: string, wallet: TrackedWallet, first: WalletActivityPage,
   observed: ReturnType<typeof chainEvents>, records: readonly MarketTradeRecord[]): Executions {
   const bySignature: Record<string, Record<string, Execution | undefined> | undefined> = Object.create(null);
@@ -202,6 +212,9 @@ function executions(tracking: WalletTrackingStore, userId: string, wallet: Track
   const finalized: Record<string, true | undefined> = Object.create(null);
   for (const event of trades) if (event.commitment === "finalized") finalized[replayedId(event)] = true;
   const events = trades.filter(event => event.commitment === "finalized" || finalized[replayedId(event)] !== true);
+  // Every leg that was seen, including those of other wallets and other tokens. A repeat has the same identifier.
+  const seen: Record<string, true | undefined> = Object.create(null);
+  for (const event of events) seen[replayedId(event)] = true;
   const disputed = conflictingCopies(events);
   const stated = replayedTrades(events.filter(event => !disputed.has(replayedId(event))));
 
@@ -223,6 +236,8 @@ function executions(tracking: WalletTrackingStore, userId: string, wallet: Track
     if (tokens !== undefined) doubt(tokens);
   }
   for (const event of events) {
+    // The highest number is one less than the count of legs exactly when each leg above zero has the one before it.
+    if (event.index > 0 && seen[replayedId({ ...event, index: event.index - 1 })] !== true) doubt(bySignature[event.signature]!);
     const id = replayedId(event);
     const trader = stated[id]?.trader;
     const execution = bySignature[event.signature]![event.mint];
