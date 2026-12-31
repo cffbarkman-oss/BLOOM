@@ -159,7 +159,8 @@ class Original {
         const stale = now - mark.observedAt > STALE;
         shown = { ...labels, source: mark.source, observedAt: mark.observedAt, stale,
           numerator: mark.numerator.toString(), denominator: mark.denominator.toString() };
-        if (!stale && amount !== "unknown") {
+        // Changed since: an amount above the age limit has no value either.
+        if (!stale && now - observedAt <= STALE && amount !== "unknown") {
           const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(decimals));
           valueBaseUnits = value.toString();
           total += value;
@@ -349,12 +350,16 @@ function compareSequences(arrange: (random: Random, steps: Step[]) => Step[]): v
       }
     }
     const times = around(steps.map(step => step.fact.observedAt));
-    for (const { holdings } of views(times)) {
+    for (const { asOf, holdings } of views(times)) {
       count(holdings.length === 0 ? "view: nothing yet" : "view: holdings");
-      for (const { amountBaseUnits, price: shown, valueBaseUnits, source } of holdings) {
+      for (const { amountBaseUnits, price: shown, valueBaseUnits, source, observedAt } of holdings) {
         count(`amount: ${amountBaseUnits === "unknown" ? "unknown" : `known from ${source}`}`);
         count(`price: ${shown === "unknown" ? "unknown" : shown.stale ? "stale" : "fresh"}`);
         count(`value: ${valueBaseUnits === "unknown" ? "unknown" : "known"}`);
+        if (amountBaseUnits !== "unknown" && asOf - observedAt > STALE && shown !== "unknown" && !shown.stale) {
+          assert.equal(valueBaseUnits, "unknown");
+          count("value: withheld for an old amount");
+        }
       }
     }
     for (const { fact } of [...prices].sort(byTime)) {
@@ -367,6 +372,7 @@ function compareSequences(arrange: (random: Random, steps: Step[]) => Step[]): v
     "close: accepted", `close: ${UNBOUND[1]}`, `close: ${OUT_OF_ORDER[1]}`,
     "view: nothing yet", "view: holdings", "amount: unknown", "amount: known from balances",
     "amount: known from transfers", "price: unknown", "price: stale", "price: fresh", "value: unknown", "value: known",
+    "value: withheld for an old amount",
     "withheld: amount", "withheld: decimals", "withheld: price",
   ]) assert.ok((seen.get(label) ?? 0) >= 10, `${label} came up ${seen.get(label) ?? 0} times`);
 }
