@@ -126,6 +126,8 @@ const shades = (svg: string): string[] =>
   [...svg.matchAll(/<rect x="([\d.]+)" y="28" width="([\d.]+)" height="[\d.]+" fill="#8a8172" opacity="0.25"\/>/g)]
     .map(([, x, width]) => x + "+" + width);
 const caption = (svg: string): string => />(devnet [^<]*)</.exec(svg)![1]!;
+/** The text in the middle of a chart without a candle. Null when it has one. */
+const emptyText = (svg: string): string | null => /font-size="14" text-anchor="middle">([^<]*)</.exec(svg)?.[1] ?? null;
 
 test("history joined with an overlapping stream gives one bar per interval and counts each trade once", async () => {
   const chart = live(290);
@@ -916,6 +918,85 @@ test("trades without a price are counted and never drawn", async () => {
   assert.equal(pool.failures.at(-1), "stream: a trade must name its pool when the market has one");
 });
 
+test("a window with only unpriced trades says that they exist, not that nothing traded", async () => {
+  const unpriced: [string, LiveChartTrade][] = [
+    ["quote token unknown", trade(1, 130, 5n, { price: null, quoteMint: "unknown" })],
+    ["quote token left out", trade(1, 130, 5_000n, { quoteMint: undefined } as object)],
+    ["nothing paid", trade(1, 130, 0n, { price: 0.001 })],
+  ];
+  for (const [name, row] of unpriced) {
+    for (const from of ["history", "stream"] as const) {
+      const chart = await running(from === "history" ? [row] : []);
+      if (from === "stream") chart.update(set(row));
+      const view = chart.view();
+      assert.deepEqual(brief(view), ["0 read -", "60 read -", "120 read -", "180 read -", "240 read -"], name);
+      const svg = renderLiveMarketChart(view);
+      assert.equal(emptyText(svg), "trades exist without a price", name + ", " + from);
+      assert.doesNotMatch(svg, /no trades/, name);
+      assert.equal(caption(svg), "devnet 1m - live", name);
+      assert.deepEqual([bodies(svg), shades(svg)], [[], []], "the text is the only change");
+      assert.ok(isStaticChartSvg(svg), name);
+      assert.deepEqual(chart.failures, [], name);
+    }
+  }
+
+  // Trades of two buckets count together. A gap elsewhere is still named, because more trades can be in it.
+  const chart = await running([unpriced[0]![1], trade(2, 190, 0n, { price: 0.001 })]);
+  assert.equal(emptyText(renderLiveMarketChart(chart.view())), "trades exist without a price");
+  chart.link().send({ status: "gap", from: T0 + 10, to: T0 + 20 });
+  const gap = renderLiveMarketChart(chart.view());
+  assert.equal(emptyText(gap), "trades exist without a price - others not known");
+  assert.deepEqual(shades(gap), ["28.00+180.80"]);
+  assert.ok(isStaticChartSvg(gap));
+  // One priced trade draws a bar, and the text goes.
+  chart.update(set(trade(3, 250, 5_000n)));
+  const drawn = renderLiveMarketChart(chart.view());
+  assert.equal(emptyText(drawn), null);
+  assert.doesNotMatch(drawn, /without a price/);
+  assert.deepEqual(bodies(drawn), [842]);
+});
+
+test("a window with no trades says that nothing traded, also after its unpriced trade has left", async () => {
+  const text = (chart: Live): string | null => emptyText(renderLiveMarketChart(chart.view()));
+  const row = trade(1, 250, 5n, { price: null, commitment: "confirmed" });
+
+  // Another market's trades do not count here, and a failed transaction traded nothing.
+  const chart = await running([]);
+  assert.equal(text(chart), "no trades yet");
+  chart.update(
+    set(trade(7, 251, 5n, { price: null, mint: "OTHER" })), set(trade(8, 252, 9_000n, { quoteMint: "USD" })),
+    { type: "set", row: { id: "sig9", outcome: "failed", signature: "sig9", slot: 1_500 } },
+  );
+  assert.equal(text(chart), "no trades yet");
+
+  // A rollback takes the trade out. Its second is unknown until the history has read it again.
+  chart.update(set(row));
+  assert.equal(text(chart), "trades exist without a price");
+  chart.update(gone(1));
+  assert.equal(text(chart), "trades not known");
+  await chart.pass(1);
+  chart.link().send(clock(291));
+  await chart.ask().answer(listing([], 290));
+  assert.equal(text(chart), "no trades yet");
+  chart.update(set(row));
+  assert.equal(text(chart), "no trades yet", "a late copy from the dead fork does not come back");
+
+  // A correction gives the trade a price.
+  const corrected = await running([]);
+  corrected.update(set(row));
+  assert.equal(text(corrected), "trades exist without a price");
+  corrected.update(set(trade(1, 250, 5_000n, { commitment: "confirmed" })));
+  assert.equal(text(corrected), null);
+
+  // Time passes, and the trade is older than the window.
+  const old = await running([trade(1, 10, 5n, { price: null })]);
+  assert.equal(text(old), "trades exist without a price");
+  await old.pass(10);
+  old.link().send(clock(300));
+  assert.equal(old.view().slots[0]!.time, T0 + 60);
+  assert.equal(text(old), "no trades yet");
+});
+
 test("an open or close whose place in the block is unknown is marked", async () => {
   const cases: [string, Partial<LiveChartTrade>, bigint, boolean][] = [
     ["both places known", {}, 9_000n, false], ["places against the signature order", { signature: "sig0" }, 9_000n, false],
@@ -1266,6 +1347,32 @@ test("the renderer keeps empty places, and refuses a window that does not fit", 
     { unknown: [T0 + 30] }, { unknown: [T0 + 240] }, { caption: "<b>" }, { caption: "x".repeat(161) }, { caption: "a\n" },
   ];
   for (const fault of refused) assert.throws(() => renderCandlesSvg([bar!], { window: { ...window, ...fault } }), JSON.stringify(fault));
+});
+
+test("the renderer names unpriced trades only in an empty chart, and refuses a count that is none", () => {
+  const [bar] = buildCandles([{ timestamp: T0 + 60, price: 2, baseSize: 1n, quoteSize: 2n }], "1m");
+  const window = { from: T0, step: 60, count: 4 };
+  const text = (more: object): string | null => emptyText(renderCandlesSvg([], { window: { ...window, ...more } }));
+  assert.equal(text({}), "no trades yet");
+  assert.equal(text({ unpricedTrades: undefined }), "no trades yet");
+  assert.equal(text({ unpricedTrades: 0 }), "no trades yet");
+  assert.equal(text({ unpricedTrades: 0, unknown: [T0] }), "trades not known");
+  assert.equal(text({ unpricedTrades: 1 }), "trades exist without a price");
+  assert.equal(text({ unpricedTrades: Number.MAX_SAFE_INTEGER, unknown: [] }), "trades exist without a price");
+  assert.equal(text({ unpricedTrades: 1, unknown: [T0] }), "trades exist without a price - others not known");
+  assert.equal(
+    renderCandlesSvg([bar!], { window: { ...window, unpricedTrades: 3 } }), renderCandlesSvg([bar!], { window }),
+    "a chart with a candle keeps its bytes");
+  for (const count of [-1, 0.5, NaN, Infinity, 2 ** 53, "1", null, 1n, true, [1]]) {
+    for (const candles of [[], [bar!]]) {
+      assert.throws(() => renderCandlesSvg(candles, { window: { ...window, unpricedTrades: count as number } }),
+        /unpriced trades of a chart window/, String(count));
+    }
+  }
+  let reads = 0;
+  const once = { ...window, get unpricedTrades(): number { reads += 1; return reads === 1 ? 2 : -1; } };
+  assert.equal(emptyText(renderCandlesSvg([], { window: once })), "trades exist without a price");
+  assert.equal(reads, 1);
 });
 
 /** As running, but the history is confirmed. So nothing is settled yet, and an unfinalized trade can come in anywhere. */
