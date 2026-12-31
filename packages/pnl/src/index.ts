@@ -21,7 +21,12 @@ export * from "./period.js";
 export * from "./drawdown.js";
 export * from "./portfolio-summary.js";
 // Read-only views of Hyperliquid perpetuals, with the figures of the venue instead of the FIFO records.
-export * from "./hyperliquid-positions.js";
+export {
+  hyperliquidPositionsView,
+  type HyperliquidFigure, type HyperliquidMarkFigure, type HyperliquidMarkProblem, type HyperliquidPositionMark,
+  type HyperliquidPositionView, type HyperliquidPositionsSnapshot, type HyperliquidPositionsView,
+  type HyperliquidTimeProblem,
+} from "./hyperliquid-positions.js";
 export {
   hyperliquidAccountHistory,
   type HyperliquidAccountHistory, type HyperliquidAccountHistoryOptions, type HyperliquidAccountReader,
