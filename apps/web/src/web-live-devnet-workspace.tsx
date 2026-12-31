@@ -287,6 +287,8 @@ export type LiveSelection = {
   readonly token: LiveToken;
   readonly project: LiveReading<MarketProject>;
   readonly decimals: LiveReading<number>;
+  /** Why these facts may not be current, or null. A live report alone does not end it. The token must be read again under one. */
+  readonly doubt: string | null;
 };
 export type LiveConnection =
   | {readonly status: "connecting"; readonly wallet: LiveWallet; readonly address: null}
@@ -345,9 +347,20 @@ const utc = (second: number) => new Date(second * 1000).toISOString().slice(0, 1
 /** The page's own clock, in Unix seconds. */
 const clockOf = ({clock}: LiveDevnetPorts) => Math.floor((clock ?? Date.now)() / 1000);
 /** Why the tokens may not be current, or null. Only a later report of a live feed ends a doubt. */
-const feedDoubt = ({report}: LiveSession) =>
+const feedDoubt = ({report}: Pick<LiveSession, "report">) =>
   report === null || report.state === "live" ? null : "Live feed " + report.state + " at " + utc(report.asOf) + ". " + report.reason;
-const NO_TRADE = " No trade can start until the feed is live again. To read it again, search with an empty field.";
+/** The same for the selected token. Its facts can be older than the report that the feed is live again. */
+const tokenDoubt = (session: LiveSession) => feedDoubt(session)
+  ?? (session.selection?.doubt ? session.selection.doubt + " This token was not fully read again since then." : null);
+/** The doubt about the selected token as a reason why no trade can start, or null. */
+function doubtBlock(session: LiveSession): string | null {
+  const doubt = tokenDoubt(session);
+  return doubt && doubt + (feedDoubt(session) === null ? " No trade can start until it is. Search for its mint address and select it again."
+    : " No trade can start until the feed is live again. To read it again, search with an empty field.");
+}
+/** Drops the reason of a refused trade when its doubt no longer holds. No step is under way while a reason shows. */
+const withoutReason = (trade: LiveTrade, doubt: string | null): Partial<LiveSession> =>
+  doubt !== null && trade.problem?.startsWith(doubt) ? {trade: {...trade, problem: null}} : {};
 /** The feed's state as it was reported. A live report proves nothing about now once it is old or the page is offline. */
 function feedText({feed: {state, readAt}, report}: LiveSession, now: number, offline: boolean): string {
   if (state === "not-offered") return "Feed not offered · This host has no live list.";
@@ -428,29 +441,39 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       if (query === "" && reason === NOT_OFFERED) state = "not-offered";
     }
     if (read().market !== market) return;
-    const {report: held, trade} = read(), doubt = feedDoubt(read());
+    const {report: held, trade, selection} = read();
     if (report !== null && held !== null && report.asOf < held.asOf) {
       next = {status: "failed", reason: "The live source answered with an older list than before."};
       report = null;
     }
-    // A trade that was refused for the older report no longer has that reason. No step is under way while a reason shows.
-    const outdated = report !== null && doubt !== null && trade.problem?.startsWith(doubt);
-    change({market: next, feed: {state: report?.state ?? state, readAt: now()}, report: report ?? held, ...(outdated ? {trade: {...trade, problem: null}} : {})});
+    change({market: next, feed: {state: report?.state ?? state, readAt: now()}, report: report ?? held, ...(report && selection ? withoutReason(trade, selection.doubt) : {})});
+    if (report === null || selection === null) return;
+    // The selected token was read before this report. So a doubt covers it too, and a live list replaces what it says about this token.
+    const doubt = feedDoubt({report}), {projectId, mint} = selection.token;
+    const token = next.status === "ready" ? next.value.tokens.find(row => row.projectId === projectId && row.mint === mint) : undefined;
+    if (doubt !== null) change({selection: {...selection, doubt}});
+    else if (token && selection.doubt === null) change({selection: {...selection, token}});
+    else if (token) await readToken(token, selection.doubt);
   }
 
-  async function select(token: LiveToken) {
-    const selection: LiveSelection = {token, project: {status: "loading"}, decimals: {status: "loading"}};
-    change({...endTrade(tokenLabel(token) + " selected."), selection, focus: {id: "live-token"}});
+  const select = (token: LiveToken) => readToken(token, feedDoubt(read()), {...endTrade(tokenLabel(token) + " selected."), focus: {id: "live-token"}});
+  /** Makes this row the selected token and reads the rest. A doubt ends only when both reads succeed and no other report came meanwhile. */
+  async function readToken(token: LiveToken, doubt: string | null, also: Partial<LiveSession> = {}) {
+    const request: LiveSelection["project"] = {status: "loading"}, {report} = read();
+    change({...also, selection: {token, project: request, decimals: {status: "loading"}, doubt}});
     const [project, page] = await Promise.allSettled([ports.market.project(token.projectId), ports.market.token(token.mint)]);
-    if (read().selection !== selection) return;
+    const {selection, trade} = read();
+    if (selection?.project !== request) return;
     // Both answers must be about this exact mint. A name or a project id is not an identity.
     const same = project.status === "fulfilled" && project.value.id === token.projectId && liveToken(project.value)?.mint === token.mint;
     const identity = page.status === "fulfilled" && page.value.page.identity.mint === token.mint ? page.value.page.identity : null;
-    change({selection: {token,
+    const answer: Pick<LiveSelection, "project" | "decimals"> = {
       project: same ? {status: "ready", value: project.value}
         : {status: "failed", reason: project.status === "rejected" ? readFailure(project.reason) : "The live source answered for another token."},
       decimals: identity && Number.isInteger(identity.decimals) && identity.decimals >= 0 && identity.decimals <= 255 ? {status: "ready", value: identity.decimals}
-        : {status: "failed", reason: page.status === "rejected" ? readFailure(page.reason) : "The live source answered for another token."}}});
+        : {status: "failed", reason: page.status === "rejected" ? readFailure(page.reason) : "The live source answered for another token."}};
+    const current = answer.project.status === "ready" && answer.decimals.status === "ready" && feedDoubt(read()) === null && read().report === report;
+    change({selection: {...selection, ...answer, doubt: current ? null : selection.doubt}, ...(current ? withoutReason(trade, selection.doubt) : {})});
   }
 
   async function refreshBalances() {
@@ -511,8 +534,8 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
     const {selection, sent} = read();
     if (unresolved(sent)) return "Your last trade has no final outcome yet. Check it before you trade again.";
     if (selection === null) return "Select a token first.";
-    const doubt = feedDoubt(read());
-    if (doubt !== null) return doubt + NO_TRADE;
+    const doubt = doubtBlock(read());
+    if (doubt !== null) return doubt;
     if (selection.token.listing !== "listed") return "This token is not listed for trading.";
     return selection.decimals.status === "ready" ? null : selection.decimals.status === "loading" ? "Waiting for the token's decimals."
       : "The token's decimals are unknown, so an amount cannot be read. " + selection.decimals.reason;
@@ -740,7 +763,7 @@ function Market({ports, session, actions, offline}: LiveProps) {
 }
 
 function Selected({session}: LiveProps) {
-  const {selection} = session, doubt = feedDoubt(session);
+  const {selection} = session, doubt = tokenDoubt(session);
   if (!selection) return null;
   const {token, project, decimals} = selection;
   const usd = (fact: MarketProject["priceUsd"]) => { const value = liveValue(fact); return value === null ? "Unknown — no observation" : value + " USD"; };
@@ -813,7 +836,7 @@ function Check({checked, ticket, wallet}: {checked: NonNullable<LiveTrade["check
 function Trade({ports, session, actions, offline}: LiveProps) {
   const {selection, trade, account, sent} = session, {side, amount, step, ticket, checked, problem} = trade;
   if (!selection) return null;
-  const now = clockOf(ports), doubt = feedDoubt(session);
+  const now = clockOf(ports), doubt = doubtBlock(session);
   const waiting = unresolved(sent), closed = offline || waiting || doubt !== null, busy = step === "quoting" || step === "checking" || step === "signing";
   const spends = side === "buy" ? "devnet SOL" : tokenLabel(selection.token);
   const view = liveBalances(ports, account);
@@ -821,7 +844,7 @@ function Trade({ports, session, actions, offline}: LiveProps) {
   const fresh = ticket !== null && checkTicket(ticket, now).status === "ready";
   return <section className="card" aria-labelledby="live-trade"><Title id="live-trade">Trade {tokenLabel(selection.token)}</Title>
     {waiting && <StateBanner state="blocked">Your last trade has no final outcome yet. Check it below before you trade again.</StateBanner>}
-    {doubt !== null && <StateBanner state="blocked">{doubt}{NO_TRADE}</StateBanner>}
+    {doubt !== null && <StateBanner state="blocked">{doubt}</StateBanner>}
     {side === "sell" && holdings !== null && <p>You hold {selection.decimals.status !== "ready" ? "an unknown amount"
       : decimalText(holdings.reduce((sum, row) => sum + row.amount, 0n), selection.decimals.value)} {tokenLabel(selection.token)} in {holdings.length} token accounts.</p>}
     <form onSubmit={submit(actions.quote)}>

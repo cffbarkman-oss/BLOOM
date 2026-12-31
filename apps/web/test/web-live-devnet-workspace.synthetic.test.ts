@@ -1591,16 +1591,40 @@ async function searchFor(net: Devnet, query = "") {
 const quotesOf = (net: Devnet) => net.reads.filter(url => url.pathname.endsWith("/quote")).length;
 let amounts = 0;
 /** No quote can be asked for, neither with the button nor with a form that is sent in another way. */
-async function assertNoTrade(net: Devnet, reason: string) {
+async function assertNoTrade(net: Devnet, reason: string, rest = NO_TRADE) {
   const before = quotesOf(net), form = control(BUY, "INPUT").parentNode!;
   assert.ok(find("BUTTON").filter(node => /^Get a (new )?quote$/.test(nameOf(node))).every(node => node.disabled));
-  assert.ok(says("Access blocked " + reason + NO_TRADE), screen());
+  assert.ok(says("Access blocked " + reason + rest), screen());
   type(BUY, "0." + ++amounts);
   await until("an empty reason", () => problem() === null);
   form.dispatchEvent(new FakeEvent("submit", true));
   await until("the refusal", () => problem() !== null);
-  assert.equal(problem(), reason + NO_TRADE);
+  assert.equal(problem(), reason + rest);
   assert.equal(quotesOf(net), before);
+}
+const NOT_REREAD = STALE + " This token was not fully read again since then.", READ_FIRST = " No trade can start until it is. Search for its mint address and select it again.";
+/** The selected token still carries the doubt of the outage, although the feed is live again. */
+async function assertStillInDoubt(net: Devnet) {
+  assert.match(feedLine(), /^Feed live · /);
+  assert.ok(says("Stale observation " + NOT_REREAD + " Everything shown about this token may have changed."), screen());
+  assert.equal(facts("MOTH").Observation, `confirmed · ${NOT_REREAD} · Last event 4 s before the answer`);
+  await assertNoTrade(net, NOT_REREAD, READ_FIRST);
+}
+/** What the card says about the token's own state. */
+const card = () => { const {Stage, Listing} = facts("MOTH"); return [Stage, Listing]; };
+const doubted = () => says("Everything shown about this token may have changed.");
+const readsOf = (net: Devnet, path: string) => net.reads.filter(url => url.pathname === path).length;
+const DETAILS = "/market/projects/moth-lamp";
+/** MOTH before and after it left the curve. */
+const early = row(MOTH, "MOTH", "Moth Lamp", {stage: fact("published"), group: "new"}), late = row(MOTH, "MOTH", "Moth Lamp", {listing: fact(listing("delisted"))});
+/** Selects MOTH while the feed is stale. */
+async function selectInOutage(t: TestContext) {
+  const net = new Devnet();
+  net.rows = [early];
+  net.live = stale(["feed-stale"], {items: [liveRow(early)], total: 1});
+  await openToken(t, net);
+  assert.deepEqual([card(), doubted()], [["published", "listed"], true]);
+  return net;
 }
 
 test("an unavailable feed shows no tokens and says so", async t => {
@@ -1671,12 +1695,164 @@ test("a stale feed puts its reason on every token, and no trade can start until 
   assert.deepEqual([feedLine(), find("TABLE").length], ["Feed unknown · The last read came without a feed state.", 0]);
   await assertNoTrade(net, STALE);
 
+  const before = readsOf(net, DETAILS);
   net.live = snapshot();
   await searchFor(net);
   assert.match(feedLine(), /^Feed live · /);
+  await until("the token read again", () => !doubted());
+  assert.equal(readsOf(net, DETAILS), before + 1);
   assert.doesNotMatch(screen(), /stale|No trade can start/i);
+  assert.equal(problem(), null);
+  assert.equal(facts("MOTH").Observation, "confirmed · Last event 4 s before the answer");
   await quote();
   assert.ok(ticketOpen());
+});
+
+test("a live feed ends the doubt about the selected token only after a new read of it", async t => {
+  await t.test("the token changed during the outage", async t => {
+    const net = await selectInOutage(t), slow = gate<Response>();
+    net.rows = [late];
+    net.live = snapshot({}, [liveRow(late)]);
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    await searchFor(net);
+    // The list is live, but the second read is still on its way.
+    await until("the second read", () => readsOf(net, DETAILS) === 2);
+    await assertStillInDoubt(net);
+    slow.open(json({...project(late), priceUsd: fact(0.0001)}));
+    await until("the token read again", () => !doubted());
+    assert.deepEqual([card(), says("0.0001 USD"), says("0.0042 USD")], [["graduated", "delisted"], true, false]);
+    // The reason of the refused trade is gone too, and the new listing counts.
+    assert.equal(problem(), null);
+    assert.equal(await refusal("Get a quote"), "This token is not listed for trading.");
+    assert.doesNotMatch(screen(), /Live feed stale|No trade can start/);
+    assert.equal(quotesOf(net), 0);
+    assertAccessible();
+  });
+
+  await t.test("the live list no longer names the token", async t => {
+    const net = await selectInOutage(t);
+    await assertNoTrade(net, STALE);
+    net.live = snapshot({}, []);
+    await searchFor(net);
+    assert.equal(problem(), null, "the trade still waits for a feed that is live");
+    // The same record with another mint is another token. So is the same mint with another record.
+    for (const items of [[], [row(FERN, "FERN", "Fern Bell")], [row(STRANGER, "MOTH", "Moth Lamp", {id: "moth-lamp"})], [row(MOTH, "MOTH", "Moth Lamp", {id: "other"})]]) {
+      net.live = snapshot({}, items.map(item => liveRow(item)));
+      await searchFor(net);
+      await turns();
+      await assertStillInDoubt(net);
+      assert.deepEqual([card(), readsOf(net, DETAILS)], [["published", "listed"], 1]);
+      assertAccessible();
+    }
+    // The way out that the page names: find the token by its mint and select it again.
+    await searchFor(net, MOTH);
+    press("Select MOTH");
+    await until("the token read again", () => !doubted() && says("0.0042 USD"));
+    assert.equal(readsOf(net, DETAILS), 2);
+    await quote();
+    assert.ok(ticketOpen());
+  });
+
+  await t.test("the second read fails or is about another token", async t => {
+    const net = await selectInOutage(t), page = "/tokens/" + MOTH;
+    net.live = snapshot({}, [liveRow(early)]);
+    for (const [path, answer] of [[DETAILS, () => refusedWith("internal", 500)], [DETAILS, () => json(project(row(FERN, "FERN", "Fern Bell")))],
+      [page, () => refusedWith("internal", 500)], [page, () => json(tokenPage(FERN))]] as const) {
+      net.answer = asked => asked === path ? answer() : null;
+      const before = readsOf(net, DETAILS);
+      await searchFor(net);
+      await until("the end of the second read", () => readsOf(net, DETAILS) === before + 1 && !says("Token details · Reading from devnet."));
+      await turns();
+      await assertStillInDoubt(net);
+    }
+    net.answer = () => null;
+    await searchFor(net);
+    await until("the token read again", () => !doubted());
+    await quote();
+    assert.ok(ticketOpen());
+  });
+});
+
+test("a read of the selected token that met an outage never counts as current", async t => {
+  /** MOTH is selected under a live feed, and its details wait for the test. */
+  const waiting = async (t: TestContext) => {
+    const net = new Devnet(), slow = gate<Response>();
+    net.live = snapshot();
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    mount(t, net.ports);
+    await until("the live tokens", () => offers("Select MOTH"));
+    press("Select MOTH");
+    await until("the first read", () => readsOf(net, DETAILS) === 1);
+    assert.equal(doubted(), false);
+    return {net, slow};
+  };
+  await t.test("the feed turned stale before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    slow.open(json(project(early)));
+    // The answer still fills the card, but with the doubt.
+    await until("0.0042 USD");
+    assert.equal(facts("MOTH").Decimals, "6");
+    assert.ok(says("Stale observation " + STALE + " Everything shown about this token may have changed."), screen());
+    await assertNoTrade(net, STALE);
+  });
+  await t.test("the feed was live again before the answer, without the token", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    net.live = snapshot({}, []);
+    await searchFor(net);
+    slow.open(json(project(early)));
+    await until("0.0042 USD");
+    await assertStillInDoubt(net);
+  });
+  await t.test("a second read started before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    net.answer = () => null;
+    net.live = snapshot();
+    await searchFor(net);
+    await until("the token read again", () => !doubted() && says("0.0042 USD"));
+    slow.open(json({...project(early), priceUsd: fact(0.0001)}));
+    await turns();
+    assert.deepEqual([doubted(), says("0.0042 USD"), says("0.0001 USD")], [false, true, false]);
+  });
+  await t.test("a live list came before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = snapshot({}, [liveRow(late)]);
+    await searchFor(net);
+    slow.open(json(project(late)));
+    await until("0.0042 USD");
+    assert.deepEqual([card(), doubted(), facts("MOTH").Decimals], [["graduated", "delisted"], false, "6"]);
+  });
+  await t.test("the feed turned stale again during the second read", async t => {
+    const net = await selectInOutage(t), slow = gate<Response>();
+    net.live = snapshot({}, [liveRow(early)]);
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    await searchFor(net);
+    await until("the second read", () => readsOf(net, DETAILS) === 2);
+    net.live = stale();
+    await searchFor(net);
+    slow.open(json(project(early)));
+    await until("0.0042 USD");
+    assert.ok(doubted());
+    await assertNoTrade(net, STALE);
+  });
+});
+
+test("the selected token follows each live list, also without an outage", async t => {
+  const net = new Devnet();
+  net.rows = [early];
+  net.live = snapshot({}, [liveRow(early)]);
+  await openToken(t, net);
+  assert.deepEqual(card(), ["published", "listed"]);
+  net.live = snapshot({}, [liveRow(late)]);
+  await searchFor(net);
+  assert.deepEqual([card(), doubted(), says("0.0042 USD")], [["graduated", "delisted"], false, true]);
+  assert.equal(await refusal("Get a quote"), "This token is not listed for trading.");
+  assert.deepEqual([quotesOf(net), readsOf(net, DETAILS)], [0, 1]);
 });
 
 test("a feed that turns stale stops an open trade at every step before sending", async t => {
