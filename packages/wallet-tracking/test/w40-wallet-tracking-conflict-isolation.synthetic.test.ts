@@ -598,7 +598,7 @@ describe("contradicted data never makes a complete portfolio", () => {
     assert.deepEqual(brief(view(at + 60)), ["current", [], [], "21"]);
     assert.deepEqual(brief(view(at + 61)), ["stale", ["stale-amount", "stale-price"], [], "unknown"]);
     portfolio.observePrice(price(at + 61, 4n));
-    assert.deepEqual(brief(view(at + 61)), ["stale", ["stale-amount"], [], "28"]);
+    assert.deepEqual(brief(view(at + 61)), ["stale", ["stale-amount"], [], "unknown"]);
     portfolio.observeBalance(balance(at + 61, "unknown"));
     assert.deepEqual(brief(view(at + 61)), ["partial", ["amount-unknown"], [], "unknown"]);
   });
