@@ -65,6 +65,8 @@ export interface StoredMints {
 
 const SOURCES = new Set<EventSource>(["pumpfun", "pumpswap", "bags", "raydium", "meteora", "bark"]);
 
+const KINDS: readonly EventKind[] = ["trade", "launch", "graduation", "liquidity", "settlement", "fee-claim"];
+
 function isOrdinal(value: unknown): boolean {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -111,6 +113,17 @@ function occurrenceId(record: StoredEvent, kind: EventKind): string | undefined 
   if (isUnitMint(id)) return canonicalEventId({ ...record, id });
   if (!isUnitMint(signature) || source === undefined || !SOURCES.has(source) || index === undefined || !isOrdinal(index)) return undefined;
   return eventId(signature, index, source, kind);
+}
+
+/**
+ * Every event that a retracted id can mean. A legacy id (signature:index) names no source and no kind. It then means
+ * all events at that index, and they share one transaction, so the chain dropped them together.
+ */
+function retractedEvents(retracted: string): { kind: EventKind; id: string }[] {
+  const at = retracted.lastIndexOf(":");
+  const canonical = (source: EventSource, kind: EventKind): string =>
+    retracted.slice(0, at) + ":" + source + ":" + kind + retracted.slice(at);
+  return KINDS.flatMap((kind) => [retracted, ...[...SOURCES].map((source) => canonical(source, kind))].map((id) => ({ kind, id })));
 }
 
 /** A missing field and a null one both mean unknown. The key already holds the kind. */
@@ -196,6 +209,9 @@ export function readStoredMints(text: string): StoredMints {
   const capture = replayCaptureRecords(text, (record) => {
     // Nesting deeper than the call stack must cost one line, not the whole report.
     try { return read(record as StoredEvent); } catch { return "an unreadable event"; }
+  }, (mark) => {
+    // The event may return on another fork, with another slot. That is no contradiction. The capture is partial anyway.
+    if (mark.kind === "capture-retracted") for (const { kind, id } of retractedEvents(mark.id)) seenEvents.delete(kind + " " + id);
   });
   const refusedCapture = capture.framed && capture.status !== "complete";
   if (refusedCapture) {
@@ -452,7 +468,7 @@ export interface EventWindow {
   check(record: CaptureRecord, at: number): EventEnvelope | string;
   /** Takes what `check` returned. */
   add(event: EventEnvelope): WindowOutcome;
-  /** Moves the clock and notes what the mark says is missing. */
+  /** Moves the clock, notes what the mark says is missing and forgets an event that it says was rolled back. */
   mark(mark: CaptureMark): void;
   /** Throws for a time before the newest mark: the window already holds later data. */
   read(mint: string, at: number): DetectionWindow;
@@ -521,17 +537,18 @@ export function createEventWindow(policy: { readonly at: number; readonly window
     if (known === undefined) byMint.set(mint, new Set([held]));
     else known.add(held);
   };
+  /** The caller also takes the event out of `order`. */
+  const forget = (held: HeldEvent): void => {
+    byId.delete(held.id);
+    for (const mint of held.mints) {
+      const known = byMint.get(mint)!;
+      known.delete(held);
+      if (known.size === 0) byMint.delete(mint);
+    }
+  };
   /** Forget the oldest `count` events. */
   const release = (count: number): void => {
-    for (let left = count; left > 0; left -= 1, first += 1) {
-      const held = order[first]!;
-      byId.delete(held.id);
-      for (const mint of held.mints) {
-        const known = byMint.get(mint)!;
-        known.delete(held);
-        if (known.size === 0) byMint.delete(mint);
-      }
-    }
+    for (let left = count; left > 0; left -= 1, first += 1) forget(order[first]!);
     if (first * 2 >= order.length) {
       order.splice(0, first);
       first = 0;
@@ -614,6 +631,14 @@ export function createEventWindow(policy: { readonly at: number; readonly window
       } else if (mark.kind === "capture-resume") {
         missed(lostAt ?? clock, at);
         lostAt = null;
+      } else if (mark.kind === "capture-retracted") {
+        // This is no hole: the event is known to be gone. If it returns, `add` takes it as a new one.
+        for (const { id } of retractedEvents(mark.id)) {
+          const held = byId.get(id);
+          if (held === undefined) continue;
+          order.splice(place(held), 1);
+          forget(held);
+        }
       }
       clock = at;
       const start = clock - windowSeconds;
