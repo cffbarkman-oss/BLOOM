@@ -17,7 +17,8 @@
  *
  * - One transaction can run in different blocks on two forks, with different amounts, or fail on one of them. So
  *   when a stronger commitment names another slot, the old rows leave the tape at once. While the new block's
- *   trades are unknown, awaiting() lists the signature. The host then reads that transaction again.
+ *   trades are unknown, awaiting() lists the signature. The host then reads that transaction again. Snapshots and
+ *   updates carry the same list, each entry with its old block time. So a chart knows which seconds may lack a trade.
  * - A weaker copy from the same block adds a missing trade but never lowers the level. One from another
  *   block is superseded.
  * - Two copies from one block that disagree are both evidence. The first stays, and every row of the transaction
@@ -25,7 +26,8 @@
  * - A transaction that is not final within maxUnfinalizedSlots leaves the tape. That does not prove it did
  *   not execute. Only a finalized observation brings it back.
  * - After a rollback, a new delivery of a removed trade is new evidence and is shown again, as the dedupe window
- *   does. A dead fork's trade then leaves through the bound above.
+ *   does. A dead fork's trade then leaves through the bound above. The row says `abandoned` until a stronger
+ *   commitment or a later block proves it. A reader must not count it before that.
  *
  * Bounds. The tape holds at most maxTrades trades. A transaction whose trades are hidden or awaited still counts,
  * as at least one. The oldest transactions in chain order go first, and nothing that sorts at or below an evicted
@@ -129,6 +131,11 @@ interface LiveTapeRowBase {
   readonly commitment: StreamCommitment;
   /** Two observations of this transaction in this block disagree. The row shows the first one. */
   readonly disputed: boolean;
+  /**
+   * A rollback abandoned this block, or the transaction is final in another one, and nothing has proven this copy
+   * since. It does not depend on time. The proven row is sent again without it. Absent otherwise.
+   */
+  readonly abandoned?: true;
   readonly mint?: string;
   readonly pool?: string;
   readonly trader?: string;
@@ -160,12 +167,30 @@ export type LiveTapeRemoval = "evicted" | "rolled-back" | "moved" | "not-finaliz
 export type LiveTapeChange =
   /** A new row, or the new version of the row with this id. */
   | { readonly type: "set"; readonly row: LiveTapeRow }
-  | { readonly type: "remove"; readonly id: string; readonly reason: LiveTapeRemoval };
+  | {
+    readonly type: "remove"; readonly id: string; readonly reason: LiveTapeRemoval;
+    /** Only with "evicted": the row was from a dead block, and the transaction landed in this one, too old for the tape. */
+    readonly slot?: number;
+  };
+
+/** A transaction that landed in another block than the one the tape had read. Its trades there are not known yet. */
+export interface LiveTapeAwaited {
+  readonly signature: string;
+  /** The block that holds it. */
+  readonly slot: number;
+  /** The block that the tape had read, and its time in Unix seconds. Null when the feed did not report it. */
+  readonly oldSlot: number;
+  readonly oldBlockTime: number | null;
+  /** The tokens that it traded in the old block. Null when one of them is unknown. */
+  readonly mints: readonly string[] | null;
+}
 
 export interface LiveTapeUpdate {
   /** One more than the revision it applies to. */
   readonly revision: number;
   readonly changes: readonly LiveTapeChange[];
+  /** All that the tape awaits after this update, not only what is new. Absent when it awaits nothing. */
+  readonly awaiting?: readonly LiveTapeAwaited[];
 }
 
 export interface LiveTapeSnapshot {
@@ -175,6 +200,8 @@ export interface LiveTapeSnapshot {
   readonly limit: number;
   /** Newest first, in the reverse of the shared replay order. */
   readonly rows: readonly LiveTapeRow[];
+  /** Transactions whose trades are missing from the rows. Absent when there are none. */
+  readonly awaiting?: readonly LiveTapeAwaited[];
 }
 
 /**
@@ -190,7 +217,7 @@ export type LiveTapeIgnored =
   "not-a-trade" | "older-than-tape" | "unknown-signature" | "slot-conflict" | "superseded" | "not-finalized";
 
 export type LiveTapeStep =
-  /** The rows changed. */
+  /** The rows changed, or what the tape awaits. */
   | { readonly status: "applied"; readonly revision: number }
   /** Nothing a reader could see: a repeat, for example. */
   | { readonly status: "unchanged" }
@@ -290,6 +317,8 @@ interface HeldTransaction {
   transactionIndex: number | undefined;
   /** What the block at track.slot says about it. Empty: that block has not been read yet. */
   sightings: readonly Sighting[];
+  /** Set exactly while there are no sightings. */
+  awaited: LiveTapeAwaited | undefined;
   /** When the first of them came in, by now(). A later level, sibling or field does not renew it. */
   arrivedAtMs: number;
   disputed: boolean;
@@ -411,9 +440,10 @@ function isFailure(sighting: Sighting): boolean {
 
 function rowOf(sighting: Sighting, transaction: HeldTransaction): LiveTapeRow {
   const { id, signature, slot, index, source, blockTime, mint, pool, payload } = sighting;
-  const { transactionIndex, disputed, track } = transaction;
+  const { transactionIndex, disputed, track, proof } = transaction;
   const base = {
     id, signature, slot, index, source, commitment: track.level, disputed,
+    ...(proof === undefined ? {} : { abandoned: true as const }),
     ...(transactionIndex === undefined ? {} : { transactionIndex }),
     ...(mint === undefined ? {} : { mint }),
     ...(pool === undefined ? {} : { pool }),
@@ -423,6 +453,17 @@ function rowOf(sighting: Sighting, transaction: HeldTransaction): LiveTapeRow {
   const { side, ...amounts } = payload;
   // Every trade event carries a block time; validateEvent refuses one without it.
   return Object.freeze({ ...base, ...amounts, outcome: side ?? "unknown-side", blockTime: blockTime! });
+}
+
+/** What to say about a transaction that a status found in this slot, from what its old block said. */
+function awaitedIn(slot: number, { signature, track, sightings, awaited }: HeldTransaction): LiveTapeAwaited {
+  if (awaited !== undefined) return Object.freeze({ ...awaited, slot });
+  const times = sightings.flatMap(({ blockTime }) => blockTime ?? []);
+  const mints = sightings.flatMap(({ mint }) => mint ?? []);
+  return Object.freeze({
+    signature, slot, oldSlot: track.slot, oldBlockTime: times.length === 0 ? null : Math.min(...times),
+    mints: mints.length < sightings.length ? null : Object.freeze(mints.filter((mint, at) => mints.indexOf(mint) === at)),
+  });
 }
 
 /** The places that a transaction takes on the tape: one for each trade, and one while it has none. */
@@ -479,15 +520,17 @@ export function applyLiveTapeUpdate(snapshot: LiveTapeSnapshot, update: LiveTape
   if (update.revision !== snapshot.revision + 1) return undefined;
   // Null-prototype record: no id can reach Object.prototype.
   const byId: Record<string, LiveTapeRow> = Object.create(null);
-  for (const row of snapshot.rows) byId[row.id] = row;
+  const { awaiting: _before, ...rest } = snapshot;
+  for (const row of rest.rows) byId[row.id] = row;
   for (const change of update.changes) {
     if (change.type === "set") byId[change.row.id] = change.row;
     else delete byId[change.id];
   }
   return Object.freeze({
-    ...snapshot,
+    ...rest,
     revision: update.revision,
     rows: Object.freeze(Object.values(byId).sort(newestFirst)),
+    ...(update.awaiting === undefined ? {} : { awaiting: update.awaiting }),
   });
 }
 
@@ -537,6 +580,8 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   const departed = createDepartedTransactions(maxTrades);
   /** The newest update so far. It counts only while the tape has no proven row. */
   let newest: NewestUpdate | undefined;
+  /** What the subscribers know to be awaited. Only publish changes it. */
+  let waiting: readonly LiveTapeAwaited[] = [];
   let revision = 0;
   let latest: LiveTapeSnapshot | undefined;
   let subscribers = 0;
@@ -592,28 +637,42 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     return step;
   }
 
-  /** Compares the touched transactions with what subscribers know. The difference goes out as one update. */
-  function publish(touched: readonly HeldTransaction[]): LiveTapeStep {
+  /**
+   * Compares the touched transactions with what subscribers know. The difference goes out as one update. `landed` is
+   * the slot of the change type.
+   */
+  function publish(touched: readonly HeldTransaction[], landed?: number): LiveTapeStep {
     const changes: LiveTapeChange[] = [];
+    const known = waiting;
     for (const transaction of touched) {
-      const { gone, track, rows: before } = transaction;
+      const { signature, gone, track, rows: before } = transaction;
       const hidden = gone !== undefined || track.phase === "dropped";
+      const awaited = hidden ? undefined : transaction.awaited;
+      const listed = waiting.find((each) => each.signature === signature);
+      if (awaited !== listed) {
+        waiting = Object.freeze([...waiting.filter((each) => each !== listed), ...(awaited === undefined ? [] : [awaited])]);
+      }
       const after = hidden ? []
         : transaction.sightings.map((sighting) => keepRow(before, rowOf(sighting, transaction))).sort(newestFirst);
       const reason = gone ?? (hidden ? "not-finalized" : "moved");
       for (const { id } of before) {
-        if (!after.some((row) => row.id === id)) changes.push(Object.freeze({ type: "remove", id, reason }));
+        if (after.some((row) => row.id === id)) continue;
+        changes.push(Object.freeze({ type: "remove", id, reason, ...(landed === undefined ? {} : { slot: landed }) }));
       }
       for (const row of after) {
         if (!before.includes(row)) changes.push(Object.freeze({ type: "set", row }));
       }
       transaction.rows = after;
     }
-    if (changes.length === 0) return UNCHANGED;
+    if (changes.length === 0 && waiting === known) return UNCHANGED;
     revision += 1;
     latest = undefined;
-    hub.publish(TOPIC, Object.freeze({ revision, changes: Object.freeze(changes) }));
+    hub.publish(TOPIC, Object.freeze({ revision, changes: Object.freeze(changes), ...awaitingField() }));
     return { status: "applied", revision };
+  }
+
+  function awaitingField(): { readonly awaiting?: readonly LiveTapeAwaited[] } {
+    return waiting.length === 0 ? {} : { awaiting: waiting };
   }
 
   /** The one way in for evidence about a signature: a level in a slot, and what that block says when it was read. */
@@ -677,14 +736,17 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
         // Its real block is one the tape has given up, where it may have been final. The row of the dead block goes.
         if (level === "finalized") departed.finalizedLeft(signature);
         letGo(known, "evicted");
-        return publish([known]);
+        // Nobody counted an abandoned row, so no reader lacks a trade from the older block now.
+        return publish([known], known.proof === undefined ? slot : undefined);
       }
     }
+    // Without a trade, it is a known transaction: a status alone never adds one.
+    const awaited = sightings.length > 0 || known === undefined ? undefined : moved ? awaitedIn(slot, known) : known.awaited;
     // The time counts from the first trade of this block, so a transaction that is still awaited has not arrived.
     const arrivedAtMs = from !== undefined && from.sightings.length > 0 ? from.arrivedAtMs : now();
     if (known === undefined) {
       const added: HeldTransaction = {
-        signature, track, transactionIndex, sightings, arrivedAtMs, disputed, proof, rows: [], gone: undefined,
+        signature, track, transactionIndex, sightings, awaited, arrivedAtMs, disputed, proof, rows: [], gone: undefined,
       };
       taken += placesOf(sightings);
       bySignature[signature] = added;
@@ -695,7 +757,7 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     const relocated = moved || transactionIndex !== known.transactionIndex;
     if (relocated) held.splice(held.indexOf(known), 1);
     taken += placesOf(sightings) - placesOf(known.sightings);
-    Object.assign(known, { track, transactionIndex, sightings, arrivedAtMs, disputed, proof });
+    Object.assign(known, { track, transactionIndex, sightings, awaited, arrivedAtMs, disputed, proof });
     if (relocated) place(known);
     return publishNews(known, [known, ...evict()]);
   }
@@ -717,7 +779,7 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     if (latest === undefined) {
       const newest: LiveTapeRow[] = [];
       for (let at = held.length - 1; at >= 0; at -= 1) newest.push(...held[at]!.rows);
-      latest = Object.freeze({ network, revision, limit: maxTrades, rows: Object.freeze(newest) });
+      latest = Object.freeze({ network, revision, limit: maxTrades, rows: Object.freeze(newest), ...awaitingField() });
     }
     return latest;
   }

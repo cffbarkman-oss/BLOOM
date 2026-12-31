@@ -30,3 +30,4 @@ export * from "./abuse.js";
 
 export * from "./help-content.js";
 export * from "./help-seeds.js";
+export * from "./bridge-recovery-help.js";

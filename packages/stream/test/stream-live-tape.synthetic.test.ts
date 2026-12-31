@@ -16,6 +16,7 @@ import {
   type EventEnvelope,
   type FailedTransaction,
   type LiveTape,
+  type LiveTapeAwaited,
   type LiveTapePolicy,
   type LiveTapeRead,
   type LiveTapeRow,
@@ -319,6 +320,149 @@ describe("live tape: forks", () => {
       assert.deepEqual(signatures(tape), ["sig-b", "sig-a"], "both were first seen at slot 5000");
       tape.notice(clock(5_011));
       assert.deepEqual(signatures(tape), []);
+    }
+  });
+});
+
+describe("live tape: what a reader may count", () => {
+  /** The changes of the updates that wait for this page, and what each says is awaited. */
+  const news = (page: LiveTapeSubscription) => {
+    const read = page.take();
+    return read.status === "updates" ? read.updates.map(({ changes, awaiting }) => ({ changes, awaiting })) : read.status;
+  };
+  const marks = (tape: LiveTape) => rowsOf(tape).map((row) => [row.signature, row.commitment, "abandoned" in row ? row.abandoned : "proven"]);
+
+  test("a late copy of a rolled-back transaction is marked until it is proven, and then it is sent again", () => {
+    let time = 0;
+    const tape = tapeWith({ now: () => time, wallNow: () => T0 * 1_000 + time });
+    const page = subscribeTo(tape);
+    tape.observe(seen(trade("sig-a", { slot: 100 })));
+    tape.observe(seen(trade("sig-b", { slot: 102 })));
+    tape.rollback({ slot: 100 });
+    page.take();
+    tape.observe(seen(trade("sig-b", { slot: 102 })));
+    tape.observe(seen(trade("sig-b", { slot: 102, index: 1 })));
+    // This one is from the same dead blocks. The tape had never held it.
+    tape.observeFailure(failure("sig-c", { slot: 101 }));
+    tape.observe(seen(trade("sig-d", { slot: 103 })));
+    const marked = [["sig-d", "processed", "proven"], ["sig-b", "processed", true], ["sig-b", "processed", true],
+      ["sig-c", "processed", true], ["sig-a", "processed", "proven"]];
+    assert.deepEqual(marks(tape), marked);
+    // Neither time nor a new slot is a proof, and neither is a repeat.
+    time = 3_600_000;
+    tape.notice(clock(110));
+    tape.observe(seen(trade("sig-b", { slot: 102 })));
+    assert.deepEqual(marks(tape), marked);
+    page.take();
+    tape.notice(status("sig-b", "confirmed", 102, 110));
+    assert.deepEqual(marks(tape).slice(1, 3), [["sig-b", "confirmed", "proven"], ["sig-b", "confirmed", "proven"]]);
+    const sent = news(page);
+    assert.ok(Array.isArray(sent) && sent.length === 1);
+    assert.deepEqual(sent[0]!.changes, rowsOf(tape).slice(1, 3).map((row) => ({ type: "set", row })));
+    // A later block is a proof as well.
+    tape.rollback({ slot: 102 });
+    tape.observe(seen(trade("sig-d", { slot: 104 })));
+    assert.deepEqual(marks(tape)[0], ["sig-d", "processed", "proven"]);
+  });
+
+  test("a confirmed trade that was rolled back needs finality, and so does one that was final elsewhere", () => {
+    const tape = tapeWith();
+    tape.observe(seen(trade("sig-a", { slot: 102 }), "confirmed"));
+    tape.rollback({ slot: 100 });
+    tape.observe(seen(trade("sig-a", { slot: 102 }), "confirmed"));
+    assert.deepEqual(marks(tape), [["sig-a", "confirmed", true]]);
+    tape.notice(status("sig-a", "finalized", 102));
+    assert.deepEqual(marks(tape), [["sig-a", "finalized", "proven"]]);
+
+    const full = tapeWith({ maxTrades: 1 });
+    full.observe(seen(trade("sig-a", { slot: 100, at: 0 }), "finalized"));
+    full.observe(seen(trade("sig-b", { slot: 101, at: 0 }), "finalized"));
+    full.observe(seen(trade("sig-a", { slot: 102, at: 0 })));
+    assert.deepEqual(marks(full), [["sig-a", "processed", true]]);
+  });
+
+  test("a reader learns what is awaited, since when, and when the wait is over", () => {
+    const setUp = (policy: Partial<LiveTapePolicy> = {}) => {
+      const tape = tapeWith({ maxUnfinalizedSlots: 5, ...policy });
+      const page = subscribeTo(tape);
+      tape.notice(clock(100));
+      tape.observe(seen(trade("sig-a", { slot: 100, at: 1 })));
+      tape.observe(seen(trade("sig-a", { slot: 100, at: 1, index: 1, envelope: { mint: "mint-b", blockTime: T0 + 99 } })));
+      const first = page.take();
+      if (first.status !== "snapshot") throw new Error("expected a snapshot");
+      assert.equal("awaiting" in first.snapshot, false);
+      tape.notice(status("sig-a", "confirmed", 101));
+      return { tape, page, before: first.snapshot };
+    };
+    const entry: LiveTapeAwaited = { signature: "sig-a", slot: 101, oldSlot: 100, oldBlockTime: T0 + 99, mints: ["mint-a", "mint-b"] };
+    const removed = [1, 0].map((index) => ({ type: "remove", id: "sig-a:pumpfun:trade:" + index, reason: "moved" }));
+    const ends: [string, (tape: LiveTape) => unknown][] = [
+      ["its trade", (tape) => tape.observe(seen(trade("sig-a", { slot: 101, at: 1 })))],
+      ["its failure", (tape) => tape.observeFailure(failure("sig-a", { slot: 101 }))],
+      ["a rollback", (tape) => tape.rollback({ slot: 100 })],
+      ["newer trades", (tape) => tape.observe(seen(trade("sig-b", { slot: 105 })))],
+      ["its time limit", (tape) => tape.notice(clock(106))],
+    ];
+    for (const [name, end] of ends) {
+      const { tape, page, before } = setUp({ maxTrades: name === "newer trades" ? 2 : 100 });
+      if (name === "newer trades") tape.observe(seen(trade("sig-c", { slot: 104 })));
+      assert.deepEqual(tape.snapshot().awaiting, [entry], name);
+      const held = follow(before, page.take())!;
+      assert.deepEqual(held, tape.snapshot(), name);
+      // Something else happens meanwhile. Each update repeats the whole list.
+      tape.observe(seen(trade("sig-c", { slot: 104 }), "confirmed"));
+      const next = page.take();
+      assert.ok(next.status === "updates" && next.updates.every(({ awaiting }) => awaiting?.length === 1), name);
+      const revision = tape.snapshot().revision;
+      end(tape);
+      assert.equal(tape.snapshot().revision, revision + 1, name + " is one update, also when no row changes");
+      assert.equal("awaiting" in tape.snapshot(), false, name);
+      const last = follow(follow(held, next), page.take());
+      assert.deepEqual(last, tape.snapshot(), name);
+    }
+    const { page } = setUp();
+    assert.deepEqual(news(page), [{ changes: removed, awaiting: [entry] }]);
+  });
+
+  test("what the old block did not tell stays unknown, and finality in a third block keeps the old time", () => {
+    const tape = tapeWith({ maxUnfinalizedSlots: 5 });
+    tape.notice(clock(100));
+    tape.observeFailure(failure("sig-f", { mint: undefined } as object));
+    tape.notice(status("sig-f", "confirmed", 101));
+    assert.deepEqual(tape.snapshot().awaiting, [{ signature: "sig-f", slot: 101, oldSlot: 100, oldBlockTime: null, mints: null }]);
+    assert.ok(Object.isFrozen(tape.snapshot().awaiting) && Object.isFrozen(tape.snapshot().awaiting![0]));
+
+    const page = subscribeTo(tape);
+    page.take();
+    tape.observe(seen(trade("sig-a", { slot: 101 })));
+    tape.notice(status("sig-a", "confirmed", 102));
+    tape.notice(clock(110));
+    assert.deepEqual([tape.awaiting(), "awaiting" in tape.snapshot()], [[], false], "both ran out of time");
+    page.take();
+    // It is final after all, in yet another block. No row changes, but the reader has to know.
+    assert.equal(tape.notice(status("sig-a", "finalized", 103, 110)).status, "applied");
+    const awaiting = [{ signature: "sig-a", slot: 103, oldSlot: 101, oldBlockTime: T0 + 101, mints: ["mint-a"] }];
+    assert.deepEqual(news(page), [{ changes: [], awaiting }]);
+    assert.deepEqual(tape.notice(status("sig-a", "finalized", 103, 111)), { status: "unchanged" });
+  });
+
+  test("a removal says where the trade really is when that block is too old for the tape", () => {
+    for (const level of ["confirmed", "finalized"] as const) {
+      const tape = tapeWith({ maxTrades: 2 });
+      const page = subscribeTo(tape);
+      tape.observe(seen(trade("sig-b", { slot: 100, at: 0 })));
+      tape.observe(seen(trade("sig-c", { slot: 101, at: 0 })));
+      tape.observe(seen(trade("sig-a", { slot: 102, at: 0 })));
+      page.take();
+      tape.notice(status("sig-a", level, 99, 102));
+      assert.deepEqual(news(page), [{
+        changes: [{ type: "remove", id: "sig-a:pumpfun:trade:0", reason: "evicted", slot: 99 }], awaiting: undefined,
+      }], level);
+      // A trade that only made room is still where it was.
+      for (const slot of [103, 104]) tape.observe(seen(trade("sig-" + slot, { slot, at: 0 })));
+      const sent = news(page);
+      assert.ok(Array.isArray(sent));
+      assert.deepEqual(sent.at(-1)!.changes[0], { type: "remove", id: "sig-c:pumpfun:trade:0", reason: "evicted" });
     }
   });
 });
@@ -757,7 +901,7 @@ describe("live tape: random synthetic traffic", () => {
     // What a transaction did depends on its block, so a row that mixes two forks is found at once.
     const amount = (n: number, slot: number, index: number): bigint => HUGE + BigInt(n * 1_000_000 + slot * 10 + index);
     const fails = (n: number, slot: number): boolean => (n + slot) % 5 === 0;
-    const tally = { rollbacks: 0, resyncs: 0, finalized: 0, removed: 0, awaited: 0 };
+    const tally = { rollbacks: 0, resyncs: 0, finalized: 0, removed: 0, awaited: 0, abandoned: 0 };
     for (let seed = 1; seed <= 30; seed += 1) {
       const next = random(seed);
       const tape = tapeWith({ maxTrades: 12, maxUnfinalizedSlots: 20, maxQueuedUpdates: 4 });
@@ -794,12 +938,18 @@ describe("live tape: random synthetic traffic", () => {
         const rows = rowsOf(tape);
         assert.ok(rows.length <= 12 && tape.counts().transactions <= 12);
         tally.awaited += tape.awaiting().length;
+        const { rolledBack } = tape.freshness(1);
+        const { awaiting = [] } = tape.snapshot();
+        assert.deepEqual(awaiting.map(({ signature: each }) => each).sort(), tape.awaiting().sort());
+        for (const each of awaiting) assert.ok(each.slot !== each.oldSlot && each.oldSlot >= 97);
         for (const [at, row] of rows.entries()) {
           if (at > 0) assert.ok(compareEvents(rows[at - 1]!, row) > 0, "newest first, each row once");
           const number = Number(row.signature.slice(4));
           assert.equal(row.outcome === "failed", fails(number, row.slot));
           if (row.outcome !== "failed") assert.equal(row.baseSize, amount(number, row.slot, row.index));
           assert.equal(row.disputed, false);
+          assert.equal(row.abandoned, rolledBack.includes(row.signature) ? true : undefined);
+          if (row.abandoned) tally.abandoned += 1;
           // Once final in a block, final there for good, also after an eviction or a rollback that contradicts it.
           const place = row.id + "@" + row.slot;
           if (final[place] === true) assert.equal(row.commitment, "finalized", place);
