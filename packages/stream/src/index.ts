@@ -20,3 +20,4 @@ export * from "./stream-live-tape.js";
 export {
   ageLiveTapeFreshness, liveTapeLabels, type LiveTapeFreshness, type LiveTapeLabel, type LiveTapeRowLabel,
 } from "./stream-tape-freshness-label.js";
+export * from "./marketplace-fill-tape.js";
