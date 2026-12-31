@@ -11,6 +11,10 @@ const DAY = 86400;
 export function isNotificationTime(value: unknown): value is number {
   return boundedInteger(value, 0, MAX_NOTIFICATION_TIME);
 }
+/** A user, event or subject ID. */
+export function validId(id: unknown): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(id);
+}
 
 /** Take one snapshot of a caller-owned plain object. Only enumerable,
  * string-keyed data properties from the allowed list qualify. Symbol keys,
@@ -19,7 +23,7 @@ export function isNotificationTime(value: unknown): value is number {
  * check and the stored copy read the snapshot, never the caller's object, so
  * a getter or Proxy cannot pass validation with one value and be stored with
  * another. */
-function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
+export function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
   try {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
     const prototype = Object.getPrototypeOf(value);
