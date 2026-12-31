@@ -6,12 +6,12 @@
  *     commitment: "finalized", tools, listings, workflow,
  *   })
  *
- * The service lists these tokens with the listing checks it has for synthetic ones. A project id is the chain and the
- * mint of the token, so that is also the id of its listing.
+ * The service lists these tokens with the listing checks it has for synthetic ones. A project id is the chain plus
+ * the mint, and the listing of the token has the same id.
  *
  * - A service has one source, live or synthetic, and says so in `liveNetwork`. Each side refuses the data of the other.
  * - A row states one commitment. A token that only a confirmed transaction has shown has no finalized row.
- * - A model that cannot be read closes the service until one can. It does not go on with the tokens it had before.
+ * - An unreadable model closes the service until a readable one comes. It does not go on with the tokens it had before.
  * - Candles and alert observations are synthetic by their type, so a live service answers null to both.
  * - Token accounts of a live model are those seen in trades. They never become a holder count or a list of holders.
  *
@@ -24,7 +24,7 @@ import type {
 
 export interface LiveMarketplace {
   readonly network: LiveNetwork;
-  /** A `LiveProjectionFeed`. It gives the current model at once and then every new one. */
+  /** A `LiveProjectionFeed`. It gives the current model at once, and every new one after that. */
   readonly feed: Pick<LiveProjectionFeed, "subscribe">;
   /** `liveMarketRows`. The host passes it in, as it does with `discover` for a synthetic marketplace. */
   readonly rows: typeof liveMarketRows;

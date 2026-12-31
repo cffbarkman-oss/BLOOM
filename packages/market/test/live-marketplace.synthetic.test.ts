@@ -156,7 +156,7 @@ test("confirmed-only facts are not shown as finalized", () => {
   const labels = (service: MarketService) => service.discovery().results.map(hit =>
     [hit.commitment, hit.streamCoverage.value?.commitment, hit.rankingInputs.recency.value]);
 
-  assert.deepEqual(shown(finalized), [idOf(MINT)], "a token that is only confirmed is missing from the finalized list");
+  assert.deepEqual(shown(finalized), [idOf(MINT)], "the finalized list lacks a token that is only confirmed");
   assert.deepEqual(labels(finalized), [["finalized", "finalized", slotTime(100)]]);
   assert.deepEqual([trades(finalized, MINT), trades(finalized, OTHER)], [1, null]);
   assert.deepEqual(labels(confirmed), [["confirmed", "confirmed", slotTime(102)], ["confirmed", "confirmed", slotTime(101)]]);
@@ -173,7 +173,7 @@ test("rows of a wrong commitment, network or token are refused as a whole", () =
   const live = newFeed();
   live.observe(seen("finalized", trade("1", 100), trade("2", 100, OTHER)));
   type Row = Record<string, any>;
-  /** The real rows with one thing wrong in the first finalized one. */
+  /** The real rows, except for one change in the first finalized one. */
   const wrong = (change: (row: Row) => void) => (model: LiveReadModel): LiveMarketRows => {
     const read = structuredClone(liveMarketRows(model));
     change(read.discovery.finalized[0]!);
@@ -313,12 +313,12 @@ test("a model that cannot be read closes the marketplace until the next good one
   service.close();
   live.observe(seen("finalized", trade("4", 103)));
   assert.equal(service.project(idOf(MINT))!.history.value!.length, 2);
-  // A marketplace does not open over a model that cannot be read.
+  // A marketplace does not open over an unreadable model.
   broken = true;
   assert.throws(() => open(live, listings, "finalized", { rows }), /synthetic failure/);
 });
 
-test("one more trade reads one token again, and every row gets the newest stream coverage", () => {
+test("one more trade reads one token again, and every row gets the newest coverage", () => {
   const live = newFeed(), listings = newListings(), reads: number[] = [];
   const mints = Array.from({ length: 40 }, (_, index) => address("many " + index));
   for (const mint of mints) list(listings, idOf(mint));

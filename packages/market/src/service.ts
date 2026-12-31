@@ -188,7 +188,7 @@ export class MarketService {
     marketAge(null, null, this.freshnessLimit);
     if (options.live !== undefined) {
       if ((options.projection ?? options.discover ?? options.pipeline ?? options.searchStore) !== undefined)
-        throw new TypeError("A live marketplace has no other discovery source and no stored index");
+        throw new TypeError("A live marketplace takes no other discovery source and no stored search index");
       const live = this.live = liveSource(options.live);
       this.unsubscribe = live.feed.subscribe(model => this.readLive(live, model));
     } else if (options.pipeline !== undefined) {
@@ -210,7 +210,7 @@ export class MarketService {
   /** The test network of the live source. Null for a synthetic marketplace, so a host never serves one as live. */
   get liveNetwork(): LiveNetwork | null { return this.live?.network ?? null; }
 
-  /** The feed only counts an error of its listener. So the flag goes up first, and reads stay closed after one. */
+  /** The feed only counts an error of its listener. So the flag goes up first, and an error leaves the reads closed. */
   private readLive(live: LiveMarketplace, model: LiveReadModel): void {
     this.candleSnapshotUnavailable = true;
     const { confirmed, finalized } = liveRows(live, model, new Map(projectsToRead(model, this.knownLiveRows)), this.knownLiveRows);
