@@ -29,7 +29,7 @@ export interface TradeCounterOptions {
   readonly network: TradeCount["network"];
   /** The address that the feed watches. The stored count of another feed is refused. */
   readonly address: string;
-  /** Most ids and gaps in the record. The default of 10,000 makes about 1 MB of text for each write. */
+  /** Most ids and gaps in the record. A delivery that needs more is refused, so raise it then. At the default, 10,000, a write has about 1 MB. */
   readonly maxEntries?: number;
 }
 
