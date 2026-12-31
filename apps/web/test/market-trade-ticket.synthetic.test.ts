@@ -2,14 +2,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { BarkApiClient } from "@bark/api-client";
-import { createEvidenceBundle, evidence } from "@bark/evidence";
+import { createEvidenceBundle, DEFAULT_FRESHNESS_POLICY, evidence, withFreshness, type Evidence } from "@bark/evidence";
 import { RouteQuoteService, type RouteQuoteRequest, type VenueQuoteObservation } from "@bark/market";
 import { preview as orderEntryPreview } from "@bark/orderentry";
 import fc from "fast-check";
 import { Children, createElement, isValidElement, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { checkTicket, decimalText, MarketTicketEntry, MarketTicketScreen, MarketTradeTicket, openTicket, recordTicketReview, shortfallBps,
-  ticketConditions, ticketExample, type MarketTicket, type TicketCondition, type TicketReview, type TicketSide } from "../src/market-trade-ticket.js";
+import { checkTicket, decimalText, impactPercent, MarketTicketEntry, MarketTicketScreen, MarketTradeTicket, MAX_QUOTE_SECONDS, openTicket, recordTicketReview,
+  shortfallBps, ticketConditions, ticketExample, type MarketTicket, type TicketCondition, type TicketReview, type TicketSide } from "../src/market-trade-ticket.js";
 import { ReleaseScreen, titles, type Page } from "../src/screens.js";
 
 // Written out here, not imported: a dropped, renamed or weakened line must fail this file.
@@ -21,6 +21,9 @@ const NOT_FRESH = "Unknown — not established";
 const NEW_QUOTE = " A new quote is needed.";
 const NO_FEE = "0% (0 bps) | Bark adds no fee to this trade.";
 const VENUE_NOTE = " | The quote does not say whether the outputs already include it.";
+const IMPACT_NOTE = " | The venue's own estimate, sign included.";
+const BLOCK_NOTE = " | The current block height is not checked here.";
+const MARKED_STALE = "The source marks this quote as stale." + NEW_QUOTE;
 const EFFECT = "This only records that you read these terms. It does not sign, send or trade.";
 const SIDES = ["buy", "sell"] as const;
 const CONFIRM = {buy: "Mark buy ticket as reviewed", sell: "Mark sell ticket as reviewed"} as const;
@@ -62,7 +65,7 @@ function reason(html: string): string {
   assert.doesNotMatch(html, REVIEWED);
   const why = plain(banner[2]!);
   // The title names the cause at a glance, and it always fits the reason below it.
-  assert.equal(banner[1], !html.includes("<dl") ? "Ticket refused" : /^Reads are paused/.test(why) ? "Reads paused" : /^The quote expired at/.test(why) ? "Quote expired"
+  assert.equal(banner[1], !html.includes("<dl") ? "Ticket refused" : /^Reads are paused/.test(why) ? "Reads paused" : /^The quote expired at|^The source marks/.test(why) ? "Quote expired"
     : /^The quote is for a different/.test(why) ? "Quote does not match" : /^The source could not supply/.test(why) ? "Quote unavailable" : "Quote unknown");
   return why;
 }
@@ -83,10 +86,12 @@ test("a fresh buy ticket shows every term with exact amounts", () => {
     "Amount you pay": "1.5 devSOL | 1500000000 base units · 9 decimals · network fees are extra",
     "Expected output": "48210.9375 LNTN | 48210937500 base units · 6 decimals",
     "Worst output": "47728.828125 LNTN | Up to 1.00% below expected · 47728828125 base units · 6 decimals",
+    "Price impact": "0.42%" + IMPACT_NOTE,
     "Bark fee": NO_FEE,
     "Venue fee": UNKNOWN + VENUE_NOTE,
     "Network fees": "0.00205428 devnet SOL | Signature 5000 lamports · priority 10000 lamports · rent 2039280 lamports · paid on top of the amount",
     "Quote freshness": "Fresh · quoted 5 s ago · expires in 25 s | Quoted 2026-12-29T09:00:00Z · Expires 2026-12-29T09:00:30Z · Checked 2026-12-29T09:00:05Z",
+    "Last valid block height": "312000150" + BLOCK_NOTE,
     "Paid in": "devSOL | Mint · synthetic-devnet-sol",
   });
   assertReady(html, "buy");
@@ -104,10 +109,12 @@ test("a fresh sell ticket spends the token for the quote asset", () => {
     "Amount you sell": "25000 LNTN | 25000000000 base units · 6 decimals · network fees are extra",
     "Expected output": "0.771604938 devSOL | 771604938 base units · 9 decimals",
     "Worst output": "0.763888889 devSOL | Up to 1.00% below expected · 763888889 base units · 9 decimals",
+    "Price impact": "0.42%" + IMPACT_NOTE,
     "Bark fee": NO_FEE,
     "Venue fee": UNKNOWN + VENUE_NOTE,
     "Network fees": "0.000015 devnet SOL | Signature 5000 lamports · priority 10000 lamports · rent 0 lamports · paid on top of the amount",
     "Quote freshness": "Fresh · quoted 5 s ago · expires in 25 s | Quoted 2026-12-29T09:00:00Z · Expires 2026-12-29T09:00:30Z · Checked 2026-12-29T09:00:05Z",
+    "Last valid block height": "312000150" + BLOCK_NOTE,
     "Paid out in": "devSOL | Mint · synthetic-devnet-sol",
   });
   assertReady(html, "sell");
@@ -268,7 +275,7 @@ test("a quote is fresh only between two known times", () => {
     assert.equal(recordTicketReview(ticket, now as number), null);
   }
   // Two outputs are as old as the older one.
-  assert.ok(facts(render(timed(QUOTED + 4, QUOTED - 60, EXPIRES)))["Quote freshness"]!.startsWith("Fresh · quoted 65 s ago"));
+  assert.ok(facts(render(timed(QUOTED + 4, QUOTED + 2, EXPIRES)))["Quote freshness"]!.startsWith("Fresh · quoted 3 s ago"));
 });
 
 test("only an exact zero Bark fee is accepted, and an unreported venue fee is never zero", () => {
@@ -371,7 +378,7 @@ test("a recorded review counts only for its own terms and never for others", () 
       ["no review", render(ticket)],
       ["another side", render(base(other), QUOTED + 8, {review})],
       ["a worse output", render(outputs(side, {otherAmountThreshold: observed("1")}), QUOTED + 8, {review})],
-      ["a renewed quote", render(requoted(side, () => ({expiry: {expiresAt: observed(EXPIRES + 30)}})), QUOTED + 8, {review})],
+      ["a renewed quote", render(requoted(side, quote => ({expiry: {...quote.expiry, expiresAt: observed(EXPIRES - 1)}})), QUOTED + 8, {review})],
       ["other decimals", render(altered(side, {token: {...ticket.token, decimals: 7}}), QUOTED + 8, {review})],
       ["a venue fee", render(requoted(side, quote => ({fees: {...quote.fees, feeBps: observed(100)}})), QUOTED + 8, {review})],
       ["a higher network fee", render(requoted(side, quote => ({fees: {...quote.fees, prioritizationFeeLamports: observed("10001")}})), QUOTED + 8, {review})],
@@ -383,6 +390,164 @@ test("a recorded review counts only for its own terms and never for others", () 
       assert.ok(markup.includes('<p role="status"></p>'), change);
     }
   }
+});
+
+// The source's own marks, made by the evidence package as a host would make them.
+const marked = (fact: unknown, limit: number) => {
+  const entry = fact as Evidence<unknown>;
+  return withFreshness(entry, QUOTED + 5, {...DEFAULT_FRESHNESS_POLICY, freshnessSeconds: {[entry.method]: limit}});
+};
+const spots = [["quote", "outAmount"], ["quote", "otherAmountThreshold"], ["expiry", "expiresAt"]] as const;
+/** The ticket with one fact of its quote replaced by what `change` makes of it. */
+function refact(ticket: MarketTicket, [group, key]: readonly [string, string], change: (fact: unknown) => unknown): MarketTicket {
+  const quote = ticket.quote as unknown as Record<string, Shape>;
+  return {...ticket, quote: {...quote, [group]: {...quote[group], [key]: change(quote[group]![key])}}} as unknown as MarketTicket;
+}
+
+test("a stale mark on either output blocks the ticket as expired", () => {
+  for (const side of SIDES) {
+    const cases = [...spots.map(spot => refact(base(side), spot, fact => marked(fact, 4))), ticketExample(side, "stale").ticket,
+      // Both outputs at once, and a mark that carries nothing but its state.
+      spots.slice(0, 2).reduce((ticket, spot) => refact(ticket, spot, fact => marked(fact, 0)), base(side)),
+      refact(base(side), spots[0], fact => ({...fact as object, freshness: {state: "stale"}}))];
+    const review = recordTicketReview(base(side), QUOTED + 5);
+    for (const ticket of cases) {
+      const html = render(ticket, QUOTED + 5, {review}), shown = facts(html);
+      assert.equal(reason(html), MARKED_STALE);
+      assert.equal(shown["Quote freshness"], "Expired — marked stale by the source | Quoted 2026-12-29T09:00:00Z · Expires 2026-12-29T09:00:30Z · Checked 2026-12-29T09:00:05Z");
+      for (const row of ["Expected output", "Worst output", "Price impact", "Network fees", "Last valid block height"]) assert.match(shown[row]!, / · expired \| /, row);
+      assert.doesNotMatch(html, /Fresh · /);
+      assert.equal(recordTicketReview(ticket, QUOTED + 5), null);
+      // The mark needs no clock, and no later or unknown time lifts it.
+      for (const now of [QUOTED, EXPIRES, QUOTED - 1, NaN]) {
+        const later = renderAt(ticket, now, {});
+        assert.equal(reason(later), MARKED_STALE);
+        assert.match(facts(later)["Quote freshness"]!, /^Expired — marked stale by the source(?: \| |$)/);
+        assert.equal(recordTicketReview(ticket, now), null);
+      }
+    }
+    // A mark does not turn a missing or foreign quote into one that was once good.
+    const absent = refact(base(side), spots[1], fact => ({...fact as object, state: "unknown", value: null, freshness: {state: "stale"}}));
+    assert.match(reason(render(absent)), /^The quote is unknown\. /);
+    const foreign = refact(ticketExample(side, "mismatched").ticket, spots[0], fact => marked(fact, 4));
+    assert.match(reason(render(foreign)), /^The quote is for a different amount\. /);
+    const open = refact(base(side), spots[2], fact => ({...fact as object, state: "unknown", value: null, freshness: {state: "stale"}}));
+    assert.equal(reason(render(open)), "The quote has no valid expiry time.");
+  }
+});
+
+test("a fresh, unknown or absent mark leaves the ticket as it was", () => {
+  const fresh = (fact: unknown) => marked(fact, 5);
+  const unknown = (fact: unknown) => withFreshness(fact as Evidence<unknown>, QUOTED + 5);
+  const own = (freshness: unknown) => (fact: unknown) => ({...fact as object, freshness});
+  assert.deepEqual([fresh, unknown].map(mark => mark(base("buy").quote!.quote.outAmount).freshness.state), ["fresh", "unknown"]);
+  const marks = [fresh, unknown, own(undefined), own(null), own({}), own("stale"), own(Object.create({state: "stale"}))];
+  for (const side of SIDES) {
+    for (const mark of marks) {
+      const ticket = spots.reduce((next, spot) => refact(next, spot, mark), base(side));
+      assertReady(render(ticket), side);
+      assert.equal(render(ticket), render(base(side)));
+      assert.deepEqual(recordTicketReview(ticket, QUOTED + 5), recordTicketReview(base(side), QUOTED + 5));
+      // The clock still decides as before.
+      assert.equal(render(ticket, EXPIRES), render(base(side), EXPIRES));
+    }
+  }
+});
+
+test("a quote that lasts 30 s is ready and one of 31 s is blocked as unknown", () => {
+  assert.equal(MAX_QUOTE_SECONDS, 30);
+  const lasting = (side: TicketSide, seconds: number, limit: Shape = {}) => ({...refact(base(side), spots[2], fact => ({...fact as object, value: QUOTED + seconds})), ...limit}) as MarketTicket;
+  const long = (seconds: number, limit: number) => "The quote lasts " + seconds + " s. At most " + limit + " s is accepted." + NEW_QUOTE;
+  for (const side of SIDES) {
+    assertReady(render(lasting(side, 30)), side);
+    assert.ok(recordTicketReview(lasting(side, 30), QUOTED + 5));
+    for (const now of [QUOTED, QUOTED + 5, QUOTED + 31]) {
+      const html = render(lasting(side, 31), now), shown = facts(html);
+      assert.equal(reason(html), long(31, 30));
+      assert.ok(shown["Quote freshness"]!.startsWith(NOT_FRESH + " | "));
+      assert.match(shown["Expected output"]!, / · unconfirmed \| /);
+      assert.equal(recordTicketReview(lasting(side, 31), now), null);
+    }
+    // The older output starts the lifetime.
+    const older = refact(lasting(side, 30), spots[1], fact => ({...fact as object, observedAt: QUOTED - 1}));
+    assert.equal(reason(render(older)), long(31, 30));
+    // The host may set another limit. The screen and the recorded review read the same one.
+    assertReady(render(lasting(side, 60, {maxQuoteSeconds: 60})), side);
+    assert.ok(recordTicketReview(lasting(side, 60, {maxQuoteSeconds: 60}), QUOTED + 5));
+    assert.equal(reason(render(lasting(side, 61, {maxQuoteSeconds: 60}))), long(61, 60));
+    assert.equal(reason(render(lasting(side, 30, {maxQuoteSeconds: 10}))), long(30, 10));
+    // A limit inside the quote is the source's word and not the host's.
+    assert.equal(reason(render(refact(lasting(side, 31), ["expiry", "maxQuoteSeconds"], () => 60))), long(31, 30));
+    for (const limit of [0, -1, 0.5, NaN, Infinity, "30", null]) {
+      const ticket = lasting(side, 30, {maxQuoteSeconds: limit});
+      assert.equal(reason(render(ticket)), "The ticket's limit on the quote lifetime is not a positive whole number of seconds.", String(limit));
+      assert.equal(recordTicketReview(ticket, QUOTED + 5), null);
+    }
+  }
+});
+
+const impactSpot = ["quote", "priceImpactPct"] as const, blockSpot = ["expiry", "lastValidBlockHeight"] as const;
+test("price impact and the last valid block height are shown as reported, or as unknown and never 0", () => {
+  const impact = (fact: unknown) => facts(render(refact(base("buy"), impactSpot, () => fact)))["Price impact"];
+  const block = (fact: unknown) => facts(render(refact(base("buy"), blockSpot, () => fact)))["Last valid block height"];
+  for (const [value, text] of [[0.0012, "0.12%"], [-0.0007631565356189989, "-0.07631565356189989%"], [0.07, "7%"], [1.5, "150%"], [0, "0%"], [-0, "0%"], [1e-9, "0.0000001%"]] as const) {
+    assert.equal(impact(observed(value)), text + IMPACT_NOTE);
+  }
+  for (const value of ["1", "312000150", "9007199254740993", "18446744073709551615"]) assert.equal(block(observed(value)), value + BLOCK_NOTE);
+  for (const [read, note, wrong] of [
+    // No note speaks about an estimate that is not there. The block height is never checked, reported or not.
+    [impact, "", [NaN, Infinity, "0.0012", "0", 5n, null, undefined, {}]],
+    // A provider record uses a height of 0 for one that was not reported.
+    [block, BLOCK_NOTE, ["0", "-1", "01", "1.5", "18446744073709551616", 312000150, 312000150n, null, undefined]],
+  ] as const) {
+    for (const fact of [undefined, null, {}, {...observed(null), state: "unknown"}, {...observed(0), state: "unknown"}]) assert.equal(read(fact), UNKNOWN + note);
+    assert.equal(read({...observed(0), state: "unavailable"}), UNAVAILABLE + note);
+    for (const value of wrong) assert.equal(read(observed(value)), INVALID + note, String(value));
+  }
+  // A limit that nobody reported is unknown. It does not make a fresh quote unusable.
+  for (const side of SIDES) assertReady(render(refact(refact(base(side), impactSpot, () => undefined), blockSpot, () => undefined)), side);
+  // The numbers of another trade stay off the screen here too.
+  const foreign = facts(render(ticketExample("buy", "mismatched").ticket));
+  assert.deepEqual([foreign["Price impact"], foreign["Last valid block height"]], [OTHER_TRADE, OTHER_TRADE + BLOCK_NOTE]);
+  // The percentage reads back as the very number that was reported, so nothing was rounded or lost.
+  fc.assert(fc.property(fc.double({noNaN: true, noDefaultInfinity: true}), value => {
+    const text = impactPercent(value)!;
+    assert.match(text, /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]*[1-9])?%$/);
+    assert.ok(Number(text.slice(0, -1) + "e-2") === value, text);
+  }));
+});
+
+test("a changed limit needs a new review", () => {
+  for (const side of SIDES) {
+    const ticket = base(side), review = recordTicketReview(ticket, QUOTED + 7);
+    assert.match(render(ticket, QUOTED + 8, {review}), REVIEWED);
+    const changed: readonly (readonly [string, MarketTicket])[] = [
+      ["a higher impact", refact(ticket, impactSpot, () => observed(0.05))],
+      ["an impact that differs in its last digit", refact(ticket, impactSpot, () => observed(0.004200000000000001))],
+      ["an impact of the other sign", refact(ticket, impactSpot, () => observed(-0.0042))],
+      ["an impact no longer reported", refact(ticket, impactSpot, () => undefined)],
+      ["an impact marked stale", refact(ticket, impactSpot, fact => marked(fact, 4))],
+      ["another block height", refact(ticket, blockSpot, () => observed("312000151"))],
+      ["a block height no longer reported", refact(ticket, blockSpot, () => undefined)],
+    ];
+    for (const [change, other] of changed) {
+      const html = render(other, QUOTED + 8, {review});
+      // Ready, so only the changed term can have dropped the review.
+      assertReady(html, side);
+      assert.doesNotMatch(html, REVIEWED, change);
+      assert.match(render(other, QUOTED + 8, {review: recordTicketReview(other, QUOTED + 8)}), REVIEWED, change);
+    }
+  }
+});
+
+test("a cost or limit that its source marks stale says so beside its value", () => {
+  const rows = (group: string, key: string) => facts(render(refact(requoted("buy", quote => ({fees: {...quote.fees, feeBps: {...quote.fees.signatureFeeLamports, value: 30}}})),
+    [group, key], fact => marked(fact, 4))));
+  assert.equal(rows("quote", "priceImpactPct")["Price impact"], "0.42% · marked stale by the source" + IMPACT_NOTE);
+  assert.equal(rows("expiry", "lastValidBlockHeight")["Last valid block height"], "312000150 · marked stale by the source" + BLOCK_NOTE);
+  assert.equal(rows("fees", "feeBps")["Venue fee"], "0.30% (30 bps) reported by the venue · marked stale by the source" + VENUE_NOTE);
+  assert.equal(rows("fees", "prioritizationFeeLamports")["Network fees"], "0.00205428 devnet SOL · marked stale by the source"
+    + " | Signature 5000 lamports · priority 10000 lamports marked stale by the source · rent 2039280 lamports · paid on top of the amount");
 });
 
 test("paused reads block a ticket whose quote would still be fresh", () => {
@@ -418,13 +583,20 @@ test("a marketplace route preview becomes a ticket as it is, for both sides", as
     const {inputMint, outputMint, amount} = base(side).quote!.request;
     const [expected, worst] = side === "buy" ? [48210937500n, 47728828125n] : [771604938n, 763888889n];
     const request = {inputMint, outputMint, amount: BigInt(amount), network: "devnet"} as const;
-    const full = (asked: RouteQuoteRequest): Report => ({request: asked, quote: {inAmount: asked.amount, outAmount: expected, otherAmountThreshold: worst},
-      fees: {feeBps: 30, signatureFeeLamports: 5000n, prioritizationFeeLamports: 10000n, rentFeeLamports: side === "buy" ? 2039280n : 0n}, expiry: {expiresAt: EXPIRES}});
+    const full = (asked: RouteQuoteRequest): Report => ({request: asked, quote: {inAmount: asked.amount, outAmount: expected, otherAmountThreshold: worst, priceImpactPct: 0.0042},
+      fees: {feeBps: 30, signatureFeeLamports: 5000n, prioritizationFeeLamports: 10000n, rentFeeLamports: side === "buy" ? 2039280n : 0n},
+      expiry: {expiresAt: EXPIRES, lastValidBlockHeight: 312000150n}});
     const ticket = {...base(side), quote: await routePreview(request, full)};
     const html = render(ticket);
     assertReady(html, side);
     assert.deepEqual({...facts(html), "Venue fee": ""}, {...facts(render(base(side))), "Venue fee": ""});
     assert.match(facts(html)["Venue fee"]!, /^0\.30% \(30 bps\) reported by the venue/);
+
+    // Limits that the venue left out stay unknown after the whole trip, and the ticket is still ready.
+    const bare = render({...base(side), quote: await routePreview(request, asked =>
+      ({...full(asked), quote: {...full(asked).quote, priceImpactPct: null}, expiry: {expiresAt: EXPIRES}}))});
+    assertReady(bare, side);
+    assert.deepEqual([facts(bare)["Price impact"], facts(bare)["Last valid block height"]], [UNKNOWN, UNKNOWN + BLOCK_NOTE]);
 
     // A venue without an expiry stays blocked, and so does one that answers for another amount.
     const open = {...base(side), quote: await routePreview(request, asked => ({...full(asked), expiry: {}}))};
@@ -542,7 +714,8 @@ test("the user reviews a buy and then a sell without signing or sending", () => 
 
 test("each quote condition can be opened on both sides, and only the fresh one can be confirmed", () => {
   const reasons: Record<TicketCondition, RegExp | null> = {fresh: null, expired: /^The quote expired at /, unknown: /^The quote is unknown\./,
-    unavailable: /^The source could not supply a quote/, mismatched: /^The quote is for a different amount\. /};
+    unavailable: /^The source could not supply a quote/, mismatched: /^The quote is for a different amount\. /,
+    stale: /^The source marks this quote as stale\. /, overlong: /^The quote lasts 31 s\. /};
   assert.deepEqual(Object.keys(ticketConditions), Object.keys(reasons));
   for (const side of SIDES) {
     for (const [value, expected] of Object.entries(reasons) as [TicketCondition, RegExp | null][]) {
@@ -590,7 +763,8 @@ test("the ticket check never throws on plain data and is ready only for a fresh,
   const path = fc.constantFrom("network", "side", "token.mint", "token.decimals", "quoteAsset.mint", "amount", "barkFeeBps", "quote", "quote.request",
     "quote.request.inputMint", "quote.request.outputMint", "quote.request.amount", "quote.request.network", "quote.quote", "quote.quote.inAmount.value",
     "quote.quote.outAmount", "quote.quote.outAmount.state", "quote.quote.outAmount.value", "quote.quote.outAmount.observedAt",
-    "quote.quote.otherAmountThreshold.value", "quote.expiry", "quote.expiry.expiresAt.value", "quote.expiry.expiresAt.state");
+    "quote.quote.otherAmountThreshold.value", "quote.expiry", "quote.expiry.expiresAt.value", "quote.expiry.expiresAt.state",
+    "quote.quote.outAmount.freshness", "quote.quote.priceImpactPct", "quote.quote.priceImpactPct.value", "quote.expiry.lastValidBlockHeight.value", "maxQuoteSeconds");
   let ready = 0, blocked = 0;
   fc.assert(fc.property(fc.constantFrom(...SIDES), path, value, (side, where, replacement) => {
     const ticket = structuredClone(base(side)) as unknown as Shape;
@@ -610,6 +784,7 @@ test("the ticket check never throws on plain data and is ready only for a fresh,
     assert.equal(request.inputMint, (side === hostile.side ? side : hostile.side) === "buy" ? hostile.quoteAsset.mint : hostile.token.mint);
     assert.ok(BigInt(quote.otherAmountThreshold.value!) <= BigInt(quote.outAmount.value!));
     assert.ok(expiry.expiresAt.value! > QUOTED + 5);
+    assert.ok(expiry.expiresAt.value! - Math.min(quote.outAmount.observedAt!, quote.otherAmountThreshold.observedAt!) <= (hostile.maxQuoteSeconds ?? 30));
     assert.ok(hostile.barkFeeBps === 0 || hostile.barkFeeBps === 0n);
     assertReady(html, hostile.side);
   }), {numRuns: 600, seed: 20261229});
