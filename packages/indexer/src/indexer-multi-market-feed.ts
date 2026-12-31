@@ -25,9 +25,11 @@
  * newest slot here. It claims nothing across markets: there is no frontier, and `through` is null. A new market is in
  * `behind` until a round has ended in full: all that its listing showed is committed. Such a listing speaks for the
  * market for `idleMs + maxStallMs`. After that, or when its feed fails, the market is in `behind` again. A quiet
- * market lists itself every `idleMs`, so it stays out of there. Two limits remain. A node that stands still and
- * announces nothing looks like a quiet market. And markets share the reads: one whose reads hang keeps its turns until
- * `requestTimeoutMs`.
+ * market lists itself every `idleMs`, so it stays out of there. Once a listing has lacked an announced trade, no later
+ * round counts until the checkpoint has reached that trade, also when it has become a gap by then. Three limits remain.
+ * A node that stands still and announces nothing looks like a quiet market. A false announcement looks like a node that
+ * stands still: it keeps even a healthy market in `behind`, as a rule until the next trade there. And markets share
+ * the reads: one whose reads hang keeps its turns until `requestTimeoutMs`.
  *
  * Checkpoints. The host gives each market its own store, in the format that a single feed writes. A market's
  * checkpoint moves only after the host has committed all events and gaps before it. A stop, a crash or a removal
@@ -266,7 +268,10 @@ interface Market extends MultiMarket {
   stall: AbortController | null;
   /** Market order only: runs from the listing of the current round, and becomes `stall` if that one ends in full. */
   nextStall: AbortController | null;
-  /** Market order only: the lowest announced slot that the last round left open. Infinity when it left none. */
+  /**
+   * Market order only: the lowest announced slot that the last round left open. It stays after the feed has given that
+   * trade up, until the checkpoint reaches it or one above the checkpoint is open. Infinity when there is none.
+   */
   open: number;
   /** Set once the market is being removed. */
   leaving: Promise<MultiMarketMarketStatus> | null;
@@ -591,8 +596,11 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       market.nextStall = null;
       // In a busy market there is always an announced trade that the listing is too old for. By the next round the
       // checkpoint has to get there. A node that lacks this trade can make it a gap, but does not move the checkpoint.
-      const isFull = open === null || (open !== undefined && open > last && (market.feed.status().slot ?? -1) >= last);
-      if (open !== undefined) market.open = open ?? Infinity;
+      // In a quiet market nothing is open after that gap, and the trade is still missing.
+      const slot = market.feed.status().slot ?? -1;
+      const isReached = last === Infinity || slot >= last;
+      const isFull = open !== undefined && isReached && (open === null || open > last);
+      if (open !== undefined && (isReached || (open ?? -1) > slot)) market.open = open ?? Infinity;
       if (!isFull || nextStall === null) return void nextStall?.abort();
       market.stall?.abort();
       market.stall = nextStall;

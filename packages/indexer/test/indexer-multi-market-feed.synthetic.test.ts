@@ -2088,6 +2088,62 @@ describe("in market order no market waits for another", () => {
       await stopCleanly(feed, clock, node);
     });
 
+    // With 30 seconds or more between trades, the feed has already given up on one before the next is announced.
+    for (const seconds of [1, 20, 30, 35, 45, 60, 90]) {
+      test("when its node stands still while a trade is announced every " + seconds + " s, at the default limits", async () => {
+        const node = nodeOn([row(1, 10, A), row(2, 20, B)]);
+        const { clock, sink, feed, place, check } = startByMarket([node]);
+        await until(clock, () => place(A) === "in-order" && place(B) === "in-order", "the backfill");
+        const { list, read } = node;
+        const isMissing = (entry: { readonly slot: number }) => entry.slot >= 2_000;
+        node.list = (address, ...query) => list(address, ...query).filter((entry) => address !== B || !isMissing(entry));
+        node.read = async (signature) => (node.chain.some((entry) => sig(entry.n) === signature && isMissing(entry)) ? null : read(signature));
+        const before = clock.now();
+        const announced: number[] = [];
+        for (let second = 0; second < 600; second += 1) {
+          if (second % seconds === 0) {
+            announced.push(10 + second);
+            node.add(row(10 + second, 2_000 + second, B));
+          }
+          await pass(clock, 1_000);
+          if (clock.now() - before >= 60_000) assert.equal(place(B), "behind", "after " + (clock.now() - before) + " ms");
+        }
+        assert.deepEqual([place(A), feed.status().markets[1]!.through, sink.sold(), sink.gaps().length > 0], ["in-order", 20, [1, 2], true]);
+
+        Object.assign(node, { list, read });
+        const recovered = clock.now();
+        await until(clock, () => place(B) === "in-order", "the recovery");
+        assert.ok(clock.now() - recovered <= 35_000, "it took " + (clock.now() - recovered) + " ms");
+        assert.deepEqual([sink.sold(), feed.status().counts.late], [[1, 2, ...announced], 0], "nothing is lost");
+        check();
+        await stopCleanly(feed, clock, node);
+      });
+    }
+
+    test("when an announced trade never shows up, until the next trade is listed", async () => {
+      const { node, clock, sink, feed, place, check } = await upToDate({ marketLimits: { maxUnlistedRounds: 3 } });
+      const staysBehind = async (ms: number, why: string) => {
+        for (let gone = 0; gone < ms; gone += 1_000, await pass(clock, 1_000)) assert.equal(place(B), "behind", why);
+      };
+      // Neither is on the chain. The feed cannot tell that from a node that stands still.
+      node.announce(row(90, 5_000, B));
+      await pass(clock, 15_000);
+      assert.deepEqual([sink.gaps().length, place(A)], [1, "in-order"]);
+      await staysBehind(40_000, "a given up trade is still missing");
+      node.announce(row(91, 20, B));
+      await staysBehind(40_000, "one in the slot of the checkpoint shows nothing about the newer one");
+      assert.equal(sink.gaps().length, 2);
+
+      // A listing that lacked a trade and then has it does move on, also when the false slot is far too high.
+      node.announce(row(3, 2_000, B));
+      await pass(clock, 1_000);
+      node.addQuiet(row(3, 2_000, B));
+      await until(clock, () => place(B) === "in-order", "the next trade");
+      assert.deepEqual([sink.sold(), feed.status().markets[1]!.through], [[1, 2, 3], 2_000]);
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+
     test("when it dies while its batch waits for a slow commit", async () => {
       const clock = virtualTimers();
       let commitMs = 0;
