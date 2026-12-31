@@ -1153,6 +1153,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
 | [packages/alerts/src/price-cross-alert.ts](../../packages/alerts/src/price-cross-alert.ts) | `BigInt`, `JSON.stringify` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
+| [packages/alerts/src/watchlist-live-rules.ts](../../packages/alerts/src/watchlist-live-rules.ts) | `BigInt`, `JSON.stringify` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
 | [packages/api-client/src/client-bridge-session.ts](../../packages/api-client/src/client-bridge-session.ts) | `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
 | [packages/api-client/src/hl-live-subscriptions.ts](../../packages/api-client/src/hl-live-subscriptions.ts) | `JSON.parse`, `JSON.stringify` |
