@@ -154,7 +154,8 @@ function finalTrades(id: ProjectId, project: LiveProject, model: Pick<LiveReadMo
   // Only a readable trade brings the label that says if older ones were cut.
   const isUncut = tradeHistory.status === "observed" && tradeHistory.coverage === "partial";
   // The feed can also let a whole token go. When it is back, a slow source can still bring a trade from before. So the oldest
-  // trade proves nothing. The first to arrive does: nothing that went is newer. A replayed trade hides its arrival.
+  // trade proves nothing. The first to arrive does: nothing that went is newer. Replayed trades do not say when they arrived,
+  // so for them only a fix in the feed can close this.
   const arrived = evidenceReferences.reduce<LiveProject["finalized"]["evidenceReferences"][number] | null>(
     (one, other) => one !== null && one.observedAt <= other.observedAt ? one : other, null);
   return { id, asset: { chain, address }, trades, unreadable: unavailableEvents.map(event => event.slot), cutThrough: isUncut ? -1 : arrived?.slot ?? Infinity };
