@@ -15,4 +15,5 @@ export {
   type PortfolioMarketTrade, type PortfolioMarketTradeStatus,
 } from "./market-activity.js";
 export * from "./wallet-portfolio-market-positions.js";
+export * from "./marketplace-fill-activity.js";
 export * from "./wallet-stats.js";
