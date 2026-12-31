@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
-import { Agent, request, type IncomingHttpHeaders } from "node:http";
+import { Agent, request, type IncomingHttpHeaders, type ServerResponse } from "node:http";
 import { connect, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,9 +53,12 @@ function assertWhole429(answer: Answer | undefined, note = ""): void {
   assert.equal((JSON.parse(answer.body) as { error: { code: string } }).error.code, "rate_limited", note);
 }
 
-/** A raw client. `allowHalfOpen` keeps its own side open after the server has ended its side. */
+/**
+ * A raw client. `allowHalfOpen` keeps its own side open after the server has ended its side.
+ * `noDelay` sends each write at once. Otherwise the kernel can hold a small write back and hide a race in a test.
+ */
 function client(port: number, allowHalfOpen = false) {
-  const socket = connect({ port, host: "127.0.0.1", allowHalfOpen });
+  const socket = connect({ port, host: "127.0.0.1", allowHalfOpen, noDelay: true });
   const seen = { raw: "", ended: false, error: null as string | null };
   socket.setEncoding("latin1").on("data", (chunk: string) => { seen.raw += chunk; });
   socket.on("end", () => { seen.ended = true; });
@@ -317,11 +320,17 @@ test("a client that keeps sending but never reads is still cut off at a fixed ti
   const inFlight = () => (harness.server as unknown as { inFlight(): number }).inFlight();
   let limited: Socket | undefined;
   harness.server.on("connection", (socket: Socket) => { limited = socket; });
+  const responses: ServerResponse[] = [];
+  harness.server.on("request", (_request, response: ServerResponse) => { responses.push(response); });
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const c = client((harness.server.address() as AddressInfo).port);
   c.socket.pause();
   const queue = get("/launchpad/projects/" + projectId + "/quote?mode=paper", "authorization: Bearer " + credential).repeat(200);
   await c.send(queue);
+  // Before the 429 is written, a stray byte is an ordinary parse error, and that ends the connection at once.
+  while (!t.signal.aborted && !responses.some(response => response.statusCode === 429)) {
+    await new Promise(resolve => setImmediate(resolve));
+  }
   // The server reads one byte in each second of the mocked clock, up to the last one.
   for (let second = 1; second <= 35; second += 1) {
     await c.send("s");
