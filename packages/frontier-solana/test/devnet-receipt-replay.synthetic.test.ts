@@ -189,11 +189,31 @@ test("an unknown confirmation stays unknown until a confirmed one arrives", () =
   accept(receipt);
 });
 
+const fail = (reply: Reply) => { reply.meta.err = { InstructionError: [1, { Custom: 6002 }] }; };
+
 test("a failed transaction is no fill", () => {
-  const receipt = receiptOf(buy, 7, reply => { reply.meta.err = { InstructionError: [1, { Custom: 6002 }] }; });
-  assert.deepEqual(checkDevnetReceiptReplay({ ...receipt, confirmation: { outcome: "failed", slot: SLOT } }, NONE), { status: "failed" });
+  const receipt = receiptOf(buy, 7, fail), confirmation = { outcome: "failed" as const, slot: SLOT };
+  assert.deepEqual(checkDevnetReceiptReplay({ ...receipt, confirmation }, NONE), { status: "failed" });
   // A confirmation that the reply contradicts proves neither outcome.
   assert.deepEqual(checkDevnetReceiptReplay(receipt, NONE), { status: "unknown", reason: "receipt-mismatch" });
+});
+
+test("a failed answer never hides a reply that contradicts it", () => {
+  const receipt = { ...receiptOf(buy, 7, fail), confirmation: { outcome: "failed" as const, slot: SLOT } };
+  for (const [name, reply] of Object.entries({
+    landed: receiptOf(buy, 7).reply,
+    otherSlot: receiptOf(buy, 7, fail, SLOT + 45).reply,
+    otherSignature: receiptOf(buy, 8, fail).reply,
+  })) {
+    assert.deepEqual(checkDevnetReceiptReplay({ ...receipt, reply }, NONE), { status: "unknown", reason: "receipt-mismatch" }, name);
+  }
+  // A reply without an outcome confirms no failure.
+  const silent = receiptOf(buy, 7, ({ meta }) => { delete meta.err; }).reply;
+  assert.deepEqual(checkDevnetReceiptReplay({ ...receipt, reply: silent }, NONE), { status: "unknown", reason: "receipt-unreadable" });
+  // Without a reply nothing contradicts the answer, so it stands.
+  for (const reply of [null, undefined]) {
+    assert.deepEqual(checkDevnetReceiptReplay({ ...receipt, reply }, NONE), { status: "failed" });
+  }
 });
 
 test("a mainnet receipt is refused, like every network but devnet", () => {

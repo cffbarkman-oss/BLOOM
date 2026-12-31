@@ -71,7 +71,7 @@ export type DevnetReceiptCheck =
   | { readonly status: "accepted"; readonly fill: DevnetFill }
   /** Already recorded, under `signature`. The recorded fill stands, whatever this copy says about it. */
   | { readonly status: "replay"; readonly by: "signature" | "message"; readonly signature: string }
-  /** The transaction landed and failed, so it filled nothing. */
+  /** The transaction landed and failed, so it filled nothing. A reply that says otherwise makes it unknown. */
   | { readonly status: "failed" }
   /** The evidence proves neither a new fill nor a replay. Never show it as a confirmed fill. */
   | {
@@ -245,7 +245,8 @@ export function checkDevnetReceiptReplay(receipt: DevnetReceipt, accepted: Accep
 
   const { outcome, slot } = fieldsOf(confirmation);
   if ((outcome !== "confirmed" && outcome !== "failed") || !isSlot(slot)) return unknown("unconfirmed");
-  if (outcome === "failed") return Object.freeze({ status: "failed" });
+  // Without a reply nothing contradicts a failure. A fill needs the reply.
+  if (outcome === "failed" && (reply === null || reply === undefined)) return Object.freeze({ status: "failed" });
 
   const { slot: replySlot, version, transaction, meta } = fieldsOf(reply);
   const sent = fieldsOf(transaction), result = fieldsOf(meta);
@@ -253,7 +254,10 @@ export function checkDevnetReceiptReplay(receipt: DevnetReceipt, accepted: Accep
     return unknown("receipt-unreadable");
   }
   // The reply must describe the transaction that was confirmed, with the same outcome.
-  if (replySlot !== slot || sent.signatures[0] !== signature || result.err !== null) return unknown("receipt-mismatch");
+  if (replySlot !== slot || sent.signatures[0] !== signature || (result.err === null) !== (outcome === "confirmed")) {
+    return unknown("receipt-mismatch");
+  }
+  if (outcome === "failed") return Object.freeze({ status: "failed" });
   const message = messageOf(version, sent, result);
   if (message === null) return unknown("receipt-unreadable");
   const recorded = fills.find(fill => fill.messageSha256 === message.sha256);
