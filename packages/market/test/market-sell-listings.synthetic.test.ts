@@ -292,6 +292,68 @@ test("a listing that cannot be bought is unavailable everywhere, for the same re
   assert.deepEqual(saleOf().unavailable, { unreadable: 2 });
 });
 
+test("an observed listing that expires beyond the maximum is not offered", () => {
+  const message = "Bark cannot read this listing, so it is not offered.";
+  const latest = NOW + MAX_SELL_LISTING_SECONDS, skew = 60;
+  const { sales, alice, host, show, saleOf } = setup();
+  const impossible = [["milliseconds", (NOW + DAY) * 1000], ["one second beyond the allowance", latest + skew + 1], ["the largest integer", Number.MAX_SAFE_INTEGER]] as const;
+  for (const [name, expiresAt] of impossible) {
+    show(listed({ expiresAt }));
+    assert.deepEqual(sales.listing("listing-1"), { state: "unavailable", id: "listing-1", reason: "unreadable", message }, name + ": no price to act on");
+    assert.deepEqual(saleOf(), { state: "none", reason: null, message: null, available: 0, offers: [], unavailable: { unreadable: 1 } }, name);
+    const page = alice.listings();
+    assert.ok(page.state === "observed", name);
+    // On the network it has not ended, and its units are still there to take back. So the seller sees it, with the reason.
+    assert.deepEqual([page.counts.active, page.unreadable], [1, 0], name);
+    assert.deepEqual(page.listings.map(({ id, status, expiresAt: shown, buyers }) => [id, status, shown, buyers]),
+      [["listing-1", "active", expiresAt, { available: false, reason: "unreadable", message }]], name);
+  }
+
+  // What a seller may choose is offered, also where the clock is a little behind the one that allowed it.
+  const longest = landed(draftOf(alice.prepare(create({ expiresAt: latest }))));
+  show(longest);
+  assert.equal(sales.listing("listing-1").state, "available", "exactly at the maximum");
+  assert.deepEqual([saleOf().state, saleOf().available, saleOf().unavailable], ["available", 1, {}]);
+  host.now -= skew;
+  show(longest);
+  assert.equal(sales.listing("listing-1").state, "available", "the whole allowance");
+  host.now -= 1;
+  show(longest);
+  assert.equal((sales.listing("listing-1") as { reason?: string }).reason, "unreadable", "one second more");
+
+  // One bad listing hides no other. An ended one keeps its own status, and an old reading still offers nothing.
+  host.now = NOW;
+  const late = (id: string, changes: Partial<SellListing> = {}) => listed({ id, expiresAt: (NOW + DAY) * 1000, ...changes });
+  show(late("late"), listed({ id: "good" }), late("sold", { soldUnits: 100n }), late("removed", { removed: true }));
+  assert.deepEqual([saleOf().offers.map(({ id }) => id), saleOf().available, saleOf().unavailable],
+    [["good"], 1, { unreadable: 1, sold: 1, removed: 1 }]);
+  host.now += LIMIT;
+  assert.deepEqual([saleOf().state, saleOf().reason, saleOf().available, saleOf().offers, saleOf().unavailable],
+    ["unknown", "stale", null, [], { unreadable: 1, stale: 1, sold: 1, removed: 1 }]);
+});
+
+test("a seller can still remove or correct a listing with an impossible expiry", () => {
+  const { alice, mallory, sales, show, host } = setup();
+  const observed = listed({ soldUnits: 30n, expiresAt: (NOW + DAY) * 1000 });
+  const remove = { action: "remove", listingId: "listing-1" } as const;
+  show(observed);
+  assert.equal((sales.listing("listing-1") as { reason?: string }).reason, "unreadable");
+  const removal = draftOf(alice.prepare(remove));
+  assert.ok(removal.action === "remove" && removal.offer === null);
+  assert.deepEqual([removal.listingId, removal.returnedUnits, removal.basis], ["listing-1", 70n, { slot: 501, observedAt: NOW - 5, soldUnits: 30n }]);
+  assert.deepEqual(problemsOf(mallory.prepare(remove)), ["not-your-listing:listing"]);
+
+  const update = (expiresAt: number) => alice.prepare({ action: "update", listingId: "listing-1", terms: observed.terms, expiresAt });
+  assert.deepEqual(problemsOf(update(observed.expiresAt)), ["invalid-expiry:expiry"], "the same mistake is not drafted again");
+  const { offer } = draftOf(update(NOW + DAY));
+  show({ ...observed, expiresAt: offer!.expiresAt });
+  assert.equal(sales.listing("listing-1").state, "available", "corrected");
+
+  show(observed);
+  host.now += LIMIT;
+  assert.equal(draftOf(alice.prepare(remove)).action, "remove", "also from an old reading");
+});
+
 test("without a usable reading discovery says unknown, never nothing for sale", () => {
   const good = { network: "devnet", slot: 1, observedAt: NOW, listings: [listed()] };
   const broken: readonly (readonly [string, () => unknown])[] = [
