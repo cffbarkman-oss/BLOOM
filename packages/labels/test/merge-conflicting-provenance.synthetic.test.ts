@@ -317,6 +317,35 @@ test("a withdrawal needs neither evidence nor a past date; a malformed one is re
   assert.deepEqual(refused.rejected.map((row) => row.index), [1]);
 });
 
+test("a withdrawal that the store accepts with padded text still counts in a merge", (t) => {
+  const verified = claim({ standing: "verified" });
+  for (const source of ["reviewer ", " reviewer", "\treviewer\n"]) {
+    const store = openStore(storePath(t));
+    assert.deepEqual(store.revoke([claim({ source })]), { added: 1, duplicates: 0, rejected: [] });
+    assert.equal(onlyLabel(store.provenanceFor(W1, NOW, TTL)).standing, "revoked");
+    for (const rows of [[verified, ...store.rows()], [...store.rows(), verified]]) {
+      const result = provenance(rows);
+      assert.deepEqual([result.rejected, result.coverage.status], [[], "no-rejections"]);
+      const wallet = onlyWallet(result);
+      assert.equal(onlyLabel(wallet).standing, "revoked");
+      assert.deepEqual(conflictsOf(wallet), [["revoked-and-asserted", [source + ": desk, revoked", "s-a: desk, verified"]]]);
+
+      const merged = mergeEntityLabels(rows, CLOCK);
+      assert.deepEqual(merged.entities, []);
+      assert.deepEqual(merged.rejected.map((row) => row.errors.map((error) => error.code)), [["revoked-label"], ["revoked-label"]]);
+    }
+  }
+
+  // A withdrawal of a padded label is on record too. A padded claim is still refused.
+  const store = openStore(storePath(t));
+  store.revoke([claim({ label: "desk " })]);
+  assert.equal(onlyLabel(onlyWallet(provenance(store.rows()))).standing, "revoked");
+  for (const standing of ["verified", ...WEAK, undefined] as const) {
+    const padded = provenance([{ ...claim({ source: "s-a " }), ...(standing === undefined ? {} : { standing }) }]);
+    assert.deepEqual(padded.rejected.map((row) => row.errors.map((error) => error.code)), [["padded-text"]], String(standing));
+  }
+});
+
 test("add takes no standing, so an imported row cannot verify or withdraw a label", (t) => {
   const file = storePath(t);
   const store = openStore(file);

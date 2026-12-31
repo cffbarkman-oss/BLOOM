@@ -49,7 +49,8 @@ import {
 /**
  * `validateLabel`'s codes plus two of the merge:
  * - `padded-text`: a label or source with leading or trailing whitespace. `validateLabel` accepts such
- *   text, but `toArkhamRecords` refuses it, so the merge rejects it first.
+ *   text, but `toArkhamRecords` refuses it, so the merge rejects it first. A withdrawal is exempt: it
+ *   makes no export entry, and `FileLabelStore.revoke` accepts it.
  * - `revoked-label`: a row in the list withdraws this label. None of its rows can make a badge.
  */
 export type EntityMergeErrorCode = LabelErrorCode | "padded-text" | "revoked-label";
@@ -386,7 +387,8 @@ function checkClaim(value: unknown, now: number | undefined): ProvenancedLabel |
     return [{ code: "invalid-schema", message: "a field of the record could not be read" }];
   }
   const errors: EntityMergeError[] = provenanceErrors(copy as unknown as ProvenancedLabel, now);
-  for (const field of ["label", "source"] as const) {
+  // A withdrawal never reaches `toArkhamRecords`. Refusing it here would leave the label standing.
+  for (const field of copy.standing === "revoked" ? [] : ["label", "source"] as const) {
     const text = copy[field];
     if (typeof text === "string" && text.trim() !== "" && text.trim() !== text) {
       errors.push({ code: "padded-text", message: field + " must not have leading or trailing whitespace" });
