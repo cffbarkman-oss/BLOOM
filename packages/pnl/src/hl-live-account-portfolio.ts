@@ -32,7 +32,7 @@ import {
   type HyperliquidAccountRequest, type HyperliquidHistoryProblem, type PositionsAtMoment, type ShownBefore,
 } from "./hl-fills-funding.js";
 import {
-  hyperliquidPositionsView, type HyperliquidPositionMark, type HyperliquidPositionView,
+  readHyperliquidPositions, type HyperliquidPositionMark, type HyperliquidPositionView,
 } from "./hyperliquid-positions.js";
 import { PnlError } from "./pnl.js";
 
@@ -337,7 +337,7 @@ export function createHyperliquidAccountPortfolio(
     const readAccount = async (dex: string | null): Promise<Omit<HyperliquidDexAccount, "asset"> | undefined> => {
       const answer = await ask({ type: "clearinghouseState", user, ...(dex === null ? {} : { dex }) });
       if (answer === undefined) return undefined;
-      const { venueTimeMs, positions } = hyperliquidPositionsView({ account: answer, marks: marks ?? [] });
+      const { venueTimeMs, positions } = readHyperliquidPositions(answer, marks ?? []);
       // A reader that ignores `dex` would count the main account twice.
       if (positions.some(({ coin }) => dexOf(coin) !== dex)) refuse("a position is on another dex");
       const shown = held?.accounts.find((account) => account.dex === dex);
