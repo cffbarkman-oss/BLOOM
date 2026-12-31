@@ -355,6 +355,35 @@ test("an event that may hide a purchase withdraws its listing", () => {
   assert.equal(clear.offer().price.totalUnits, 40n);
 });
 
+test("a live listing or update with an expiry in milliseconds is not offered", () => {
+  const late = (NOW + DAY) * 1000, terms = lots(100n, 10n, 5n);
+  const s = setup([listed()]);
+  assert.equal(s.offer().price.totalUnits, 70n);
+  // Both events are read and counted. No buyer is offered the listings they lead to.
+  assert.deepEqual(s.observe(created(501, listed({ id: "listing-2", expiresAt: late })), updated(502, terms, late)), ["applied", "applied"]);
+  for (const id of ["listing-1", "listing-2"]) {
+    assert.equal(s.refusal(id), "unreadable", id);
+    const { status, expiresAt, buyers } = s.own(id);
+    assert.deepEqual([status, expiresAt, buyers.available], ["active", late, false], id);
+    const removal = s.sales.forSeller(ALICE).prepare({ action: "remove", listingId: id });
+    assert.ok(removal.state === "ready" && removal.draft.action === "remove" && removal.draft.returnedUnits === 100n, id);
+  }
+  assert.deepEqual([s.saleOf().state, s.saleOf().offers, s.saleOf().unavailable], ["none", [], { unreadable: 2 }]);
+
+  // Neither a repeat, an older update, a purchase nor a caught-up notice brings the offer back.
+  assert.deepEqual(s.observe(updated(502, terms, late), updated(501, terms), filled(503, 10n), caughtUp(501, 503, NOW)),
+    ["already-counted", "applied", "applied", "applied"]);
+  assert.equal(s.refusal(), "unreadable");
+  s.read(503, listed({ terms, soldUnits: 10n, expiresAt: late }));
+  assert.equal(s.refusal(), "unreadable", "a snapshot with the same expiry changes nothing");
+
+  // Only a later update with an allowed expiry brings it back. Once sold, it says sold and not unreadable.
+  assert.deepEqual(s.observe(updated(504, terms)), ["applied"]);
+  assert.deepEqual([s.offer().price.units, s.offer().price.totalUnits, s.offer().expiresAt], [90n, 45n, NOW + DAY]);
+  assert.deepEqual(s.observe(updated(505, terms, late), filled(506, 90n)), ["applied", "applied"]);
+  assert.equal(s.refusal(), "sold");
+});
+
 /** A small model of the network: the truth about one listing after each slot, and the events that led there. */
 const history = fc.array(fc.record({
   act: fc.constantFrom("fill", "fill", "fill", "fill", "update", "remove"), lots: fc.integer({ min: 1, max: 4 }), price: fc.bigInt(1n, 9n), twice: fc.boolean(),

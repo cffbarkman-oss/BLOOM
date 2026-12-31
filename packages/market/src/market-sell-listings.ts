@@ -255,8 +255,11 @@ export interface SellerListings {
 export const MAX_SELL_LISTINGS = 10_000;
 /** The offers shown per result and payment asset. */
 export const MAX_SHOWN_OFFERS = 20;
-/** Also catches an expiry in milliseconds, which would otherwise never arrive. */
+/** The furthest expiry a seller can choose. Buyers are not offered an observed listing beyond it either. An
+ * expiry in milliseconds, which would never arrive, is caught too. */
 export const MAX_SELL_LISTING_SECONDS = 365 * 86_400;
+/** How far the clock that allowed an observed expiry may have been ahead of this one. */
+const CLOCK_SKEW_SECONDS = 60;
 const MAX_QUOTE_MINTS = 8;
 const MAX_SEARCH_RESULTS = 200;
 const U64_MAX = 18_446_744_073_709_551_615n;
@@ -479,6 +482,8 @@ export class SellListingService {
   private obstacle(listing: SellListing, reading: Reading, inMarketplace: () => boolean): SellListingUnavailableReason | null {
     const status = statusOf(listing, reading.now);
     if (status !== "active") return status;
+    // Not a check in `listingOf`. The seller still has to find the listing, to remove it or to correct the expiry.
+    if (listing.expiresAt > reading.now + MAX_SELL_LISTING_SECONDS + CLOCK_SKEW_SECONDS) return "unreadable";
     if (reading.age.freshness !== "fresh") return reading.age.freshness === "stale" ? "stale" : "freshness-unknown";
     if (!this.options.quoteMints.includes(listing.quoteMint)) return "quote-not-accepted";
     return inMarketplace() ? null : "not-in-marketplace";
