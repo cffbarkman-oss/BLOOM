@@ -3,11 +3,13 @@ import { test } from "node:test";
 import * as hyperliquid from "../src/hyperliquid-market-data.js";
 import {
   createHyperliquidMarketData, HyperliquidResponseError,
+  type HyperliquidBook, type HyperliquidMark, type HyperliquidMarket, type HyperliquidMarkets,
   type HyperliquidReply, type HyperliquidRequest,
 } from "../src/hyperliquid-market-data.js";
 
 // Synthetic values in the shape of the public info endpoint. No test opens a connection.
 const NOW = 1_800_000_000_000;
+const network = "testnet";
 const MAX_AGE = 10_000;
 const AHEAD = 2_000;
 
@@ -30,7 +32,7 @@ const levels = (bids: unknown, asks: unknown) => book({ levels: [bids, asks] });
 function client(body: unknown, { receivedAtMs = NOW - 5, maxAgeMs = MAX_AGE, now = NOW } = {}) {
   const requests: HyperliquidRequest[] = [];
   const api = createHyperliquidMarketData({
-    read: async (request): Promise<HyperliquidReply> => {
+    network, read: async (request): Promise<HyperliquidReply> => {
       requests.push(request);
       return { body: JSON.parse(JSON.stringify(body)) as unknown, receivedAtMs };
     },
@@ -56,26 +58,80 @@ test("a valid snapshot keeps the exact strings of the venue", async () => {
   const listed = client(meta(market("BTC", { szDecimals: 5, maxLeverage: 40 }), market("kPEPE", { szDecimals: 0 }),
     market("MATIC", { isDelisted: true })));
   assert.deepEqual(await listed.api.markets(), {
-    state: "observed", receivedAtMs: NOW - 5, markets: [
-      { coin: "BTC", sizeDecimals: 5, maxLeverage: 40, delisted: false },
-      { coin: "kPEPE", sizeDecimals: 0, maxLeverage: 10, delisted: false },
-      { coin: "MATIC", sizeDecimals: 2, maxLeverage: 10, delisted: true },
+    state: "observed", network, receivedAtMs: NOW - 5, markets: [
+      { coin: "BTC", asset: 0, sizeDecimals: 5, maxLeverage: 40, delisted: false },
+      { coin: "kPEPE", asset: 1, sizeDecimals: 0, maxLeverage: 10, delisted: false },
+      { coin: "MATIC", asset: 2, sizeDecimals: 2, maxLeverage: 10, delisted: true },
     ],
   });
 
   const marked = client([meta(market("BTC"), market("kPEPE")), [context("48358.0"), context("0.003754")]]);
   assert.deepEqual(await marked.api.marks(), [
-    { state: "observed", coin: "BTC", price: "48358.0", receivedAtMs: NOW - 5 },
-    { state: "observed", coin: "kPEPE", price: "0.003754", receivedAtMs: NOW - 5 },
+    { state: "observed", network, coin: "BTC", price: "48358.0", receivedAtMs: NOW - 5 },
+    { state: "observed", network, coin: "kPEPE", price: "0.003754", receivedAtMs: NOW - 5 },
   ]);
   assert.deepEqual(await marked.api.mark("kPEPE"),
-    { state: "observed", coin: "kPEPE", price: "0.003754", receivedAtMs: NOW - 5 });
+    { state: "observed", network, coin: "kPEPE", price: "0.003754", receivedAtMs: NOW - 5 });
 
   assert.deepEqual(await client(book()).api.book("BTC"), {
-    state: "observed", coin: "BTC", venueTimeMs: NOW - 700,
+    state: "observed", network, coin: "BTC", venueTimeMs: NOW - 700,
     bids: [{ price: "48358.0", size: "0.61932", orders: 1 }, { price: "48344.5", size: "1.24061", orders: 3 }],
     asks: [{ price: "48369.0", size: "0.61976", orders: 2 }],
   });
+});
+
+test("a client for any network but the testnet is refused before it reads anything", () => {
+  let reads = 0;
+  const read = async (): Promise<HyperliquidReply> => { reads += 1; return { body: null, receivedAtMs: NOW }; };
+  const refusal = { name: "TypeError", message: "only the testnet is allowed" };
+  for (const other of ["mainnet", "Mainnet", "Testnet", "TESTNET", "testnet ", "devnet", "", undefined, null, 0, true, ["testnet"],
+    new String("testnet"), { toString: () => "testnet" }]) {
+    assert.throws(() => createHyperliquidMarketData({ network: other as never, read }), refusal, String(other));
+  }
+  assert.throws(() => createHyperliquidMarketData({ read } as never), refusal);
+
+  // An option that changes its answer cannot rename the readings afterwards.
+  let asked = 0;
+  const api = createHyperliquidMarketData({
+    get network() { asked += 1; return (asked === 1 ? "testnet" : "mainnet") as "testnet"; }, read,
+  });
+  assert.deepEqual([api.network, asked, reads], ["testnet", 1, 0]);
+});
+
+test("every reading names its network, with or without data", async () => {
+  const listed = meta(market("BTC"), market("ETH"), market("MATIC", { isDelisted: true }));
+  const seen = new Set<string>();
+  const named = (kind: string, ...readings: (HyperliquidMarkets | HyperliquidMark | HyperliquidBook)[]): void => {
+    for (const reading of readings) {
+      const name = kind + " " + (reading.state === "observed" ? "observed" : reading.reason);
+      assert.equal(reading.network, "testnet", name);
+      seen.add(name);
+    }
+  };
+  for (const at of [NOW, NOW - MAX_AGE - 1, NOW + AHEAD + 1]) {
+    named("list", await client(listed, { receivedAtMs: at }).api.markets());
+    const { api } = client([listed, [context("1.0"), context(null), context("0.4")]], { receivedAtMs: at });
+    named("mark", ...await api.marks(), await api.mark("BTC"), await api.mark("DOGE"));
+    named("book", await client(book({ time: at })).api.book("BTC"));
+  }
+  named("book", await client(null).api.book("DOGE"));
+  assert.deepEqual([...seen].sort(), [
+    "book clock-skew", "book missing", "book observed", "book stale", "list clock-skew", "list observed", "list stale",
+    "mark clock-skew", "mark delisted", "mark missing", "mark not-listed", "mark observed", "mark stale",
+  ]);
+});
+
+test("an asset index is the position in the unfiltered list of the venue", async () => {
+  // Delisted markets come first and in between. The names are not sorted, and one entry claims another number.
+  const { api } = client(meta(market("MATIC", { isDelisted: true }), market("SOL"), market("BTC", { asset: 77, index: 77 }),
+    market("OLD", { isDelisted: true }), market("ETH"), market("APT")));
+  const list = await api.markets();
+  assert.ok(list.state === "observed");
+  const assets = (markets: readonly HyperliquidMarket[]) => markets.map(({ coin, asset }) => [coin, asset]);
+  assert.deepEqual(assets(list.markets), [["MATIC", 0], ["SOL", 1], ["BTC", 2], ["OLD", 3], ["ETH", 4], ["APT", 5]]);
+  const trading = list.markets.filter(({ delisted }) => !delisted);
+  assert.deepEqual(assets(trading), [["SOL", 1], ["BTC", 2], ["ETH", 4], ["APT", 5]]);
+  assert.deepEqual(assets(trading.sort((a, b) => a.coin < b.coin ? -1 : 1)), [["APT", 5], ["BTC", 2], ["ETH", 4], ["SOL", 1]]);
 });
 
 test("three public reads exist and no order, cancel or account request", async () => {
@@ -84,7 +140,7 @@ test("three public reads exist and no order, cancel or account request", async (
   const lists = client(meta(market("BTC")));
   const marks = client([meta(market("BTC")), [context("1.0")]]);
   const books = client(book());
-  assert.deepEqual(Object.keys(lists.api).sort(), ["book", "mark", "markets", "marks"]);
+  assert.deepEqual(Object.keys(lists.api).sort(), ["book", "mark", "markets", "marks", "network"]);
   await lists.api.markets();
   await marks.api.marks();
   await marks.api.mark("BTC");
@@ -111,8 +167,8 @@ test("a missing mark is unknown and carries no price", async () => {
     const { api } = client([meta(market("BTC"), market("ETH")), [context(markPx), context("0.000001")]]);
     const marks = await api.marks();
     assert.deepEqual(marks, [
-      { state: "unknown", coin: "BTC", reason: "missing", receivedAtMs: NOW - 5 },
-      { state: "observed", coin: "ETH", price: "0.000001", receivedAtMs: NOW - 5 },
+      { state: "unknown", network, coin: "BTC", reason: "missing", receivedAtMs: NOW - 5 },
+      { state: "observed", network, coin: "ETH", price: "0.000001", receivedAtMs: NOW - 5 },
     ], String(markPx));
     assert.equal("price" in marks[0]!, false);
     assert.deepEqual(await api.mark("BTC"), marks[0]);
@@ -123,8 +179,8 @@ test("the frozen mark of a delisted market is unknown", async () => {
   const { api } = client([meta(market("MATIC", { isDelisted: true }), market("ETH", { isDelisted: false })),
     [context("0.37035"), context("25.0")]]);
   assert.deepEqual(await api.marks(), [
-    { state: "unknown", coin: "MATIC", reason: "delisted", receivedAtMs: NOW - 5 },
-    { state: "observed", coin: "ETH", price: "25.0", receivedAtMs: NOW - 5 },
+    { state: "unknown", network, coin: "MATIC", reason: "delisted", receivedAtMs: NOW - 5 },
+    { state: "observed", network, coin: "ETH", price: "25.0", receivedAtMs: NOW - 5 },
   ]);
 });
 
@@ -132,14 +188,14 @@ test("a coin that the venue does not list is unknown", async () => {
   const body = [meta(market("BTC")), [context("1.0")]];
   for (const coin of ["DOGE", "btc", "constructor"]) {
     assert.deepEqual(await client(body).api.mark(coin),
-      { state: "unknown", coin, reason: "not-listed", receivedAtMs: NOW - 5 });
+      { state: "unknown", network, coin, reason: "not-listed", receivedAtMs: NOW - 5 });
   }
   // An old list cannot show that a coin is still unlisted.
   const receivedAtMs = NOW - MAX_AGE - 1;
   assert.deepEqual(await client(body, { receivedAtMs }).api.mark("DOGE"),
-    { state: "unknown", coin: "DOGE", reason: "stale", receivedAtMs });
+    { state: "unknown", network, coin: "DOGE", reason: "stale", receivedAtMs });
   // The venue answers an unlisted coin with a bare null.
-  assert.deepEqual(await client(null).api.book("DOGE"), { state: "unknown", coin: "DOGE", reason: "missing" });
+  assert.deepEqual(await client(null).api.book("DOGE"), { state: "unknown", network, coin: "DOGE", reason: "missing" });
 });
 
 test("a stale or impossible time makes the data unknown", async () => {
@@ -154,9 +210,9 @@ test("a stale or impossible time makes the data unknown", async () => {
     if (reason === undefined) {
       assert.deepEqual([read.state, marks[0]?.state, markets.state], ["observed", "observed", "observed"], String(at));
     } else {
-      assert.deepEqual(read, { state: "unknown", coin: "BTC", reason, venueTimeMs: at });
-      assert.deepEqual(marks, [{ state: "unknown", coin: "BTC", reason, receivedAtMs: at }]);
-      assert.deepEqual(markets, { state: "unknown", reason, receivedAtMs: at });
+      assert.deepEqual(read, { state: "unknown", network, coin: "BTC", reason, venueTimeMs: at });
+      assert.deepEqual(marks, [{ state: "unknown", network, coin: "BTC", reason, receivedAtMs: at }]);
+      assert.deepEqual(markets, { state: "unknown", network, reason, receivedAtMs: at });
     }
   }
 });
@@ -169,7 +225,7 @@ test("a book is aged by the venue time and not by its arrival", async () => {
 test("a broken clock never makes old data look fresh", async () => {
   for (const now of [Number.NaN, Number.NEGATIVE_INFINITY, 0]) {
     const read = await client(book(), { now }).api.book("BTC");
-    assert.deepEqual(read, { state: "unknown", coin: "BTC", reason: "clock-skew", venueTimeMs: NOW - 700 });
+    assert.deepEqual(read, { state: "unknown", network, coin: "BTC", reason: "clock-skew", venueTimeMs: NOW - 700 });
   }
   assert.equal((await client(book(), { now: Number.POSITIVE_INFINITY }).api.book("BTC")).state, "unknown");
 });
@@ -177,7 +233,7 @@ test("a broken clock never makes old data look fresh", async () => {
 test("the default age limit is ten seconds on the system clock", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const at = (time: number) => createHyperliquidMarketData({
-    read: async () => ({ body: book({ time }), receivedAtMs: time }),
+    network, read: async () => ({ body: book({ time }), receivedAtMs: time }),
   }).book("BTC");
   assert.equal((await at(NOW - 10_000)).state, "observed");
   assert.equal((await at(NOW - 10_001)).state, "unknown");
@@ -213,10 +269,10 @@ test("a zero price or size in a book refuses the response", async () => {
 test("an empty side is an observed fact and gets no price", async () => {
   const read = await client(levels([], [level("2.0")])).api.book("BTC");
   assert.deepEqual(read, {
-    state: "observed", coin: "BTC", venueTimeMs: NOW - 700, bids: [], asks: [{ price: "2.0", size: "1.5", orders: 1 }],
+    state: "observed", network, coin: "BTC", venueTimeMs: NOW - 700, bids: [], asks: [{ price: "2.0", size: "1.5", orders: 1 }],
   });
   assert.deepEqual(await client(levels([], [])).api.book("BTC"),
-    { state: "observed", coin: "BTC", venueTimeMs: NOW - 700, bids: [], asks: [] });
+    { state: "observed", network, coin: "BTC", venueTimeMs: NOW - 700, bids: [], asks: [] });
 });
 
 test("book order is exact where floats are not", async () => {
@@ -323,7 +379,7 @@ test("a failed read and the abort signal pass through unchanged", async () => {
   const { signal } = new AbortController();
   const signals: (AbortSignal | undefined)[] = [];
   const api = createHyperliquidMarketData({
-    read: async (_request, given) => { signals.push(given); throw failure; }, nowMs: () => NOW,
+    network, read: async (_request, given) => { signals.push(given); throw failure; }, nowMs: () => NOW,
   });
   const same = (error: unknown): boolean => error === failure;
   await assert.rejects(api.markets(signal), same);
@@ -337,8 +393,8 @@ test("a failed read and the abort signal pass through unchanged", async () => {
 test("options that would disable the age check are refused", () => {
   const read = async (): Promise<HyperliquidReply> => ({ body: null, receivedAtMs: NOW });
   for (const maxAgeMs of [0, -1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, "10" as unknown as number, null as unknown as number]) {
-    assert.throws(() => createHyperliquidMarketData({ read, maxAgeMs }), TypeError, String(maxAgeMs));
+    assert.throws(() => createHyperliquidMarketData({ network, read, maxAgeMs }), TypeError, String(maxAgeMs));
   }
-  assert.throws(() => createHyperliquidMarketData({ read: undefined as never }), TypeError);
-  assert.throws(() => createHyperliquidMarketData({ read, nowMs: NOW as never }), TypeError);
+  assert.throws(() => createHyperliquidMarketData({ network, read: undefined as never }), TypeError);
+  assert.throws(() => createHyperliquidMarketData({ network, read, nowMs: NOW as never }), TypeError);
 });
