@@ -8,6 +8,10 @@
  * Each read is then `unknown` until the next connection has delivered its snapshot. Marks and books
  * are checked by the polling client itself, so both accept exactly the same data.
  *
+ * A connection can run behind while messages still arrive. Books and trades carry a time of the venue,
+ * marks and pongs do not. So marks and trades are only current while the newest venue time on the
+ * connection is. A pong proves nothing about them.
+ *
  * The polling client also supplies the market list. The venue drops the whole connection when a
  * book or the trades of an unlisted coin are asked for, and it keeps pushing the frozen mark of a
  * delisted one. So a coin is only subscribed while the list says that it trades.
@@ -15,8 +19,9 @@
  * Memory holds one mark, one book and the last trades of each followed coin. The venue also names both
  * wallets of a trade. Those addresses are dropped.
  *
- * Known limits: the list is read every five minutes, and a delisting stays unnoticed until then.
- * The venue sends no time with marks, see the polling client. */
+ * Known limits: the list is read every five minutes, and a delisting stays unnoticed until then. When
+ * that read fails once, the old list serves until the next check. When a lag ends, the last late mark
+ * counts as current until the next one, about a second later. */
 import {
   createHyperliquidMarketData,
   type HyperliquidBook, type HyperliquidMark, type HyperliquidMarket, type HyperliquidMarketData,
@@ -43,7 +48,8 @@ export interface HyperliquidLiveOptions {
    * market changed. Data that only grows too old causes no call for up to 20 seconds, so a screen
    * must also read on a timer. Must not throw. */
   readonly changed?: (coin?: string) => void;
-  /** Data older than this is unknown. Default: 10 seconds. Even a quiet book is pushed about every 5 seconds. */
+  /** Data older than this is unknown. Default: 10 seconds. Even a quiet book is pushed about every 5 seconds,
+   * and with a shorter limit the marks and trades of a quiet market are unknown in between. */
   readonly maxAgeMs?: number;
   /** Retries in a row before the client gives up. Default: 20. */
   readonly maxRetries?: number;
@@ -55,12 +61,15 @@ export interface HyperliquidLiveOptions {
  * closed: it could not be opened, or it was lost.
  * silent: nothing arrived any more, though the socket still looked open.
  * refused: a message could not be tied to a market, so any market could have missed it.
- * no-market-list: the polling client did not deliver the list. */
+ * no-market-list: the polling client did not deliver the first list, or failed twice in a row later. */
 export type HyperliquidLiveProblem = "closed" | "silent" | "refused" | "no-market-list";
 
 export type HyperliquidLiveStatus =
   /** live: connected and subscribed. A single market can still wait for its snapshot. */
   | { readonly kind: "connecting" | "live" | "closed" }
+  /** Connected and subscribed, but the newest venue time is too old or lies in the future. Until there is
+   * one, the opening of the connection counts. Marks and trades are unknown until a current one arrives. */
+  | { readonly kind: "not-current"; readonly reason: HyperliquidTimeProblem }
   | { readonly kind: "waiting"; readonly problem: HyperliquidLiveProblem; readonly retryInMs: number }
   /** Gave up. Close this client and create a new one to try again. */
   | { readonly kind: "failed"; readonly problem: HyperliquidLiveProblem };
@@ -68,11 +77,13 @@ export type HyperliquidLiveStatus =
 export interface HyperliquidLiveGap {
   readonly state: "unknown";
   readonly coin: string;
-  /** no-snapshot: this connection has not delivered the data yet, or there is no connection.
+  /** no-snapshot: this connection has not delivered the data yet, or there is no connection. For marks
+   * and trades also: no venue time has arrived yet.
    * refused: the last push was malformed. A new snapshot is asked for.
    * delisted, not-listed: according to the market list of the venue. */
   readonly reason: "not-followed" | "no-snapshot" | "refused" | "delisted" | "not-listed";
 }
+/** stale, clock-skew: also when the connection runs behind, even if the mark itself has just arrived. */
 export type HyperliquidLiveMark = HyperliquidMark | HyperliquidLiveGap;
 export type HyperliquidLiveBook = HyperliquidBook | HyperliquidLiveGap;
 
@@ -90,7 +101,8 @@ export type HyperliquidLiveTrades =
     readonly state: "observed"; readonly coin: string;
     /** Newest first, at most 100. No trade is missing between two of them. Empty means that the venue has none. */
     readonly trades: readonly HyperliquidTrade[];
-    /** The list was complete at this time. It is when the last message of any kind arrived. */
+    /** When the last message of any kind arrived. The connection can run behind it by up to `maxAgeMs`.
+     * Trades from that last stretch can still be missing. */
     readonly receivedAtMs: number;
   }
   | { readonly state: "unknown"; readonly coin: string; readonly reason: HyperliquidTimeProblem; readonly receivedAtMs: number }
@@ -144,17 +156,22 @@ interface Feed {
   late: readonly Stream[];
 }
 interface Link {
-  readonly abort: AbortController;
+  /** Ends the newest read of the market list. */
+  abort: AbortController;
   socket: HyperliquidSocket | undefined;
   feeds: readonly Feed[];
   openedAtMs: number | undefined;
   /** When the last message arrived. */
   heardAtMs: number;
+  /** The newest time that the venue has put on a book or a trade. */
+  venueAtMs: number | undefined;
   /** Whether the socket has opened or a message has arrived since the last check. */
   heard: boolean;
   checks: number;
   list: readonly HyperliquidMarket[] | undefined;
   readingList: boolean;
+  /** Whether the last read failed. Then `list` is an older one. */
+  listFailed: boolean;
   /** The market whose trades were subscribed last. */
   acknowledged: Feed | undefined;
   /** Settles when every message so far has been handled. */
@@ -229,6 +246,21 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
     if (!(ageMs >= -AHEAD_MS)) return "clock-skew";
     return ageMs <= maxAgeMs ? undefined : "stale";
   };
+  /** Why nothing shows that the connection is current. */
+  const lag = (at: Link): HyperliquidTimeProblem | "no-snapshot" | undefined =>
+    at.venueAtMs === undefined ? "no-snapshot" : timeProblem(at.venueAtMs);
+  const sawVenueTime = (at: Link, timeMs: number): void => {
+    const held = at.venueAtMs;
+    // A time in the future is wrong. It must neither replace a possible one nor lock out the next one.
+    const ahead = timeProblem(timeMs) === "clock-skew", heldAhead = held !== undefined && timeProblem(held) === "clock-skew";
+    if (held === undefined || (ahead === heldAhead ? timeMs > held : heldAhead)) at.venueAtMs = timeMs;
+  };
+  /** Announces a push. `before` is the lag before it. When that changes, it does so for every market. */
+  const announce = (at: Link, feed: Feed, before: ReturnType<typeof lag>): void => {
+    if (link !== at) return;
+    if (lag(at) !== before) notify();
+    else if (at.feeds.includes(feed)) notify(feed.coin);
+  };
   const release = (at: Link): void => {
     link = undefined;
     clearTimeout(timer);
@@ -272,22 +304,30 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
       ask(at, trading ? "subscribe" : "unsubscribe", feed.coin);
     }
   };
+  /** After one failure the old list stays, and `check` reads again. A second one in a row ends the connection. */
+  const missList = (at: Link): void => {
+    if (at.list === undefined || at.listFailed) { drop(at, "no-market-list"); return; }
+    at.listFailed = true;
+    at.readingList = false;
+  };
   const readList = async (at: Link): Promise<void> => {
+    const abort = at.abort = new AbortController();
     at.readingList = true;
     let list: readonly HyperliquidMarket[] | undefined;
     try {
-      const answer = await polling.markets(at.abort.signal);
+      const answer = await polling.markets(abort.signal);
       if (answer.state === "observed") list = answer.markets;
     } catch { /* No list. */ }
-    if (link !== at) return;
-    if (list === undefined) { drop(at, "no-market-list"); return; }
+    if (link !== at || abort.signal.aborted) return;  // `check` can have given this read up
+    if (list === undefined) { missList(at); return; }
     at.list = list;
-    at.readingList = false;
+    at.readingList = at.listFailed = false;
     arrange(at);
     if (link === at) notify();
   };
 
   const takeTrades = (at: Link, batch: unknown): void => {
+    const before = lag(at);
     if (!Array.isArray(batch)) { drop(at, "refused"); return; }
     const fields = batch.map((trade: unknown): Fields => isRecord(trade) ? trade : {});
     // An empty snapshot names no coin, but it comes right after the answer to its subscription.
@@ -303,8 +343,9 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
       const added = read.reverse().filter(({ id }) => !held.some((trade) => trade.id === id));
       feed.trades = [...added, ...held].sort((a, b) => b.timeMs - a.timeMs).slice(0, TRADES_KEPT);
       feed.late = feed.late.filter((stream) => stream !== "trades");
+      for (const { timeMs } of read) sawVenueTime(at, timeMs);
     }
-    notify(feed.coin);
+    announce(at, feed, before);
   };
   const takeAnswer = (at: Link, answer: unknown): void => {
     if (!isRecord(answer) || answer.method !== "subscribe" || !isRecord(answer.subscription)) return;
@@ -326,26 +367,34 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
     if (!isRecord(data) || typeof data.coin !== "string") { drop(at, "refused"); return; }
     const feed = at.feeds.find(({ coin }) => coin === data.coin);
     if (feed === undefined || !feed.subscribed || !feed.market) return;
-    const { coin, sizeDecimals, maxLeverage } = feed.market;
+    const { coin, sizeDecimals, maxLeverage } = feed.market, before = lag(at);
     try {
-      if (channel === "l2Book") feed.book = await polled(data).book(coin);
-      else feed.mark = await polled([{ universe: [{ name: coin, szDecimals: sizeDecimals, maxLeverage }] }, [data.ctx]]).mark(coin);
+      if (channel === "l2Book") {
+        const book = feed.book = await polled(data).book(coin);
+        if ("venueTimeMs" in book) sawVenueTime(at, book.venueTimeMs);
+      } else feed.mark = await polled([{ universe: [{ name: coin, szDecimals: sizeDecimals, maxLeverage }] }, [data.ctx]]).mark(coin);
       feed.late = feed.late.filter((stream) => stream !== channel);
     } catch {
       if (channel === "l2Book") feed.book = "refused";
       else feed.mark = "refused";
     }
-    if (link === at && at.feeds.includes(feed)) notify(coin);
+    announce(at, feed, before);
   };
 
   const check = (at: Link): void => {
     if (!at.heard) { drop(at, "silent"); return; }
-    if (at.readingList) { drop(at, "no-market-list"); return; }
+    if (at.readingList) {
+      // It had a whole period. Whatever it still answers is too late.
+      at.abort.abort();
+      missList(at);
+      if (link !== at) return;
+    }
     timer = setTimeout(() => { check(at); }, CHECK_MS);
     at.heard = false;
     at.checks += 1;
     send(at, { method: "ping" });
-    if (at.checks % LIST_CHECKS === 0) void readList(at);
+    if (link !== at) return;
+    if (at.listFailed || at.checks % LIST_CHECKS === 0) void readList(at);
     let silent = false;
     for (const feed of at.feeds) {
       if (!feed.subscribed) continue;
@@ -363,7 +412,8 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
   const open = (): void => {
     const at: Link = {
       abort: new AbortController(), socket: undefined, feeds: coins.map(newFeed), openedAtMs: undefined, heardAtMs: 0,
-      heard: false, checks: 0, list: undefined, readingList: false, acknowledged: undefined, handled: Promise.resolve(),
+      venueAtMs: undefined, heard: false, checks: 0, list: undefined, readingList: false, listFailed: false,
+      acknowledged: undefined, handled: Promise.resolve(),
     };
     link = at;
     status = { kind: "connecting" };
@@ -404,6 +454,11 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
     const data = pick(feed, link);
     return data === undefined ? gap("no-snapshot") : data === "refused" ? gap("refused") : data;
   };
+  /** Why a mark or a list of trades cannot be shown: its own age, or that of the connection. */
+  const doubt = (at: Link, receivedAtMs: number): ReturnType<typeof lag> => {
+    const behind = lag(at);
+    return behind === "no-snapshot" ? behind : timeProblem(receivedAtMs) ?? behind;
+  };
   return {
     follow(next) {
       const wanted = toCoins(next);
@@ -420,10 +475,12 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
       notify();
     },
     mark(coin) {
-      const mark = look(coin, (feed) => feed.mark);
-      if (mark.state !== "observed") return mark;
-      const { receivedAtMs } = mark, reason = timeProblem(receivedAtMs);
-      return reason === undefined ? mark : { state: "unknown", coin, reason, receivedAtMs };
+      return look<HyperliquidLiveMark>(coin, ({ mark }, at) => {
+        if (typeof mark !== "object") return mark;
+        const { receivedAtMs } = mark, reason = doubt(at, receivedAtMs);
+        if (reason === "no-snapshot") return undefined;
+        return reason === undefined ? mark : { state: "unknown", coin, reason, receivedAtMs };
+      });
     },
     book(coin) {
       const book = look(coin, (feed) => feed.book);
@@ -432,14 +489,20 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
       return reason === undefined ? book : { state: "unknown", coin, reason, venueTimeMs };
     },
     trades(coin) {
-      return look<HyperliquidLiveTrades>(coin, ({ trades }, { heardAtMs: receivedAtMs }) => {
+      return look<HyperliquidLiveTrades>(coin, ({ trades }, at) => {
         if (typeof trades !== "object") return trades;
-        const reason = timeProblem(receivedAtMs);
+        const { heardAtMs: receivedAtMs } = at, reason = doubt(at, receivedAtMs);
+        if (reason === "no-snapshot") return undefined;
         return reason === undefined ? { state: "observed", coin, trades, receivedAtMs }
           : { state: "unknown", coin, reason, receivedAtMs };
       });
     },
-    status: () => status,
+    status() {
+      // Without a subscription there is nothing that could run behind.
+      if (status.kind !== "live" || link?.feeds.some(({ subscribed }) => subscribed) !== true) return status;
+      const reason = timeProblem(link.venueAtMs ?? link.openedAtMs ?? Number.NaN);
+      return reason === undefined ? status : { kind: "not-current", reason };
+    },
     close() {
       if (status.kind === "closed") return;
       status = { kind: "closed" };
