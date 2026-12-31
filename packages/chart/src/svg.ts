@@ -25,6 +25,8 @@ export interface ChartWindow {
   count: number;
   /** Starts of the buckets whose trades are not all known. Each one is shaded over the full height. */
   unknown?: readonly number[];
+  /** Trades inside the window that have no price. No candle shows them, so an empty chart names them. Default 0. */
+  unpricedTrades?: number;
   /** One line above the plot: letters, digits, spaces and .:+- only. */
   caption?: string;
 }
@@ -191,6 +193,7 @@ interface TimeAxis {
   caption: string;
   /** Runs of neighbouring unknown buckets, as positions on the axis: [first, last]. */
   unknown: (readonly [number, number])[];
+  unpricedTrades: number;
   /** The place of a bucket on the axis, counted from 0. */
   position(time: number): number;
   /** Start of the last bucket. */
@@ -198,12 +201,15 @@ interface TimeAxis {
 }
 
 function timeAxis(window: ChartWindow): TimeAxis {
-  const { from, step, count, unknown = [], caption = "" } = window;
+  const { from, step, count, unknown = [], unpricedTrades = 0, caption = "" } = window;
   if (!Number.isSafeInteger(from) || from < 0 || !Number.isSafeInteger(step) || step <= 0) {
     throw new Error("chart window needs a nonnegative start and a positive step in whole seconds");
   }
   if (!Number.isSafeInteger(count) || count < 1 || count > MAX_BAR_SLOTS) {
     throw new Error("chart window holds 1 to " + MAX_BAR_SLOTS + " buckets");
+  }
+  if (!Number.isSafeInteger(unpricedTrades) || unpricedTrades < 0) {
+    throw new Error("the unpriced trades of a chart window must be a nonnegative whole number");
   }
   if (typeof caption !== "string" || !CAPTION.test(caption)) {
     throw new Error("chart caption allows at most 160 letters, digits, spaces and .:+-");
@@ -221,7 +227,19 @@ function timeAxis(window: ChartWindow): TimeAxis {
     if (run !== undefined && place <= run[1] + 1) runs[runs.length - 1] = [run[0], place];
     else runs.push([place, place]);
   }
-  return { from, count, caption, unknown: runs, position, last: from + (count - 1) * step };
+  return { from, count, caption, unknown: runs, unpricedTrades, position, last: from + (count - 1) * step };
+}
+
+/**
+ * What a chart without a candle may say. "no trades yet" needs both: no trade was seen, and no bucket is unknown.
+ * A trade without a price is still a trade. It says nothing about the buckets that are not known.
+ */
+function emptyText(axis: TimeAxis | undefined): string {
+  const gaps = axis !== undefined && axis.unknown.length > 0;
+  if (axis !== undefined && axis.unpricedTrades > 0) {
+    return "trades exist without a price" + (gaps ? " - others not known" : "");
+  }
+  return gaps ? "trades not known" : "no trades yet";
 }
 
 /**
@@ -267,11 +285,9 @@ export function renderCandlesSvg(candles: Candle[], options: RenderOptions = {})
   }
 
   if (candles.length === 0) {
-    // While buckets are unknown, nobody can say that nothing traded.
-    const empty = axis === undefined || axis.unknown.length === 0 ? "no trades yet" : "trades not known";
     parts.push(
       '<text x="' + width / 2 + '" y="' + height / 2 +
-        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">' + empty + "</text>",
+        '" fill="#8a8172" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle">' + emptyText(axis) + "</text>",
     );
     parts.push("</svg>");
     return parts.join("");
