@@ -73,9 +73,22 @@ Use the exported adapters, not arbitrary caller-supplied payloads:
 The host supplies an exact source audience and a **current** view-access port.
 `WebhookService.enqueue(event, now)` fans out only to subscriptions whose
 owner is in the source audience, whose scope matches and for whom current
-access is explicitly allowed. Missing, false or throwing access means refusal.
-Each attempt rechecks authorization and the current test profile; revocation
-cancels pending attempts and an unavailable profile refuses work.
+access is explicitly allowed. A missing port or the answer `false` is a refusal.
+A check that throws, or answers anything other than `true` or `false`, means
+"could not check". That never permits a send, but it is no refusal either.
+Each attempt rechecks authorization and the current test profile; a refusal
+cancels the delivery at once and an unavailable profile refuses work.
+
+| Permission answer | While queueing | Before an attempt |
+| --- | --- | --- |
+| `true` | Queued, if the owner has room | The send is attempted |
+| `false` | Not queued | `cancelled` at once |
+| Could not check | Not queued, nothing recorded | Stays pending and is checked again later |
+
+An event that was not queued because of a failed check is no duplicate. The host
+can enqueue it again under the same delivery ID. The returned count does not say
+whether an owner was refused or could not be checked.
+
 No amounts, raw alert content, receiver credentials, user lists, support data,
 claim facts, trade or wallet instructions enter the delivered body. There is no
 automatic live source binding; legacy listing/history or discovery observations
@@ -98,7 +111,9 @@ webhook receipt; there is no external delivery from the disabled outbox.
 Missing opt-in, quiet-hours or digest suppression on original intake is
 not replayable later. The current preference, quiet hours, current owned
 firing and general host authorization are checked again at every attempt.
-An attempt outside the eligible time is cancelled, not deferred. Removing
+An attempt outside the eligible time is cancelled, not deferred, even when the
+host check fails at that moment. A failure of the notification engine itself
+means "could not check". Removing
 or replacing a rule, tombstoning the owner, or losing the retained occurrence
 withdraws queued payloads and private logs on inspection
 or worker processing. Already delivered or in-flight receiver copies cannot
@@ -152,6 +167,22 @@ synthetic flag, tick timestamp, outcome and only a known numeric HTTP status
 (no URL, remote error text, body, secret or signature). No status means unknown,
 not status zero. A cancellation before any transmission records attempt zero.
 Retries are at-least-once deliveries, not exactly-once network effects.
+
+A due delivery whose permission check gives no answer is not sent. It stays
+pending: it keeps its place in the queue and its delivery ID, and it is checked
+again after the same growing delay as a failed send. Its log says `retry` and
+repeats the number of sends so far (zero before the first send), without a
+status. The fifth such check in a row cancels the delivery. A positive answer
+restarts that count, and `maxAttempts` counts sends only.
+`cancelled` therefore means "will not be sent". It does not prove a refusal: the
+fifth unanswered check, an update of the subscription and a refusal all end that
+way. After four such `retry` entries in a row, the log alone cannot tell a
+refusal from a fifth check without an answer.
+
+Like a send, an unanswered check uses up one of its owner's places in the tick.
+An owner has `maxPerOwner` places, ten by default. While that number is below the
+batch size, one owner's failing checks cannot use up the batch, and deliveries of
+other owners still go out in the same tick.
 
 The in-memory prototype has hard capacity limits for subscriptions and retained
 occurrences, an atomic capacity check on fan-out, and bounded attempts/batch.
