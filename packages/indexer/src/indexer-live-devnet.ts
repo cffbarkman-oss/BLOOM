@@ -196,13 +196,18 @@ export interface LiveDevnetLimits {
    * also one on a node that is behind: such a node answers and can catch up, so the feed does not give up on it.
    */
   readonly maxFailures: number;
-  /** Shortest time between two rounds, so a busy address costs at most one listing per interval. */
+  /**
+   * Shortest time from the end of one round to the start of the next, so a busy address costs at most one listing per
+   * interval. A trade that just misses a round waits this long for the next one. On a quiet address `idleMs` comes on
+   * top, so there it hardly changes the number of listings.
+   */
   readonly roundIntervalMs: number;
-  /** Longest time without a round. A round then checks that a quiet subscription is not a dead one. */
+  /** Longest wait for news once `roundIntervalMs` is over. A round then checks that a quiet subscription is not a dead one. */
   readonly idleMs: number;
   /**
    * Rounds an announced transaction may be missing from the listing before the feed reads it directly. Rounds on a
-   * node that is behind do not count.
+   * node that is behind do not count. The default follows `roundIntervalMs`: as many rounds as fit into 30 seconds,
+   * but never fewer than 30. The time that the listings themselves take comes on top.
    */
   readonly maxUnlistedRounds: number;
   /** Where a feed without a checkpoint starts: at most this many of the newest transactions, whole slots only. */
@@ -348,21 +353,24 @@ const OVERLAP_ROWS = 25;
 /** Most listed transactions that one failed read asks for, to tell a bad transaction from an outage. */
 const MAX_PROBES = 8;
 
-/** Default and highest value of every limit. */
-const LIMITS: { readonly [name in keyof LiveDevnetLimits]: readonly [standard: number, most: number] } = {
+/** Default and highest value of every limit. A default can follow from the round interval, so that one comes first. */
+const LIMITS: {
+  readonly [name in keyof LiveDevnetLimits]: readonly [standard: number | ((roundIntervalMs: number) => number), most: number]
+} = {
   requestTimeoutMs: [15_000, LONGEST_TIMER_MS],
   maxAttempts: [5, 100],
   backoffBaseMs: [500, LONGEST_TIMER_MS],
   backoffMaxMs: [30_000, LONGEST_TIMER_MS],
   maxFailures: [20, 1_000_000],
-  roundIntervalMs: [1_000, LONGEST_TIMER_MS],
+  roundIntervalMs: [250, LONGEST_TIMER_MS],
   idleMs: [30_000, LONGEST_TIMER_MS],
-  maxUnlistedRounds: [30, 100_000],
+  // 120 at the default interval. A fixed number would move the direct read away from 30 seconds with every other one.
+  maxUnlistedRounds: [(roundIntervalMs) => Math.max(30, Math.ceil(30_000 / roundIntervalMs)), 100_000],
   initialTransactions: [100, 1_000],
   pageSize: [1_000, 1_000],
   maxPages: [10, 1_000],
   maxBatch: [100, 10_000],
-  maxConcurrentReads: [4, 64],
+  maxConcurrentReads: [8, 64],
   maxWaiting: [10_000, 1_000_000],
   maxSettled: [50_000, 1_000_000],
 };
@@ -410,13 +418,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function limitsOf(given: Partial<LiveDevnetLimits> = {}): LiveDevnetLimits {
-  const limits = Object.fromEntries(Object.entries(LIMITS).map(([name, [standard, most]]) => {
-    const value = given[name as keyof LiveDevnetLimits] ?? standard;
+  const limits = {} as { -readonly [name in keyof LiveDevnetLimits]: number };
+  for (const name of Object.keys(LIMITS) as (keyof LiveDevnetLimits)[]) {
+    const [standard, most] = LIMITS[name];
+    const value = given[name] ?? (typeof standard === "number" ? standard : standard(limits.roundIntervalMs));
     if (!Number.isSafeInteger(value) || value < 1 || value > most) {
       throw new RangeError(name + " must be an integer from 1 to " + most);
     }
-    return [name, value];
-  })) as unknown as LiveDevnetLimits;
+    limits[name] = value;
+  }
   if (limits.backoffMaxMs < limits.backoffBaseMs) throw new RangeError("backoffMaxMs must not be below backoffBaseMs");
   if (limits.initialTransactions > limits.pageSize) throw new RangeError("initialTransactions must not exceed pageSize");
   return limits;
