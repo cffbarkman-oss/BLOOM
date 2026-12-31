@@ -84,10 +84,10 @@ const NOTHING = ["unknown", "unavailable", "unknown null", "unknown null"];
 const ON_CURVE = "curve " + CURVE.address;
 const AT: Readonly<Record<typeof ROUTE[number], readonly string[]>> = {
   "created": ["published", ON_CURVE, "unknown null", "unopened null"],
-  "curve-trade": ["curve-trading", ON_CURVE, "open 110", "unopened null"],
-  "curve-completed": ["graduation-pending", ON_CURVE, "closed 200", "unopened null"],
+  "curve-trade": ["curve-trading", ON_CURVE, "seen-open 110", "unopened null"],
+  "curve-completed": ["graduation-pending", "unavailable", "closed 200", "unopened null"],
   "migration": ["migrating", "unavailable", "closed 200", "unknown null"],
-  "successor-pool": ["graduated", "post-graduation " + SUCCESSOR.address, "closed 200", "open 215"],
+  "successor-pool": ["graduated", "post-graduation " + SUCCESSOR.address, "closed 200", "seen-open 215"],
 };
 const codeOf = (result: LaunchEventResult) => result.outcome === "recorded" ? "recorded" : result.outcome + " " + result.code;
 const typesOf = (log: LifecycleEventLog) => log.replay().map(entry => entry.event.type);
@@ -171,13 +171,16 @@ test("the status names the venue, its evidence and the reason for each phase", (
   const { lifecycle, log } = upTo("successor-pool");
   const pool = "solana:devnet:successor-pool:215:" + SUCCESSOR.programId + "/" + SUCCESSOR.address + ":" + QUOTE + "/" + MINT;
   assert.deepEqual(lifecycle.status(LAUNCH), {
-    launchId: LAUNCH, network: "devnet", state: "graduated", mint: MINT, synthetic: true,
+    launchId: LAUNCH, network: "devnet", state: "graduated", mint: MINT, synthetic: true, curve: CURVE, createdSlot: 100,
+    migration: { slot: 210, signature: signature("Migrate"), quoteMint: QUOTE, successor: SUCCESSOR },
     venue: {
       status: "observed", value: { phase: "post-graduation", name: "raydium-cpmm", ...SUCCESSOR },
       evidence: { id: pool, source: "synthetic-devnet", observedAt: SYNTHETIC_TIME },
     },
-    curveTrading: { status: "closed", reason: "the curve is complete", slot: 200 },
-    postGraduationTrading: { status: "open", reason: "the migration's successor pool was read with swaps enabled", slot: 215 },
+    curveTrading: { status: "closed", reason: "the curve is complete", slot: 200, observedAt: SYNTHETIC_TIME },
+    postGraduationTrading: {
+      status: "seen-open", reason: "the migration's successor pool was read with swaps enabled", slot: 215, observedAt: SYNTHETIC_TIME,
+    },
   });
 
   // The record claims what was seen and nothing else. An amount or an owner stays unknown.
@@ -199,6 +202,49 @@ test("the status names the venue, its evidence and the reason for each phase", (
     "net-reserves", "final-fill", "protected-successor-liquidity", "reconciliation", "destination-spendability", "ownership",
   ]);
   assert.equal("synthetic" in follower(memory()).record(chain("created", { synthetic: undefined })).status!, false);
+});
+
+test("the status names the curve, the creation slot and the migration from the event that records each", () => {
+  const { lifecycle } = upTo(null);
+  const facts = () => {
+    const { mint, curve, createdSlot, migration } = lifecycle.status(LAUNCH);
+    return { mint, curve, createdSlot, migration };
+  };
+  const nothing = { mint: null, curve: null, createdSlot: null, migration: null };
+  const created = { mint: MINT, curve: CURVE, createdSlot: 100, migration: null };
+  const migrated = { ...created, migration: { slot: 210, signature: signature("Migrate"), quoteMint: QUOTE, successor: SUCCESSOR } };
+  assert.deepEqual(facts(), nothing);
+  for (const [kind, expected] of [
+    ["created", created], ["curve-trade", created], ["curve-completed", created], ["migration", migrated], ["successor-pool", migrated],
+  ] as const) {
+    lifecycle.record(chain(kind));
+    assert.deepEqual(facts(), expected, kind);
+  }
+});
+
+test("a closed curve is not named as the venue, and the reason says what is missing", () => {
+  const reasons = (["curve-completed", "migration"] as const).map(last => {
+    const { venue } = upTo(last).lifecycle.status(LAUNCH);
+    return venue.status === "unavailable" ? venue.reason : venue.status;
+  });
+  assert.deepEqual(reasons, [
+    "the curve is complete, and its migration is not recorded",
+    "the curve has migrated, but no finalized reading of its successor pool is recorded",
+  ]);
+});
+
+test("a phase that was seen open or closed says when that was read", () => {
+  const { lifecycle } = upTo(null);
+  const read = { "created": "00", "curve-trade": "01", "curve-completed": "02", "migration": "03", "successor-pool": "04" };
+  const seen = ROUTE.map(kind => {
+    const { status } = lifecycle.record(chain(kind, { observedAt: "2026-01-02T00:00:" + read[kind] + "Z" }));
+    assert.ok(status !== null);
+    return [status.curveTrading, status.postGraduationTrading].map(phase => phase.status + " " + (phase.observedAt?.slice(17, 19) ?? "never"));
+  });
+  assert.deepEqual(seen, [
+    ["unknown never", "unopened never"], ["seen-open 01", "unopened never"], ["closed 02", "unopened never"],
+    ["closed 02", "unknown never"], ["closed 02", "seen-open 04"],
+  ]);
 });
 
 // ---------------------------------------------------------------------------------------------------------
@@ -228,7 +274,7 @@ test("later trades and later pool readings leave a launch where it is", () => {
   for (const slot of [900, 212]) {
     assert.equal(codeOf(lifecycle.record(chain("successor-pool", { slot }))), "unchanged no-transition");
   }
-  // A later pause is reported to the caller. The status keeps saying at which slot the pool was seen open.
+  // A later pause is reported to the caller. The status says when the pool was seen open, never that it is open.
   const paused = lifecycle.record(chain("successor-pool", { slot: 950, swapsEnabled: false }));
   assert.equal(codeOf(paused), "unproven swaps-not-enabled");
   assert.ok(paused.outcome === "unproven" && paused.reason.startsWith("the pool does not accept swaps at slot 950"));
@@ -255,16 +301,16 @@ test("a migration shows the stages that were missed, and their late events do no
   assert.deepEqual(view(lifecycle.status(LAUNCH)), moved);
   assert.deepEqual(log.replay(), before);
   // The missed stages do not block the graduation.
-  assert.deepEqual(view(lifecycle.record(chain("successor-pool")).status), ["graduated", AT["successor-pool"][1], "closed 210", "open 215"]);
+  assert.deepEqual(view(lifecycle.record(chain("successor-pool")).status), ["graduated", AT["successor-pool"][1], "closed 210", "seen-open 215"]);
   for (const kind of ["migration", "curve-completed", "curve-trade", "created"] as const) lifecycle.record(chain(kind));
   assert.equal(lifecycle.status(LAUNCH).state, "graduated");
 });
 
-test("an event before the creation is refused by name and can be delivered again", () => {
+test("an event before the creation is unproven, not refused, and can be delivered again", () => {
   const { log, lifecycle } = upTo(null);
   for (const kind of ["curve-trade", "curve-completed", "migration", "successor-pool", "pool-trade"] as const) {
     const result = lifecycle.record(chain(kind));
-    assert.equal(codeOf(result), "refused not-created", kind);
+    assert.equal(codeOf(result), "unproven not-created", kind);
     assert.deepEqual(view(result.status), NOTHING);
   }
   assert.deepEqual(log.replay(), []);
@@ -458,7 +504,7 @@ test("each malformed field is named, and its text is never repeated", () => {
     ["created", "observedAt", ["yesterday", "2026-02-30T00:00:00Z", "2026-01-01", 0]],
     ["created", "source", ["", "https://rpc.invalid/?api-key=synthetic-canary", "x".repeat(257)]],
     ["created", "synthetic", [false, "true", null]],
-    ["created", "signature", ["short", signature("Has0"), signature("Create") + "\n", "1".repeat(89)]],
+    ["created", "signature", ["short", signature("Has0"), signature("Create") + "\n", "1".repeat(89), "1".repeat(64), "1".repeat(88)]],
     ["created", "succeeded", ["true", 1]],
     ["created", "mint", ["", MINT + ":", "1".repeat(31), "1".repeat(45)]],
     ["created", "curve", [CURVE.address, null, {}, { programId: CURVE.programId }, { ...CURVE, address: MINT + "/" }]],
@@ -564,7 +610,7 @@ test("a write that stops half-way claims nothing false, and the same event finis
     ]);
     const migrated = log.replay()[5]!.event;
     assert.deepEqual([migrated.step.actualStage.status, migrated.evidenceRefs[0]!.id.split(":")[2]], ["observed", "migration"]);
-    assert.deepEqual(view(lifecycle.status(LAUNCH)), ["graduated", AT["successor-pool"][1], "closed 210", "open 215"]);
+    assert.deepEqual(view(lifecycle.status(LAUNCH)), ["graduated", AT["successor-pool"][1], "closed 210", "seen-open 215"]);
   }
 });
 
@@ -661,7 +707,10 @@ test("a disputed or unreadable log gives no trading status", () => {
   const damaged = [...records, { ...records[0]!, id: "synthetic-wrong-id" }];
   for (const [name, list] of [["twice", twice], ["gap", gap], ["damaged", damaged]] as const) {
     const status = follower(memoryOf(list)).status(LAUNCH);
-    assert.deepEqual([status.curveTrading.status, status.postGraduationTrading.status, status.mint], ["unknown", "unknown", null], name);
+    // The records still lead to a stage, but a disputed log proves none.
+    assert.notEqual(summarizeLifecycleTimeline(LAUNCH, list).currentState, "unknown", name);
+    assert.deepEqual(view(status), NOTHING, name);
+    assert.deepEqual([status.mint, status.curve, status.createdSlot, status.migration], [null, null, null, null], name);
     assert.match(status.postGraduationTrading.reason, /^the lifecycle log is disputed for this launch: ./, name);
   }
 });
@@ -760,16 +809,18 @@ test("in any order and with any noise, the launch follows a simple model and nev
       const result = lifecycle.record(event);
       const { outcome, status } = result;
       assert.equal(outcome === "recorded", rank > from, event.kind + ": " + outcome);
-      if (counts && outcome === "refused") assert.equal(result.code, "not-created", "a good event fits at any time after the creation");
+      if (counts) assert.notEqual(outcome, "refused", "a good event can be delivered at any time");
       const after = log.replay();
       assert.deepEqual(after.slice(0, before.length), before);
       assert.equal(after.length > before.length, rank > from);
       const now = lifecycle.status(LAUNCH);
       if (status !== null) assert.deepEqual(status, now);
       assert.deepEqual([now.state, now.curveTrading.status, now.postGraduationTrading.status], [
-        states[rank], ["unknown", "unknown", "open", "closed", "closed", "closed"][rank],
-        ["unknown", "unopened", "unopened", "unopened", "unknown", "open"][rank],
+        states[rank], ["unknown", "unknown", "seen-open", "closed", "closed", "closed"][rank],
+        ["unknown", "unopened", "unopened", "unopened", "unknown", "seen-open"][rank],
       ]);
+      assert.equal(now.venue.status === "observed" ? now.venue.value.phase : null, [null, "curve", "curve", null, null, "post-graduation"][rank]);
+      assert.deepEqual([now.createdSlot, now.migration?.slot ?? null], [rank > 0 ? 100 : null, rank > 3 ? 210 : null]);
       // A new follower on a copy of the log, which it can only read as a whole, gives the same answer.
       assert.deepEqual(follower(memoryOf(after)).status(LAUNCH), now);
     }
