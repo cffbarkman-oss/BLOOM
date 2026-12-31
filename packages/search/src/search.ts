@@ -13,6 +13,7 @@ import {
 } from "./search-live-assets.js";
 import { liveMarketPage, liveMarketRequest, type LiveMarketOptions, type LiveMarketRequest, type LiveMarketResponse,
 } from "./search-live-market-buyers.js";
+import { ownBridgeTransferAnswer, type OwnBridgeTransferList, type OwnBridgeTransferResponse } from "./own-bridge-transfer-search.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchFacetOptions,
   type SearchFacets, type SearchHit, type SearchKind, type SearchResponse } from "./types.js";
 
@@ -537,5 +538,17 @@ export class SearchIndex {
     const viewerId = audience?.viewerId ?? null, canView = audience?.canView;
     const matches = this.liveMatches(input, { viewerId, canView: asset => canView.call(audience, asset) });
     return liveMarketPage(matches, checked, { query: input, viewerId, loaded: this.#liveAssets.size > 0 });
+  }
+
+  /** Find the bridge transfers of one signed-in user by provider, asset and status.
+   * `read` gives the host's current list for exactly this user. It is called once,
+   * and only for a user whom the privacy sidecar allows. The list never enters
+   * the index, so no other search can find a transfer. This is the user's private
+   * history, not a publication. Rules and fields: own-bridge-transfer-search.ts. */
+  searchOwnBridgeTransfers(query: string, viewerId: string | null, read: () => OwnBridgeTransferList,
+    options: LiveAssetSearchOptions): OwnBridgeTransferResponse {
+    const checked = liveAssetOptions(options);
+    const permitted = identity(viewerId) && this.subjectActive(viewerId);
+    return ownBridgeTransferAnswer(resolveAssetQuery(query), permitted ? viewerId : null, read, checked);
   }
 }
