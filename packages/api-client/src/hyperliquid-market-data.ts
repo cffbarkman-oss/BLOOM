@@ -2,15 +2,17 @@
  *
  * There is no transport here. The caller injects a reader for the venue's public `info` endpoint,
  * a JSON POST without credentials. A request has one of three types, so an order, a cancel or an
- * account read cannot be expressed. The caller also picks the network and must label testnet data.
+ * account read cannot be expressed. Only the testnet is allowed (owner decision PERP4, 29 Dec 2026),
+ * and every reading names it. So no screen has to remember where a number came from.
  *
  * Prices and sizes stay the exact decimal strings of the venue. A malformed response is refused as a
  * whole. Data that is missing or too old is `unknown` and carries no number, so nobody can read it
  * as zero.
  *
  * Known limits: the venue sends no time with mark prices. Their age counts from the arrival of the
- * response, so a venue node that lags behind is not noticed. Builder-deployed markets (`dex:COIN`),
- * spot and outcome markets are not covered. */
+ * response, so a venue node that lags behind is not noticed. No answer names its network, so nothing
+ * here notices when `read` asks another one. Builder-deployed markets (`dex:COIN`), spot and outcome
+ * markets are not covered. */
 
 export type HyperliquidRequest =
   | { readonly type: "meta" }
@@ -28,7 +30,12 @@ export interface HyperliquidReply {
  * reader may pass that `null` on, and the book is then `missing`. */
 export type HyperliquidReader = (request: HyperliquidRequest, signal?: AbortSignal) => Promise<HyperliquidReply>;
 
+/** A price or an asset index of one network says nothing about another. */
+export type HyperliquidNetwork = "testnet";
+
 export interface HyperliquidMarketDataOptions {
+  /** The network that `read` asks. Every reading repeats it. */
+  readonly network: HyperliquidNetwork;
   readonly read: HyperliquidReader;
   /** Data older than this is unknown. Default: 10 seconds. */
   readonly maxAgeMs?: number;
@@ -40,23 +47,29 @@ export type HyperliquidTimeProblem = "stale" | "clock-skew";
 
 export interface HyperliquidMarket {
   readonly coin: string;
+  /** The venue's own number for this market: its position in the full list, delisted markets included.
+   * Never count in a filtered or sorted list. Another network has other numbers. */
+  readonly asset: number;
   /** Decimal places of a size. */
   readonly sizeDecimals: number;
   readonly maxLeverage: number;
   readonly delisted: boolean;
 }
-export type HyperliquidMarkets =
-  | { readonly state: "observed"; readonly markets: readonly HyperliquidMarket[]; readonly receivedAtMs: number }
-  | { readonly state: "unknown"; readonly reason: HyperliquidTimeProblem; readonly receivedAtMs: number };
+export type HyperliquidMarkets = { readonly network: HyperliquidNetwork; readonly receivedAtMs: number } & (
+  /** In the order of the venue. */
+  | { readonly state: "observed"; readonly markets: readonly HyperliquidMarket[] }
+  | { readonly state: "unknown"; readonly reason: HyperliquidTimeProblem }
+);
 
-export type HyperliquidMark =
-  | { readonly state: "observed"; readonly coin: string; readonly price: string; readonly receivedAtMs: number }
+export type HyperliquidMark = { readonly network: HyperliquidNetwork; readonly coin: string; readonly receivedAtMs: number } & (
+  | { readonly state: "observed"; readonly price: string }
   | {
-    readonly state: "unknown"; readonly coin: string; readonly receivedAtMs: number;
+    readonly state: "unknown";
     /** missing: the venue sent no mark, or zero.
      * delisted: the venue still sends an old mark, but trading has ended. */
     readonly reason: HyperliquidTimeProblem | "missing" | "delisted" | "not-listed";
-  };
+  }
+);
 
 export interface HyperliquidBookLevel {
   readonly price: string;
@@ -64,19 +77,18 @@ export interface HyperliquidBookLevel {
   /** Number of resting orders. */
   readonly orders: number;
 }
-export type HyperliquidBook =
+export type HyperliquidBook = { readonly network: HyperliquidNetwork; readonly coin: string } & (
   /** Best price first. An empty side means that nobody is quoting there. */
   | {
-    readonly state: "observed"; readonly coin: string; readonly venueTimeMs: number;
+    readonly state: "observed"; readonly venueTimeMs: number;
     readonly bids: readonly HyperliquidBookLevel[]; readonly asks: readonly HyperliquidBookLevel[];
   }
-  | {
-    readonly state: "unknown"; readonly coin: string; readonly venueTimeMs: number;
-    readonly reason: HyperliquidTimeProblem;
-  }
-  | { readonly state: "unknown"; readonly coin: string; readonly reason: "missing" };
+  | { readonly state: "unknown"; readonly venueTimeMs: number; readonly reason: HyperliquidTimeProblem }
+  | { readonly state: "unknown"; readonly reason: "missing" }
+);
 
 export interface HyperliquidMarketData {
+  readonly network: HyperliquidNetwork;
   markets(signal?: AbortSignal): Promise<HyperliquidMarkets>;
   /** The mark of every listed market from one request. Use it instead of many `mark` calls, which
    * cost the same against the venue's rate limit each. */
@@ -136,13 +148,13 @@ function compareDecimals(left: string, right: string): number {
 }
 
 function toMarkets(value: unknown): readonly HyperliquidMarket[] {
-  const markets = list(record(value, "meta").universe, "universe").map((entry): HyperliquidMarket => {
+  const markets = list(record(value, "meta").universe, "universe").map((entry, asset): HyperliquidMarket => {
     const { name, szDecimals, maxLeverage, isDelisted } = record(entry, "market");
     if (typeof name !== "string" || name === "") throw invalid("market name");
     // The venue leaves the flag out for a live market.
     if (isDelisted !== undefined && typeof isDelisted !== "boolean") throw invalid("market isDelisted");
     return {
-      coin: name, sizeDecimals: whole(szDecimals, 0, "market szDecimals"),
+      coin: name, asset, sizeDecimals: whole(szDecimals, 0, "market szDecimals"),
       maxLeverage: whole(maxLeverage, 1, "market maxLeverage"), delisted: isDelisted === true,
     };
   });
@@ -175,8 +187,10 @@ function perpetual(coin: string): string {
   return coin;
 }
 
+/** Throws a `TypeError` for another network or bad options, before anything is read. */
 export function createHyperliquidMarketData(options: HyperliquidMarketDataOptions): HyperliquidMarketData {
-  const { read, maxAgeMs = 10_000, nowMs = Date.now } = options;
+  const { network, read, maxAgeMs = 10_000, nowMs = Date.now } = options;
+  if (network !== "testnet") throw new TypeError("only the testnet is allowed");
   if (typeof read !== "function" || typeof nowMs !== "function") throw new TypeError("expected a reader and a clock");
   if (!Number.isSafeInteger(maxAgeMs) || maxAgeMs <= 0) throw new TypeError("expected whole positive milliseconds");
 
@@ -198,21 +212,22 @@ export function createHyperliquidMarketData(options: HyperliquidMarketDataOption
     const marks = markets.map(({ coin, delisted }, at): HyperliquidMark => {
       const { markPx } = record(contexts[at], "asset context");
       const price = markPx === undefined || markPx === null ? undefined : decimal(markPx, "mark price");
-      if (problem !== undefined) return { state: "unknown", coin, reason: problem, receivedAtMs };
-      if (delisted) return { state: "unknown", coin, reason: "delisted", receivedAtMs };
-      if (price === undefined || isZero(price)) return { state: "unknown", coin, reason: "missing", receivedAtMs };
-      return { state: "observed", coin, price, receivedAtMs };
+      if (problem !== undefined) return { state: "unknown", network, coin, reason: problem, receivedAtMs };
+      if (delisted) return { state: "unknown", network, coin, reason: "delisted", receivedAtMs };
+      if (price === undefined || isZero(price)) return { state: "unknown", network, coin, reason: "missing", receivedAtMs };
+      return { state: "observed", network, coin, price, receivedAtMs };
     });
     return { marks, problem, receivedAtMs };
   };
 
   return {
+    network,
     async markets(signal) {
       const reply = await read({ type: "meta" }, signal);
       const receivedAtMs = whole(reply.receivedAtMs, 1, "arrival time");
       const markets = toMarkets(reply.body), problem = timeProblem(receivedAtMs);
-      return problem === undefined ? { state: "observed", markets, receivedAtMs }
-        : { state: "unknown", reason: problem, receivedAtMs };
+      return problem === undefined ? { state: "observed", network, markets, receivedAtMs }
+        : { state: "unknown", network, reason: problem, receivedAtMs };
     },
     async marks(signal) {
       return (await readMarks(signal)).marks;
@@ -221,12 +236,12 @@ export function createHyperliquidMarketData(options: HyperliquidMarketDataOption
       const wanted = perpetual(coin);
       const { marks, problem, receivedAtMs } = await readMarks(signal);
       return marks.find((mark) => mark.coin === wanted)
-        ?? { state: "unknown", coin: wanted, reason: problem ?? "not-listed", receivedAtMs };
+        ?? { state: "unknown", network, coin: wanted, reason: problem ?? "not-listed", receivedAtMs };
     },
     async book(coin, signal) {
       const wanted = perpetual(coin);
       const { body } = await read({ type: "l2Book", coin: wanted }, signal);
-      if (body === null) return { state: "unknown", coin: wanted, reason: "missing" };
+      if (body === null) return { state: "unknown", network, coin: wanted, reason: "missing" };
       const { coin: answered, time, levels } = record(body, "book");
       if (answered !== wanted) throw new HyperliquidResponseError("coin-mismatch", "the book is for another coin");
       const venueTimeMs = whole(time, 1, "book time");
@@ -235,8 +250,8 @@ export function createHyperliquidMarketData(options: HyperliquidMarketDataOption
       const bid = bids[0], ask = asks[0];
       if (bid !== undefined && ask !== undefined && compareDecimals(bid.price, ask.price) >= 0) throw invalid("crossed book");
       const problem = timeProblem(venueTimeMs);
-      return problem === undefined ? { state: "observed", coin: wanted, venueTimeMs, bids, asks }
-        : { state: "unknown", coin: wanted, reason: problem, venueTimeMs };
+      return problem === undefined ? { state: "observed", network, coin: wanted, venueTimeMs, bids, asks }
+        : { state: "unknown", network, coin: wanted, reason: problem, venueTimeMs };
     },
   };
 }
