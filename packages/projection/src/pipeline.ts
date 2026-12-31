@@ -869,7 +869,7 @@ export interface LiveProjectionOptions {
   /** Programs that may supply trades. Default: every program that Bark has a decoder for. */
   readonly registry?: ProgramRegistry;
   readonly limits?: Partial<LiveProjectionLimits>;
-  /** Epoch milliseconds, for the time of observation. */
+  /** Epoch milliseconds, for the time of a live observation. A replay does not use it. */
   readonly now?: () => number;
   readonly telemetry?: PipelineObserver;
 }
@@ -948,7 +948,8 @@ const keepBelow = (limit: number): number => Math.max(1, Math.floor(limit * 0.9)
  * discoverLive(live.read(), { commitment: "finalized" });
  * ```
  *
- * `observe` also takes confirmed transactions, and `rollback` removes those of an abandoned fork.
+ * `observe` also takes confirmed transactions, and `rollback` removes those of an abandoned fork. `replay` takes
+ * stored events.
  *
  * - The same observations give the same read model in any order, repeated or not. Only a limit can make
  *   the order matter. It then decides what is left out, and never makes a shown value wrong.
@@ -956,9 +957,13 @@ const keepBelow = (limit: number): number => Math.max(1, Math.floor(limit * 0.9)
  *   Among confirmed copies the newest slot counts, since a transaction can land again on another fork.
  * - After a rollback a transaction can be observed and shown again. So a source must report
  *   a rollback in its own order, after what the abandoned fork delivered and before what replaces it.
+ * - A fact is as old as its first observation. A live one has the time of this process, a replayed one its block
+ *   time. Of several observations of a trade in one slot the earliest time counts, also when finality comes later. The
+ *   balances of a transaction are never newer than its trades of that token.
  *
- * The state is in memory only. A new process must replay its stored events with `observe` before the source
- * resumes from a checkpoint. Stored events have no token balances, so holders stay unknown until new trades.
+ * The state is in memory only. A new process must pass its stored events to `replay` before the source resumes from
+ * a checkpoint. With `observe`, day-old trades would look new after every restart. Stored events have no token
+ * balances, so holders stay unknown until new trades.
  */
 export class LiveProjectionFeed {
   readonly synthetic = false as const;
@@ -1025,15 +1030,26 @@ export class LiveProjectionFeed {
       },
       commit: batch => {
         assertLive(batch, "batch");
-        this.accept({...batch, commitment: "finalized", programId}, readings);
+        this.accept({...batch, commitment: "finalized", programId}, readings, false);
         readings.clear();
       },
     };
   }
 
-  /** Take confirmed or finalized observations of one program, also those replayed from a durable event store.
-   * It throws, and changes nothing, if the observation as a whole is not usable. */
-  observe(observation: LiveObservation): void {
+  /** Take new confirmed or finalized observations of one program. They count as seen now, so events from a durable
+   * store belong in `replay`. It throws, and changes nothing, if the observation as a whole is not usable. */
+  observe(observation: LiveObservation): void { this.take(observation, false); }
+
+  /**
+   * Take stored observations of one program again, in the form and with the checks of `observe`.
+   *
+   * A stored event does not say when it first arrived. Its block time stands in for that, because nobody can have seen
+   * it earlier. So a replayed fact can look older than it is but never newer. It does not matter when the replay
+   * runs. A block time ahead of the reader's clock is kept. The age is then unknown, not zero.
+   */
+  replay(observation: LiveObservation): void { this.take(observation, true); }
+
+  private take(observation: LiveObservation, replayed: boolean): void {
     assertLive(observation, "observation");
     const {transactions = []} = observation;
     if (!Array.isArray(transactions)) throw new TypeError("Live transactions must be an array");
@@ -1042,7 +1058,7 @@ export class LiveProjectionFeed {
       assertLive(transaction, "transaction");
       noteReading(readings, transaction);
     }
-    this.accept(observation, readings);
+    this.accept(observation, readings, replayed);
   }
 
   /** The cluster has finalized this slot. Without this notice, only finalized trades show how far finality is. On
@@ -1106,21 +1122,24 @@ export class LiveProjectionFeed {
   }
 
   /** Read the whole delivery first. Only then change anything. */
-  private accept(observation: LiveObservation, readings: LiveReadings): void {
+  private accept(observation: LiveObservation, readings: LiveReadings, replayed: boolean): void {
     const {programId, commitment, events, gaps = [], incomplete} = observation;
     const {venue} = this.program(programId);
     if (commitment !== "confirmed" && commitment !== "finalized") throw new RangeError("Live observations need an explicit commitment");
     if (!Array.isArray(events) || !Array.isArray(gaps)) throw new TypeError("Live events and gaps must be arrays");
-    const observedAt = this.now();
+    // A replay needs no clock: each of its trades brings its own time below.
+    const observedAt = replayed ? 0 : this.now();
     if (Number.isNaN(new Date(observedAt).getTime())) throw new RangeError("Live projection clock is not a valid time");
     const binding = {programId, sources: venueSources[venue], commitment, observedAt};
     const refused = {...this.counts.refused};
     const copies = new Map<string, LiveTransactionCopy>();
     let read = 0;
     for (const event of events as readonly EventEnvelope[]) {
-      const trade = liveTradeFromIndexer(event, binding);
-      if (typeof trade === "string") refused[trade]++;
+      const found = liveTradeFromIndexer(event, binding);
+      if (typeof found === "string") refused[found]++;
       else {
+        // Block times are in seconds. The adapter has checked that this one is a valid date in milliseconds.
+        const trade = replayed ? {...found, observedAt: found.blockTime * 1000} : found;
         const replies = readings.get(trade.signature) ?? [];
         if (replies.some(reply => reply.failed)) { refused["failed-transaction"]++; continue; }
         read++;
@@ -1190,13 +1209,14 @@ export class LiveProjectionFeed {
     // The trades say it as well, for as long as they are kept, after the signature itself was let go.
     if (this.finalized.has(copy.signature) || copy.trades.some(trade => this.tokens.get(trade.mint)?.trades.has(trade.id))) {
       this.counts.superseded++;
-      return false;
+      return this.backdate(copy);
     }
     if (copy.slot <= this.horizon) { this.counts.expired++; return false; }
     const copies = this.unfinalized.get(copy.signature) ?? [];
     const previous = copies.find(other => other.slot === copy.slot);
-    const joined = previous ? joinCopies(previous, copy) : copy;
-    if (joined === previous) return false;
+    const combined = previous ? joinCopies(previous, copy) : copy;
+    if (combined === previous) return false;
+    const joined = datedChanges(combined);
     let known = false;
     for (const mint of mintsOf(joined)) {
       const token = this.token(mint, copy.slot);
@@ -1211,16 +1231,18 @@ export class LiveProjectionFeed {
   }
 
   /** Fold a finalized copy into its tokens. Returns whether it changed anything. */
-  private settle(copy: LiveTransactionCopy): boolean {
-    const slot = this.finalized.get(copy.signature);
-    if (slot !== undefined && slot !== copy.slot) { this.counts.contradictory++; return false; }
+  private settle(delivered: LiveTransactionCopy): boolean {
+    const slot = this.finalized.get(delivered.signature);
+    if (slot !== undefined && slot !== delivered.slot) { this.counts.contradictory++; return false; }
+    const backdated = this.backdate(delivered);
+    const copy = this.sinceFirstSeen(delivered);
     this.deliver(copy.signature, copy.slot);
     const {finalizedWindow} = this;
     if (!finalizedWindow || copy.slot < finalizedWindow.from || copy.slot > finalizedWindow.to) {
       this.finalizedWindow = {from: Math.min(finalizedWindow?.from ?? copy.slot, copy.slot), to: Math.max(finalizedWindow?.to ?? copy.slot, copy.slot)};
       this.stale = true;
     }
-    let changed = this.forget(copy.signature, () => true) > 0;
+    let changed = this.forget(copy.signature, () => true) > 0 || backdated;
     let known = false;
     for (const mint of mintsOf(copy)) {
       const token = this.token(mint, copy.slot);
@@ -1237,6 +1259,32 @@ export class LiveProjectionFeed {
       if (updated) { this.touched.add(mint); changed = true; }
     }
     if (!known) this.counts.forgotten++;
+    return changed;
+  }
+
+  /** A finalized copy whose trades are as old as their first observations in that same slot. */
+  private sinceFirstSeen(copy: LiveTransactionCopy): LiveTransactionCopy {
+    const confirmed = this.unfinalized.get(copy.signature)?.find(other => other.slot === copy.slot)?.trades ?? [];
+    const settled = copy.trades.flatMap(trade => this.tokens.get(trade.mint)?.trades.get(trade.id) ?? []).filter(trade => trade.slot === copy.slot);
+    const seen = [...confirmed, ...settled];
+    return datedChanges({...copy, trades: copy.trades.map(trade => ({...trade,
+      observedAt: Math.min(trade.observedAt, ...seen.filter(other => other.id === trade.id).map(other => other.observedAt))}))});
+  }
+  /** Finalized trades that this copy saw earlier take its time, and so do the balances of the same transaction. A replay
+   * that comes after the live copy needs this. Returns whether it changed anything. */
+  private backdate(copy: LiveTransactionCopy): boolean {
+    let changed = false;
+    for (const {id, mint, signature, slot, observedAt} of copy.trades) {
+      const token = this.tokens.get(mint), settled = token?.trades.get(id);
+      if (!token || settled?.slot !== slot || settled.observedAt <= observedAt) continue;
+      token.trades.set(id, {...settled, observedAt});
+      for (const [address, history] of token.accounts) {
+        const late = (change: LiveBalanceChange) => change.signature === signature && change.slot === slot && change.observedAt > observedAt;
+        if (history.some(late)) token.accounts.set(address, history.map(change => late(change) ? {...change, observedAt} : change));
+      }
+      this.touched.add(mint);
+      changed = true;
+    }
     return changed;
   }
 
@@ -1422,6 +1470,12 @@ function noteReading(readings: LiveReadings, transaction: unknown): void {
 }
 
 const mintsOf = (copy: LiveTransactionCopy): readonly string[] => [...new Set(copy.trades.map(trade => trade.mint))];
+
+/** The copy with no balance newer than its trades of the same token. An earlier copy can have had no balances. */
+function datedChanges(copy: LiveTransactionCopy): LiveTransactionCopy {
+  return {...copy, changes: copy.changes && copy.changes.map(change => ({...change, observedAt: copy.trades
+    .reduce((first, trade) => trade.mint === change.mint ? Math.min(first, trade.observedAt) : first, change.observedAt)}))};
+}
 
 /** Add one change to its account. Returns whether it changed anything. */
 function addToAccounts(accounts: Map<string, readonly LiveBalanceChange[]>, change: LiveBalanceChange, floor: number): boolean {
