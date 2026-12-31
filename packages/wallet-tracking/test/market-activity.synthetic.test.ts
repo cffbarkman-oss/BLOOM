@@ -222,6 +222,79 @@ test("market activity: a part that is only confirmed makes the total a guess", (
     trade("tx", 1, { index: 4 }, { ...confirmed, chain: "solana-localnet" })]), ["completed", "42"]);
 });
 
+/** Legs of transaction "tx" with these numbers, 10 units each. */
+const legs = (indexes: readonly number[], leg: Leg = {}, overrides: Partial<FixtureEvent> = {}) =>
+  indexes.map(index => trade("tx", 1, { units: 10n, ...leg, index }, overrides));
+/** The same leg as another venue's decoder would number it. */
+function from(source: "pumpswap" | "meteora", event: FixtureEvent): FixtureEvent {
+  const programId = [...createProgramRegistry().values()].find(program => program.venue === source)!.programId;
+  return { ...event, source, programId, id: `${event.signature}:${source}:trade:${event.index}` };
+}
+
+test("market activity: a lost leg makes the amount and the status unknown", () => {
+  const whole = setup(legs([0, 1, 2])).row();
+  assert.deepEqual([whole.status, whole.amountBaseUnits], ["completed", "30"]);
+  for (const [why, events] of [
+    ["the middle leg", legs([0, 2])],
+    ["the first leg", legs([1, 2])],
+    ["every leg but the last", legs([2])],
+    ["two holes", legs([0, 2, 4])],
+    ["a far number", legs([0, Number.MAX_SAFE_INTEGER])],
+    ["delivered last leg first", legs([2, 0])],
+    ["a repeat does not stand in for it", [...legs([0, 2]), ...legs([0, 2]), ...legs([0], {}, { id: "tx:0" })]],
+    // Their number is only seen because another leg came after it. Whose the lost one is, nobody can say.
+    ["below another wallet's leg", [...legs([0]), ...legs([2], { trader: STRANGER })]],
+    ["below another token's leg", [...legs([0]), ...legs([2], { mint: OTHER_MINT })]],
+    ["below a leg that is only confirmed", [...legs([0]), ...legs([2], { trader: STRANGER }, { commitment: "confirmed" })]],
+    // What has the number of the lost leg, but is not that leg.
+    ["a launch has its number", [...legs([0, 2]), trade("tx", 1, { index: 1 }, { kind: "launch", id: "tx:pumpfun:launch:1",
+      payload: { type: "launch", creatorAddress: WALLET } })]],
+    ["another source has its number", [...legs([0, 2]), ...legs([0, 1], { trader: STRANGER }).map(leg => from("pumpswap", leg))]],
+    ["another transaction has its number", [...legs([0, 2]), trade("tx-other", 1, { index: 0 }), trade("tx-other", 1, { index: 1 })]],
+    ["another network has its number", [...legs([0, 2]), ...legs([1], {}, { chain: "solana-localnet" })]],
+    // The leg that the other source lost could be part of this trade.
+    ["only in another source", [...legs([0]), ...legs([1], { trader: STRANGER }).map(leg => from("pumpswap", leg))]],
+  ] as const) assertUnknown(setup(events).row(), why);
+});
+
+test("market activity: a leg that is there never counts as lost", () => {
+  for (const [why, events, amount] of [
+    ["another wallet's leg", [...legs([0, 2]), ...legs([1], { trader: STRANGER })], "20"],
+    ["another token's leg", [...legs([0, 2]), ...legs([1], { mint: OTHER_MINT })], "20"],
+    ["both before the wallet's own", [...legs([0], { trader: STRANGER }), ...legs([1], { mint: OTHER_MINT }), ...legs([2])], "10"],
+    ["another wallet's leg, only confirmed", [...legs([0, 2]), ...legs([1], { trader: STRANGER }, { commitment: "confirmed" })], "20"],
+    ["two sources that each count from zero", [...legs([0, 1]), ...legs([0]).map(leg => from("pumpswap", leg))], "30"],
+    ["a repeated first leg", [...legs([0]), ...legs([0])], "10"],
+    ["a repeat among more legs, one with a legacy id", [...legs([0, 1]), ...legs([0]), ...legs([1], {}, { id: "tx:1" })], "20"],
+    ["any order of delivery", legs([2, 0, 1]), "30"],
+  ] as const) {
+    const { status, amountBaseUnits } = setup(events).row();
+    assert.deepEqual([status, amountBaseUnits], ["completed", amount], why);
+  }
+});
+
+test("market activity: a lost leg spoils every token of its transaction and no other transaction", () => {
+  const { read } = setup([...legs([0]), ...legs([2], { mint: OTHER_MINT }), trade("whole", 2), trade("whole", 2, { index: 1 })]);
+  const records = [record("tx"), record("tx", { mint: OTHER_MINT }), record("whole", { recordedAt: EPOCH + 2 })];
+  const [whole, holed, ...none] = read(records).items as [PortfolioMarketTrade, PortfolioMarketTrade];
+  assert.deepEqual([whole.signature, whole.status, whole.amountBaseUnits, none.length], ["whole", "completed", "200", 0]);
+  assertUnknown(holed, "the recorded token");
+  assertUnknown(read(records, { mint: OTHER_MINT }).items[0]!, "the other token of that transaction");
+});
+
+test("market activity: a lost leg that arrives late completes the trade, and losing it again takes that back", () => {
+  const holed = new FixtureReplaySource(legs([0, 2])), full = new FixtureReplaySource(legs([0, 1, 2]));
+  const { row, tracking } = setup(legs([0, 2]));
+  assertUnknown(row(), "before it arrives");
+  tracking.refresh(full);
+  assert.deepEqual([row({}, full).status, row({}, full).amountBaseUnits], ["completed", "30"]);
+  assertUnknown(row({}, holed), "a source without it, while the store has it");
+  tracking.refresh(holed);
+  assertUnknown(row({}, holed), "after it is lost again");
+  // An old trade with a hole is unknown too, not stale.
+  assertUnknown(row({ freshness: clock(EPOCH + 100, 10) }, holed), "above the age limit");
+});
+
 test("market activity: a source and a store that disagree never produce an amount", () => {
   const first = trade("tx", 1), part = trade("tx", 1, { units: 7n, index: 1 });
   const { row, tracking } = setup([first]);

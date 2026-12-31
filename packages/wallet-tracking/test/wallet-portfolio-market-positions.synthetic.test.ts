@@ -183,6 +183,39 @@ test("market positions: a partial amount is unknown and not completed", () => {
   }
 });
 
+test("market positions: a lost leg leaves the trade unproven and the amounts unknown", () => {
+  const leg = (index: number, more: Leg = {}) => trade("tx", 3, { units: 10n, quote: 5n, ...more, index });
+  const known = trade("known", 1);
+  const records = [recorded(known), record("tx", { recordedAt: EPOCH + 3 })];
+  const unknown = ["unknown", "unknown", "unknown", "unknown"];
+  for (const [why, events] of [
+    ["the middle leg", [leg(0), leg(2)]], ["the first leg", [leg(1), leg(2)]],
+    ["below another wallet's leg", [leg(0), leg(2, { trader: STRANGER })]],
+  ] as const) {
+    const { balance, read } = setup([known, ...events]);
+    // Enough for every leg, so the balance gives no reason of its own.
+    balance(1_000n);
+    const view = read({ records });
+    const [position] = view.positions as [PortfolioMarketPosition];
+    assert.deepEqual([view.status, judged(position), amounts(position), position.recordedTrades, position.provenTrades, position.tradedAt],
+      ["partial", ["partial", "trades-incomplete"], unknown, 2, 1, EPOCH + 1], why);
+    const alone = read({ records: records.slice(1) });
+    assert.deepEqual([alone.status, judged(alone.positions[0]!), amounts(alone.positions[0]!), alone.positions[0]!.tradedAt],
+      ["unknown", ["unknown", "trades-unproven"], unknown, "unknown"], why);
+  }
+  const whole = setup([known, leg(0), leg(1, { trader: STRANGER }), leg(2)]);
+  whole.balance(1_000n);
+  const good = whole.read({ records });
+  assert.deepEqual([good.status, judged(good.positions[0]!), amounts(good.positions[0]!)],
+    ["completed", ["completed"], ["120", "120", "0", "60"]]);
+  // The next read lacks a leg. That is a hole and no failed refresh, so the last amounts do not come back.
+  const holed = new FixtureReplaySource([known, leg(0), leg(2)]);
+  whole.tracking.refresh(holed);
+  const next = whole.read({ records, last: good }, holed);
+  assert.deepEqual([next.refreshFailed, judged(next.positions[0]!), amounts(next.positions[0]!)],
+    [false, ["partial", "trades-incomplete"], unknown]);
+});
+
 test("market positions: a missing balance is unknown, never zero", () => {
   const { balance, single, read } = setup([trade("tx", 1)]);
   const facts = () => { const { balance: held, decimals } = single(); return [held, decimals, ...judged(single())]; };
