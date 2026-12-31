@@ -20,46 +20,64 @@ import {
 
 const MAX_AGE_MS = 15_000;
 const BOUND = 150;
+/** Unix seconds. The wall clock starts here, and every block has this time unless a test says otherwise. */
+const START = 1_790_000_000;
 
-/** A tape with a clock that moves only when the test says so. */
+/** A tape whose clocks move only when the test says so: arrival clock, wall clock and chain slots. */
 interface Bench {
   readonly tape: LiveTape;
-  wait(ms: number): void;
+  /** Time passes on both clocks. Then the chain reports this slot, if one is given. */
+  wait(ms: number, slot?: number): void;
+  /** Sets the arrival clock only. */
   setTime(ms: number): void;
+  /** Sets the wall clock only, in milliseconds after START. */
+  setWall(ms: number): void;
   label(): LiveTapeFreshness;
   /** Every label by signature, as a page computes them. */
   labels(): Record<string, string>;
 }
 
-function bench(policy: Partial<LiveTapePolicy> = {}): Bench {
+/** The chain has reported firstSlot. Null: it has reported nothing yet. */
+function bench(policy: Partial<LiveTapePolicy> = {}, firstSlot: number | null = 90): Bench {
   let time = 1_000_000;
+  let wall = START * 1_000;
   const tape = createLiveTape({
     network: "synthetic", maxTrades: 100, maxUnfinalizedSlots: BOUND, maxSubscribers: 4, maxQueuedUpdates: 50,
-    now: () => time, ...policy,
+    now: () => time, wallNow: () => wall, ...policy,
   });
+  if (firstSlot !== null) tape.notice(clock(firstSlot));
   return {
     tape,
-    wait(ms) { time += ms; },
+    wait(ms, slot) {
+      time += ms;
+      wall += ms;
+      if (slot !== undefined) tape.notice(clock(slot));
+    },
     setTime(ms) { time = ms; },
+    setWall(ms) { wall = START * 1_000 + ms; },
     label: () => tape.freshness(MAX_AGE_MS),
     labels: () => ({ ...liveTapeLabels(tape.snapshot(), tape.freshness(MAX_AGE_MS)) }),
   };
 }
 
-interface Spec { slot?: number; at?: number; index?: number; level?: StreamCommitment; size?: bigint }
+/** `time` is the block time in seconds after START. */
+interface Spec { slot?: number; time?: number; at?: number; index?: number; level?: StreamCommitment; size?: bigint }
 
 function deliver(tape: LiveTape, signature: string, spec: Spec = {}): LiveTapeStep {
-  const { slot = 100, at, index = 0, level = "processed", size = 10n } = spec;
+  const { slot = 100, time = 0, at, index = 0, level = "processed", size = 10n } = spec;
   return tape.observe({
     commitment: level,
     event: {
       id: eventId(signature, index, "pumpfun", "trade"), kind: "trade", source: "pumpfun", slot, index, signature,
-      ...(at === undefined ? {} : { transactionIndex: at }), blockTime: 1_790_000_000 + slot, mint: "mint-a",
+      ...(at === undefined ? {} : { transactionIndex: at }), blockTime: START + time, mint: "mint-a",
       payload: { price: 2, baseSize: size, quoteSize: 20n, quoteMint: "sol", side: "buy", trader: "wallet-a" },
     },
   });
 }
 
+/** A failed transaction. A log subscription reports it without a block time. */
+const failure = (signature: string, extra: Partial<FailedTransaction> = {}): FailedTransaction =>
+  ({ signature, slot: 100, source: "pumpfun", commitment: "processed", ...extra });
 const status = (signature: string, level: StreamCommitment, slot = 100, observedSlot = slot) =>
   ({ kind: "status" as const, signature, level, slot, observedSlot });
 const clock = (observedSlot: number) => ({ kind: "clock" as const, observedSlot });
@@ -96,28 +114,40 @@ describe("tape freshness: empty, live and stale", () => {
     assert.deepEqual(label(), { label: "live", revision: 2, ageMs: 0, maxAgeMs: MAX_AGE_MS, awaiting: [], rolledBack: [] });
     wait(MAX_AGE_MS);
     assert.deepEqual([label().label, label().ageMs, labels()], ["live", MAX_AGE_MS, { "sig-a": "live", "sig-f": "live" }]);
-    wait(1);
+    wait(1, 101);
     // Finality does not help: the label is about the feed.
     assert.deepEqual([label().label, label().ageMs, labels()],
       ["stale", MAX_AGE_MS + 1, { "sig-a": "stale", "sig-f": "stale" }]);
-    deliver(tape, "sig-b", { slot: 101 });
+    deliver(tape, "sig-b", { slot: 101, time: 16 });
     assert.deepEqual([label().label, labels()["sig-a"]], ["live", "live"]);
   });
 
-  test("a failed transaction, a higher commitment and a filled field are updates too", () => {
-    const failure: FailedTransaction = { signature: "sig-f", slot: 100, source: "pumpfun", commitment: "processed" };
-    const updates: Array<(tape: LiveTape) => LiveTapeStep> = [
-      (tape) => tape.observeFailure(failure),
-      (tape) => tape.notice(status("sig-a", "confirmed")),
-      (tape) => deliver(tape, "sig-a", { at: 3 }),
+  test("a failed transaction from a new block is an update too", () => {
+    const { tape, wait, label } = bench();
+    deliver(tape, "sig-a");
+    wait(MAX_AGE_MS + 1, 101);
+    assert.equal(label().label, "stale");
+    assert.equal(tape.observeFailure(failure("sig-f", { slot: 101, blockTime: START + 16 })).status, "applied");
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+  });
+
+  test("what a later copy or status adds to an old trade changes the row, not the age", () => {
+    const additions: [string, (tape: LiveTape) => LiveTapeStep][] = [
+      ["a higher commitment", (tape) => tape.notice(status("sig-a", "confirmed"))],
+      ["finality by a status", (tape) => tape.notice(status("sig-a", "finalized"))],
+      ["finality by a copy", (tape) => deliver(tape, "sig-a", { time: 20, level: "finalized" })],
+      ["a filled field", (tape) => deliver(tape, "sig-a", { time: 20, at: 3 })],
+      ["a second trade", (tape) => deliver(tape, "sig-a", { time: 20, index: 1 })],
     ];
-    for (const update of updates) {
-      const { tape, wait, label } = bench();
-      deliver(tape, "sig-a");
-      wait(MAX_AGE_MS + 1);
-      assert.equal(label().label, "stale");
-      assert.equal(update(tape).status, "applied");
-      assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+    for (const [name, add] of additions) {
+      const { tape, wait, setWall, label } = bench();
+      // This block is 20 seconds ahead of the wall clock, so only the time since it came in shows how old it is.
+      deliver(tape, "sig-a", { time: 20 });
+      wait(MAX_AGE_MS + 1, 101);
+      assert.equal(add(tape).status, "applied", name);
+      assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 1], name);
+      setWall(0);
+      assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 1], name + ", wall clock set back");
     }
   });
 
@@ -129,7 +159,7 @@ describe("tape freshness: empty, live and stale", () => {
     deliver(tape, "sig-a", { slot: 999, at: 0, level: "confirmed" });
     deliver(tape, "sig-b", { slot: 1_000, at: 0 });
     wait(MAX_AGE_MS + 1);
-    const inputs: [string, () => unknown, string][] = [
+    const inputs: [string, () => unknown, string, null?][] = [
       ["a new slot", () => tape.notice(clock(1_001)).status, "unchanged"],
       ["a repeat", () => deliver(tape, "sig-b", { slot: 1_000, at: 0 }).status, "unchanged"],
       ["a lower commitment", () => deliver(tape, "sig-a", { slot: 999, at: 0 }).status, "unchanged"],
@@ -138,11 +168,12 @@ describe("tape freshness: empty, live and stale", () => {
       ["a status without its trade", () => tape.notice(status("sig-x", "confirmed", 1_001)).status, "ignored"],
       ["another event kind", () => tape.observe({ commitment: "processed", event: { kind: "launch" } } as never).status, "ignored"],
       ["a malformed trade", () => deliver(tape, "sig-c", { slot: -1 }).status, "refused"],
-      ["rows that run out of time", () => tape.notice(clock(1_000 + BOUND + 1)).status, "applied"],
+      // Slot 1000 is history by then, so the age is unknown.
+      ["rows that run out of time", () => tape.notice(clock(1_000 + BOUND + 1)).status, "applied", null],
     ];
-    for (const [name, input, expected] of inputs) {
+    for (const [name, input, expected, ageMs = MAX_AGE_MS + 1] of inputs) {
       assert.equal(input(), expected, name);
-      assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 1], name);
+      assert.deepEqual([label().label, label().ageMs], ["stale", ageMs], name);
     }
     assert.deepEqual(levels(tape), ["sig-old finalized"]);
   });
@@ -155,10 +186,10 @@ describe("tape freshness: empty, live and stale", () => {
     assert.deepEqual([label().label, label().ageMs, labels()], ["stale", null, { "sig-h": "stale" }]);
     deliver(tape, "sig-a", { slot: 1_000 - BOUND, level: "finalized" });
     assert.equal(label().label, "live");
-    // Without a slot clock the newest row tells how old a block is.
+    // While the slot clock lags, the newest row tells how old a block is.
     const other = bench();
     deliver(other.tape, "sig-b", { slot: 1_000 });
-    other.wait(MAX_AGE_MS + 1);
+    other.wait(MAX_AGE_MS + 1, 101);
     deliver(other.tape, "sig-h", { slot: 1_000 - BOUND - 1, level: "finalized" });
     assert.equal(other.label().label, "stale");
   });
@@ -172,23 +203,250 @@ describe("tape freshness: empty, live and stale", () => {
     }
     // An update that comes in while the clock is broken never gets an age.
     setTime(Number.NaN);
-    deliver(tape, "sig-b");
+    deliver(tape, "sig-b", { time: 1 });
     setTime(1_000_000);
     assert.deepEqual([label().label, label().ageMs], ["stale", null]);
-    deliver(tape, "sig-c");
+    deliver(tape, "sig-c", { time: 2 });
     assert.deepEqual([label().label, label().ageMs], ["live", 0]);
   });
 
-  test("a bad age limit or clock is refused, and the default clock works", () => {
+  test("a bad age limit or clock is refused", () => {
     const { tape } = bench();
     for (const limit of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "5", undefined, null]) {
       assert.throws(() => tape.freshness(limit as number), RangeError, String(limit));
     }
-    for (const now of [5, null, "now", {}]) assert.throws(() => bench({ now: now as never }), TypeError, String(now));
-    const { tape: real } = bench({ now: undefined as never });
-    deliver(real, "sig-a");
-    // An hour is far more than this test takes.
-    assert.equal(real.freshness(3_600_000).label, "live");
+    for (const bad of [5, null, "now", {}]) {
+      assert.throws(() => bench({ now: bad as never }), TypeError, String(bad));
+      assert.throws(() => bench({ wallNow: bad as never }), TypeError, String(bad));
+    }
+  });
+
+  test("performance.now times arrivals and Date.now dates blocks, unless the host injects its own clocks", (t) => {
+    let [time, wall] = [50, START * 1_000];
+    t.mock.method(performance, "now", () => time);
+    t.mock.method(Date, "now", () => wall);
+    const { tape, label } = bench({ now: undefined as never, wallNow: undefined as never });
+    deliver(tape, "sig-a");
+    wall += 2_000;
+    assert.deepEqual([label().label, label().ageMs], ["live", 2_000]);
+    time += 5_000;
+    assert.deepEqual([label().label, label().ageMs], ["live", 5_000]);
+    time += MAX_AGE_MS;
+    wall = START * 1_000;
+    tape.notice(clock(101));
+    assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 5_000]);
+  });
+});
+
+describe("tape freshness: the slot clock", () => {
+  test("a trade without a clock notice is stale, and the first notice can prove it is history", () => {
+    const { tape, label, labels } = bench({}, null);
+    deliver(tape, "sig-a", { slot: 1_000, level: "finalized" });
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", null, { "sig-a": "stale" }]);
+    // About a week later.
+    tape.notice(clock(1_512_000));
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", null, { "sig-a": "stale" }]);
+  });
+
+  test("a trade that comes in long after the last slot is stale until its own slot is proven recent", () => {
+    const { tape, wait, label } = bench({}, 1_000);
+    wait(600_000);
+    deliver(tape, "sig-a", { slot: 1_200, time: 600, level: "finalized" });
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    tape.notice(clock(2_500));
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    deliver(tape, "sig-b", { slot: 2_500, time: 600 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+  });
+
+  test("the clock is recent up to the age limit, and only a higher slot renews it", () => {
+    const { tape, wait, label } = bench({}, 100);
+    wait(10_000);
+    deliver(tape, "sig-a", { time: 10 });
+    wait(5_000);
+    assert.deepEqual([label().label, label().ageMs], ["live", 5_000]);
+    const noNews: [string, () => LiveTapeStep, string][] = [
+      ["the same slot", () => tape.notice(clock(100)), "unchanged"],
+      ["a lower slot", () => tape.notice(clock(99)), "unchanged"],
+      ["a malformed slot", () => tape.notice(clock(100.5)), "refused"],
+      ["a status that names a higher slot", () => tape.notice(status("sig-a", "confirmed", 100, 140)), "applied"],
+    ];
+    for (const [name, input, expected] of noNews) assert.equal(input().status, expected, name);
+    wait(1);
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    tape.notice(clock(101));
+    assert.deepEqual([label().label, label().ageMs], ["live", 5_001]);
+  });
+
+  test("a status is no clock notice, and the first notice counts at the slot of a status", () => {
+    const { tape, wait, label } = bench({}, null);
+    deliver(tape, "sig-a");
+    tape.notice(status("sig-a", "confirmed", 100, 105));
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    tape.notice(clock(104));
+    assert.equal(label().label, "stale", "a lower slot than the known one");
+    tape.notice(clock(105));
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+    wait(MAX_AGE_MS + 1);
+    tape.notice(clock(105));
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+  });
+
+  test("a slot clock with a broken arrival time proves nothing", () => {
+    const { tape, setTime, label } = bench();
+    deliver(tape, "sig-a");
+    for (const time of [Number.NaN, Number.NEGATIVE_INFINITY, 1_000_001]) {
+      setTime(time);
+      tape.notice(clock(Number.isNaN(time) ? 101 : time < 0 ? 102 : 103));
+      setTime(1_000_000);
+      assert.deepEqual([label().label, label().ageMs], ["stale", null], String(time));
+    }
+    tape.notice(clock(104));
+    assert.equal(label().label, "live");
+  });
+
+  test("rolled-back wins over awaiting, and both win over live", () => {
+    const { tape, wait, label, labels } = bench();
+    deliver(tape, "sig-a");
+    deliver(tape, "sig-b", { slot: 101 });
+    deliver(tape, "sig-c", { slot: 102 });
+    tape.notice(status("sig-b", "confirmed", 100));
+    tape.rollback({ slot: 101 });
+    assert.deepEqual([label().label, labels()], ["rolled-back", { "sig-a": "live", "sig-b": "awaiting", "sig-c": "rolled-back" }]);
+    deliver(tape, "sig-c", { slot: 103 });
+    assert.deepEqual([label().label, labels()], ["awaiting", { "sig-a": "live", "sig-b": "awaiting", "sig-c": "live" }]);
+    deliver(tape, "sig-b", { slot: 100 });
+    assert.equal(label().label, "live");
+    wait(MAX_AGE_MS + 1);
+    assert.equal(label().label, "stale");
+  });
+
+  test("a late trade from a lower slot does not make a live tape history", () => {
+    const { tape, label } = bench({}, 2_500);
+    deliver(tape, "sig-a", { slot: 2_500 });
+    deliver(tape, "sig-b", { slot: 2_360, time: -56 });
+    deliver(tape, "sig-c", { slot: 2_360 });
+    tape.notice(clock(2_360 + BOUND + 1));
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+  });
+});
+
+describe("tape freshness: block times", () => {
+  test("a trade from an old block is stale although it arrived just now", () => {
+    const { tape, label, labels } = bench();
+    deliver(tape, "sig-a", { time: -49 });
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", 49_000, { "sig-a": "stale" }]);
+  });
+
+  test("a new trade is live at the age of its block, and an older block that comes later changes nothing", () => {
+    const { tape, wait, label } = bench();
+    deliver(tape, "sig-a", { slot: 101, time: -7 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 7_000]);
+    wait(3_000, 102);
+    deliver(tape, "sig-b", { slot: 100, time: -30 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 10_000]);
+    deliver(tape, "sig-c", { slot: 102, time: 3 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+  });
+
+  test("a block time may be at most 60 seconds ahead of the wall clock", () => {
+    const { tape, wait, label } = bench();
+    deliver(tape, "sig-a", { time: 60 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+    deliver(tape, "sig-b", { slot: 101, time: 61 });
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    wait(999, 102);
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    wait(1, 103);
+    assert.deepEqual([label().label, label().ageMs], ["live", 1_000]);
+  });
+
+  test("an impossible block time leaves the label together with its row", () => {
+    const exits: [string, (tape: LiveTape) => unknown, string][] = [
+      ["rollback", (tape) => tape.rollback({ slot: 100 }), "rolled-back"],
+      ["eviction", (tape) => { for (const n of [2, 3]) deliver(tape, "sig-" + n, { slot: 100 + n }); }, "live"],
+      ["another block", (tape) => deliver(tape, "sig-x", { slot: 102, level: "confirmed" }), "live"],
+    ];
+    for (const [name, leave, expected] of exits) {
+      const { tape, label } = bench({ maxTrades: 2 });
+      deliver(tape, "sig-a");
+      deliver(tape, "sig-x", { slot: 101, time: 1e9 });
+      assert.deepEqual([label().label, label().ageMs], ["stale", null], name);
+      leave(tape);
+      assert.deepEqual([label().label, label().ageMs], [expected, 0], name);
+    }
+  });
+
+  test("a wall clock that is set back never makes a silent tape live", () => {
+    const { tape, wait, setWall, label } = bench();
+    deliver(tape, "sig-a");
+    wait(600_000, 101);
+    assert.deepEqual([label().label, label().ageMs], ["stale", 600_000]);
+    setWall(0);
+    assert.deepEqual([label().label, label().ageMs], ["stale", 600_000]);
+    // None of these is a new trade with a known time.
+    const inputs: [string, () => LiveTapeStep][] = [
+      ["a failure without a block time", () => tape.observeFailure(failure("sig-f", { slot: 101 }))],
+      ["finality of that failure", () => tape.observeFailure(failure("sig-f", { slot: 101, commitment: "finalized" }))],
+      ["finality of the old trade", () => tape.notice(status("sig-a", "finalized"))],
+    ];
+    for (const [name, input] of inputs) {
+      assert.equal(input().status, "applied", name);
+      assert.deepEqual([label().label, label().ageMs], ["stale", 600_000], name);
+    }
+    // Set back further, it is wrong for sure, and then no age is known. A new block does not help before it is right.
+    setWall(-61_000);
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    deliver(tape, "sig-b", { slot: 101, time: 600 });
+    assert.deepEqual([label().label, label().ageMs], ["stale", null]);
+    setWall(600_000);
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+  });
+
+  test("a wall clock that fails gives no age, and one that jumps ahead makes the tape older", () => {
+    const { tape, setWall, label } = bench();
+    deliver(tape, "sig-a");
+    for (const ms of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      setWall(ms);
+      assert.deepEqual([label().label, label().ageMs], ["stale", null], String(ms));
+    }
+    setWall(MAX_AGE_MS);
+    assert.deepEqual([label().label, label().ageMs], ["live", MAX_AGE_MS]);
+    setWall(MAX_AGE_MS + 1);
+    assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 1]);
+  });
+
+  test("a failure has no age until its block time is known, and then it counts from its first arrival", () => {
+    const { tape, wait, label, labels } = bench();
+    tape.observeFailure(failure("sig-f"));
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", null, { "sig-f": "stale" }]);
+    wait(4_000, 101);
+    // The block time is ahead of the wall clock, so the age shows when the failure came in, not when its time did.
+    tape.observeFailure(failure("sig-f", { blockTime: START + 30, commitment: "finalized" }));
+    assert.deepEqual([label().label, label().ageMs], ["live", 4_000]);
+  });
+
+  test("a trade that moves to an older block takes the age of that block", () => {
+    const { tape, label } = bench();
+    deliver(tape, "sig-a", { slot: 102 });
+    assert.deepEqual([label().label, label().ageMs], ["live", 0]);
+    deliver(tape, "sig-a", { slot: 101, time: -49, level: "confirmed" });
+    assert.deepEqual([label().label, label().ageMs], ["stale", 49_000]);
+  });
+
+  test("a block that left the tape does not keep the other rows live", () => {
+    const { tape, wait, label, labels } = bench();
+    deliver(tape, "sig-a", { time: -10 });
+    deliver(tape, "sig-b", { slot: 101 });
+    wait(6_000, 102);
+    assert.deepEqual([label().label, label().ageMs], ["live", 6_000]);
+    tape.rollback({ slot: 100 });
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", 16_000, { "sig-a": "stale", "sig-b": "rolled-back" }]);
+    // The only row left has no known time, so the time of the trade it replaced says nothing about it.
+    const small = bench({ maxTrades: 1 });
+    deliver(small.tape, "sig-a");
+    small.tape.observeFailure(failure("sig-f", { slot: 101 }));
+    assert.deepEqual([small.label().label, small.label().ageMs, small.labels()], ["stale", null, { "sig-f": "stale" }]);
   });
 });
 
@@ -202,10 +460,10 @@ describe("tape freshness: awaiting a re-read", () => {
     assert.deepEqual([label().label, label().awaiting, label().rolledBack], ["awaiting", ["sig-a"], []]);
     assert.deepEqual(labels(), { "sig-a": "awaiting", "sig-b": "live" });
     // The age limit does not hide it, and the old block's copy does not answer it.
-    wait(MAX_AGE_MS + 1);
+    wait(MAX_AGE_MS + 1, 102);
     deliver(tape, "sig-a");
     assert.deepEqual([label().label, labels()], ["stale", { "sig-a": "awaiting", "sig-b": "stale" }]);
-    deliver(tape, "sig-a", { slot: 101 });
+    deliver(tape, "sig-a", { slot: 101, time: 16 });
     assert.deepEqual([label().label, labels()], ["live", { "sig-a": "live", "sig-b": "live" }]);
   });
 
@@ -251,7 +509,7 @@ describe("tape freshness: rollbacks", () => {
     deliver(tape, "sig-z", { slot: 100 });
     deliver(tape, "sig-a", { slot: 102 });
     tape.rollback({ slot: 100 });
-    wait(MAX_AGE_MS + 1);
+    wait(MAX_AGE_MS + 1, 103);
     // The same trade, a second one of that transaction, and two that the tape had not seen.
     deliver(tape, "sig-a", { slot: 102 });
     deliver(tape, "sig-a", { slot: 102, index: 1 });
@@ -262,8 +520,8 @@ describe("tape freshness: rollbacks", () => {
     assert.deepEqual([label().label, label().ageMs], ["stale", MAX_AGE_MS + 1], "they are not news");
     assert.deepEqual(label().rolledBack, ["sig-c", "sig-a", "sig-b"], "each once");
     // A trade at the slot that stays, or above the abandoned blocks, is an ordinary new one.
-    deliver(tape, "sig-d", { slot: 100 });
-    deliver(tape, "sig-e", { slot: 103 });
+    deliver(tape, "sig-d", { slot: 100, time: 16 });
+    deliver(tape, "sig-e", { slot: 103, time: 16 });
     assert.deepEqual([labels()["sig-d"], labels()["sig-e"], label().label], ["live", "live", "rolled-back"]);
   });
 
@@ -364,7 +622,7 @@ describe("tape freshness: rollbacks", () => {
   test("the tape recovers when a rolled-back transaction can no longer land", () => {
     const { tape, label, labels } = bench();
     tape.notice(clock(103));
-    deliver(tape, "sig-a", { slot: 100, level: "finalized" });
+    deliver(tape, "sig-a", { slot: 104, level: "finalized" });
     deliver(tape, "sig-b", { slot: 102 });
     tape.rollback({ slot: 101 });
     tape.notice(clock(102 + BOUND));
@@ -399,7 +657,7 @@ describe("tape freshness: evicted trades", () => {
 
   test("an evicted finalized trade never comes back from its own block at any level", () => {
     const { tape, wait, label, labels } = evicted();
-    wait(MAX_AGE_MS + 1);
+    wait(MAX_AGE_MS + 1, 102);
     const before = tape.snapshot();
     for (const level of ["processed", "confirmed", "finalized"] as const) {
       for (const at of [5, undefined]) {
@@ -422,6 +680,15 @@ describe("tape freshness: evicted trades", () => {
     // Finality names the old block again, without a position. The ghost leaves and nothing waits for it.
     assert.equal(ghost.tape.notice(status("sig-a", "finalized", 100, 102)).status, "applied");
     assert.deepEqual([ghost.labels(), ghost.tape.awaiting(), ghost.label().label], [{ "sig-c": "live" }, [], "live"]);
+  });
+
+  test("a dead fork's copy is no news, also when it is all that the tape shows", () => {
+    const { tape, wait, label, labels } = bench({ maxTrades: 1 });
+    deliver(tape, "sig-a", { slot: 100, level: "finalized" });
+    deliver(tape, "sig-b", { slot: 101, level: "finalized" });
+    wait(MAX_AGE_MS + 1, 102);
+    deliver(tape, "sig-a", { slot: 102, time: 16 });
+    assert.deepEqual([label().label, label().ageMs, labels()], ["stale", MAX_AGE_MS + 1, { "sig-a": "rolled-back" }]);
   });
 
   test("an evicted trade that returns is not live under the label that was sent before it", () => {
@@ -545,9 +812,9 @@ describe("tape freshness: random synthetic traffic", () => {
     const RANK: Record<StreamCommitment, number> = { processed: 0, confirmed: 1, finalized: 2 };
     const steps: StreamCommitment[] = ["processed", "processed", "confirmed", "finalized"];
     const tally: Record<string, number> = { live: 0, stale: 0, awaiting: 0, "rolled-back": 0, empty: 0, ghosts: 0, returned: 0 };
-    for (let seed = 1; seed <= 40; seed += 1) {
+    for (let seed = 1; seed <= 60; seed += 1) {
       const next = random(seed);
-      const { tape, wait, label } = bench({ maxTrades: 8, maxUnfinalizedSlots: 25 });
+      const { tape, wait, label } = bench({ maxTrades: 8, maxUnfinalizedSlots: 25 }, 100);
       const page = tape.subscribe();
       if (page.status !== "subscribed") throw new Error("refused");
       const first = page.subscription.take();
@@ -556,6 +823,10 @@ describe("tape freshness: random synthetic traffic", () => {
       let previous = label();
       // What the test knows without the labels.
       let silentMs = Number.POSITIVE_INFINITY;
+      let passedMs = 0;
+      let clockMs = 0;
+      /** Seconds after START, by slot. A block is made when the chain reports its slot. */
+      const made: Record<number, number> = {};
       const taken: Record<string, { slot: number; level: StreamCommitment }> = {};
       const final: Record<string, true> = {};
       let tip = 100;
@@ -564,13 +835,21 @@ describe("tape freshness: random synthetic traffic", () => {
         const slot = tip - next(4);
         const before = tape.snapshot().rows;
         const roll = next(24);
-        if (roll < 14) deliver(tape, signature, { slot, level: steps[next(4)]!, ...(next(2) === 0 ? {} : { at: Number(signature.slice(4)) }) });
+        const time = made[slot] ?? 0;
+        if (roll < 14) deliver(tape, signature, { slot, time, level: steps[next(4)]!, ...(next(2) === 0 ? {} : { at: Number(signature.slice(4)) }) });
         else if (roll < 17) tape.notice(status(signature, steps[next(4)]!, slot, tip));
-        else if (roll < 20) { tip += 1; tape.notice(clock(tip)); }
         else if (roll < 22) {
-          const elapsed = next(3) === 0 ? MAX_AGE_MS + 1 : next(4_000);
-          wait(elapsed);
+          const elapsed = roll < 20 ? 0 : next(6) === 0 ? MAX_AGE_MS + 1 : next(4_000);
+          passedMs += elapsed;
+          clockMs += elapsed;
           silentMs += elapsed;
+          // Most waits end with a new slot. After the others the slot clock is silent too.
+          if (roll < 20 || next(3) > 0) {
+            tip += 1;
+            made[tip] = Math.floor(passedMs / 1_000);
+            clockMs = 0;
+          }
+          wait(elapsed, tip);
         } else {
           const { removed } = tape.rollback({ slot: tip - 1 - next(4) });
           for (const row of before) if (removed.includes(row.id)) taken[row.signature] = { slot: row.slot, level: row.commitment };
@@ -584,6 +863,13 @@ describe("tape freshness: random synthetic traffic", () => {
         tally[given.label] = tally[given.label]! + 1;
         assert.equal(given.label === "empty", rows.length + given.awaiting.length + given.rolledBack.length === 0);
         assert.ok(given.ageMs === null || given.ageMs >= silentMs, "never younger than the last change");
+        // Every block comes in after it was made, so the newest proven block on the tape gives the exact age.
+        const proven = rows.filter((row) => !given.rolledBack.includes(row.signature));
+        const newest = [...proven].sort((a, b) => b.blockTime! - a.blockTime! || b.slot - a.slot)[0];
+        if (clockMs > MAX_AGE_MS) assert.equal(given.ageMs, null, "no recent slot clock");
+        else if (newest !== undefined) {
+          assert.equal(given.ageMs, newest.slot < tip - 25 ? null : passedMs + START * 1_000 - newest.blockTime! * 1_000);
+        } else assert.notEqual(given.label, "live");
         if (silentMs > MAX_AGE_MS && given.label !== "empty") assert.equal(given.label, "stale");
         assert.deepEqual(given.awaiting, tape.awaiting());
         const listed = [...given.awaiting, ...given.rolledBack];
@@ -604,7 +890,9 @@ describe("tape freshness: random synthetic traffic", () => {
             assert.equal(shown, "rolled-back", row.id);
             tally["returned"] = tally["returned"]! + 1;
           }
-          if (shown === "live") assert.ok(silentMs <= MAX_AGE_MS && !given.rolledBack.includes(row.signature));
+          if (shown === "live") {
+            assert.ok(silentMs <= MAX_AGE_MS && clockMs <= MAX_AGE_MS && !given.rolledBack.includes(row.signature));
+          }
         }
         for (const lost of Object.keys(taken)) assert.notEqual(labels[lost], "live", lost);
 
