@@ -247,23 +247,99 @@ test("market positions: a stale snapshot is labelled stale", () => {
   // The trade is far above the limit then. It stays true, and the balance is what can grow old.
   assert.deepEqual(at(110), ["completed"]);
   assert.deepEqual(at(111), ["stale", "stale-evidence"]);
-  assert.deepEqual(at(111, 61), ["completed"]);
+  assert.deepEqual(at(111, 61), ["stale", "stale-evidence"], "a longer limit than the portfolio's own");
   const stale = read({ freshness: clock(111) });
   assert.deepEqual([stale.status, stale.refreshFailed, amounts(stale.positions[0]!)], ["stale", false, ["100", "100", "0", "50"]]);
   assert.deepEqual(stale.positions[0]!.balance, { amountBaseUnits: "100", observedAt: EPOCH + 50 });
 });
 
-test("market positions: a balance older than the newest trade is stale", () => {
+test("market positions: a reader's longer limit cannot outrank the store's", () => {
+  const { balance, portfolio, own, read } = setup([trade("tx", 1)]);
+  balance(100n, 100);
+  // 600 seconds old. The store allows 60 and the reader 3,600.
+  const view = read({ freshness: clock(700, 3_600) });
+  assert.deepEqual([view.status, view.maxAgeSeconds, judged(view.positions[0]!)], ["stale", 60, ["stale", "stale-evidence"]]);
+  const { freshness } = portfolio.view("alice", own.id, EPOCH + 700)!;
+  // No price was observed here, which the portfolio reports too.
+  assert.deepEqual([freshness.reasons, freshness.maxAgeSeconds], [["price-unknown", "stale-amount"], 60]);
+  // The kept view is no way around it: neither for the last answer nor for one that was still fresh when it was read.
+  const good = read({ freshness: clock(160, 3_600) });
+  assert.deepEqual([good.status, good.maxAgeSeconds], ["completed", 60]);
+  for (const last of [view, good]) {
+    const kept = read({ last, freshness: clock(701, 3_600) }, offline);
+    assert.deepEqual([kept.status, kept.maxAgeSeconds, judged(kept.positions[0]!)],
+      ["stale", 60, ["stale", "refresh-failed", "stale-evidence"]]);
+  }
+});
+
+test("market positions: a reader's shorter limit still counts", () => {
+  const { balance, read } = setup([trade("tx", 1)]);
+  balance(100n, 100);
+  const at = (asOf: number, maxAgeSeconds: number, last?: PortfolioMarketPositions) => {
+    const view = read({ freshness: clock(asOf, maxAgeSeconds), ...(last && { last }) }, last ? offline : undefined);
+    return [view.maxAgeSeconds, ...judged(view.positions[0]!)];
+  };
+  assert.deepEqual([at(110, 10), at(111, 10), at(111, 11)], [[10, "completed"], [10, "stale", "stale-evidence"], [11, "completed"]]);
+  assert.deepEqual([at(100, 0), at(101, 0)], [[0, "completed"], [0, "stale", "stale-evidence"]]);
+  // Each read of a kept view takes the shorter of the two again. The earlier limit does not matter.
+  const good = read({ freshness: clock(105, 10) });
+  assert.deepEqual([at(111, 10, good), at(111, 11, good), at(160, 600, good), at(161, 600, good)], [
+    [10, "stale", "refresh-failed", "stale-evidence"], [11, "stale", "refresh-failed"],
+    [60, "stale", "refresh-failed"], [60, "stale", "refresh-failed", "stale-evidence"]]);
+});
+
+test("market positions: the position and the portfolio's total judge one balance alike", () => {
+  const { balance, portfolio, own, read } = setup([trade("tx", 1)]);
+  balance(100n, 100);
+  const verdicts = [0, 59, 60, 61, 600].map(age => {
+    portfolio.observePrice({ synthetic: true, chain: "solana-devnet", mint: MINT, decimals: 6, quoteMint: QUOTE, quoteDecimals: 6,
+      numerator: 1_000_000n, denominator: 1n, observedAt: EPOCH + 100 + age, source: "candles" });
+    const { totalValueBaseUnits, excludedCount, freshness } = portfolio.view("alice", own.id, EPOCH + 100 + age)!;
+    return [read({ freshness: clock(100 + age, 3_600) }).status, freshness.level, totalValueBaseUnits, excludedCount];
+  });
+  const fresh = ["completed", "current", "100", 0], stale = ["stale", "stale", "unknown", 1];
+  assert.deepEqual(verdicts, [fresh, fresh, fresh, stale, stale]);
+});
+
+test("market positions: a balance from the second of a sale is stale", () => {
+  const events = [trade("buy", 40), trade("sale", 60, { side: "sell", units: 40n })];
+  const at = (amount: bigint, second: number) => {
+    const { balance, single } = setup(events);
+    balance(amount, second);
+    const position = single();
+    // The trades say what is left, whatever the balance is worth.
+    assert.deepEqual(amounts(position), ["60", "100", "40", "30"]);
+    assert.deepEqual(position.balance, { amountBaseUnits: amount.toString(), observedAt: EPOCH + second });
+    return judged(position);
+  };
+  // It may still count the tokens that were sold. It may also miss some for another reason. Neither proves anything.
+  for (const amount of [100n, 60n, 59n, 0n]) {
+    for (const second of [59, 60]) assert.deepEqual(at(amount, second), ["stale", "stale-evidence"], `${amount} at ${second}`);
+  }
+  assert.deepEqual([100n, 60n, 59n, 0n].map(amount => at(amount, 61)),
+    [["completed"], ["completed"], ["partial", "balance-below-amount"], ["partial", "balance-below-amount"]]);
+  // A kept view keeps that doubt, and an unproven sale does not date anything.
+  const { balance, read, records } = setup(events);
+  balance(100n, 60);
+  assert.deepEqual(judged(read({ last: read(), freshness: clock(101) }, offline).positions[0]!), ["stale", "refresh-failed", "stale-evidence"]);
+  const early = setup(events.slice(0, 1));
+  early.balance(100n, 60);
+  assert.deepEqual(judged(early.single({ records })), ["partial", "trades-incomplete"]);
+});
+
+test("market positions: only a balance later than the newest trade counts", () => {
   const { balance, single } = setup([trade("tx", 40), trade("more", 60)]);
   balance(100n, 59);
   assert.deepEqual(judged(single()), ["stale", "stale-evidence"]);
-  // From the block's own second on it counts.
+  // The block's own second is too early as well. The amounts are not compared then.
   balance(199n, 60);
+  assert.deepEqual(judged(single()), ["stale", "stale-evidence"]);
+  balance(199n, 61);
   assert.deepEqual(judged(single()), ["partial", "balance-below-amount"]);
-  balance(200n, 61);
+  balance(200n, 62);
   assert.deepEqual(judged(single()), ["completed"]);
   // A balance after the reader's clock is not shown. The older one is.
-  assert.deepEqual(single({ freshness: clock(60) }).balance, { amountBaseUnits: "199", observedAt: EPOCH + 60 });
+  assert.deepEqual(single({ freshness: clock(61) }).balance, { amountBaseUnits: "199", observedAt: EPOCH + 61 });
   // One unit is missing, where a number could not tell the two amounts apart.
   const large = setup([trade("tx", 1, { units: 9_007_199_254_740_993n })]);
   large.balance(9_007_199_254_740_992n);
@@ -293,8 +369,12 @@ test("market positions: a failed refresh keeps the last good view, but labelled 
     const again = read({ last: kept, freshness: clock(151) }, from);
     assert.deepEqual([again.status, again.readAt, again.asOf], ["stale", EPOCH + 100, EPOCH + 151], why);
     assert.deepEqual(again.positions.map(judged), [1, 2].map(() => ["stale", "refresh-failed", "stale-evidence"]), why);
-    // A longer age limit takes back the age. The failure stays.
-    assert.deepEqual(judged(read({ last: again, freshness: clock(151, 600) }, from).positions[0]!), ["stale", "refresh-failed"], why);
+    // The age is judged at each read, so a longer limit takes it back. The failure stays.
+    const strict = read({ last: kept, freshness: clock(121, 30) }, from);
+    assert.deepEqual([strict, read({ last: strict, freshness: clock(121, 31) }, from)].map(({ positions }) => judged(positions[0]!)),
+      [["stale", "refresh-failed", "stale-evidence"], ["stale", "refresh-failed"]], why);
+    // A limit above the portfolio's own does not.
+    assert.deepEqual(read({ last: again, freshness: clock(151, 600) }, from), again, why);
   }
   assert.equal(JSON.stringify(good), before);
   // Without a last view there is nothing to show. That is no empty list.
@@ -457,7 +537,7 @@ test("market positions: one transaction can trade two tokens", () => {
 
 test("market positions: a trade later than the reader's clock is not proven yet", () => {
   const { balance, single } = setup([trade("tx", 10), trade("later", 50)]);
-  balance(200n, 10);
+  balance(200n, 11);
   assert.deepEqual(judged(single({ freshness: clock(49) })), ["partial", "trades-incomplete"]);
   assert.deepEqual(judged(single({ freshness: clock(9) })), ["unknown", "trades-unproven", "decimals-unknown", "balance-unknown"]);
 });
