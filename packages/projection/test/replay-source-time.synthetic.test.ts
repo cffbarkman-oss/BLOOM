@@ -36,12 +36,14 @@ interface Spec {
   readonly at: number;
   readonly mint?: string;
   readonly program?: string;
+  /** Position of the trade in its transaction. */
+  readonly index?: number;
   /** What Alice's account holds afterwards. Absent: the host kept no reply, only the event. */
   readonly holds?: bigint;
 }
-function trade({ tx, slot, at, mint = MINT, program = PUMP }: Spec): EventEnvelope {
+function trade({ tx, slot, at, mint = MINT, program = PUMP, index = 0 }: Spec): EventEnvelope {
   const source = program === PUMP ? "pumpfun" : "pumpswap";
-  return { id: eventId(signature(tx), 0, source, "trade"), kind: "trade", source, slot, index: 0, blockTime: at, signature: signature(tx), mint,
+  return { id: eventId(signature(tx), index, source, "trade"), kind: "trade", source, slot, index, blockTime: at, signature: signature(tx), mint,
     payload: { price: 0.5, baseSize: 10n, quoteSize: 5n, quoteMint: NATIVE_SOL_MINT, trader: ALICE, side: "buy" } };
 }
 /** The `getTransaction` reply of a spec with a balance. */
@@ -294,6 +296,19 @@ test("a program that reports the same transaction keeps the time of its own trad
   live.observe(seenAs("finalized", { tx: 1, slot: 100, at: NOW - DAY, program: PUMP_SWAP }));
   const byProgram = value(track(live, "finalized").tradeHistory).map(item => [item.programId, item.observedAt]);
   assert.deepEqual(Object.fromEntries(byProgram), { [PUMP]: iso(NOW - DAY), [PUMP_SWAP]: iso(NOW) });
+});
+
+test("a live copy can bring trades that the stored transaction did not hold", () => {
+  const stored: Spec = { tx: 1, slot: 100, at: NOW - DAY }, second: Spec = { ...stored, index: 1 }, other: Spec = { ...stored, index: 2, mint: OTHER_MINT, holds: 4n };
+  for (const commitment of COMMITMENTS) {
+    const { live } = clocked();
+    live.replay(seenAs(commitment, stored));
+    live.observe(seenAs("finalized", { ...stored, holds: 7n }, second, other));
+    const from = track(live, "finalized");
+    assert.deepEqual(value(from.tradeHistory).map(item => [item.value.eventIndex, item.observedAt]), [[0, iso(NOW - DAY)], [1, iso(NOW)]]);
+    assert.equal(from.holderSnapshot.observedAt, iso(NOW - DAY), "the balance is as old as the stored trade");
+    assert.deepEqual(observedTimes(track(live, "finalized", "solana-devnet:" + OTHER_MINT)), [iso(NOW)], "the other token was not in the store");
+  }
 });
 
 // ---- Unusable input ----
