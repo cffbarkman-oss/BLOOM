@@ -16,3 +16,7 @@ export * from "./replay-merge.js";
 export * from "./gaps.js";
 export * from "./rollback.js";
 export * from "./commitment.js";
+export * from "./stream-live-tape.js";
+export {
+  ageLiveTapeFreshness, liveTapeLabels, type LiveTapeFreshness, type LiveTapeLabel, type LiveTapeRowLabel,
+} from "./stream-tape-freshness-label.js";

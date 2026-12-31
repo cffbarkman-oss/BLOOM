@@ -1,4 +1,5 @@
 /** Pure reference simulation, never a quote provider or execution/settlement system. */
+import { randomUUID } from "node:crypto";
 import { FrontierPendingError } from "@bark/frontier";
 import type { Quote } from "@bark/orderentry";
 import type { SettlementStatus } from "@bark/execution";
@@ -6,7 +7,13 @@ import {
   referenceDisclosure, type PaperAccountId, type PaperFill, type PaperObservation,
   type PaperOrder, type PaperOrderId, type PaperResult,
 } from "./types.js";
-import { checkOrder, validTime } from "./validation.js";
+import {
+  advancePaperBridge, isPaperBridgeOver, paperBridgeNativeCoin, PAPER_BRIDGE_OUTCOMES, PaperBridgeError,
+  readChosenBridgeOffers, readPaperBridgeChoice,
+  type PaperBridgeChoice, type PaperBridgeMovement, type PaperBridgeOutcome, type PaperBridgeRefusal,
+  type PaperBridgeTransfer,
+} from "./simulated-bridge-choice.js";
+import { checkContext, checkOrder, validTime } from "./validation.js";
 
 /** With a supplied current time, a quote may be dated at most this long after it (clock skew only). */
 export const PAPER_QUOTE_MAX_LEAD_MS = 60_000;
@@ -107,6 +114,69 @@ export class ReferenceSimulator implements FillSimulator {
       quoteUnits: allInQuoteUnits, filledAtMs,
     };
     return { ...result, status: "filled", fill };
+  }
+
+  /** The transfer as it starts from the chosen offer. Its movements take `sourceUnits` and the fixed fee.
+   * It stores nothing and knows no balance. `PaperRecords.startBridge` does both.
+   *
+   * Throws a `PaperBridgeError` for bad input, or when the chosen offer cannot start a transfer at `atMs`. */
+  startBridge(input: PaperBridgeChoice): PaperBridgeTransfer {
+    const choice = readPaperBridgeChoice(input);
+    const { accountId, requestId, from, to, sourceUnits, atMs } = choice;
+    const [offer, alternative] = readChosenBridgeOffers(choice);
+    const { status, terms } = offer;
+    if (!offer.choosable || terms === null) {
+      throw new PaperBridgeError(status === "quoted" ? "quote-unknown" : `quote-${status}`,
+        "The chosen bridge offer is " + status + ". Ask for a new quote");
+    }
+    const movements: PaperBridgeMovement[] = [{ kind: "sent", asset: from, units: -sourceUnits }];
+    const { nativeFee } = terms.costs;
+    if (nativeFee) movements.push({ kind: "native-fee", asset: paperBridgeNativeCoin(from.network), units: -nativeFee });
+    return advancePaperBridge({
+      mode: "paper", disclosure: this.#disclosure, id: `paper:bridge-transfer:${randomUUID()}`,
+      accountId, requestId, from, to, sourceUnits, offer, terms, alternative,
+      minReceiveDifference: alternative.choosable && alternative.terms !== null
+        ? terms.minReceive - alternative.terms.minReceive : null,
+      startedAtMs: atMs, barkFeeBps: 0,
+    }, "in-transit", atMs, movements);
+  }
+
+  /** The transfer after the outcome that the caller wants to practise. A delivery pays exactly `minReceive`.
+   * A refund pays exactly what the quote says comes back. All other outcomes move no units.
+   *
+   * Throws a `PaperBridgeError` when the outcome is not possible at `atMs`. */
+  simulateBridge(transfer: PaperBridgeTransfer, outcome: PaperBridgeOutcome, atMs: number): PaperBridgeTransfer {
+    checkContext(transfer, this.#disclosure.seed);
+    const refuse = (reason: PaperBridgeRefusal, message: string): never => {
+      throw new PaperBridgeError(reason, message);
+    };
+    if (!PAPER_BRIDGE_OUTCOMES.includes(outcome)) refuse("invalid-input", "Expected a paper bridge outcome");
+    if (isPaperBridgeOver(transfer.status)) refuse("transfer-settled", "The paper bridge transfer has ended");
+    if (!validTime(atMs) || atMs < transfer.updatedAtMs) {
+      refuse("invalid-input", "Paper bridge event time must not precede the transfer's last event");
+    }
+    if (outcome === "unknown" || outcome === "stale" || outcome === "partial") {
+      return advancePaperBridge(transfer, outcome, atMs);
+    }
+
+    if (atMs - transfer.startedAtMs < this.#disclosure.latencyModel.delayMs) {
+      refuse("too-early", "The simulated delay is not over yet");
+    }
+    const { from, to, terms: { minReceive, deadline, refund } } = transfer;
+    // The deadline is the last whole second in which the order can be filled.
+    const fillable = deadline === null || atMs < (Number(deadline) + 1) * 1_000;
+    const movements: PaperBridgeMovement[] = [];
+    if (outcome === "completed") {
+      if (!fillable) refuse("deadline-passed", "The order can only be refunded after its deadline");
+      movements.push({ kind: "delivered", asset: to, units: minReceive });
+    } else if (outcome === "refunded") {
+      if (refund.opens === "after-deadline" && fillable) refuse("refund-not-open", "The order can still be filled");
+      if (refund.units === null) return refuse("quote-partial", "The refund of this quote is not known");
+      if (refund.units > 0n) movements.push({ kind: "refunded", asset: from, units: refund.units });
+      const coin = paperBridgeNativeCoin(from.network);
+      if (refund.nativeUnits) movements.push({ kind: "native-fee-refunded", asset: coin, units: refund.nativeUnits });
+    }
+    return advancePaperBridge(transfer, outcome, atMs, movements);
   }
 }
 

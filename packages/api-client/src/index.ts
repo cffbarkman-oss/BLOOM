@@ -9,6 +9,7 @@ export * from "./amount.js";
 export * from "./read-model.js";
 export * from "./hyperliquid-market-data.js";
 export * from "./hl-live-subscriptions.js";
+export * from "./client-bridge-session.js";
 
 export type FetchTransport = typeof fetch;
 

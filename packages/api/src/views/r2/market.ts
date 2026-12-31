@@ -523,3 +523,5 @@ function shown(s: string): string {
 function served(r: MarketSearchSource["results"][number]) {
   try { return [{ ...row(r), match: label(r.match, matches) }]; } catch { return []; }
 }
+/** The wording screen above, for a sibling contract that shows a source-authored label. Throws when it refuses. */
+export { text as screenedMarketText };

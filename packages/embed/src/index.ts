@@ -8,3 +8,21 @@
 
 export * from "./embed.js";
 export * from "./policy-audit.js";
+export {
+  BRIDGE_STATUS_NOTICE,
+  bridgeStatusEmbedView,
+  type BridgeRecovery,
+  type BridgeStatusEmbedView,
+  type BridgeStatusLabel,
+  type BridgeStatusNetwork,
+  type BridgeStatusProvider,
+  type BridgeStatusReading,
+  type BridgeStatusTimeline,
+  type BridgeStatusTransfer,
+  type BridgeStatusUnavailableReason,
+} from "./bridge-status-embed.js";
+export {
+  dlnRecoveryEmbedView,
+  type DlnRecoveryReading,
+  type DlnRecoveryStatus,
+} from "./embed-dln-recovery-view.js";
