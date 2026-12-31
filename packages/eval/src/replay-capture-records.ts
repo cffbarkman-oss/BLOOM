@@ -81,7 +81,7 @@ function isMark(record: CaptureRecord): boolean {
 
 /**
  * - `complete`: framed, and every record is present, intact and accepted.
- * - `partial`: framed and intact, but the capture says that something is missing or that an event was rolled back.
+ * - `partial`: framed and intact, but the capture says that something is missing or that an event was later rolled back.
  * - `truncated`: the capture stops early. The last record is cut off, or there is no end line at all.
  * - `corrupt`: a line is damaged, refused or out of place, or the end line does not match.
  * - `unframed`: every line was accepted, but there may have been more lines after them.
