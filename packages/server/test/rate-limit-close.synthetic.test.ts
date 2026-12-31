@@ -10,7 +10,7 @@ import { test, type TestContext } from "node:test";
 import { LIMIT_POLICY_V1 } from "@bark/api";
 import { FileEventStore } from "@bark/runner";
 import { closeGracefully, createServer, type ServerOptions } from "../src/index.js";
-import { credential, projectId, startLaunchpad } from "./fixtures/launchpad.synthetic.js";
+import { credential, observed, projectId, quote, scoped, startLaunchpad } from "./fixtures/launchpad.synthetic.js";
 
 const NOW = 1_700_000_000;
 const WINDOW = 60;
@@ -273,6 +273,7 @@ test("a 429 waits behind an unfinished answer while later input is thrown away",
   let accepted: Socket | undefined;
   harness.server.on("connection", (socket: Socket) => { accepted = socket; });
 
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   const c = client(port);
   const first = get("/launchpad/projects/" + projectId + "?mode=paper", "authorization: Bearer " + credential) + MISSING.repeat(3);
   const rest = MISSING.repeat(40_000);
@@ -282,6 +283,8 @@ test("a 429 waits behind an unfinished answer while later input is thrown away",
   await c.send(rest);
   while (accepted!.bytesRead < first.length + rest.length) await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual([parsed, c.seen.raw], [4, ""], "nothing more is parsed, and nothing overtakes the first answer");
+  // The first answer takes almost all of its request timeout, and the connection waits for it.
+  t.mock.timers.tick(29_999);
   open();
   const answers = await c.cleanClose();
   assert.deepEqual(answers.map(answer => answer.status), [404, 429]);
@@ -302,6 +305,37 @@ test("a client that never closes loses the connection when the linger time ends"
   t.mock.timers.tick(1);
   assert.equal(limited.destroyed, true);
   assertWhole429(parse(c.seen.raw)[0]);
+  c.socket.destroy();
+});
+
+test("a client that keeps sending but never reads is still cut off at a fixed time", { timeout: 60_000 }, async t => {
+  // These answers are ready only after every request is read, so Node keeps reading the socket.
+  // They do not fit in the kernel's buffers, so the 429 behind them never leaves the server.
+  const large = { ...quote, id: "s".repeat(250_000) };
+  const harness = await startLaunchpad({ overridePorts: { readQuote: context => scoped(context, observed(large)) } });
+  t.after(async () => { harness.server.closeAllConnections(); await harness.close(); });
+  const inFlight = () => (harness.server as unknown as { inFlight(): number }).inFlight();
+  let limited: Socket | undefined;
+  harness.server.on("connection", (socket: Socket) => { limited = socket; });
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const c = client((harness.server.address() as AddressInfo).port);
+  c.socket.pause();
+  const queue = get("/launchpad/projects/" + projectId + "/quote?mode=paper", "authorization: Bearer " + credential).repeat(200);
+  await c.send(queue);
+  // The server reads one byte in each second of the mocked clock, up to the last one.
+  for (let second = 1; second <= 35; second += 1) {
+    await c.send("s");
+    while (!t.signal.aborted && !limited?.destroyed && (limited?.bytesRead ?? 0) < queue.length + second) {
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    t.mock.timers.tick(second < 35 ? 1_000 : 999);
+  }
+  assert.equal(limited!.destroyed, false, "a slow answer and the linger time still fit");
+  assert.ok(inFlight() > 1, "the answers still wait for the client");
+  t.mock.timers.tick(1);
+  assert.equal(limited!.destroyed, true);
+  await once(limited!, "close");
+  assert.equal(inFlight(), 0);
   c.socket.destroy();
 });
 

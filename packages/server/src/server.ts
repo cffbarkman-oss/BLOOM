@@ -467,7 +467,7 @@ export function createServer(options: ServerOptions): Server {
         .some(([name, value]) => name.toLowerCase() === "connection" && value === "close")))) closingSockets.add(socket);
       if (socket && code === 429 && !limitedSockets.has(socket)) {
         limitedSockets.add(socket);
-        closeAfterAnswer(socket, limits.keepAliveTimeoutMs);
+        closeAfterAnswer(socket, limits.keepAliveTimeoutMs, limits.requestTimeoutMs);
       }
       sentHeaders = true;
       return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
@@ -847,10 +847,20 @@ export function createServer(options: ServerOptions): Server {
  * `lingerMs` has passed. That input never reaches the HTTP parser: none of it is handled, and it costs
  * no request objects.
  *
+ * If the client reads nothing, the last answer never leaves. The idle timeout does not help, because all
+ * input restarts it. So the connection ends after `answerMs + lingerMs` in any case. An answer in front
+ * can take the whole of `answerMs`, and the last one then still has its linger time.
+ *
  * A request that was already under way behind this answer gets no answer, as behind every other closing
  * answer here. RFC 9112 (section 9.6) warns clients that pipeline about this.
  */
-function closeAfterAnswer(socket: IncomingMessage["socket"], lingerMs: number): void {
+function closeAfterAnswer(socket: IncomingMessage["socket"], lingerMs: number, answerMs: number): void {
+  const destroyAfter = (ms: number): void => {
+    const timer = setTimeout(() => { socket.destroy(); }, ms);
+    timer.unref();
+    socket.once("close", () => { clearTimeout(timer); });
+  };
+  destroyAfter(answerMs + lingerMs);
   const discard = (): void => {
     // Node holds the input back while answers wait to be sent. It resumes the socket itself later.
     if (socket.isPaused()) return;
@@ -866,9 +876,7 @@ function closeAfterAnswer(socket: IncomingMessage["socket"], lingerMs: number): 
   // Node's HTTP server calls this once the last answer is written.
   socket.destroySoon = () => {
     socket.end();
-    const timer = setTimeout(() => { socket.destroy(); }, lingerMs);
-    timer.unref();
-    socket.once("close", () => { clearTimeout(timer); });
+    destroyAfter(lingerMs);
   };
 }
 
