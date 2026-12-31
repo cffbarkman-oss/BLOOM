@@ -323,7 +323,7 @@ export function createServer(options: ServerOptions): Server {
   const rankings = createRankingHandler(options.keys, options.rankings, limiter.consumeRoute, now);
   const paper = createPaperHandler(options.keys, options.paperRecords, limiter.consumeRoute, now);
   const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
-  const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
+  const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute, now);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute, now);
   const search = createSearchHandler(options.keys, options.search, limiter.consumeRoute, now);
   // Never route workspace effects into a separate social projection.
