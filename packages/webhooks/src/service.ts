@@ -35,8 +35,11 @@ export interface WebhookServiceOptions {
   readonly synthetic: true;
   /** Explicit host-only loopback simulation permission, never an HTTP input. */
   readonly syntheticLocal?: boolean;
-  /** Trusted synthetic current view permission, called on enqueue and attempt.
-   * Missing, false, or throwing means denied. Not an HTTP input or consent policy. */
+  /** Trusted synthetic current view permission, called on enqueue and attempt. Only `true` permits a send.
+   * - `false`, or no port at all, is a refusal: nothing is queued, and a queued delivery is cancelled at once.
+   * - A throw or any other answer means "could not check": nothing is queued, and a queued delivery stays pending
+   *   until a later check answers (see MAX_UNANSWERED_CHECKS below).
+   * Not an HTTP input or consent policy. */
   readonly allows?: (ownerId: string, event: WebhookEvent) => boolean;
   /** Explicit S118 binding. The notification engine must have admitted the
    * same private firing to an immediate, opted-in webhook occurrence. */
@@ -68,6 +71,8 @@ interface DeliveryRow {
   readonly body: string;
   readonly logs: DeliveryLog[];
   attempts: number;
+  /** Permission checks in a row that gave no answer. A positive answer sets it back to zero. */
+  unanswered: number;
   due: number | null;
   /** An update replaced the URL while this row still waited. The row is then only ever cancelled, never sent. */
   urlReplaced: boolean;
@@ -221,13 +226,19 @@ export class WebhookService {
   #marketEligible(ownerId: string, event: WebhookEvent, now: number): MarketAlertFire | null {
     return this.#marketAlerts?.marketWebhookOccurrence(ownerId, event.subjectId, event.observedAt, event.id, now) ?? null;
   }
-  #permitted(ownerId: string, event: WebhookEvent, now: number): boolean {
-    if (this.#checkingPermission) return false;
+  /** The current permission answer. `undefined` means "could not check": it never permits a send, and it is not a
+   * refusal. A definite refusal, by the host port or by the notification engine, stands even if the other one could not
+   * be checked. */
+  #permitted(ownerId: string, event: WebhookEvent, now: number): boolean | undefined {
+    if (this.#checkingPermission) return undefined;
     this.#checkingPermission = true;
     try {
-      return event.recipientIds.includes(ownerId) && this.#allows?.(ownerId, event) === true &&
-        (event.marketAlert !== true || this.#marketEligible(ownerId, event, now) !== null);
-    } catch { return false; }
+      if (this.#allows === undefined || !event.recipientIds.includes(ownerId)) return false;
+      let answer: unknown;
+      try { answer = this.#allows(ownerId, event); } catch { /* No answer. */ }
+      if (answer === false || (event.marketAlert === true && this.#marketEligible(ownerId, event, now) === null)) return false;
+      return answer === true ? true : undefined;
+    } catch { return undefined; }
     finally { this.#checkingPermission = false; }
   }
   /** Host adapter for the actual S118 firing. No externally provided audience,
@@ -253,6 +264,8 @@ export class WebhookService {
    *   `maxDeliveries`, or if an occurrence identity conflicts with a retained one.
    * - Rows queued before other owners subscribed stay queued until they finish, even above the new share.
    * - An owner with more matching subscriptions than its share never has room, even with nothing pending.
+   * - When a permission check gives no answer, nothing is queued or recorded for that subscription, so the same event is
+   *   no duplicate. The host can enqueue it again under the same delivery ID.
    *
    * A URL update never moves a queued row to the new URL by itself. The host has to enqueue the same event again:
    * - Rows that waited when the URL changed are cancelled first, also if the call then throws. They hold no place.
@@ -296,8 +309,8 @@ export class WebhookService {
       }
       const allowed = this.#permitted(ownerId, scoped, now);
       requireReconCompliance("publication");
-      if (!allowed) continue;
-      pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, due: now, urlReplaced: false });
+      if (!allowed) continue; // Refused or could not check.
+      pending.push({ id, subscriptionId: subscription.id, version, event: scoped, body, logs: [], attempts: 0, unanswered: 0, due: now, urlReplaced: false });
     }
     // Per owner: rows already pending plus the new ones. No prototype, because "constructor" is a valid owner ID.
     const load: Record<string, number> = Object.create(null);
@@ -344,7 +357,7 @@ export class WebhookService {
     if (!this.#transport) return 0;
     this.#running = true;
     let attempted = 0, processed = 0;
-    // Attempts per owner in this tick. No prototype, because "constructor" is a valid owner ID.
+    // Sends and unanswered checks per owner in this tick. No prototype, because "constructor" is a valid owner ID.
     const attempts: Record<string, number> = Object.create(null);
     try {
       for (const delivery of [...this.#deliveries.values()]) { // Snapshot: queue writes during a tick wait for the next.
@@ -358,10 +371,17 @@ export class WebhookService {
           row.subscription.scopes.includes(delivery.event.kind) && this.#permitted(row.ownerId, delivery.event, at);
         // The synchronous trusted permission callback must not enable a transport if the host profile changes meanwhile.
         requireReconCompliance("publication");
+        if (row !== undefined && allowed === undefined) {
+          // This uses one of the owner's places, so an owner whose checks all fail cannot use up the batch of the others.
+          attempts[row.ownerId] = (attempts[row.ownerId] ?? 0) + 1;
+          this.#checkLater(delivery, at);
+          continue;
+        }
         if (!allowed) {
           this.#finish(delivery, at, "cancelled");
           continue;
         }
+        delivery.unanswered = 0;
         const secret = this.#secret(row.subscription.id);
         if (!timingSafeEqual(hash(secret), row.secretHash)) {
           this.#finish(delivery, at, "cancelled");
@@ -395,7 +415,16 @@ export class WebhookService {
       return attempted;
     } finally { this.#running = false; }
   }
-  /** Only pending (queued or retrying, including in-flight) deliveries count against maxDeliveries. */
+  /** The permission check of a due delivery gave no answer, so nothing was sent. The delivery stays pending, with a
+   * `retry` log that repeats the number of sends so far, and is due again after the same growing delay as a failed send.
+   * The last of MAX_UNANSWERED_CHECKS in a row cancels it. */
+  #checkLater(delivery: DeliveryRow, at: number): void {
+    if (++delivery.unanswered >= MAX_UNANSWERED_CHECKS) return this.#finish(delivery, at, "cancelled");
+    delivery.due = at + this.#delay(delivery.unanswered);
+    this.#log(delivery, at, "retry");
+  }
+  /** Only pending deliveries count against maxDeliveries. Pending means queued, retrying, awaiting another permission
+   * check, or in flight. */
   #pendingCount(): number {
     let count = 0;
     for (const delivery of this.#deliveries.values()) if (delivery.due !== null) count++;
@@ -467,12 +496,17 @@ function finishedAt(delivery: DeliveryRow): number {
  * receivers can still deduplicate. Existing tests finish at most a handful of deliveries within 100 seconds, so their
  * observable logs and dedupe are unchanged.
  *
- * OWNER_ATTEMPTS_PER_TICK (10) is the default `runDue(now, { maxPerOwner })`: at most this many sends per owner in one
- * tick, so one owner's backlog of slow endpoints cannot use the whole `maxBatch` (default 100). Skipped deliveries stay
- * due for the next tick. Existing tests send at most one delivery per owner per tick. */
+ * OWNER_ATTEMPTS_PER_TICK (10) is the default `runDue(now, { maxPerOwner })`: at most this many sends and unanswered
+ * permission checks together per owner in one tick, so one owner's backlog of slow endpoints or failing checks cannot use
+ * the whole `maxBatch` (default 100). Skipped deliveries stay due for the next tick. Existing tests send at most one
+ * delivery per owner per tick. */
 const FINISHED_PER_SUBSCRIPTION = 100;
 const FINISHED_RETENTION_SECONDS = 86_400;
 const OWNER_ATTEMPTS_PER_TICK = 10;
+/** A delivery is cancelled, unsent, when this many permission checks in a row gave no answer. Separate from
+ * `maxAttempts`, which counts sends. It is finite: only a positive answer restarts the count, and each one leads to a
+ * send. Also a local model limit, not an approved policy. */
+const MAX_UNANSWERED_CHECKS = 5;
 /** Most subscriptions one owner can hold at the same time, so that one owner cannot use up the shared
  * `maxSubscriptions`. A smaller `maxSubscriptions` wins. Also a local model limit, not an approved policy. */
 const MAX_SUBSCRIPTIONS_PER_OWNER = 20;
