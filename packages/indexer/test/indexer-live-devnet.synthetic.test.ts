@@ -17,6 +17,7 @@ import {
   recordCheckpointHoles,
   recoverCheckpointHoles,
   resumeCursor,
+  checkLiveDevnetOptions,
   startLiveDevnetFeed,
   startMultiMarketFeed,
   type CheckpointHole,
@@ -369,6 +370,197 @@ describe("the live devnet feed delivers trades", () => {
     }
     assert.deepEqual([feed.status().counts.ignored, feed.status().counts.announced, feed.status().counts.sessions], [5, 0, 1]);
     await stopCleanly(feed, clock, node);
+  });
+});
+
+describe("the default pace is fast when an address is busy and gentle when it is quiet", () => {
+  /** A feed on a node whose every read takes `ms` of virtual time. A listing shows what there was when it was asked for. */
+  function startSlow(node: Node, ms: number, limits: Partial<LiveDevnetLimits> = {}) {
+    const clock = virtualTimers();
+    const sink = hostSink();
+    const listedAt: number[] = [];
+    const committedAt = new Map<number, number>();
+    const reads = { running: 0, most: 0 };
+    const late = async <T>(reply: Promise<T>): Promise<T> => {
+      const value = await reply;
+      if (ms > 0) await new Promise<void>((resolve) => void clock.timers.set(resolve, ms));
+      return value;
+    };
+    const { rpc } = node.endpoint;
+    node.endpoint = {
+      ...node.endpoint,
+      rpc: {
+        getGenesisHash: (signal) => late(rpc.getGenesisHash(signal)),
+        getSignaturesForAddress: (query, signal) => {
+          // One listing can take several pages. Only the first has no `before`.
+          if (query.before === undefined) listedAt.push(clock.now());
+          return late(rpc.getSignaturesForAddress(query, signal));
+        },
+        getTransaction: async (signature, signal) => {
+          reads.running += 1;
+          reads.most = Math.max(reads.most, reads.running);
+          return late(rpc.getTransaction(signature, signal)).finally(() => void (reads.running -= 1));
+        },
+      },
+    };
+    const run = start([node], {
+      limits, timers: clock.timers,
+      commit: (batch) => {
+        const known = sink.sold().length;
+        sink.commit(batch);
+        for (const n of sink.sold().slice(known)) committedAt.set(n, clock.now());
+      },
+    });
+    return { ...run, clock, sink, listedAt, committedAt, reads };
+  }
+
+  /** The feed is live and waits for news, so the next announcement starts a round at once. */
+  async function quiet({ clock, feed }: Pick<ReturnType<typeof startSlow>, "clock" | "feed">): Promise<number> {
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    await pass(clock, 5_000);
+    return clock.now();
+  }
+
+  /** How long the second of two trades waits for its commit when it comes 10 ms after the first. */
+  async function secondTradeDelay(limits: Partial<LiveDevnetLimits>): Promise<number> {
+    const node = nodeOn(rowsOf(1, 3));
+    const run = startSlow(node, 50, limits);
+    const { clock, sink, feed, committedAt } = run;
+    const from = await quiet(run);
+    node.add(...rowsOf(4, 4));
+    clock.timers.set(() => node.add(...rowsOf(5, 5)), 10);
+    await until(clock, () => committedAt.has(5), "the second trade");
+    // The first listing had been asked for before the second trade, so each trade took a round of its own.
+    assert.deepEqual([sink.batches.map((batch) => batch.events.length), committedAt.get(4)! - from], [[3, 1, 1], 100]);
+    await stopCleanly(feed, clock, node);
+    return committedAt.get(5)! - (from + 10);
+  }
+
+  /** When a transaction that no listing shows is read directly, and how many listings have lacked it by then. */
+  async function directRead(limits: Partial<LiveDevnetLimits>): Promise<{ readonly after: number; readonly listings: number }> {
+    const node = nodeOn(rowsOf(1, 3));
+    const run = startSlow(node, 0, limits);
+    const { clock, sink, feed, listedAt } = run;
+    const from = await quiet(run);
+    const before = listedAt.length;
+    node.listedTo = 30;
+    node.add(...rowsOf(4, 4));
+    await until(clock, () => node.calls.includes("read " + sig(4)), "the direct read");
+    const found = { after: clock.now() - from, listings: listedAt.length - before };
+    await settle();
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 2, 3, 4], [{ reason: "listing-behind", range: { from: 30, to: 40 }, holes: [] }]]);
+    await pass(clock, 60_000);
+    assert.equal(node.calls.filter((call) => call === "read " + sig(4)).length, 1);
+    await stopCleanly(feed, clock, node);
+    return found;
+  }
+
+  /** Every request of 70 seconds without a trade, and the times of the listings. */
+  async function quietRequests(limits: Partial<LiveDevnetLimits>) {
+    const node = nodeOn(rowsOf(1, 3));
+    const { clock, feed, listedAt } = startSlow(node, 0, limits);
+    await pass(clock, 70_000);
+    assert.equal(feed.status().phase, "live");
+    await stopCleanly(feed, clock, node);
+    return { calls: node.calls, listedAt };
+  }
+
+  test("the second of two trades 10 ms apart is committed within 500 ms", async () => {
+    // It waits for the reads of the first round, for the interval, and for its own listing and read.
+    const delay = await secondTradeDelay({});
+    assert.ok(delay <= 500, "it took " + delay + " ms");
+    assert.equal(delay, 90 + 250 + 100);
+  });
+
+  test("70 quiet seconds cost the same requests as at an interval of 1,000 ms", async () => {
+    const [usual, slow] = [await quietRequests({}), await quietRequests({ roundIntervalMs: 1_000 })];
+    assert.deepEqual(usual.calls, slow.calls);
+    assert.deepEqual(usual.calls.filter((call) => call.startsWith("list")), ["list 100", "list 25", "list 25"]);
+    // The interval only comes on top of `idleMs`. A shorter one adds no listing in between.
+    assert.deepEqual([usual.listedAt, slow.listedAt], [[0, 30_250, 60_500], [0, 31_000, 62_000]]);
+  });
+
+  for (const [what, limits, after, listings] of [
+    ["at the default interval", {}, 29_750, 120],
+    ["at 100 ms", { roundIntervalMs: 100 }, 29_900, 300],
+    ["at 700 ms, which does not divide 30 seconds", { roundIntervalMs: 700 }, 29_400, 43],
+    // From 1,000 ms on it takes 30 rounds, as before.
+    ["at 1,000 ms", { roundIntervalMs: 1_000 }, 29_000, 30],
+    ["at 2,000 ms", { roundIntervalMs: 2_000 }, 58_000, 30],
+    ["with its own number of rounds", { maxUnlistedRounds: 5 }, 1_000, 5],
+  ] as const) {
+    test("an announced transaction that is never listed is read directly after " + after + " ms " + what, async () => {
+      assert.deepEqual(await directRead(limits), { after, listings });
+    });
+  }
+
+  test("a minute with 100 trades in each second leaves none waiting, at one listing per interval", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const rows = new Map(node.chain.map((row) => [sig(row.n), row]));
+    node.read = async (signature) => transactionOf(rows.get(signature)!);
+    const run = startSlow(node, 50);
+    const { clock, sink, feed, listedAt, committedAt, reads, codes } = run;
+    const from = await quiet(run);
+    const before = listedAt.length;
+    const landedAt = new Map<number, number>();
+    let most = 0;
+    const land = (n: number): void => {
+      // A slot takes 400 ms.
+      const row: ChainRow = { n, slot: 1_000 + Math.floor(n / 40), err: null };
+      rows.set(sig(n), row);
+      landedAt.set(n, clock.now());
+      node.add(row);
+      most = Math.max(most, feed.status().waiting);
+      if (n < 6_003) clock.timers.set(() => land(n + 1), 10);
+    };
+    land(4);
+    await pass(clock, 60_000);
+    assert.deepEqual([landedAt.size, landedAt.get(6_003)], [6_000, from + 59_990]);
+    const rounds = listedAt.slice(before);
+    assert.ok(rounds.every((at, i) => i === 0 || at - rounds[i - 1]! >= 250), "two listings within one interval");
+    assert.ok(rounds.length > 60 && rounds.length <= 240, rounds.length + " listings");
+    await pass(clock, 2_000);
+    assert.equal(feed.status().waiting, 0);
+    assert.deepEqual([sink.sold(), sink.gaps(), codes(), feed.status().counts.overflowed], [numbers(1, 6_003), [], [], 0]);
+    // It keeps up all the time, not only in the end.
+    const slowest = Math.max(...[...landedAt].map(([n, at]) => committedAt.get(n)! - at));
+    assert.ok(most <= 200 && slowest <= 2_000, most + " waited, and one of them for " + slowest + " ms");
+    assert.equal(reads.most, 8);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an explicit interval of 1,000 ms behaves as it did before", async () => {
+    const given = { roundIntervalMs: 1_000 };
+    const profile = async (limits: Partial<LiveDevnetLimits>) => ({
+      delay: await secondTradeDelay(limits), direct: await directRead(limits), listedAt: (await quietRequests(limits)).listedAt,
+    });
+    const slow = await profile(given);
+    assert.deepEqual(slow, { delay: 90 + 1_000 + 100, direct: { after: 29_000, listings: 30 }, listedAt: [0, 31_000, 62_000] });
+    // It is not the default any more.
+    const usual = await profile({});
+    assert.ok(usual.delay < slow.delay && usual.direct.listings > slow.direct.listings);
+  });
+
+  test("only the number of unlisted rounds follows from another limit, and every default is pinned", () => {
+    const limitsFor = (limits?: Partial<LiveDevnetLimits>) => checkLiveDevnetOptions({
+      cluster: "devnet", address: PROGRAM, endpoints: [nodeOn([]).endpoint], indexer: { source: "pumpfun", decode },
+      checkpoint: memoryStore(), commit: () => {}, limits,
+    });
+    const usual: LiveDevnetLimits = {
+      requestTimeoutMs: 15_000, maxAttempts: 5, backoffBaseMs: 500, backoffMaxMs: 30_000, maxFailures: 20, roundIntervalMs: 250, idleMs: 30_000,
+      maxUnlistedRounds: 120, initialTransactions: 100, pageSize: 1_000, maxPages: 10, maxBatch: 100, maxConcurrentReads: 8,
+      maxWaiting: 10_000, maxSettled: 50_000,
+    };
+    assert.deepEqual(limitsFor(), usual);
+    for (const [roundIntervalMs, maxUnlistedRounds] of [[1, 30_000], [999, 31], [1_000, 30], [2_147_483_647, 30]] as const) {
+      assert.deepEqual(limitsFor({ roundIntervalMs }), { ...usual, roundIntervalMs, maxUnlistedRounds });
+      assert.equal(limitsFor({ roundIntervalMs, maxUnlistedRounds: 7 }).maxUnlistedRounds, 7);
+    }
+    let reads = 0;
+    const once = { get roundIntervalMs() { return (reads += 1) === 1 ? 500 : 1; } };
+    assert.deepEqual([limitsFor(once), reads], [{ ...usual, roundIntervalMs: 500, maxUnlistedRounds: 60 }, 1]);
+    assert.throws(() => limitsFor({ roundIntervalMs: 0 }), /^RangeError: roundIntervalMs must be/u);
+    assert.throws(() => limitsFor({ maxUnlistedRounds: 100_001 }), /^RangeError: maxUnlistedRounds must be/u);
   });
 });
 
@@ -1105,7 +1297,8 @@ describe("the feed reports what it cannot deliver", () => {
     await until(clock, () => feed.status().phase === "live", "the first round");
     node.listedTo = 10;
     node.add(...rowsOf(3, 3));
-    await pass(clock, 2_500);
+    // Three of the four rounds.
+    await pass(clock, 600);
     node.announce(...rowsOf(2, 2));
     await until(clock, () => sink.sold().includes(3), "the direct read");
     assert.deepEqual(sink.gaps(), [{ reason: "listing-behind", range: { from: 10, to: 30 }, holes: [] }, unlisted(2)]);
@@ -1300,7 +1493,7 @@ describe("a node that is behind the checkpoint is never live", () => {
       assert.ok(clock.fire());
       await settle();
     }
-    assert.deepEqual([listedAt, codes()], [[0, 1_500, 3_500, 6_500, 11_500], ["endpoint-behind"]]);
+    assert.deepEqual([listedAt, codes()], [[0, 750, 2_000, 4_250, 8_500], ["endpoint-behind"]]);
     await stopCleanly(feed, clock, node);
   });
 
@@ -1965,7 +2158,8 @@ describe("random faults lose nothing and repeat nothing", () => {
         assert.ok(position().slot >= before, "seed " + seed + " moved the checkpoint back");
       };
       const sink = hostSink();
-      const limits = { maxAttempts: 3, maxBatch: 1 + Math.floor(next() * 5), initialTransactions: 5, pageSize: 5, maxPages: 200, maxUnlistedRounds: 200, maxFailures: 3 };
+      // So many rounds take 200 seconds. No listing here is that late, so no direct read happens.
+      const limits = { maxAttempts: 4, maxBatch: 1 + Math.floor(next() * 5), initialTransactions: 5, pageSize: 5, maxPages: 200, maxUnlistedRounds: 800, maxFailures: 3 };
       const begin = () => start(nodes, { checkpoint, limits, commit: sink.commit });
       let run = begin();
       let last = "";
