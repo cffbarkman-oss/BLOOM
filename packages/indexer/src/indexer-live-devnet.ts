@@ -393,7 +393,7 @@ interface TransactionRead extends CheckpointTransaction {
 interface Listing {
   /** Newest first, each signature once. */
   readonly found: readonly LiveDevnetSignature[];
-  /** Why the listing ends above the checkpoint. Null when it does not. */
+  /** Why rows after the checkpoint can be missing from the listing. Null when it shows them all, or none. */
   readonly short: "backfill-limit" | "history-unavailable" | null;
 }
 
@@ -706,7 +706,7 @@ export function startLiveDevnetFeed(options: LiveDevnetFeedOptions): LiveDevnetF
     return listing("backfill-limit");
   }
 
-  /** A listing, asked for again while the node's history ends above the checkpoint. */
+  /** A listing, repeated while the node lists newer rows but not the checkpoint. */
   async function list(endpoint: LiveDevnetEndpoint): Promise<Listing> {
     for (let attempt = 1; ; attempt += 1) {
       const listing = await readListing(endpoint);
