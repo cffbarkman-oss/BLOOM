@@ -3,6 +3,7 @@ import { isProxy } from "node:util/types";
 import { describeAttachment, type AttachmentMetadata } from "./attachments.js";
 import { replayCase, type CaseRepository } from "./case.js";
 import { exportCase, type CaseExport, type SupportRetentionPolicy } from "./export.js";
+import { launchCaseNextStep, type LaunchCaseView } from "./launch-case-next-step.js";
 import { RoutingError, SupportRouting, type RoutingCategory, type RoutingSnapshot, type SupportRoutingConfig } from "./routing.js";
 import { assertNoSecrets } from "./secrets.js";
 import { supportSlaReport, validateSlaReportPolicy, type SlaReport, type SlaReportPolicy } from "./sla-report.js";
@@ -132,6 +133,17 @@ export class SupportWorkspace {
     try {
       return exportCase(history, principal, this.attachments.get(caseId) ?? [], this.policy.retention, this.now(history));
     } catch { return fail("unavailable"); }
+  }
+
+  /** What the owner's launch case waits for, and the next step. Read-only. An admin is denied, and so is
+   * another requester. A case that is not about a launch is `invalid`. */
+  launchNextStep(principal: SupportPrincipal, caseId: string): LaunchCaseView {
+    checkPrincipal(principal);
+    if (principal.role !== "requester") fail("denied");
+    const history = this.history(caseId, principal);
+    const result = launchCaseNextStep(history, principal.principalId, this.now(history));
+    if (result.status === "shown") return result.view;
+    return fail(result.reason === "not-owner" ? "denied" : result.reason === "not-launch-case" ? "invalid" : "unavailable");
   }
 
   attach(principal: SupportPrincipal, caseId: string, input: unknown): AttachedMetadata {
