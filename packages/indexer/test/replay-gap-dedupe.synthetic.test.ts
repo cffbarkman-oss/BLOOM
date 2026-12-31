@@ -46,15 +46,15 @@ const freshFile = () => join(directory, "store-" + (files += 1) + ".json");
 const sig = (n: number) => "2".repeat(80) + [...String(n)].map((digit) => "ABCDEFGHJK"[Number(digit)]).join("").padStart(8, "1");
 
 /** One transaction with as many trades as `trades` says. The log line names them. */
-interface Row { readonly n: number; readonly slot: number; readonly trades?: number }
+interface Row { readonly n: number; readonly slot: number; readonly trades?: number; readonly logs?: null }
 
 const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 /** Transactions `from` to `to`, one per slot. The slot is ten times the number. */
 const rowsOf = (from: number, to: number): Row[] => numbers(from, to).map((n) => ({ n, slot: n * 10 }));
 
-const transactionOf = ({ n, slot, trades = 1 }: Row): RpcTransaction => ({
+const transactionOf = ({ n, slot, trades = 1, logs }: Row): RpcTransaction => ({
   signature: sig(n), slot, blockTime: 1_700_000_000 + slot,
-  transaction: { message: { accountKeys: ["mint-a"] } }, meta: { err: null, logMessages: ["trades " + trades] },
+  transaction: { message: { accountKeys: ["mint-a"] } }, meta: { err: null, logMessages: logs === null ? null : ["trades " + trades] },
 });
 
 const decode = (tx: RpcTransaction): DecodeOutcome => ({
@@ -65,6 +65,10 @@ const indexed = (rows: readonly Row[], change: (tx: RpcTransaction) => RpcTransa
   indexTransactions(rows.map(transactionOf).map(change), { source: "pumpfun", network: "devnet", decode, onDecodeFailure: () => {} });
 
 const gapAt = (from: number, to = from): LiveDevnetGap => ({ reason: "backfill-limit", range: { from, to }, holes: [] });
+
+/** What a replay hands over: the transactions, and what the indexer made of them. */
+const replayed = (rows: readonly Row[], change: (tx: RpcTransaction) => RpcTransaction = (tx) => tx): [RpcTransaction[], IndexResult] =>
+  [rows.map(transactionOf).map(change), indexed(rows, change)];
 
 /** A batch as the live feed hands it over. Without `slots`, it passes all slots of its transactions. */
 function batchOf(rows: readonly Row[], given: Partial<LiveDevnetBatch> = {}): LiveDevnetBatch {
@@ -84,7 +88,7 @@ const counterOn = (store: CheckpointStore, maxEntries?: number): TradeCounter =>
 async function replayGaps(counter: TradeCounter, chain: readonly Row[], maxSlotsPerBatch = 50): Promise<{ counted: number; repeated: number }> {
   const sum = { counted: 0, repeated: 0 };
   for (const { from, to } of planBackfill([...(await counter.report()).openGaps], { maxSlotsPerBatch })) {
-    const step = await counter.replay({ from, to }, indexed(chain.filter((row) => row.slot >= from && row.slot <= to)));
+    const step = await counter.replay({ from, to }, ...replayed(chain.filter((row) => row.slot >= from && row.slot <= to)));
     sum.counted += step.counted.length;
     sum.repeated += step.repeated.length;
   }
@@ -178,7 +182,7 @@ describe("the live feed and the trade count", () => {
     assert.deepEqual(await replayGaps(restarted, chain), { counted: 13, repeated: 2 });
     assert.deepEqual(brief(await restarted.report()), ["no-open-gap", chain.length, 10, 200, "", false]);
     // The same replay once more, by a third process: nothing is new.
-    const again = await counterOn(new FileTradeCountStore(countFile)).replay({ from: 30, to: 160 }, indexed(chain.filter(({ slot }) => slot >= 30 && slot <= 160)));
+    const again = await counterOn(new FileTradeCountStore(countFile)).replay({ from: 30, to: 160 }, ...replayed(chain.filter(({ slot }) => slot >= 30 && slot <= 160)));
     assert.deepEqual([again.counted.length, again.repeated.length, again.undecided.length], [0, 15, 0]);
     assert.deepEqual(brief(again.report), ["no-open-gap", 21, 10, 200, "", false]);
   });
@@ -229,10 +233,10 @@ describe("the label of the trade count", () => {
     assert.deepEqual(brief(await counterOn(store).report()), ["incomplete", 23, 10, 300, "20-100", false]);
 
     // Part of the gap is read: the rest stays open, on both sides.
-    const middle = await counter.replay({ from: 41, to: 69 }, indexed(rowsOf(5, 6)));
+    const middle = await counter.replay({ from: 41, to: 69 }, ...replayed(rowsOf(5, 6)));
     assert.deepEqual(brief(middle.report), ["incomplete", 25, 10, 300, "20-40,70-100", false]);
     // A replay without any trade is a result too: it closes what it covers.
-    assert.deepEqual(brief((await counter.replay({ from: 21, to: 29 }, indexed([]))).report), ["incomplete", 25, 10, 300, "20-20,30-40,70-100", false]);
+    assert.deepEqual(brief((await counter.replay({ from: 21, to: 29 }, ...replayed([]))).report), ["incomplete", 25, 10, 300, "20-20,30-40,70-100", false]);
     assert.deepEqual(await replayGaps(counter, chain), { counted: 5, repeated: 2 });
     assert.deepEqual(brief(await counter.report()), ["no-open-gap", 30, 10, 300, "", false]);
   });
@@ -241,6 +245,10 @@ describe("the label of the trade count", () => {
     const damage: [string, (tx: RpcTransaction) => RpcTransaction][] = [
       ["no metadata", (tx) => ({ ...tx, meta: null })],
       ["no block time", (tx) => ({ ...tx, blockTime: null })],
+      ["no block time field", (tx) => ({ ...tx, blockTime: undefined as unknown as null, meta: { err: null, logMessages: ["trades 0"] } })],
+      ["null for the logs", (tx) => ({ ...tx, meta: { err: null, logMessages: null } })],
+      ["no logs field", (tx) => ({ ...tx, meta: { err: null } })],
+      ["no error field, which reads as a reverted one", (tx) => ({ ...tx, meta: { logMessages: ["trades 1"] } as unknown as RpcTransaction["meta"] })],
       ["cut-off logs", (tx) => ({ ...tx, meta: { err: null, logMessages: ["trades 1", "Log truncated"] } })],
       ["a decoder that throws", (tx) => ({ ...tx, get meta(): never { throw new Error("synthetic"); } })],
     ];
@@ -251,12 +259,35 @@ describe("the label of the trade count", () => {
       const result = what.startsWith("a decoder")
         ? indexTransactions(rows.map(transactionOf), { source: "pumpfun", onDecodeFailure: () => {}, decode: (tx) => { if (tx.slot === 30) throw new Error("synthetic"); return decode(tx); } })
         : indexed(rows, (tx) => (tx.slot === 30 ? change(tx) : tx));
-      const partial = await counter.replay({ from: 20, to: 40 }, result);
+      const partial = await counter.replay({ from: 20, to: 40 }, what.startsWith("a decoder") ? rows.map(transactionOf) : replayed(rows, change)[0], result);
       assert.deepEqual(brief(partial.report), ["incomplete", 1 + result.events.length, 10, 10, "20-40", false], what);
       assert.ok(result.events.length >= 2, what);
-      const whole = await counter.replay({ from: 20, to: 40 }, indexed(rows));
+      const whole = await counter.replay({ from: 20, to: 40 }, ...replayed(rows));
       assert.deepEqual(brief(whole.report), ["no-open-gap", 4, 10, 10, "", false], what);
     }
+  });
+
+  test("a node that still lacks the logs cannot close the gap that the feed opened for them", async () => {
+    const [checkpoint, store] = [memoryStore(), memoryStore()];
+    const chain: Row[] = [{ n: 1, slot: 10 }, { n: 2, slot: 20, logs: null }, { n: 3, slot: 30 }];
+    await runToLive(chain, checkpoint, counterOn(store));
+    const open = ["incomplete", 2, 10, 30, "20-20", false];
+    assert.deepEqual(brief(await counterOn(store).report()), open);
+    // The decoder says nothing about it. The indexed result alone looks like a quiet market.
+    assert.deepEqual(indexed([chain[1]!]).stats.unclassifiedReasons, { unreported: 1 });
+    assert.deepEqual(await replayGaps(counterOn(store), chain), { counted: 0, repeated: 0 });
+    assert.deepEqual(brief(await counterOn(store).report()), open);
+    // Later the node has the logs, and the trade counts.
+    assert.deepEqual(await replayGaps(counterOn(store), rowsOf(1, 3)), { counted: 1, repeated: 0 });
+    assert.deepEqual(brief(await counterOn(store).report()), ["no-open-gap", 3, 10, 30, "", false]);
+  });
+
+  test("a reverted transaction needs no logs and no block time, so its gap closes", async () => {
+    const counter = counterOn(memoryStore());
+    await counter.count(batchOf(rowsOf(1, 1), { gaps: [gapAt(20, 40)] }));
+    const reverted = (tx: RpcTransaction): RpcTransaction => (tx.slot === 30 ? { ...tx, blockTime: null, meta: { err: { InstructionError: [0, "Custom"] }, logMessages: null } } : tx);
+    const { report } = await counter.replay({ from: 20, to: 40 }, ...replayed(rowsOf(2, 4), reverted));
+    assert.deepEqual(brief(report), ["no-open-gap", 3, 10, 10, "", false]);
   });
 
   test("nothing counted yet is unknown, never zero, and a passed slot alone is needed for more", async () => {
@@ -295,7 +326,7 @@ describe("the label of the trade count", () => {
     assert.deepEqual([...brief(report), repeated.length], ["no-open-gap", 5, 10, 50, "", false, 2]);
     // After a crash the feed reports a gap again that a replay has closed. It is open again until it is read again.
     await counter.count(batchOf(rowsOf(8, 8), { gaps: [gapAt(60, 70)] }));
-    await counter.replay({ from: 60, to: 70 }, indexed(rowsOf(6, 7)));
+    await counter.replay({ from: 60, to: 70 }, ...replayed(rowsOf(6, 7)));
     assert.deepEqual(brief((await counter.count(batchOf(rowsOf(8, 8), { gaps: [gapAt(60, 70)] }))).report), ["incomplete", 8, 10, 80, "60-70", false]);
     assert.deepEqual(await replayGaps(counter, rowsOf(1, 8)), { counted: 0, repeated: 2 });
     assert.deepEqual(brief(await counter.report()), ["no-open-gap", 8, 10, 80, "", false]);
@@ -306,7 +337,7 @@ describe("the label of the trade count", () => {
     const slow: CheckpointStore = { read: async () => (await settle(), store.read()), write: async (text) => (await settle(), store.write(text)) };
     const counter = counterOn(slow);
     void counter.count(batchOf(rowsOf(1, 3), { gaps: [gapAt(11, 19)] }));
-    const steps = await Promise.all([counter.replay({ from: 11, to: 19 }, indexed([{ n: 9, slot: 15 }])), counter.report(), counter.count(batchOf(rowsOf(4, 6)))]);
+    const steps = await Promise.all([counter.replay({ from: 11, to: 19 }, ...replayed([{ n: 9, slot: 15 }])), counter.report(), counter.count(batchOf(rowsOf(4, 6)))]);
     assert.deepEqual(brief(steps[1]), ["no-open-gap", 4, 10, 30, "", false]);
     assert.deepEqual(brief(steps[2].report), ["no-open-gap", 7, 10, 60, "", false]);
     assert.equal(decodeTradeCount(store.text).trades, 7);
@@ -338,7 +369,7 @@ describe("the bounded memory of the trade count", () => {
     assert.deepEqual(await replayGaps(counterOn(store, 6), rowsOf(1, 40)), { counted: 2, repeated: 2 });
     assert.deepEqual(brief(await counterOn(store, 6).report()), ["no-open-gap", 40, 10, 400, "", false]);
     // A crash right after the replay repeats it. Its ids are the newest, so they are still known.
-    const again = await counterOn(store, 6).replay({ from: 20, to: 50 }, indexed(rowsOf(2, 5)));
+    const again = await counterOn(store, 6).replay({ from: 20, to: 50 }, ...replayed(rowsOf(2, 5)));
     assert.deepEqual([again.repeated.length, again.undecided.length, again.report.status], [4, 0, "no-open-gap"]);
   });
 
@@ -359,7 +390,7 @@ describe("the bounded memory of the trade count", () => {
     await counter.count(batchOf(rowsOf(4, 5)));
     const { report } = await counter.count(lateBatch([], [gapAt(5, 25)]));
     assert.deepEqual(brief(report), ["incomplete", 5, 5, 50, "21-25", true]);
-    const step = await counter.replay({ from: 5, to: 25 }, indexed([{ n: 2, slot: 20 }, { n: 22, slot: 22 }]));
+    const step = await counter.replay({ from: 5, to: 25 }, ...replayed([{ n: 2, slot: 20 }, { n: 22, slot: 22 }]));
     assert.deepEqual([step.counted.map(({ slot }) => slot), step.undecided.map(({ slot }) => slot)], [[22], [20]]);
     assert.deepEqual(brief(step.report), ["incomplete", 6, 5, 50, "", true]);
   });
@@ -411,14 +442,16 @@ describe("what the trade count refuses", () => {
       ["gaps that are no list", () => counter.count(batchOf(rowsOf(4, 4), { gaps: undefined as unknown as LiveDevnetGap[] })), /needs a list/u],
       ["a gap that runs backwards", () => counter.count(batchOf(rowsOf(4, 4), { gaps: [gapAt(9, 8)] })), /lower to a higher slot/u],
       ["slots that are not integers", () => counter.count(batchOf(rowsOf(4, 4), { slots: { from: 1, to: 1.5 } })), /safe integers/u],
-      ["a replay with a trade outside its range", () => counter.replay({ from: 20, to: 24 }, indexed([{ n: 8, slot: 25 }])), /slot 25 is outside the replay/u],
-      ["a replay below the first slot", () => counter.replay({ from: 9, to: 25 }, indexed([])), /starts below the count/u],
-      ["a replay of a negative slot", () => counter.replay({ from: -1, to: 25 }, indexed([])), /negative/u],
-      ["a replay without its evidence", () => counter.replay({ from: 20, to: 25 }, { ...indexed([]), incomplete: undefined as unknown as IndexResult["incomplete"] }), /undefined/u],
+      ["a replay with a trade outside its range", () => counter.replay({ from: 20, to: 24 }, ...replayed([{ n: 8, slot: 25 }])), /slot 25 is outside the replay/u],
+      ["a replay below the first slot", () => counter.replay({ from: 9, to: 25 }, ...replayed([])), /starts below the count/u],
+      ["a replay of a negative slot", () => counter.replay({ from: -1, to: 25 }, ...replayed([])), /negative/u],
+      ["a replay without its transactions", () => counter.replay({ from: 20, to: 25 }, [], indexed(rowsOf(2, 2))), /read 0 transactions, but its result is of 1/u],
+      ["a replay with a result alone", () => counter.replay({ from: 20, to: 25 }, indexed([]) as unknown as RpcTransaction[], indexed([])), /needs a list/u],
+      ["a replay without its evidence", () => counter.replay({ from: 20, to: 25 }, [], { ...indexed([]), incomplete: undefined as unknown as IndexResult["incomplete"] }), /undefined/u],
     ];
     for (const [what, call, error] of cases) await refuses(call, error, what);
     // A replay before anything was counted covers slots that nobody watched.
-    await assert.rejects(counterOn(memoryStore()).replay({ from: 0, to: 9 }, indexed([])), /starts below the count/u);
+    await assert.rejects(counterOn(memoryStore()).replay({ from: 0, to: 9 }, ...replayed([])), /starts below the count/u);
   });
 
   test("only trades count, and the old form of an id is the same trade", async () => {
@@ -626,8 +659,8 @@ describe("the trade count against a plain model", () => {
           const found = chain.filter(({ slot }) => slot >= range.from && slot <= range.to);
           for (const id of idsOf(found)) delivered.add(id);
           open = open.filter((slot) => slot < range.from || slot > range.to);
-          await run(() => counter.replay(range, indexed(found)));
-          assert.equal((await run(() => counter.replay(range, indexed(found)))).counted.length, 0, "seed " + seed + ": a repeated replay counted");
+          await run(() => counter.replay(range, ...replayed(found)));
+          assert.equal((await run(() => counter.replay(range, ...replayed(found)))).counted.length, 0, "seed " + seed + ": a repeated replay counted");
         }
       }
       const { partial } = await counter.report();

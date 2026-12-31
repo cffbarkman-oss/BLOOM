@@ -10,7 +10,8 @@
  * Contract for the host:
  * - Await `count(batch)` in `commit` of `startLiveDevnetFeed`, with one counter and one store per feed.
  * - Read each range of `openGaps` again, split by `planBackfill` if it is long. Index all finalized transactions of the
- *   address in it. Give the result to `replay`. Give nothing after a read that failed or lacks one: the gap stays open.
+ *   address in it. Give both to `replay`. Give nothing after a read that failed or lacks one: the gap stays open. It also
+ *   stays open when a node returns one without its metadata, block time or logs. Read the range again later.
  * - Restore a backup of this store only with the checkpoint of the same moment. An older count lacks trades.
  * - Keep other totals, such as volume, in a store that drops repeated ids. A crash can come before they are saved.
  */
@@ -20,7 +21,7 @@ import {
   CHECKPOINT_VERSION, CheckpointError, advanceTradeCount, decodeTradeCount, encodeTradeCount, ownElements, slotUnion, tradesIn,
   type CheckpointStore, type TradeCount, type TradeDelivery, type TradeOutcome,
 } from "./checkpoint.js";
-import type { IndexResult } from "./indexer.js";
+import type { IndexResult, RpcTransaction } from "./indexer.js";
 import type { LiveDevnetBatch, LiveDevnetGap } from "./indexer-live-devnet.js";
 
 export interface TradeCounterOptions {
@@ -59,15 +60,22 @@ export interface TradeCountStep extends Readonly<Record<TradeOutcome, readonly E
 export interface TradeCounter {
   /** Counts one batch of the live feed and opens its gaps. */
   count(batch: LiveDevnetBatch): Promise<TradeCountStep>;
-  /** Counts what a replay of `range` adds and closes the gaps in it, unless a transaction in `result` lacks evidence.
-   *  Refused below `fromSlot`, where nothing was watched. */
-  replay(range: SlotRange, result: IndexResult): Promise<TradeCountStep>;
+  /** Counts what a replay of `range` adds. Closes the gaps in it, unless a transaction lacks evidence. `result` is what
+   *  `indexTransactions` made of `transactions`. It does not say when logs were missing. Refused when their numbers differ.
+   *  Also refused below `fromSlot`, where nothing was watched. */
+  replay(range: SlotRange, transactions: readonly RpcTransaction[], result: IndexResult): Promise<TradeCountStep>;
   /** The stored count, once the calls before this one have ended. */
   report(): Promise<TradeCountReport>;
 }
 
 /** Why `indexTransactions` can have left a trade unread. */
 const UNREAD = ["missing-metadata", "missing-block-time", "decode-failed", "venue-program-changed"];
+
+/** The rule of the live feed for a "transaction-incomplete" gap. Without logs, a decoder reports no trade at all. */
+function hasEvidence({ meta, blockTime }: RpcTransaction): boolean {
+  if (meta == null || meta.err === undefined) return false;
+  return meta.err !== null || (Number.isSafeInteger(blockTime) && Array.isArray(meta.logMessages));
+}
 
 function reportOf(count: TradeCount | null): TradeCountReport {
   const { trades = null, fromSlot = null, throughSlot = null, gaps = [], partial = null } = count ?? {};
@@ -124,9 +132,11 @@ export function createTradeCounter(options: TradeCounterOptions): TradeCounter {
       const [passed = null] = slots === null ? [] : slotUnion([slots]).map(({ from, to }) => ({ from, through: splitsSlot === false ? to : to - 1 }));
       return apply(events, { missing, passed, replayed: null, partial: incomplete.transactions !== 0 });
     },
-    async replay(range: SlotRange, result: IndexResult) {
-      const { events, stats: { unclassifiedReasons }, incomplete } = result;
-      const partial = incomplete.transactions !== 0 || UNREAD.some((reason) => Object.hasOwn(unclassifiedReasons, reason));
+    async replay(range: SlotRange, transactions: readonly RpcTransaction[], result: IndexResult) {
+      const { events, stats: { seen, unclassifiedReasons }, incomplete } = result;
+      const read = ownElements(transactions) as RpcTransaction[];
+      if (read.length !== seen) throw new CheckpointError("invalid-transaction", "the replay read " + read.length + " transactions, but its result is of " + seen);
+      const partial = incomplete.transactions !== 0 || !read.every(hasEvidence) || UNREAD.some((reason) => Object.hasOwn(unclassifiedReasons, reason));
       return apply(events, { missing: [], passed: null, replayed: slotUnion([range])[0]!, partial });
     },
     report: () => inTurn(async () => reportOf(await load())),
