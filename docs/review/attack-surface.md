@@ -1275,6 +1275,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `deserialize`, `encode` |
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
 | [packages/frontier-liquidity/src/controller.synthetic.ts](../../packages/frontier-liquidity/src/controller.synthetic.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-liquidity/src/marketplace-sell-guard.ts](../../packages/frontier-liquidity/src/marketplace-sell-guard.ts) | `BigInt` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.json`, `BigInt`, `Buffer.alloc`, `JSON.stringify`, `URL` |
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
