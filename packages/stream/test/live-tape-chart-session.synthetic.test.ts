@@ -19,12 +19,14 @@ interface Copy { readonly at: number; readonly slot: number; readonly base?: big
 const confirmed = (signature: string, slot: number, level: StreamCommitment = "confirmed") =>
   ({ kind: "status" as const, signature, level, slot, observedSlot: slot });
 
-function deliver(tape: LiveTape, signature: string, { at, slot, base = 1_000n, quote = 5_000n }: Copy, commitment: StreamCommitment = "processed"): LiveTapeStep {
+function deliver(
+  tape: LiveTape, signature: string, { at, slot, base = 1_000n, quote = 5_000n }: Copy, commitment: StreamCommitment = "processed", mint = "MINT",
+): LiveTapeStep {
   return tape.observe({
     commitment,
     event: {
       id: eventId(signature, 0, "pumpfun", "trade"), kind: "trade", source: "pumpfun", slot, index: 0, blockTime: T0 + at, signature,
-      mint: "MINT", payload: { price: 1, baseSize: base, quoteSize: quote, quoteMint: "QUOTE", side: "buy", trader: "wallet" },
+      mint, payload: { price: 1, baseSize: base, quoteSize: quote, quoteMint: "QUOTE", side: "buy", trader: "wallet" },
     },
   });
 }
@@ -145,6 +147,11 @@ test("a late copy of a rolled-back trade never enters a bar: the high stays real
   // The dead fork's node delivers it once more, and so does a page that joins now.
   assert.equal(deliver(tape, "sig-ghost", GHOST).status, "applied");
   chart.pump(reader, 291);
+  assert.deepEqual([chart.view().stream, ...chart.bars(1)], ["live", "240 gap 1@5"], "its block may still be proven");
+  await chart.pass(1);
+  assert.deepEqual([chart.ask().request.from, chart.ask().request.to], [T0 + 250, T0 + 250]);
+  await chart.ask().answer(page([listed("sig-real", REAL)], 291));
+  chart.clock(292);
   assert.deepEqual([chart.view().stream, ...chart.bars(1)], ["live", "240 read 1@5"]);
   assert.equal(chart.view().slots.at(-1)!.volumeBase, 1_000n);
   assert.match(renderLiveMarketChart(chart.view()), />devnet 1m - live</);
@@ -152,6 +159,10 @@ test("a late copy of a rolled-back trade never enters a bar: the high stays real
   await late.links[0]!.open(T0 + 241);
   late.pump(subscribeTo(tape), 291);
   await late.ask().answer(page([], 240));
+  assert.deepEqual(late.bars(1), ["240 gap 1@5"]);
+  await late.pass(1);
+  await late.ask().answer(page([listed("sig-real", REAL)], 291));
+  late.clock(292);
   assert.deepEqual(late.bars(1), ["240 read 1@5"]);
 
   // A stronger commitment proves it, so it comes in for both. A repeat of the proof changes nothing.
@@ -161,6 +172,39 @@ test("a late copy of a rolled-back trade never enters a bar: the high stays real
     assert.deepEqual(chart.bars(1), ["240 read 2@9"]);
   }
   assert.deepEqual(chart.failures.concat(late.failures), []);
+});
+
+test("an unproven trade of the new fork keeps its second a gap, also when its proof never arrives", async () => {
+  /** The host passes on only what the tape says. A rollback from second 305 reaches second 303, where another trade lands. */
+  const forked = async (mint: string) => {
+    const { tape, reader, chart } = await running();
+    await chart.pass(15);
+    tape.notice({ kind: "clock", observedSlot: slotAt(305) });
+    deliver(tape, "sig-dead", { at: 305, slot: slotAt(305), quote: 9_000n }, "processed", mint);
+    chart.pump(reader, 305);
+    tape.rollback({ slot: landed.slot - 1 });
+    assert.equal(deliver(tape, "sig-new", landed, "processed", mint).status, "applied");
+    chart.pump(reader, 305);
+    const before = chart.bars(1);
+    // The status that confirms it is lost. So the tape lets it go at its bound, and nobody knows what it really did.
+    tape.notice({ kind: "clock", observedSlot: slotAt(305) + 151 });
+    assert.deepEqual(tape.snapshot().rows, []);
+    chart.pump(reader);
+    await chart.pass(1);
+    chart.clock(306);
+    return { chart, before };
+  };
+  const landed: Copy = { at: 303, slot: slotAt(303) };
+  const { chart, before } = await forked("MINT");
+  assert.deepEqual([before, chart.bars(1)], [["300 gap -"], ["300 gap -"]]);
+  assert.deepEqual([chart.ask().request.from, chart.ask().request.to], [T0 + 303, T0 + 305]);
+  await chart.ask().answer(page([listed("sig-new", landed)], 306));
+  assert.deepEqual([chart.view().stream, chart.view().history, ...chart.bars(1)], ["live", "ready", "300 read 1@5"]);
+  assert.deepEqual(chart.failures, []);
+  // Trades of another token are nothing that this chart can lack.
+  const other = await forked("OTHER");
+  assert.deepEqual([other.before, other.chart.bars(1)], [["300 read -"], ["300 read -"]]);
+  assert.equal(other.chart.asked.length, 1);
 });
 
 test("an awaited trade makes its possible seconds a gap until the history covers them", async () => {
@@ -263,7 +307,7 @@ function generator(seed: number): () => number {
   };
 }
 
-type Tally = Record<"read" | "moved" | "unread" | "rollbacks" | "ghosts" | "proven" | "landed" | "tapes" | "resyncs" | "reconnects", number>;
+type Tally = Record<"read" | "moved" | "unread" | "unproven" | "rollbacks" | "ghosts" | "proven" | "landed" | "tapes" | "resyncs" | "reconnects", number>;
 
 /**
  * A chain whose recent transactions move to other blocks or die, a host with a tape, and a history that knows the chain.
@@ -308,11 +352,11 @@ async function simulate(seed: number, tally: Tally): Promise<void> {
     assert.notEqual(step.status, "refused");
     if (step.status === "ignored" && step.reason !== "superseded") missed(copy.at);
   };
-  const land = (signature: string): void => {
-    const copy = copyAt(now);
+  const land = (signature: string, copy = copyAt(now)): void => {
     chain.set(signature, copy);
     give(signature, copy);
     if (chance(0.3)) later(1 + below(2), () => { if (chain.get(signature) === copy) move(signature, copy); });
+    else if (chance(0.2)) { tally.unproven += 1; return; }   // No status of it ever arrives.
     else later(2, () => { if (chain.get(signature) === copy) tape.notice(confirmed(signature, copy.slot)); });
     later(13, () => {
       const last = chain.get(signature);
@@ -359,6 +403,9 @@ async function simulate(seed: number, tally: Tally): Promise<void> {
         });
       } else if (fate > 0.5) later(4 + below(6), () => { if (chain.get(signature) === null) { tally.landed += 1; land(signature); } });
     }
+    // The new fork can have a trade in the abandoned slots.
+    const next = slot + 1 + below(2);
+    if (copies < 55 && chance(0.7)) land("sig-" + chain.size, copyAt((next - slotAt(0)) >> 1, next));
   };
   /** Every bar that counts as read holds exactly the chain's trades. No bar holds a copy that the tape took back. */
   const check = (): void => {
@@ -434,7 +481,7 @@ async function simulate(seed: number, tally: Tally): Promise<void> {
 }
 
 test("on random chains no bar counts a trade that the tape took back, and no bar is read while it lacks one", async () => {
-  const tally: Tally = { read: 0, moved: 0, unread: 0, rollbacks: 0, ghosts: 0, proven: 0, landed: 0, tapes: 0, resyncs: 0, reconnects: 0 };
+  const tally: Tally = { read: 0, moved: 0, unread: 0, unproven: 0, rollbacks: 0, ghosts: 0, proven: 0, landed: 0, tapes: 0, resyncs: 0, reconnects: 0 };
   for (let seed = 1; seed <= 60; seed += 1) await simulate(seed, tally);
   for (const [name, count] of Object.entries(tally)) assert.ok(count > 20, name + " was hardly tested: " + JSON.stringify(tally));
 });

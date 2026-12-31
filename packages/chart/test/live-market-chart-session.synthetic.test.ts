@@ -1316,9 +1316,13 @@ test("a late copy of a rolled-back trade never enters a bar, and the trade comes
   };
   const honest = ["read", 1, 5, 5, 1_000n, 0];
   assert.deepEqual(last(), honest);
-  // The dead fork delivers it again at each level. A block time that no trade can have does not matter, because it is not counted.
-  for (const more of [{}, { commitment: "confirmed" }, { price: null }, { blockTime: T0 + 9_999 }] as Partial<LiveChartTrade>[]) {
+  // The dead fork delivers it again at each level. Its block may still be proven, so the history has to read that second once more.
+  for (const more of [{}, { commitment: "confirmed" }, { price: null }] as Partial<LiveChartTrade>[]) {
     chart.update(set({ ...ghost, ...more, abandoned: true }));
+    assert.deepEqual(last(), ["gap", ...honest.slice(1)], JSON.stringify(more));
+    assert.deepEqual(await wanted(chart), [250, 250], JSON.stringify(more));
+    await chart.ask().answer(listing([real], 290, { commitment: "confirmed" }));
+    chart.link().send(clock(chart.view().asOf - T0));
     assert.deepEqual(last(), honest, JSON.stringify(more));
   }
   chart.link().send(snapshotOf(6, true, [real, { ...ghost, abandoned: true }]));
@@ -1327,6 +1331,43 @@ test("a late copy of a rolled-back trade never enters a bar, and the trade comes
   chart.link().send({ status: "updates", updates: [{ revision: 7, changes: [set({ ...ghost, commitment: "confirmed", abandoned: false })] }] });
   assert.deepEqual(last().slice(1), [2, 9, 9, 2_000n, 0]);
   assert.deepEqual(chart.failures, []);
+});
+
+test("an abandoned trade that the chart lacks makes its second unread, unless it can never count there", async () => {
+  const pooled: LiveChartMarket = { ...MARKET, pool: "POOL" };
+  const cases: [string, LiveChartMarket, object, boolean][] = [
+    ["this market", MARKET, {}, true], ["no price", MARKET, { price: null, quoteMint: undefined }, true],
+    ["no price in another quote token", MARKET, { price: null, quoteMint: "USD" }, true],
+    ["no token named", MARKET, { mint: undefined }, true], ["another token", MARKET, { mint: "OTHER" }, false],
+    ["any pool of the pair", MARKET, { pool: "ELSE" }, true], ["this pool", pooled, { pool: "POOL" }, true],
+    ["no pool named", pooled, {}, true], ["another pool", pooled, { pool: "ELSE" }, false],
+    ["another quote token", MARKET, { quoteMint: "USD" }, false], ["no quote token named", MARKET, { quoteMint: undefined }, true],
+    ["the last possible second", MARKET, { blockTime: T0 + 350 }, true], ["a second too far ahead", MARKET, { blockTime: T0 + 351 }, false],
+    ["finalized seconds", MARKET, { blockTime: T0 + 240 }, false],
+  ];
+  for (const [name, market, more, unread] of cases) {
+    for (const whole of [false, true]) {
+      const chart = live(290);
+      chart.session.select(market, "1m");
+      await chart.link().open(T0 + 241);
+      chart.link().send(clock(290));
+      await chart.ask().answer(listing([], 240));
+      const row = { ...trade(1, 260, 5_000n, { commitment: "processed" }), ...more, abandoned: true } as LiveChartTrade;
+      if (whole) chart.link().send(snapshotOf(1, false, [row]));
+      else chart.update(set(row));
+      const [at, label] = [row.blockTime - T0, name + (whole ? " in a snapshot" : "")];
+      if (at <= 290) {
+        assert.deepEqual(brief(chart.view()).slice(-2), ["180 read -", unread ? "240 gap -" : "240 read -"], label);
+        if (unread) assert.deepEqual(await wanted(chart), [at, at], label);
+      }
+      // It stays unread below later clock messages.
+      for (const now of [315, 340, 365]) { await chart.pass(25); chart.link().send(clock(now)); }
+      const slots = brief(chart.view());
+      assert.equal(slots.some((slot) => slot.includes("gap")), unread, label + ": " + slots.join());
+      assert.ok(slots.every((slot) => slot.endsWith("-")), label);
+      assert.deepEqual(chart.failures.filter((failure) => failure.startsWith("stream")), [], label);
+    }
+  }
 });
 
 test("an abandoned copy takes out an equal or weaker one, and that second is then in doubt", async () => {

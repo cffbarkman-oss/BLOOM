@@ -27,7 +27,7 @@
  *   - A listing of several pages counts at the level of its weakest page.
  *   - A finalized trade never leaves for a rollback. The contradiction makes its second unread.
  *   - A trade that the stream calls abandoned does not count. It takes out an equal or weaker copy. It comes in once
- *     the stream sends it without that mark.
+ *     the stream sends it without that mark. That proof can get lost, so its second is unread until the history has covered it.
  *
  * Prices are the exact ratio of the two traded amounts, rounded once for drawing. `priceRatios` keeps them
  * exact. Raw quote units per raw base unit, as everywhere in this whole package.
@@ -347,6 +347,8 @@ interface HeldTrade {
 type Reading = HeldTrade | {
   readonly id: string; readonly commitment: LiveChartCommitment; readonly timestamp: number; readonly elsewhere: true;
   readonly signature: unknown; readonly slot: unknown; readonly abandoned: boolean;
+  /** Abandoned, but a trade of this market if its block is proven after all. */
+  readonly unproven: boolean;
 };
 
 /** A row of the stream. A failed transaction traded nothing, but it can be the one that was awaited. */
@@ -607,8 +609,14 @@ function readTrade(row: unknown, market: LiveChartMarket, latest: number): Readi
     [optionalName(mint, "trade mint"), optionalName(pool, "trade pool"), optionalName(quoteMint, "trade quote mint")];
   const timestamp = ordinal(blockTime, "block time");
   if (abandoned !== undefined && typeof abandoned !== "boolean") throw new TypeError("abandoned must be a boolean");
-  const elsewhere = { id, commitment, timestamp, elsewhere: true, signature, slot, abandoned: abandoned === true } as const;
-  if (elsewhere.abandoned) return elsewhere;
+  const elsewhere = { id, commitment, timestamp, elsewhere: true, signature, slot, abandoned: abandoned === true, unproven: false } as const;
+  if (elsewhere.abandoned) {
+    // What the row leaves out can be this market's. No block is further ahead than `latest`.
+    const foreign = (tradeMint ?? market.mint) !== market.mint
+      || (market.pool !== undefined && (tradePool ?? market.pool) !== market.pool)
+      || (price !== null && (tradeQuote ?? market.quoteMint) !== market.quoteMint);
+    return { ...elsewhere, unproven: !foreign && timestamp <= latest };
+  }
   if (tradeMint === undefined) throw new RangeError("a trade must name its mint");
   if (tradeMint !== market.mint) return elsewhere;
   if (market.pool !== undefined) {
@@ -819,9 +827,14 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       // Another source had reported it, so one of them is wrong.
       if ("elsewhere" in reading && reading.abandoned) doubt(run, held.timestamp, held.timestamp);
     }
-    if ("elsewhere" in reading || reading.timestamp <= feed.floor) return;
+    if (reading.timestamp <= feed.floor) return;
     // The finalized chain was read here, and it does not hold this trade: it is from a dead fork.
     if (reading.commitment !== "finalized" && holds(feed.settled, reading.timestamp)) return;
+    if ("elsewhere" in reading) {
+      // It can be on the new fork. The stream may never send the proof, so the history has to tell.
+      if (reading.unproven) doubt(run, reading.timestamp, reading.timestamp);
+      return;
+    }
     feed.version += 1;
     reading.version = feed.version;
     feed.held[reading.id] = reading;
