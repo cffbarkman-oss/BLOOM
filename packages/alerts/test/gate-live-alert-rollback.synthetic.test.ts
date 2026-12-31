@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, test } from "node:test";
+import { describe, mock, test } from "node:test";
 import fc from "fast-check";
 import {
   BoundedHold, createLiveAlertEngine, createLiveMarketAlerts, createPriceCrossAlerts, livePriceUnit,
@@ -536,7 +536,8 @@ describe("live market alerts: input and resource limits", () => {
 
 describe("live alert engine: from observation to channel", () => {
   interface Saved { memory: LiveAlertMemory; sending: string[] }
-  function harness(over: { fail?: () => boolean; memory?: LiveAlertMemory; wait?: () => Promise<void> } = {}) {
+  // The clock is always injected. With the wall clock these fixtures would go stale on 15 January 2027.
+  function harness(over: { fail?: () => boolean; memory?: LiveAlertMemory; wait?: () => Promise<void>; clock?: () => number } = {}) {
     const log: string[] = [], saves: Saved[] = [], sent: string[] = [];
     const channel: AlertChannel = { channel: "app", async send(delivery) {
       log.push("send");
@@ -544,7 +545,7 @@ describe("live alert engine: from observation to channel", () => {
       return { channel: "app", ok: true, error: null };
     } };
     const alerts = create({ graduationRules: [graduates()], ...(over.memory === undefined ? {} : { memory: over.memory }) });
-    const engine = createLiveAlertEngine({ alerts, channels: [channel], save: async (memory, sending) => {
+    const engine = createLiveAlertEngine({ alerts, channels: [channel], clock: over.clock ?? (() => NOW), save: async (memory, sending) => {
       await over.wait?.();
       if (over.fail?.()) throw new Error("disk full");
       log.push("save");
@@ -615,7 +616,7 @@ describe("live alert engine: from observation to channel", () => {
 
   test("a failed or missing channel is counted and does not repeat the alert", async () => {
     const broken: AlertChannel = { channel: "telegram", send: async () => { throw new Error("offline"); } };
-    const engine = createLiveAlertEngine({ channels: [broken], save: () => undefined,
+    const engine = createLiveAlertEngine({ channels: [broken], save: () => undefined, clock: () => NOW,
       alerts: create({ priceRules: [above({ channels: ["telegram", "webhook"] })] }) });
     const outcome = await engine.handle([seed, crossing], NOW);
     assert.deepEqual([outcome.sent, outcome.failed], [0, 2]);
@@ -624,7 +625,234 @@ describe("live alert engine: from observation to channel", () => {
     assert.deepEqual((await engine.handle([crossing], NOW)).dispatched, []);
     // An unreadable channel result also counts as a failure.
     const mute: AlertChannel = { channel: "app", send: async () => null as never };
-    const unread = createLiveAlertEngine({ channels: [mute], save: () => undefined, alerts: create() });
+    const unread = createLiveAlertEngine({ channels: [mute], save: () => undefined, alerts: create(), clock: () => NOW });
     assert.deepEqual([(await unread.handle([seed, crossing], NOW)).failed], [1]);
+  });
+});
+
+describe("live alert engine: an alert is judged again when it is sent", () => {
+  const seed = event({ n: 1, slot: 10, price: 900n }), crossing = event({ n: 2, slot: 11, price: 1100n });
+  const graduation = event({ n: 3, slot: 12, kind: "graduation" });
+
+  interface World {
+    /** What the engine's clock says. A save or a send can move it. */
+    time: number;
+    failing: boolean;
+    onSave: () => void;
+    onSend: (channel: string) => void | Promise<void>;
+    readonly sent: { readonly channel: string; readonly alertId: string; readonly age: number }[];
+    saves: number;
+  }
+  function world(options: Partial<LiveMarketAlertOptions> = {}, names: readonly AlertChannel["channel"][] = ["app"]) {
+    const state: World = { time: NOW, failing: false, onSave: () => undefined, onSend: () => undefined, sent: [], saves: 0 };
+    const alerts = create({ graduationRules: [graduates()], ...options });
+    const channels = names.map((channel): AlertChannel => ({ channel, async send(delivery) {
+      state.sent.push({ channel, alertId: (delivery as LiveAlertDelivery).alertId, age: state.time - delivery.at });
+      await state.onSend(channel);
+      return { channel, ok: true, error: null };
+    } }));
+    const engine = createLiveAlertEngine({ alerts, channels, clock: () => state.time, save: async () => {
+      state.onSave();
+      if (state.failing) throw new Error("disk full");
+      state.saves += 1;
+    } });
+    return { state, alerts, engine };
+  }
+
+  test("an alert that a failed save kept for an hour is expired, not sent", async () => {
+    // Either time source is enough: the host can repeat its old `now`, and the clock can stand still.
+    for (const [now, time] of [[NOW + 3599, NOW + 3599], [NOW, NOW + 3599], [NOW + 3599, NOW]] as const) {
+      const { state, alerts, engine } = world();
+      state.failing = true;
+      await assert.rejects(engine.handle([seed, crossing, graduation], NOW), /disk full/u);
+      assert.equal(phase(alerts), "disarmed");
+
+      state.failing = false;
+      state.time = time;
+      const outcome = await engine.handle([seed, crossing, graduation], now);
+      assert.deepEqual([state.sent, outcome.dispatched, outcome.sent, outcome.failed], [[], [], 0, 0]);
+      assert.deepEqual(outcome.expired.map(({ delivery, channels, ageSeconds }) => [delivery.ruleId, channels, ageSeconds]),
+        [["above-1000", ["app"], 3599], ["graduates", ["app"], 3599]]);
+
+      // The record keeps the facts of the alert, without words that call them current.
+      const [late] = outcome.expired;
+      assert.ok(late?.delivery.kind === "price-cross");
+      assert.deepEqual([late.delivery.origin.eventId, late.delivery.at, late.delivery.evidence.price], [signature(2) + ":pumpfun:trade:0", NOW, "1100"]);
+      for (const { delivery: { message } } of outcome.expired) {
+        assert.doesNotMatch(message, /is now|at or above/u);
+        assert.equal(message, "Not sent to app. This alert is about " + MINT + " at 2027-01-15T08:00:00.000Z, 3599 seconds before its turn to go out. The limit is 120 seconds.");
+      }
+    }
+  });
+
+  test("an expired alert is never sent on a later call, and its rules stay used up", async () => {
+    const { state, alerts, engine } = world();
+    state.onSave = () => { state.time = NOW + 121; };
+    assert.equal((await engine.handle([seed, crossing, graduation], NOW)).expired.length, 2);
+    state.onSave = () => undefined;
+    // A clock that goes back to a time when both were recent does not bring them back.
+    state.time = NOW;
+    for (const batch of [[], [seed, crossing, graduation], [event({ n: 4, slot: 13, price: 1200n }), event({ n: 5, slot: 14, kind: "graduation" })]]) {
+      const outcome = await engine.handle(batch, NOW);
+      assert.deepEqual([outcome.dispatched, outcome.expired, state.sent], [[], [], []]);
+    }
+    assert.deepEqual([phase(alerts), alerts.memory().graduated.map(({ ruleId }) => ruleId)], ["disarmed", ["graduates"]]);
+    // As after a crash, the price rule goes on once the price has left the band.
+    const next = await engine.handle([event({ n: 6, slot: 15, price: 900n }), event({ n: 7, slot: 16, price: 1100n })], NOW);
+    assert.deepEqual([next.sent, next.expired, next.dispatched[0]?.delivery.origin.slot], [1, [], 16]);
+  });
+
+  test("a batch that waited behind a slow channel is judged at the moment when it runs", async () => {
+    const { state, alerts, engine } = world({ priceRules: [above(), above({ id: "above-2000", threshold: 2000n })] });
+    let release!: () => void;
+    const slow = new Promise<void>(resolve => { release = resolve; });
+    const reached = new Promise<void>(resolve => { state.onSend = () => { resolve(); return slow; }; });
+    const first = engine.handle([seed, crossing], NOW);
+    await reached;
+    // Both events are recent when the host hands them over, and too old when the channel answers.
+    const second = engine.handle([event({ n: 4, slot: 13, price: 2100n }), graduation], NOW);
+    state.time = NOW + 121;
+    state.onSend = () => undefined;
+    release();
+    assert.equal((await first).sent, 1);
+    const outcome = await second;
+    assert.deepEqual(outcome.steps.map(statuses), [["stale", "stale"], ["stale"]]);
+    assert.deepEqual([outcome.dispatched, outcome.expired, state.sent.length], [[], [], 1]);
+    // Nothing fired, so nothing is used up, and the next recent events still alert.
+    assert.deepEqual([alerts.memory().price[1]!.phase, alerts.memory().graduated], ["armed", []]);
+    const fresh = await engine.handle([event({ n: 5, slot: 14, price: 2100n, at: NOW + 121 }), event({ n: 6, slot: 15, kind: "graduation", at: NOW + 1 })], NOW);
+    assert.deepEqual(fresh.dispatched.map(({ delivery }) => delivery.ruleId), ["above-2000", "graduates"]);
+  });
+
+  test("an age equal to the limit is sent, and one second more is not", async () => {
+    for (const [options, limit] of [[{}, 120], [{ maxAgeSeconds: 60 }, 60]] as const) {
+      for (const [age, sent] of [[limit, 1], [limit + 1, 0]] as const) {
+        const { state, alerts, engine } = world(options);
+        assert.equal(alerts.maxAgeSeconds, limit);
+        // The alert is recent when it is judged. Only the save takes long.
+        state.onSave = () => { state.time = NOW + age; };
+        const outcome = await engine.handle([seed, crossing], NOW);
+        assert.deepEqual(outcome.steps.map(statuses), [["seeded"], ["fired"]]);
+        assert.deepEqual([outcome.sent, outcome.failed, outcome.expired.map(({ ageSeconds }) => ageSeconds)], [sent, 0, sent === 1 ? [] : [age]]);
+        assert.deepEqual(state.sent.map(entry => entry.age), sent === 1 ? [age] : []);
+      }
+    }
+  });
+
+  test("a clock that returns NaN before the send sends nothing", async () => {
+    const broken: (() => number)[] = [() => Number.NaN, () => undefined as unknown as number, () => Infinity, () => { throw new Error("no clock"); }];
+    for (const read of broken) {
+      let tell = (): number => NOW;
+      const sent: unknown[] = [];
+      const engine = createLiveAlertEngine({ alerts: create(), clock: () => tell(), save: () => { tell = read; },
+        channels: [{ channel: "app", send: async delivery => { sent.push(delivery); return { channel: "app", ok: true, error: null }; } }] });
+      const outcome = await engine.handle([seed, crossing], NOW);
+      assert.deepEqual([sent, outcome.dispatched, outcome.sent, outcome.failed], [[], [], 0, 0]);
+      assert.deepEqual(outcome.expired.map(({ channels, ageSeconds }) => [channels, ageSeconds]), [[["app"], null]]);
+      assert.match(outcome.expired[0]!.delivery.message, /^Not sent to app\. .*, and its age is unknown because the clock gave no time\.$/u);
+      // It stays expired once the clock works again.
+      tell = () => NOW;
+      assert.deepEqual([(await engine.handle([crossing], NOW)).dispatched, sent], [[], []]);
+    }
+  });
+
+  test("a batch whose time is unknown is not taken, and nothing is lost", async () => {
+    const { state, alerts, engine } = world();
+    await engine.handle([seed], NOW);
+    state.failing = true;
+    await assert.rejects(engine.handle([crossing], NOW), /disk full/u);
+    state.failing = false;
+    const before = stored(alerts.memory());
+    for (const time of [Number.NaN, Infinity, NOW + 0.5, undefined as unknown as number]) {
+      state.time = time;
+      for (const batch of [[], [graduation]]) await assert.rejects(engine.handle(batch, NOW), /now and the clock must be in Unix seconds/u);
+    }
+    state.time = NOW;
+    await assert.rejects(engine.handle([], Number.NaN), RangeError);
+    assert.deepEqual([state.sent, stored(alerts.memory())], [[], before]);
+    // The kept alert and the graduation are still recent, so both go out now.
+    const outcome = await engine.handle([graduation], NOW + 5);
+    assert.deepEqual(outcome.dispatched.map(({ delivery }) => delivery.ruleId), ["above-1000", "graduates"]);
+  });
+
+  test("each channel has its own check, so a slow one does not make the next send late", async () => {
+    const rule = above({ channels: ["app", "telegram", "webhook"] });
+    const { state, engine } = world({ priceRules: [rule], graduationRules: [graduates({ channels: ["app", "webhook"] })] }, ["app", "telegram"]);
+    state.onSend = () => { state.time = NOW + 200; };
+    const outcome = await engine.handle([seed, crossing, graduation], NOW);
+    assert.deepEqual(state.sent.map(({ channel, age }) => [channel, age]), [["app", 0]]);
+    // No adapter exists for the webhook. That is a failure for an alert that went out, but not for one that expired.
+    assert.deepEqual(outcome.dispatched.map(({ results }) => results.map(({ channel, ok }) => [channel, ok])), [[["app", true], ["webhook", false]]]);
+    assert.deepEqual([outcome.sent, outcome.failed], [1, 1]);
+    assert.deepEqual(outcome.expired.map(({ delivery, channels, ageSeconds }) => [delivery.ruleId, channels, ageSeconds]),
+      [["above-1000", ["telegram"], 200], ["graduates", ["app", "webhook"], 200]]);
+    assert.match(outcome.dispatched[0]!.delivery.message, /is now at or above/u, "what went out in time is reported as it was");
+    assert.match(outcome.expired[0]!.delivery.message, /^Not sent to telegram\. /u);
+  });
+
+  test("once too old for one channel, an alert is too old for the rest of them", async () => {
+    const times = [NOW, NOW, NOW, NOW + 121, NOW];
+    const asked: string[] = [];
+    const channels = (["app", "telegram", "webhook"] as const).map((channel): AlertChannel => ({ channel, async send() {
+      asked.push(channel);
+      return null as never; // Unreadable, so what this channel did is unknown and counts as its failure.
+    } }));
+    const engine = createLiveAlertEngine({ alerts: create({ priceRules: [above({ channels: ["app", "telegram", "webhook"] })] }), channels,
+      save: () => undefined, clock: () => times.length > 1 ? times.shift()! : times[0]! });
+    const outcome = await engine.handle([seed, crossing], NOW);
+    assert.deepEqual(asked, ["app"]);
+    assert.deepEqual(outcome.dispatched.map(({ results }) => results.map(({ channel, ok }) => [channel, ok])), [[["app", false]]]);
+    assert.deepEqual([outcome.sent, outcome.failed, outcome.expired.map(entry => entry.channels)], [0, 1, [["telegram", "webhook"]]]);
+  });
+
+  test("without a clock option the wall clock decides", async () => {
+    mock.timers.enable({ apis: ["Date"], now: NOW * 1000 + 999 });
+    try {
+      const run = async (late: number) => {
+        mock.timers.setTime(NOW * 1000 + 999);
+        const engine = createLiveAlertEngine({ alerts: create(), save: () => { mock.timers.setTime((NOW + late) * 1000 + 999); },
+          channels: [{ channel: "app", send: async () => ({ channel: "app", ok: true, error: null }) }] });
+        const { sent, expired } = await engine.handle([seed, crossing], NOW - 50);
+        return [sent, expired.map(({ ageSeconds }) => ageSeconds)];
+      };
+      assert.deepEqual([await run(120), await run(121)], [[1, []], [0, [121]]]);
+    } finally {
+      mock.timers.reset();
+    }
+  });
+
+  test("whatever is slow or fails, each alert is either sent while recent or expired, exactly once", async () => {
+    const turn = fc.record({ price: fc.constantFrom(900n, 1100n), wait: fc.nat(150), save: fc.nat(150), send: fc.nat(150), failures: fc.nat(2) });
+    const totals = { sent: 0, expired: 0 };
+    await fc.assert(fc.asyncProperty(fc.array(turn, { minLength: 2, maxLength: 12 }), async turns => {
+      const { state, alerts, engine } = world();
+      const decided: string[] = [], reported: string[] = [];
+      const apply = alerts.apply.bind(alerts);
+      alerts.apply = (input, now) => {
+        const step = apply(input, now);
+        decided.push(...step.deliveries.map(({ alertId }) => alertId));
+        return step;
+      };
+      for (const [i, { price, wait, save, send, failures }] of turns.entries()) {
+        const batch = [event({ n: 10 + i, slot: 20 + i, price, at: state.time })], now = state.time;
+        state.time += wait;
+        state.onSave = () => { state.time += save; };
+        state.onSend = () => { state.time += send; };
+        for (let left = failures; ; left -= 1) {
+          state.failing = left > 0;
+          const outcome = await engine.handle(batch, now).catch(() => null);
+          if (outcome !== null) {
+            reported.push(...outcome.dispatched.map(({ delivery }) => delivery.alertId), ...outcome.expired.map(({ delivery }) => delivery.alertId));
+            totals.sent += outcome.dispatched.length;
+            totals.expired += outcome.expired.length;
+          }
+          if (left === 0) break;
+        }
+      }
+      assert.ok(state.sent.every(({ age }) => age <= 120), "nothing goes out late");
+      assert.deepEqual([...reported].sort(), [...decided].sort());
+      assert.equal(new Set(reported).size, reported.length);
+    }), { numRuns: 200, seed: 20261231 });
+    assert.ok(totals.sent > 50 && totals.expired > 50, "both outcomes were reached: " + JSON.stringify(totals));
   });
 });
