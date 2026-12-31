@@ -350,9 +350,12 @@ export function createServer(options: ServerOptions): Server {
   const openStreams = new Map<string, number>();
   let listened = false;
 
-  // Used only to avoid writing parser-level errors in the middle of a response.
-  const activeSockets = new WeakMap<Duplex, number>();
+  // For each connection, how to release every request that still counts in `inFlight`. It also
+  // keeps parser-level errors from being written in the middle of a response.
+  const activeSockets = new WeakMap<Duplex, Set<() => void>>();
   const closingSockets = new WeakSet<Duplex>();
+  // Closing because of a 429: the rest of the input is thrown away, and the 429 arrives whole.
+  const limitedSockets = new WeakSet<Duplex>();
   const server = createHttpServer({
     maxHeaderSize: limits.headerBytes,
     headersTimeout: limits.headersTimeoutMs,
@@ -369,7 +372,14 @@ export function createServer(options: ServerOptions): Server {
       res.shouldKeepAlive = false;
       return;
     }
-    if (socket) activeSockets.set(socket, (activeSockets.get(socket) ?? 0) + 1);
+    let active = socket && activeSockets.get(socket);
+    if (socket && !active) {
+      const releases = active = new Set<() => void>();
+      activeSockets.set(socket, releases);
+      // On Node 22 an answer that is still queued when the connection closes gets no "close" event.
+      // Without this, its request would count as in flight for ever.
+      socket.once("close", () => { for (const release of releases) release(); });
+    }
     setBodyLimit(req, limits.bodyBytes);
     const origin = singleHeader(req, "origin") ?? undefined;
     const commonHeaders = security.headers(origin);
@@ -428,8 +438,9 @@ export function createServer(options: ServerOptions): Server {
       // Any early response to an incomplete framed body closes the transport
       // rather than leaving Node to drain input the handler declined to read.
       // Bodyless requests may still be inside the parser callback; preserve
-      // their ordinary keep-alive behavior.
-      const mustClose = bodyLimitExceeded(req) ||
+      // their ordinary keep-alive behavior. A 429 always ends the connection, so a client
+      // over its budget cannot make the server refuse a long queue request by request.
+      const mustClose = code === 429 || bodyLimitExceeded(req) ||
         (socket !== undefined && !req.complete && hasFramedBody(req));
       if (mustClose) res.shouldKeepAlive = false;
       const enforced = { ...commonHeaders, "x-request-id": requestId,
@@ -454,6 +465,10 @@ export function createServer(options: ServerOptions): Server {
       }
       if (socket && (mustClose || (!Array.isArray(provided) && Object.entries((provided as Record<string, unknown> | undefined) ?? {})
         .some(([name, value]) => name.toLowerCase() === "connection" && value === "close")))) closingSockets.add(socket);
+      if (socket && code === 429 && !limitedSockets.has(socket)) {
+        limitedSockets.add(socket);
+        closeAfterAnswer(socket, limits.keepAliveTimeoutMs, limits.requestTimeoutMs);
+      }
       sentHeaders = true;
       return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
     }) as typeof res.writeHead;
@@ -494,17 +509,18 @@ export function createServer(options: ServerOptions): Server {
     }, limits.requestTimeoutMs);
     deadline.unref?.();
     res.on("finish", () => { clearTimeout(deadline); end("finished"); });
-    res.on("close", () => {
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      active?.delete(release);
       clearTimeout(deadline);
       if (!finished) markRequestExpired(req);
-      if (socket) {
-        const remaining = (activeSockets.get(socket) ?? 1) - 1;
-        if (remaining === 0) activeSockets.delete(socket);
-        else activeSockets.set(socket, remaining);
-      }
       inFlight -= 1;
       end("aborted");
-    });
+    };
+    active?.add(release);
+    res.on("close", release);
 
     try {
       at = now();
@@ -794,7 +810,10 @@ export function createServer(options: ServerOptions): Server {
   // public envelope, common security headers and closure, never raw parser
   // bytes or exception details. Do not interleave with an active response.
   server.on("clientError", (error, socket) => {
-    if (socket.destroyed || !socket.writable || closingSockets.has(socket) || activeSockets.has(socket) ||
+    // What follows a 429 is never read as a request, so a parse error in it must not cut the 429 off.
+    // closeAfterAnswer ends this connection. After a transport error it is destroyed already.
+    if (limitedSockets.has(socket)) return;
+    if (socket.destroyed || !socket.writable || closingSockets.has(socket) || (activeSockets.get(socket)?.size ?? 0) > 0 ||
         (error as NodeJS.ErrnoException).code === "ECONNRESET") {
       socket.destroy();
       return;
@@ -817,6 +836,48 @@ export function createServer(options: ServerOptions): Server {
   // configurable so a test can simulate a stuck request without a second server implementation
   Object.defineProperty(server, "inFlight", { value: () => inFlight, enumerable: false, configurable: true });
   return server;
+}
+
+/**
+ * Makes the answer under way the last one of its connection, and lets the client read all of it.
+ *
+ * Node destroys the socket once it has written a last answer. If the client is still sending, the
+ * kernel then resets the connection, and a reset can discard an answer that the client has not read yet.
+ * So the server only ends its own side, and throws away what still arrives until the client ends too or
+ * `lingerMs` has passed. That input never reaches the HTTP parser: none of it is handled, and it costs
+ * no request objects.
+ *
+ * If the client reads nothing, the last answer never leaves. The idle timeout does not help, because all
+ * input restarts it. So the connection ends after `answerMs + lingerMs` in any case. An answer in front
+ * can take the whole of `answerMs`, and the last one then still has its linger time.
+ *
+ * A request that was already under way behind this answer gets no answer, as behind every other closing
+ * answer here. RFC 9112 (section 9.6) warns clients that pipeline about this.
+ */
+function closeAfterAnswer(socket: IncomingMessage["socket"], lingerMs: number, answerMs: number): void {
+  const destroyAfter = (ms: number): void => {
+    const timer = setTimeout(() => { socket.destroy(); }, ms);
+    timer.unref();
+    socket.once("close", () => { clearTimeout(timer); });
+  };
+  destroyAfter(answerMs + lingerMs);
+  const discard = (): void => {
+    // Node holds the input back while answers wait to be sent. It resumes the socket itself later.
+    if (socket.isPaused()) return;
+    socket.off("resume", discard);
+    socket.removeAllListeners("data");
+    socket.on("data", () => {});
+  };
+  // Take the input over right after a "resume", when the socket is known to be reading. Node's parser
+  // reads the handle directly, and a handle taken over while it is stopped would never start again.
+  socket.on("resume", discard);
+  socket.pause();
+  socket.resume();
+  // Node's HTTP server calls this once the last answer is written.
+  socket.destroySoon = () => {
+    socket.end();
+    destroyAfter(lingerMs);
+  };
 }
 
 /** Parse one route-scoped position. Unknown positions in a well-formed cursor restart
