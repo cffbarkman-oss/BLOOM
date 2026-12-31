@@ -235,7 +235,7 @@ const MAX_TRADES = 64;
 /** Default, lowest and highest value of every limit. */
 const LIMITS: { readonly [name in keyof MultiMarketLimits]: readonly [standard: number, least: number, most: number] } = {
   maxMarkets: [50, 1, 1_000],
-  maxConcurrentReads: [8, 1, 256],
+  maxConcurrentReads: [16, 1, 256],
   maxBufferedEvents: [100_000, MAX_TRADES, 10_000_000],
   maxDelivered: [100_000, 1, 1_000_000],
   maxStallMs: [30_000, 1, 2_147_483_647],
