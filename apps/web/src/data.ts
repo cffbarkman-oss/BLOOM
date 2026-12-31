@@ -51,47 +51,118 @@ export const DEVNET_CHAIN = "solana-devnet";
 /** The most tokens that the market source returns for one search. */
 export const LIVE_LIMIT = 50;
 
+/** What one answer of the live list says about the feed behind it. The server decides the state, and nothing here changes it. */
+export type LiveFeed = {
+  readonly state: "live" | "stale" | "unavailable";
+  /** Why it is not live. Null exactly when it is. */
+  readonly reason: string | null;
+  /** Unix second at which the feed last confirmed the list. Null when unavailable. */
+  readonly observedAt: number | null;
+  /** The server's clock at the answer, in Unix seconds. */
+  readonly asOf: number;
+};
+/** A list, and the state of its live feed. Without `feed` the state is unknown, which is never the same as live. */
+export type LiveSearch = MarketSearch & {readonly feed?: LiveFeed};
 export type LiveQuoteRequest = {readonly projectId: string; readonly inputMint: string; readonly outputMint: string; readonly amount: string};
 export type LiveReads = {
-  readonly search: (query: string) => Promise<MarketSearch>;
+  /** An empty query reads the live list. A text search has no live form, so it carries no feed state. */
+  readonly search: (query: string) => Promise<LiveSearch>;
   readonly project: (projectId: string) => Promise<MarketProject>;
   readonly token: (mint: string) => Promise<LegacyTokenPage>;
   readonly quote: (request: LiveQuoteRequest) => Promise<MarketQuote>;
 };
+
+/** The live form of GET /market/discovery (LIVE_MARKET_TYPE in @bark/server). It is the only market read that reports a feed. */
+const LIVE_MARKET_TYPE = "application/vnd.bark.live-market+json";
+const STALE_REASONS = {
+  "feed-stale": "Its source lost touch with the network.", expired: "Its source has not confirmed the list for too long.",
+  "clock-mismatch": "Its last confirmation carries a time in the future.", "refresh-failed": "Its newest refresh failed.", "bank-behind": "Its node is behind the network.",
+};
+const MISSING_REASONS = {
+  "feed-unavailable": "The host has no live data now.", "read-failed": "The host could not read it.",
+  "nothing-observed": "It has seen no token yet. That does not mean that there are none.",
+};
+/** Our words for the server's codes. An unknown code still counts, but its text is never shown. */
+const inWords = (codes: readonly unknown[], words: Readonly<Record<string, string>>) =>
+  codes.map(code => typeof code === "string" && Object.hasOwn(words, code) ? words[code]! : "This page does not know its reason.")
+    .filter((text, index, all) => all.indexOf(text) === index).join(" ");
+/** A Unix second that a Date can hold. */
+const isSecond = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= 8_640_000_000_000;
+const NO_AGE = {observedAt: null, asOf: null, ageSeconds: null, freshness: "unknown", limitSeconds: null};
+
+/**
+ * Splits a live answer into its feed state and the list, or gives null for a body that contradicts itself.
+ * The list takes the shape of the plain answer, so the client checks every fact against the published schema.
+ * The live form has no age limit for a single token: a quiet token is not stale. So its age is given without a verdict.
+ */
+function readLiveMarket(body: unknown): {readonly feed: LiveFeed; readonly list: unknown} | null {
+  const {kind, status, synthetic, network, reason, staleReasons, observedAt, asOf, sort, total, items}: Readonly<Record<string, unknown>> = {...body as object};
+  if (synthetic !== false || network !== DEVNET_CHAIN) throw Error("A synthetic answer or another network is not live devnet data");
+  if (!isSecond(asOf)) return null;
+  const list = {query: "", sort, ordering: ["selected-data-desc", "project-id-asc"], rankingInputs: ["recency"], coverage: {examined: null, total: null}};
+  if (kind === "unavailable") return status !== kind ? null : {feed: {state: kind, reason: inWords([reason], MISSING_REASONS), observedAt: null, asOf},
+    list: {...list, sort: "recency", total: 0, results: [], state: kind}};
+  if (kind !== "snapshot" || !isSecond(observedAt) || !Array.isArray(items) || !Array.isArray(staleReasons)) return null;
+  const state = staleReasons.length === 0 ? "live" : "stale";
+  if (status !== state) return null;
+  return {feed: {state, reason: state === "live" ? null : inWords(staleReasons, STALE_REASONS), observedAt, asOf},
+    list: {...list, total, state: "observed", results: items.map(item => {
+      const {observedAt: latest, ...facts}: Readonly<Record<string, unknown>> = {...item as object};
+      const ageSeconds = typeof latest === "number" && latest <= asOf ? Math.floor(asOf - latest) : null;
+      // The page reads neither the ages of fields nor a token's stream coverage. They stay unknown here.
+      return {...facts, match: "browse", projectionAge: {...NO_AGE, observedAt: latest, asOf, ageSeconds},
+        fieldAges: {name: NO_AGE, symbol: NO_AGE, address: NO_AGE, stage: NO_AGE, rankingInputs: {recency: NO_AGE, volume: NO_AGE, holders: NO_AGE, graduationProgress: NO_AGE}},
+        streamCoverage: {kind: "fact", source: null, observedAt: null, method: "live list", coverage: list.coverage, modelCard: null, state: "unknown", value: null, confidence: null}};
+    })}};
+}
+
 export function liveReads(host: string, transport: typeof fetch = fetch): LiveReads {
   // Opened by each read. So a page without a web origin fails only its live reads, not the whole application.
-  const client = () => {
+  // With `report`, a read asks for the live form first and hands over the feed state that comes with it.
+  const client = (report?: (feed: LiveFeed) => void) => {
     const {origin} = new URL(host);
     return new BarkApiClient(origin, async (input, init) => {
       const url = new URL(String(input));
       if (url.origin !== origin || init?.method !== "GET" || !/^\/(?:market|tokens)\//.test(url.pathname)) throw Error("Unexpected live read");
-      const response = await transport(url, {...init, credentials:"omit", cache:"no-store", redirect:"error", referrerPolicy:"no-referrer"});
+      const headers = new Headers(init.headers);
+      if (report) headers.set("accept", LIVE_MARKET_TYPE + ", application/json;q=0.5");
+      const response = await transport(url, {...init, headers, credentials:"omit", cache:"no-store", redirect:"error", referrerPolicy:"no-referrer"});
       // The contract dev server and the fixture preview label every answer. Neither is a live source.
       if (response.headers.has("x-bark-scenario") || (response.headers.get("x-bark-synthetic") ?? "false") !== "false") {
         throw Error("A synthetic answer is not live data");
       }
-      return response;
+      // An older host does not know the live form and answers in plain JSON. Then there is no report.
+      if (!report || response.status !== 200 || response.headers.get("content-type")?.split(";")[0]!.trim().toLowerCase() !== LIVE_MARKET_TYPE) return response;
+      const answer = readLiveMarket(await response.json());
+      if (answer) report(answer.feed);
+      // The client refuses `null`, and it still sees whether the host allowed anyone to store the answer.
+      return new Response(JSON.stringify(answer?.list ?? null), {headers: {"content-type": "application/json", "cache-control": response.headers.get("cache-control") ?? ""}});
     });
   };
   return {
-    search: async query => query === "" ? client().getMarketDiscovery({query:{sort:"recency",limit:LIVE_LIMIT}})
-      : client().getMarketSearch({query:{q:query,limit:LIVE_LIMIT}}),
+    search: async query => {
+      if (query !== "") return client().getMarketSearch({query:{q:query,limit:LIVE_LIMIT}});
+      let feed: LiveFeed | undefined;
+      const found = await client(reported => { feed = reported; }).getMarketDiscovery({query:{sort:"recency",limit:LIVE_LIMIT}});
+      return feed ? {...found, feed} : found;
+    },
     project: async projectId => client().getMarketProjectsByProjectId({params:{projectId}}),
     token: async mint => client().getTokensByMint({params:{mint}}),
     quote: async ({projectId, ...request}) => client().getMarketProjectsByProjectIdQuote({params:{projectId}, query:{...request, network:"devnet"}}),
   };
 }
 
+export const NOT_OFFERED = "This host does not offer the read.";
 /** Why a live read gave nothing. It never holds the source's own text. */
 export function readFailure(error: unknown): string {
   if (!(error instanceof ApiClientError)) return "This page cannot ask the live source.";
   const kind = error.code;
   // A host without the read answers 404 in its own words.
-  if (kind === "invalid-response" && error.status === 404) return "This host does not offer the read.";
+  if (kind === "invalid-response" && error.status === 404) return NOT_OFFERED;
   if (kind === "transport-failure") return "The live source did not answer, or its answer was not live data.";
   if (kind === "rate_limited") return "The live source refuses more requests for now. Wait before you try again.";
   if (kind === "not_found") return "The live source has no such record.";
-  if (kind === "not_implemented" || kind === "compliance-pending" || kind === "unauthorized") return "This host does not offer the read.";
+  if (kind === "not_implemented" || kind === "compliance-pending" || kind === "unauthorized") return NOT_OFFERED;
   return kind === "invalid-response" ? "The live source gave an answer that failed validation." : "The live source reported an error.";
 }
 

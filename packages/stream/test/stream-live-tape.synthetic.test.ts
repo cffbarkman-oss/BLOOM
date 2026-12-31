@@ -459,6 +459,76 @@ describe("live tape: bounds", () => {
     assert.equal(signatures(wide).at(-1), "sig-old");
   });
 
+  test("several trades in one transaction count separately, and a refused one does not count", () => {
+    const tape = tapeWith({ maxTrades: 66 });
+    for (let index = 0; index < 64; index += 1) tape.observe(seen(trade("sig-a", { index })));
+    for (let index = 64; index < 70; index += 1) assert.equal(tape.observe(seen(trade("sig-a", { index }))).status, "refused");
+    tape.observe(seen(trade("sig-b", { slot: 101 })));
+    tape.observe(seen(trade("sig-c", { slot: 102 })));
+    assert.equal(tape.counts().rows, 66, "the tape is exactly full");
+    tape.observe(seen(trade("sig-d", { slot: 103 })));
+    assert.deepEqual(signatures(tape), ["sig-d", "sig-c", "sig-b"]);
+  });
+
+  test("the eviction total equals a full recount after each of 5,000 random trades, repeats, moves and rollbacks", () => {
+    const LIMIT = 12;
+    const levels: StreamCommitment[] = ["processed", "processed", "confirmed", "finalized"];
+    const next = random(11);
+    // No transaction runs out of time here, so each one shows its trades or is awaited, and can be counted.
+    const tape = tapeWith({ maxTrades: LIMIT, maxUnfinalizedSlots: 1_000_000 });
+    /** Places by signature: one for each trade, and one while the transaction is awaited. */
+    const recount = (): Record<string, number> => {
+      const places: Record<string, number> = {};
+      for (const { signature } of rowsOf(tape)) places[signature] = (places[signature] ?? 0) + 1;
+      for (const signature of tape.awaiting()) places[signature] = 1;
+      return places;
+    };
+    const tally = { evictions: 0, exact: 0, repeats: 0, moves: 0, rollbacks: 0, awaited: 0, siblings: 0 };
+    let tip = 100;
+    let last: CommittedEvent | undefined;
+    for (let step = 0; step < 5_000; step += 1) {
+      const before = recount();
+      const order = signatures(tape);
+      const signature = "sig-" + Math.max(0, (step >> 2) - next(10));
+      const slot = tip - next(3);
+      const roll = next(20);
+      let given: string | undefined = signature;
+      if (roll < 12) {
+        const known = next(2) === 0 ? { at: Number(signature.slice(4)) } : {};
+        last = seen(trade(signature, { slot, index: next(3), ...known }), levels[next(4)]!);
+        tape.observe(last);
+      } else if (roll < 14 && last !== undefined) {
+        given = last.event.signature;
+        tape.observe(last);
+        tally.repeats += 1;
+      } else if (roll < 17) {
+        if (tape.notice(status(signature, levels[next(4)]!, slot, tip)).status === "applied" && tape.awaiting().includes(signature)) {
+          tally.moves += 1;
+        }
+      } else if (roll < 19) tape.notice(clock(tip += 1));
+      else {
+        given = undefined;
+        tape.rollback({ slot: tip - 1 - next(3) });
+        tally.rollbacks += 1;
+      }
+
+      const after = recount();
+      const total = Object.values(after).reduce((sum, places) => sum + places, 0);
+      assert.ok(total <= LIMIT, "step " + step + " holds " + total);
+      tally.awaited += tape.awaiting().length;
+      if (given !== undefined && (after[given] ?? 0) > (before[given] ?? 0) && before[given] !== undefined) tally.siblings += 1;
+      // Only a full tape lets others go, the oldest first. The last to go was still one too many.
+      const left = Object.keys(before).filter((each) => each !== given && after[each] === undefined);
+      if (given === undefined || left.length === 0) continue;
+      tally.evictions += 1;
+      const newestLeft = order.find((each) => left.includes(each));
+      if (newestLeft === undefined || left.some((each) => !order.includes(each)) || after[given] === undefined) continue;
+      assert.ok(total + before[newestLeft]! > LIMIT, "step " + step + " let " + newestLeft + " go at " + total);
+      if (before[newestLeft] === 1) tally.exact += 1;
+    }
+    for (const [name, count] of Object.entries(tally)) assert.ok(count > 40, name + " was hardly tested: " + count);
+  });
+
   test("policies without real bounds or with mainnet are refused", () => {
     for (const name of ["maxTrades", "maxUnfinalizedSlots", "maxSubscribers", "maxQueuedUpdates"] as const) {
       for (const value of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "5", undefined]) {

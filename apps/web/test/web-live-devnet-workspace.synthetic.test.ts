@@ -302,6 +302,14 @@ const tokenPage = (mint: string, decimals = 6) => ({page: {identity: {mint, symb
   authenticity: {verified: false, warnings: []}, generatedAt: NOW / 1000}, missing: []});
 const json = (body: unknown, headers: Record<string, string> = {}, status = 200) => Response.json(body, {status, headers: {"Cache-Control": "no-store", ...headers}});
 
+/** The live form of the list. Its rows give the time of the last chain event, and no age. */
+const LIVE_TYPE = "application/vnd.bark.live-market+json", SECOND = NOW / 1000;
+const liveRow = ({match: _match, streamCoverage: _coverage, projectionAge: _age, fieldAges: _ages, ...facts}: Json, observedAt: unknown = SECOND - 4): Json => ({...facts, observedAt});
+const snapshot = (change: Json = {}, items: readonly unknown[] = [liveRow(row(MOTH, "MOTH", "Moth Lamp")), liveRow(row(FERN, "FERN", "Fern Bell"))]): Json => ({kind: "snapshot", synthetic: false,
+  network: "solana-devnet", status: "live", staleReasons: [], observedAt: SECOND - 2, asOf: SECOND, sort: "recency", total: items.length, truncated: false, streamCoverage: null, resync: false, items, resume: "synthetic-resume", ...change});
+const stale = (reasons: readonly unknown[] = ["feed-stale"], change: Json = {}) => snapshot({status: "stale", staleReasons: reasons, ...change});
+const gone = (reason: unknown, change: Json = {}): Json => ({kind: "unavailable", synthetic: false, network: "solana-devnet", status: "unavailable", reason, asOf: SECOND, ...change});
+
 type Call = {readonly program: string; readonly accounts: readonly string[]; readonly data: Uint8Array | readonly number[]};
 type Wire = {readonly legacy?: boolean; readonly signers?: number; readonly slot?: number; readonly tail?: readonly number[]; readonly lookups?: number; readonly accounts?: readonly string[]; readonly version?: number};
 /** Compiles unsigned bytes. It shares no code with the reader under test. */
@@ -388,6 +396,8 @@ class Devnet {
   balanceReads = 0;
   /** Replaces the answer of the reads whose path matches. */
   answer: (path: string) => Response | Promise<Response> | null = () => null;
+  /** What the live list answers. Null is an older host, which knows only the plain list. */
+  live: Json | null = null;
   rows: Json[] = [row(MOTH, "MOTH", "Moth Lamp"), row(FERN, "FERN", "Fern Bell")];
   onGenesis: () => Promise<string> = async () => this.genesis;
   onBalances: () => Promise<void> = async () => {};
@@ -405,7 +415,8 @@ class Devnet {
     const url = new URL(String(input));
     this.reads.push(url);
     this.requests.push(init!);
-    return await this.answer(url.pathname) ?? this.market(url);
+    const wantsLive = url.pathname === "/market/discovery" && new Headers(init?.headers).get("accept")!.startsWith(LIVE_TYPE);
+    return await this.answer(url.pathname) ?? (wantsLive && this.live ? json(this.live, {"Content-Type": LIVE_TYPE}) : this.market(url));
   }) as typeof fetch;
   market({pathname, searchParams}: URL): Response {
     if (pathname === "/market/discovery") return json(found(this.rows));
@@ -1551,4 +1562,516 @@ test("the live module holds no key material, storage or fixture", () => {
   assert.equal(source.match(/signTransaction\(/g)?.length, 1, "the wallet is asked in one place only");
   assert.equal(source.match(/sendAndConfirm\(/g)?.length, 1, "a trade is sent in one place only");
   assert.doesNotMatch(reads.slice(reads.indexOf("export function liveReads")), /discoveryFixture|readDiscovery/);
+});
+
+// ---- The state of the live feed ----
+
+const FIELD = "Search by name, symbol or mint address", NO_TRADE = " No trade can start until the feed is live again. To read it again, search with an empty field.";
+const LOST = "Its source lost touch with the network.", STALE = "Live feed stale at 2026-12-30T09:00:00Z. " + LOST;
+const refusedWith = (code: string, status: number) => json({error: {code, message: "internal detail", requestId: "r1"}}, {}, status);
+const alertText = () => find("DIV").find(node => node.getAttribute("role") === "alert")?.textContent ?? null;
+const failure = (reason: string) => `Read failed Live tokens · ${reason} No fixture data is shown instead.`;
+/** The one line that names the feed's state. */
+function feedLine(): string {
+  const lines = find("P").map(node => node.textContent).filter(text => /^Feed /.test(text));
+  assert.equal(lines.length, 1, `${lines.length} feed lines in:\n${screen()}`);
+  return lines[0]!;
+}
+/** The third column of the list: how current each token is. */
+const observations = () => find("TBODY").flatMap(body => elements(body)).filter(node => node.nodeName === "TR").map(line => line.childNodes.at(-1)!.childNodes.slice(1).map(part => part.textContent).join(""));
+/** Searches again and waits for the answer to this very press. */
+async function searchFor(net: Devnet, query = "") {
+  const before = net.reads.length;
+  if (control(FIELD, "INPUT").value !== query) type(FIELD, query);
+  press("Search live tokens");
+  // The press clears the older list within one turn.
+  await turns(1);
+  await until("the answer", () => net.reads.length > before && find("P").some(node => /^Feed /.test(node.textContent)));
+}
+const quotesOf = (net: Devnet) => net.reads.filter(url => url.pathname.endsWith("/quote")).length;
+let amounts = 0;
+/** No quote can be asked for, neither with the button nor with a form that is sent in another way. */
+async function assertNoTrade(net: Devnet, reason: string, rest = NO_TRADE) {
+  const before = quotesOf(net), form = control(BUY, "INPUT").parentNode!;
+  assert.ok(find("BUTTON").filter(node => /^Get a (new )?quote$/.test(nameOf(node))).every(node => node.disabled));
+  assert.ok(says("Access blocked " + reason + rest), screen());
+  type(BUY, "0." + ++amounts);
+  await until("an empty reason", () => problem() === null);
+  form.dispatchEvent(new FakeEvent("submit", true));
+  await until("the refusal", () => problem() !== null);
+  assert.equal(problem(), reason + rest);
+  assert.equal(quotesOf(net), before);
+}
+const NOT_REREAD = STALE + " This token was not fully read again since then.", READ_FIRST = " No trade can start until it is. Search for its mint address and select it again.";
+/** The selected token still carries the doubt of the outage, although the feed is live again. */
+async function assertStillInDoubt(net: Devnet) {
+  assert.match(feedLine(), /^Feed live · /);
+  assert.ok(says("Stale observation " + NOT_REREAD + " Everything shown about this token may have changed."), screen());
+  assert.equal(facts("MOTH").Observation, `confirmed · ${NOT_REREAD} · Last event 4 s before the answer`);
+  await assertNoTrade(net, NOT_REREAD, READ_FIRST);
+}
+/** What the card says about the token's own state. */
+const card = () => { const {Stage, Listing} = facts("MOTH"); return [Stage, Listing]; };
+const doubted = () => says("Everything shown about this token may have changed.");
+const readsOf = (net: Devnet, path: string) => net.reads.filter(url => url.pathname === path).length;
+const DETAILS = "/market/projects/moth-lamp";
+/** MOTH before and after it left the curve. */
+const early = row(MOTH, "MOTH", "Moth Lamp", {stage: fact("published"), group: "new"}), late = row(MOTH, "MOTH", "Moth Lamp", {listing: fact(listing("delisted"))});
+/** Selects MOTH while the feed is stale. */
+async function selectInOutage(t: TestContext) {
+  const net = new Devnet();
+  net.rows = [early];
+  net.live = stale(["feed-stale"], {items: [liveRow(early)], total: 1});
+  await openToken(t, net);
+  assert.deepEqual([card(), doubted()], [["published", "listed"], true]);
+  return net;
+}
+
+test("an unavailable feed shows no tokens and says so", async t => {
+  const cases: readonly (readonly [unknown, string])[] = [
+    ["feed-unavailable", "The host has no live data now."], ["read-failed", "The host could not read it."],
+    ["nothing-observed", "It has seen no token yet. That does not mean that there are none."],
+    ["a later code", "This page does not know its reason."], ["constructor", "This page does not know its reason."], [undefined, "This page does not know its reason."],
+  ];
+  for (const [reason, text] of cases) await t.test(String(reason), async t => {
+    const net = new Devnet();
+    net.live = snapshot();
+    await openToken(t, net);
+    assert.equal(find("TABLE").length, 1);
+    // Rows that come along with this state are not shown either.
+    net.live = gone(reason, {items: snapshot().items});
+    await searchFor(net);
+    assert.equal(feedLine(), "Feed unavailable · " + text);
+    assert.equal(alertText(), failure("The live feed is unavailable. " + text));
+    assert.equal(find("TABLE").length, 0);
+    assert.ok(!offers("Select MOTH") && !says("a later code") && !says("No live devnet token matches this search."));
+    // The token that was selected before stays on the page, but not as current.
+    const doubt = "Live feed unavailable at 2026-12-30T09:00:00Z. " + text;
+    assert.ok(says("Stale observation " + doubt + " Everything shown about this token may have changed."), screen());
+    assert.equal(facts("MOTH").Observation, `confirmed · ${doubt} · Last event 4 s before the answer`);
+    await assertNoTrade(net, doubt);
+    assertAccessible();
+  });
+});
+
+test("a stale feed puts its reason on every token, and no trade can start until it is live again", async t => {
+  const net = new Devnet();
+  net.live = stale();
+  mount(t, net.ports);
+  await until("the live tokens", () => offers("Select MOTH"));
+  for (const [reasons, text] of [[["feed-stale"], LOST], [["expired"], "Its source has not confirmed the list for too long."], [["clock-mismatch"], "Its last confirmation carries a time in the future."],
+    [["refresh-failed", "bank-behind"], "Its newest refresh failed. Its node is behind the network."], [["feed-stale", "expired"], LOST + " Its source has not confirmed the list for too long."],
+    [["a later code", "toString", 7], "This page does not know its reason."]] as const) {
+    net.live = stale(reasons);
+    await searchFor(net);
+    assert.equal(feedLine(), `Feed stale · ${text} Last confirmed at 2026-12-30T08:59:58Z.`);
+    assert.deepEqual(observations(), Array(2).fill(`confirmed · Live feed stale at 2026-12-30T09:00:00Z. ${text} · Last event 4 s before the answer`));
+    assert.ok(!says("a later code") && !says("Fresh"));
+  }
+  net.live = stale();
+  await searchFor(net);
+  press("Select MOTH");
+  await until("the token's details", () => says("0.0042 USD"));
+  await assertNoTrade(net, STALE);
+  assertAccessible();
+
+  // A text search and a failed read carry no state, so the feed may still be stale.
+  await searchFor(net, "moth");
+  assert.equal(feedLine(), "Feed unknown · The last read came without a feed state.");
+  assert.deepEqual(observations(), [`confirmed · ${STALE} · Last event 4 s before the answer`], "a token was called fresh");
+  await assertNoTrade(net, STALE);
+  for (const [answer, line] of [[() => refusedWith("internal", 500), "Feed unknown · The last read came without a feed state."], [() => refusedWith("not_implemented", 501), "Feed not offered · This host has no live list."],
+    [() => json(found(net.rows)), "Feed unknown · The last read came without a feed state."]] as const) {
+    net.answer = path => path === "/market/discovery" ? answer() : null;
+    await searchFor(net);
+    assert.equal(feedLine(), line);
+    await assertNoTrade(net, STALE);
+  }
+  // Nor does a report from before the newest one.
+  net.answer = () => null;
+  net.live = snapshot({asOf: SECOND - 1});
+  await searchFor(net);
+  assert.equal(alertText(), failure("The live source answered with an older list than before."));
+  assert.deepEqual([feedLine(), find("TABLE").length], ["Feed unknown · The last read came without a feed state.", 0]);
+  await assertNoTrade(net, STALE);
+
+  const before = readsOf(net, DETAILS);
+  net.live = snapshot();
+  await searchFor(net);
+  assert.match(feedLine(), /^Feed live · /);
+  await until("the token read again", () => !doubted());
+  assert.equal(readsOf(net, DETAILS), before + 1);
+  assert.doesNotMatch(screen(), /stale|No trade can start/i);
+  assert.equal(problem(), null);
+  assert.equal(facts("MOTH").Observation, "confirmed · Last event 4 s before the answer");
+  await quote();
+  assert.ok(ticketOpen());
+});
+
+test("a live feed ends the doubt about the selected token only after a new read of it", async t => {
+  await t.test("the token changed during the outage", async t => {
+    const net = await selectInOutage(t), slow = gate<Response>();
+    net.rows = [late];
+    net.live = snapshot({}, [liveRow(late)]);
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    await searchFor(net);
+    // The list is live, but the second read is still on its way.
+    await until("the second read", () => readsOf(net, DETAILS) === 2);
+    await assertStillInDoubt(net);
+    slow.open(json({...project(late), priceUsd: fact(0.0001)}));
+    await until("the token read again", () => !doubted());
+    assert.deepEqual([card(), says("0.0001 USD"), says("0.0042 USD")], [["graduated", "delisted"], true, false]);
+    // The reason of the refused trade is gone too, and the new listing counts.
+    assert.equal(problem(), null);
+    assert.equal(await refusal("Get a quote"), "This token is not listed for trading.");
+    assert.doesNotMatch(screen(), /Live feed stale|No trade can start/);
+    assert.equal(quotesOf(net), 0);
+    assertAccessible();
+  });
+
+  await t.test("the live list no longer names the token", async t => {
+    const net = await selectInOutage(t);
+    await assertNoTrade(net, STALE);
+    net.live = snapshot({}, []);
+    await searchFor(net);
+    assert.equal(problem(), null, "the trade still waits for a feed that is live");
+    // The same record with another mint is another token. So is the same mint with another record.
+    for (const items of [[], [row(FERN, "FERN", "Fern Bell")], [row(STRANGER, "MOTH", "Moth Lamp", {id: "moth-lamp"})], [row(MOTH, "MOTH", "Moth Lamp", {id: "other"})]]) {
+      net.live = snapshot({}, items.map(item => liveRow(item)));
+      await searchFor(net);
+      await turns();
+      await assertStillInDoubt(net);
+      assert.deepEqual([card(), readsOf(net, DETAILS)], [["published", "listed"], 1]);
+      assertAccessible();
+    }
+    // The way out that the page names: find the token by its mint and select it again.
+    await searchFor(net, MOTH);
+    press("Select MOTH");
+    await until("the token read again", () => !doubted() && says("0.0042 USD"));
+    assert.equal(readsOf(net, DETAILS), 2);
+    await quote();
+    assert.ok(ticketOpen());
+  });
+
+  await t.test("the second read fails or is about another token", async t => {
+    const net = await selectInOutage(t), page = "/tokens/" + MOTH;
+    net.live = snapshot({}, [liveRow(early)]);
+    for (const [path, answer] of [[DETAILS, () => refusedWith("internal", 500)], [DETAILS, () => json(project(row(FERN, "FERN", "Fern Bell")))],
+      [page, () => refusedWith("internal", 500)], [page, () => json(tokenPage(FERN))]] as const) {
+      net.answer = asked => asked === path ? answer() : null;
+      const before = readsOf(net, DETAILS);
+      await searchFor(net);
+      await until("the end of the second read", () => readsOf(net, DETAILS) === before + 1 && !says("Token details · Reading from devnet."));
+      await turns();
+      await assertStillInDoubt(net);
+    }
+    net.answer = () => null;
+    await searchFor(net);
+    await until("the token read again", () => !doubted());
+    await quote();
+    assert.ok(ticketOpen());
+  });
+});
+
+test("a read of the selected token that met an outage never counts as current", async t => {
+  /** MOTH is selected under a live feed, and its details wait for the test. */
+  const waiting = async (t: TestContext) => {
+    const net = new Devnet(), slow = gate<Response>();
+    net.live = snapshot();
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    mount(t, net.ports);
+    await until("the live tokens", () => offers("Select MOTH"));
+    press("Select MOTH");
+    await until("the first read", () => readsOf(net, DETAILS) === 1);
+    assert.equal(doubted(), false);
+    return {net, slow};
+  };
+  await t.test("the feed turned stale before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    slow.open(json(project(early)));
+    // The answer still fills the card, but with the doubt.
+    await until("0.0042 USD");
+    assert.equal(facts("MOTH").Decimals, "6");
+    assert.ok(says("Stale observation " + STALE + " Everything shown about this token may have changed."), screen());
+    await assertNoTrade(net, STALE);
+  });
+  await t.test("the feed was live again before the answer, without the token", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    net.live = snapshot({}, []);
+    await searchFor(net);
+    slow.open(json(project(early)));
+    await until("0.0042 USD");
+    await assertStillInDoubt(net);
+  });
+  await t.test("a second read started before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = stale();
+    await searchFor(net);
+    net.answer = () => null;
+    net.live = snapshot();
+    await searchFor(net);
+    await until("the token read again", () => !doubted() && says("0.0042 USD"));
+    slow.open(json({...project(early), priceUsd: fact(0.0001)}));
+    await turns();
+    assert.deepEqual([doubted(), says("0.0042 USD"), says("0.0001 USD")], [false, true, false]);
+  });
+  await t.test("a live list came before the answer", async t => {
+    const {net, slow} = await waiting(t);
+    net.live = snapshot({}, [liveRow(late)]);
+    await searchFor(net);
+    slow.open(json(project(late)));
+    await until("0.0042 USD");
+    assert.deepEqual([card(), doubted(), facts("MOTH").Decimals], [["graduated", "delisted"], false, "6"]);
+  });
+  await t.test("the feed turned stale again during the second read", async t => {
+    const net = await selectInOutage(t), slow = gate<Response>();
+    net.live = snapshot({}, [liveRow(early)]);
+    net.answer = path => path === DETAILS ? slow.wait : null;
+    await searchFor(net);
+    await until("the second read", () => readsOf(net, DETAILS) === 2);
+    net.live = stale();
+    await searchFor(net);
+    slow.open(json(project(early)));
+    await until("0.0042 USD");
+    assert.ok(doubted());
+    await assertNoTrade(net, STALE);
+  });
+});
+
+test("the selected token follows each live list, also without an outage", async t => {
+  const net = new Devnet();
+  net.rows = [early];
+  net.live = snapshot({}, [liveRow(early)]);
+  await openToken(t, net);
+  assert.deepEqual(card(), ["published", "listed"]);
+  net.live = snapshot({}, [liveRow(late)]);
+  await searchFor(net);
+  assert.deepEqual([card(), doubted(), says("0.0042 USD")], [["graduated", "delisted"], false, true]);
+  assert.equal(await refusal("Get a quote"), "This token is not listed for trading.");
+  assert.deepEqual([quotesOf(net), readsOf(net, DETAILS)], [0, 1]);
+});
+
+test("a feed that turns stale stops an open trade at every step before sending", async t => {
+  const start = async (t: TestContext, to: typeof toReview) => {
+    const net = new Devnet();
+    net.live = snapshot();
+    await to(t, net);
+    return net;
+  };
+  const turnStale = async (net: Devnet) => { net.live = stale(); await searchFor(net); };
+  await t.test("before the check", async t => {
+    const net = await start(t, toReview);
+    await turnStale(net);
+    assert.ok(button(PREPARE).disabled && button("Cannot mark as reviewed").disabled);
+    assert.deepEqual([net.built, net.wallet.asked], [[], []]);
+  });
+  await t.test("during the check", async t => {
+    const net = await start(t, toReview), late = gate<void>();
+    net.onBuild = async request => { await late.wait; return compile(request.wallet, callsFor(request)); };
+    press(PREPARE);
+    await until("the builder's turn", () => net.built.length === 1);
+    await turnStale(net);
+    late.open();
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), STALE + NO_TRADE);
+    assert.ok(!offers(SIGN));
+  });
+  await t.test("before the wallet", async t => {
+    const net = await start(t, toCheck);
+    await turnStale(net);
+    assert.ok(button(SIGN).disabled);
+    assert.deepEqual(net.wallet.asked, []);
+  });
+  await t.test("while the wallet is open", async t => {
+    const net = await start(t, toCheck), late = gate<void>();
+    net.wallet.onSign = async transaction => { await late.wait; return net.wallet.alice.sign(transaction); };
+    press(SIGN);
+    await until("the wallet's turn", () => net.wallet.asked.length === 1);
+    await turnStale(net);
+    late.open();
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), STALE + NO_TRADE + " Bark sent nothing.");
+    assertNothingSent(net);
+  });
+});
+
+test("a live feed whose last trade is an hour old is live, not stale", async t => {
+  const net = new Devnet();
+  net.live = snapshot({}, [liveRow(row(MOTH, "MOTH", "Moth Lamp"), SECOND - 3_600), liveRow(row(FERN, "FERN", "Fern Bell"), null)]);
+  await openToken(t, net);
+  const live = "Feed live · Its source confirmed this list at 2026-12-30T08:59:58Z.";
+  assert.equal(feedLine(), live);
+  // No event time is an unknown age. It is neither fresh nor stale.
+  assert.deepEqual(observations(), ["confirmed · Last event 3600 s before the answer", "confirmed · Age unknown"]);
+  assert.equal(facts("MOTH").Observation, "confirmed · Last event 3600 s before the answer");
+  assert.doesNotMatch(screen(), /stale|fresh/i);
+  assertAccessible();
+  await quote();
+  assert.ok(ticketOpen());
+
+  // An old report is no proof of a live feed now. Nor is any report while the page is offline.
+  const past = "Feed unknown · It was live at 2026-12-30T09:00:00Z. Search again to read it now.";
+  connection(false);
+  await until(past);
+  connection(true);
+  await until(live);
+  net.now += 60_000;
+  await turns();
+  assert.equal(feedLine(), live);
+  net.now += 1_000;
+  await until(past);
+  net.now = NOW;
+  await until(live);
+  net.now = NOW - 1_000;
+  await until(past);
+  net.now = NOW;
+
+  // An empty list of a live feed is a fact about the market.
+  net.live = snapshot({}, []);
+  await searchFor(net);
+  assert.deepEqual([feedLine(), says("No live devnet token matches this search.")], [live, true]);
+});
+
+test("a host without the live form does not offer the read, and a plain answer leaves the feed unknown", async t => {
+  const net = new Devnet(), lists = () => net.reads.filter(url => url.pathname === "/market/discovery").length;
+  net.answer = path => path === "/market/discovery" ? refusedWith("not_implemented", 501) : null;
+  mount(t, net.ports);
+  await until("the refusal", () => alertText() !== null);
+  for (const answer of [() => refusedWith("not_implemented", 501), () => new Response("<h1>internal detail</h1>", {status: 404, headers: {"content-type": "text/html"}})]) {
+    net.answer = path => path === "/market/discovery" ? answer() : null;
+    const before = lists();
+    await searchFor(net);
+    assert.equal(alertText(), failure("This host does not offer the read."));
+    assert.equal(feedLine(), "Feed not offered · This host has no live list.");
+    assert.equal(find("TABLE").length, 0);
+    await turns();
+    assert.equal(lists(), before + 1, "the plain list was asked for instead");
+  }
+  assert.equal(new Headers(net.requests[0]!.headers).get("accept"), LIVE_TYPE + ", application/json;q=0.5");
+
+  // The text search has no live form. Its tokens show as before, and the feed stays unknown.
+  await searchFor(net, "moth");
+  assert.equal(new Headers(net.requests.at(-1)!.headers).get("accept"), "application/json");
+  assert.deepEqual([feedLine(), offers("Select MOTH")], ["Feed unknown · The last read came without a feed state.", true]);
+  net.answer = path => path === "/market/search" ? refusedWith("not_implemented", 501) : null;
+  await searchFor(net, "moth");
+  assert.deepEqual([alertText(), feedLine()], [failure("This host does not offer the read."), "Feed unknown · The last read came without a feed state."]);
+  // An older host ignores the wish for the live form.
+  net.answer = () => null;
+  await searchFor(net);
+  assert.deepEqual([feedLine(), offers("Select MOTH")], ["Feed unknown · The last read came without a feed state.", true]);
+  assert.doesNotMatch(screen(), /Feed live/);
+});
+
+test("a synthetic, foreign or contradictory live answer is refused and ends no doubt", async t => {
+  const net = new Devnet(), one = liveRow(row(MOTH, "MOTH", "Moth Lamp"));
+  const silent = "The live source did not answer, or its answer was not live data.", invalid = "The live source gave an answer that failed validation.";
+  net.live = stale();
+  await openToken(t, net);
+  const live = (body: unknown, headers: Record<string, string> = {}) => () => json(body, {"Content-Type": LIVE_TYPE, ...headers});
+  const cases: readonly (readonly [string, () => Response, string])[] = [
+    ["a synthetic list", live(snapshot({synthetic: true})), silent],
+    ["a list that does not say", live(snapshot({synthetic: undefined})), silent],
+    ["a synthetic outage", live(gone("read-failed", {synthetic: true})), silent],
+    ["a synthetic label", live(snapshot(), {"X-Bark-Synthetic": "true"}), silent],
+    ["a scenario of the contract server", live(snapshot(), {"X-Bark-Scenario": "fresh"}), silent],
+    ["localnet", live(snapshot({network: "solana-localnet"})), silent],
+    ["mainnet", live(snapshot({network: "solana"})), silent],
+    ["no body", live(null), silent],
+    ["a cut body", () => new Response("{", {headers: {"Content-Type": LIVE_TYPE, "Cache-Control": "no-store"}}), silent],
+    ["live with a reason for doubt", live(snapshot({staleReasons: ["feed-stale"]})), invalid],
+    ["stale without a reason", live(stale([])), invalid],
+    ["a state of its own", live(snapshot({status: "fine"})), invalid],
+    ["a list that calls itself unavailable", live(snapshot({status: "unavailable"})), invalid],
+    ["an outage that calls itself live", live(gone("read-failed", {status: "live"})), invalid],
+    ["updates that nobody asked for", live(snapshot({kind: "updates"})), invalid],
+    ["no reasons", live(snapshot({staleReasons: null})), invalid],
+    ["a time in words", live(snapshot({observedAt: "2026-12-30T09:00:00Z"})), invalid],
+    ["a time that no date can hold", live(snapshot({asOf: 8_640_000_000_001})), invalid],
+    ["no answer time", live(gone("read-failed", {asOf: undefined})), invalid],
+    ["a part of a second", live(snapshot({asOf: SECOND + 0.5})), invalid],
+    ["no list", live(snapshot({items: {length: 1}})), invalid],
+    ["no total", live(snapshot({total: undefined})), invalid],
+    ["a row that is nothing", live(snapshot({}, [null])), invalid],
+    ["a row without a listing", live(snapshot({}, [{...one, listing: undefined}])), invalid],
+    ["a row with an unknown field", live(snapshot({}, [{...one, verified: true}])), invalid],
+    ["a row with an event time in words", live(snapshot({}, [{...one, observedAt: "now"}])), invalid],
+    ["an answer that may be stored", live(snapshot(), {"Cache-Control": "max-age=60"}), invalid],
+    ["a live body that is labelled as plain JSON", () => json(snapshot()), invalid],
+  ];
+  for (const [name, answer, reason] of cases) {
+    net.answer = path => path === "/market/discovery" ? answer() : null;
+    await searchFor(net);
+    assert.equal(alertText(), failure(reason), name);
+    assert.equal(feedLine(), "Feed unknown · The last read came without a feed state.", name);
+    assert.equal(find("TABLE").length, 0, name);
+    assert.ok(says("Access blocked " + STALE + NO_TRADE), name);
+  }
+  // A row of another network or a synthetic row is counted, not shown.
+  net.answer = () => null;
+  net.live = snapshot({}, [one, liveRow(row(FERN, "FERN", "Main twin", {id: "a", address: fact({chain: "solana-mainnet", address: FERN})})),
+    liveRow(row(FERN, "FERN", "Practice row", {id: "b", address: fact({chain: "solana-devnet", address: FERN}, {method: "synthetic replay"})}))]);
+  await searchFor(net);
+  assert.ok(says("2 not shown: on another network, synthetic, or without an exact mint address."));
+  assert.deepEqual([observations().length, offers("Select MOTH")], [1, true]);
+});
+
+test("a late feed state is ignored, and a new visit forgets the old one", async t => {
+  const net = new Devnet(), slow = gate<Response>();
+  net.live = snapshot();
+  await openToken(t, net);
+  net.answer = path => path === "/market/discovery" ? slow.wait : null;
+  const before = net.reads.length;
+  press("Search live tokens");
+  await until("the slow read", () => net.reads.length > before);
+  assert.ok(!find("P").some(node => /^Feed /.test(node.textContent)), "a state is shown while its answer is on the way");
+  net.answer = () => null;
+  net.live = snapshot({asOf: SECOND + 1});
+  await searchFor(net);
+  slow.open(json(stale(["expired"], {asOf: SECOND + 2}), {"Content-Type": LIVE_TYPE}));
+  await turns();
+  assert.match(feedLine(), /^Feed live · /);
+  assert.doesNotMatch(screen(), /stale/i);
+
+  net.live = stale(["feed-stale"], {asOf: SECOND + 3});
+  await searchFor(net);
+  assert.match(feedLine(), /^Feed stale · /);
+  go("#register");
+  await until("Simulation");
+  // The clock of another server may be behind. The state of the last visit is gone, so nothing is older than it.
+  net.live = snapshot();
+  go("#live");
+  await until("Feed live · ");
+  assert.doesNotMatch(screen(), /stale/i);
+});
+
+test("the feed state is exactly the reported one, for any mix of fields", async () => {
+  const codes = fc.constantFrom("feed-stale", "expired", "clock-mismatch", "refresh-failed", "bank-behind", "unheard-of");
+  const seconds = fc.oneof({weight: 9, arbitrary: fc.integer({min: 0, max: 8_640_000_000_000})}, {weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 8_640_000_000_001, null, "1")});
+  const seen = {live: 0, stale: 0, unavailable: 0, refused: 0};
+  await fc.assert(fc.asyncProperty(fc.record({kind: fc.constantFrom("snapshot", "snapshot", "unavailable", "updates"), other: fc.constantFrom(null, null, null, "live", "stale", "unavailable"),
+    synthetic: fc.constantFrom(false, false, false, false, false, true, null), network: fc.constantFrom("solana-devnet", "solana-devnet", "solana-devnet", "solana-devnet", "solana-localnet"), staleReasons: fc.array(codes, {maxLength: 2}),
+    reason: codes, observedAt: seconds, asOf: seconds, last: fc.oneof(fc.integer({min: 0, max: 8_640_000_000_000}), fc.constant(null))}), async ({last, other, ...parts}) => {
+    const body = {...parts, status: other ?? (parts.kind === "unavailable" ? "unavailable" : parts.staleReasons.length > 0 ? "stale" : "live")};
+    const answer = {...snapshot({}, [liveRow(row(MOTH, "MOTH", "Moth Lamp"), last)]), ...body};
+    const result = await liveReads("https://bark.test", async () => json(answer, {"Content-Type": LIVE_TYPE})).search("").catch(() => null);
+    const good = (value: unknown) => typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 8_640_000_000_000;
+    const honest = body.synthetic === false && body.network === "solana-devnet" && good(body.asOf) && (body.kind === "unavailable" ? body.status === "unavailable"
+      : body.kind === "snapshot" && good(body.observedAt) && body.status === (body.staleReasons.length > 0 ? "stale" : "live"));
+    if (!honest) { seen.refused++; return assert.equal(result, null); }
+    seen[body.status as "live" | "stale" | "unavailable"]++;
+    const {state, reason, observedAt, asOf} = result!.feed!;
+    assert.deepEqual([state, reason === null, observedAt, asOf], [body.status, body.status === "live", body.kind === "unavailable" ? null : body.observedAt, body.asOf]);
+    assert.doesNotMatch(reason ?? "", /unheard-of|feed-stale|undefined/);
+    assert.equal(result!.results.length, body.kind === "unavailable" ? 0 : 1);
+    if (body.kind === "snapshot") {
+      const {ageSeconds, freshness} = liveToken(result!.results[0]!)!.age;
+      assert.deepEqual([ageSeconds, freshness], [last === null || last > Number(body.asOf) ? null : Number(body.asOf) - last, "unknown"]);
+    }
+  }), {seed: 69, numRuns: 1_000});
+  assert.ok(Object.values(seen).every(count => count > 40), JSON.stringify(seen));
 });

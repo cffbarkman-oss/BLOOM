@@ -2,7 +2,7 @@
  * Live trade tape: the newest buys, sells and failed transactions of a devnet feed, as a page shows them.
  *
  * The host feeds what its Solana subscriptions report. The tape does no I/O and has no timer. It reads the time only
- * to say how old its last update is.
+ * to say how old its newest update is.
  *
  *   observe(event at a commitment)   a decoded trade. Other event kinds are ignored, so a whole stream fits.
  *   observeFailure(transaction)      a transaction that reverted. It moved no tokens, so its row has no amounts.
@@ -42,6 +42,10 @@
  * each transaction. See stream-tape-freshness-label.ts. No update carries the label, because it changes with time
  * alone. It covers one revision only, so send it in the same message as the read, or the rows read stale in between.
  * Repeat both, take() and label, once a second or so.
+ *
+ * A host must pass on clock notices: subscribe to slots too, and call notice({ kind: "clock", observedSlot }) for
+ * each new one. Only they show that a block is recent, and only they expire old transactions. No tape is live unless a
+ * higher slot came in within maxAgeMs, however many trades come in.
  *
  * Subscribers. The first read is a snapshot, and later reads are updates for applyLiveTapeUpdate. A subscriber
  * that falls behind loses its queue, not its place: its next read is a fresh snapshot with `resync: true`.
@@ -91,8 +95,10 @@ export interface LiveTapePolicy {
   maxSubscribers: number;
   /** Most updates that wait for one subscriber. One more, and it needs a snapshot. */
   maxQueuedUpdates: number;
-  /** Milliseconds from any fixed start, for freshness(). Date.now by default. */
+  /** Times arrivals, in milliseconds from any fixed start. It must never go back. performance.now by default. */
   now?: () => number;
+  /** Unix milliseconds, to compare with block times. Date.now by default. */
+  wallNow?: () => number;
 }
 
 /** A transaction that landed in a block and reverted. */
@@ -237,7 +243,10 @@ export interface LiveTapeCounts {
 export interface LiveTape {
   observe(observation: CommittedEvent): LiveTapeStep;
   observeFailure(failure: FailedTransaction): LiveTapeStep;
-  /** A status concerns its own signature only. Clock notices expire old transactions: send one for each new slot. */
+  /**
+   * A status concerns its own signature only. Clock notices expire old transactions, and without them no tape is
+   * ever live. Send one for each new slot.
+   */
   notice(notice: CommitmentNotice): LiveTapeStep;
   /** Throws RangeError on a malformed notice, as applyRollback does. */
   rollback(notice: RollbackNotice): LiveTapeRollback;
@@ -245,8 +254,8 @@ export interface LiveTape {
   /** Signatures that landed in another block than the one the tape had read. Read them again and observe them. */
   awaiting(): string[];
   /**
-   * The label of the tape at this moment. An update older than maxAgeMs makes it stale. Throws RangeError unless
-   * maxAgeMs is a positive safe integer.
+   * The label of the tape at this moment. It is stale when the newest update or the last new slot is older than
+   * maxAgeMs. Throws RangeError unless maxAgeMs is a positive safe integer.
    */
   freshness(maxAgeMs: number): LiveTapeFreshness;
   subscribe(): LiveTapeSubscribe;
@@ -281,6 +290,8 @@ interface HeldTransaction {
   transactionIndex: number | undefined;
   /** What the block at track.slot says about it. Empty: that block has not been read yet. */
   sightings: readonly Sighting[];
+  /** When the first of them came in, by now(). A later level, sibling or field does not renew it. */
+  arrivedAtMs: number;
   disputed: boolean;
   /** The level that it must reach to count as live. Undefined when nothing speaks against its block. */
   proof: LiveTapeProof | undefined;
@@ -288,6 +299,14 @@ interface HeldTransaction {
   rows: readonly LiveTapeRow[];
   /** Set once the tape has let go of it. */
   gone: "evicted" | "rolled-back" | undefined;
+}
+
+/** The newest trade or failure with a known block time: when it came in, and which block it is in. */
+interface NewestUpdate {
+  readonly arrivedAtMs: number;
+  readonly slot: number;
+  /** Unix seconds. */
+  readonly blockTime: number;
 }
 
 /** Solana runs at most 64 instructions in one transaction, inner ones included, and a swap is at least one. */
@@ -406,6 +425,28 @@ function rowOf(sighting: Sighting, transaction: HeldTransaction): LiveTapeRow {
   return Object.freeze({ ...base, ...amounts, outcome: side ?? "unknown-side", blockTime: blockTime! });
 }
 
+/** The places that a transaction takes on the tape: one for each trade, and one while it has none. */
+function placesOf(sightings: readonly Sighting[]): number {
+  return Math.max(1, sightings.length);
+}
+
+/**
+ * The update with the highest block time among `known` and the rows that nothing speaks against. In one second the
+ * higher slot is newer. In one block the first arrival counts, so a late trade of a known block does not renew it.
+ */
+function newestOf(transactions: readonly HeldTransaction[], known?: NewestUpdate): NewestUpdate | undefined {
+  let newest = known;
+  for (const { rows, proof, track: { slot }, arrivedAtMs } of transactions) {
+    if (proof !== undefined) continue;
+    for (const { blockTime } of rows) {
+      if (blockTime === null) continue;
+      const later = newest === undefined ? 1 : blockTime - newest.blockTime || slot - newest.slot;
+      if (later > 0 || (later === 0 && arrivedAtMs < newest!.arrivedAtMs)) newest = { arrivedAtMs, slot, blockTime };
+    }
+  }
+  return newest;
+}
+
 function newestFirst(a: EventOrderKey, b: EventOrderKey): number {
   return compareEvents(b, a);
 }
@@ -452,10 +493,13 @@ export function applyLiveTapeUpdate(snapshot: LiveTapeSnapshot, update: LiveTape
 
 /**
  * Throws RangeError on an unknown network or a limit that is not a positive safe integer. Throws TypeError when `now`
- * is not a function. Reads the policy once.
+ * or `wallNow` is not a function. Reads the policy once.
  */
 export function createLiveTape(policy: LiveTapePolicy): LiveTape {
-  const { network, maxTrades, maxUnfinalizedSlots, maxSubscribers, maxQueuedUpdates, now = Date.now } = policy;
+  const {
+    network, maxTrades, maxUnfinalizedSlots, maxSubscribers, maxQueuedUpdates,
+    now = () => performance.now(), wallNow = Date.now,
+  } = policy;
   if (network !== "devnet" && network !== "localnet" && network !== "synthetic") {
     throw new RangeError("a live tape is for devnet, localnet or synthetic trades, got " + String(network));
   }
@@ -463,7 +507,9 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   checkPositive("maxUnfinalizedSlots", maxUnfinalizedSlots);
   checkPositive("maxSubscribers", maxSubscribers);
   checkPositive("maxQueuedUpdates", maxQueuedUpdates);
-  if (typeof now !== "function") throw new TypeError("now must be a function");
+  if (typeof now !== "function" || typeof wallNow !== "function") {
+    throw new TypeError("now and wallNow must be functions");
+  }
   const commitmentPolicy: CommitmentPolicy = { maxUnfinalizedSlots };
   const maxPerTransaction = Math.min(maxTrades, MAX_TRADES_PER_TRANSACTION);
   const hub = createFanoutHub<LiveTapeUpdate>({ maxSubscribers, maxQueueDepth: maxQueuedUpdates });
@@ -472,7 +518,11 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   const bySignature: Record<string, HeldTransaction> = Object.create(null);
   /** The same transactions, oldest first in the shared replay order. */
   const held: HeldTransaction[] = [];
+  /** The sum of placesOf over all held transactions. */
+  let taken = 0;
   let clock: number | undefined;
+  /** When the last clock notice with a new slot came in, by now(). A status is no clock notice. */
+  let clockedAtMs: number | undefined;
   /** The highest position given up for capacity. Nothing at or below it is taken again. */
   let floor: EventOrderKey | undefined;
   /** The highest finalized one. A rollback cannot make it valid to take that trade again. */
@@ -485,8 +535,8 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   /** The same for finalized ones, which a rollback cannot reopen. */
   let finalizedPositionedSlot = -1;
   const departed = createDepartedTransactions(maxTrades);
-  /** When the last update came in, by now(). NaN before the first one. */
-  let updatedAtMs = Number.NaN;
+  /** The newest update so far. It counts only while the tape has no proven row. */
+  let newest: NewestUpdate | undefined;
   let revision = 0;
   let latest: LiveTapeSnapshot | undefined;
   let subscribers = 0;
@@ -506,6 +556,7 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
 
   function letGo(transaction: HeldTransaction, gone: "evicted" | "rolled-back"): void {
     transaction.gone = gone;
+    taken -= placesOf(transaction.sightings);
     held.splice(held.indexOf(transaction), 1);
     delete bySignature[transaction.signature];
   }
@@ -513,10 +564,8 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
   /** Gives up the oldest transactions until the rest fit. Returns the ones that went. */
   function evict(): HeldTransaction[] {
     const evicted: HeldTransaction[] = [];
-    let load = held.reduce((sum, { sightings }) => sum + Math.max(1, sightings.length), 0);
-    while (load > maxTrades) {
+    while (taken > maxTrades) {
       const oldest = held[0]!;
-      load -= Math.max(1, oldest.sightings.length);
       letGo(oldest, "evicted");
       evicted.push(oldest);
       const key = keyOf(oldest);
@@ -536,12 +585,10 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     return Math.max(clock ?? 0, held.at(-1)?.track.slot ?? 0) - maxUnfinalizedSlots;
   }
 
-  /** Publishes what new evidence about one transaction changed. Only a row that it adds or changes is fresh news. */
+  /** Publishes what new evidence about one transaction changed, and notes how new its block is now. */
   function publishNews(transaction: HeldTransaction, touched: readonly HeldTransaction[]): LiveTapeStep {
-    const before = transaction.rows;
     const step = publish(touched);
-    const { rows, proof, track } = transaction;
-    if (rows.some((row) => !before.includes(row)) && proof === undefined && track.slot >= newsFloor()) updatedAtMs = now();
+    newest = newestOf([transaction], newest);
     return step;
   }
 
@@ -633,10 +680,13 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
         return publish([known]);
       }
     }
+    // The time counts from the first trade of this block, so a transaction that is still awaited has not arrived.
+    const arrivedAtMs = from !== undefined && from.sightings.length > 0 ? from.arrivedAtMs : now();
     if (known === undefined) {
       const added: HeldTransaction = {
-        signature, track, transactionIndex, sightings, disputed, proof, rows: [], gone: undefined,
+        signature, track, transactionIndex, sightings, arrivedAtMs, disputed, proof, rows: [], gone: undefined,
       };
+      taken += placesOf(sightings);
       bySignature[signature] = added;
       place(added);
       const result = publishNews(added, [...evict(), added]);
@@ -644,7 +694,8 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     }
     const relocated = moved || transactionIndex !== known.transactionIndex;
     if (relocated) held.splice(held.indexOf(known), 1);
-    Object.assign(known, { track, transactionIndex, sightings, disputed, proof });
+    taken += placesOf(sightings) - placesOf(known.sightings);
+    Object.assign(known, { track, transactionIndex, sightings, arrivedAtMs, disputed, proof });
     if (relocated) place(known);
     return publishNews(known, [known, ...evict()]);
   }
@@ -738,8 +789,10 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
         if (typeof level !== "string") return refused("level must be a string");
         return settle({ kind, signature, level, slot, observedSlot });
       }
-      if (observedSlot <= clock) return UNCHANGED;
+      // The first clock notice counts at the slot that the tape has already. After it, only a higher slot is new.
+      if (observedSlot < clock || (observedSlot === clock && clockedAtMs !== undefined)) return UNCHANGED;
       clock = observedSlot;
+      clockedAtMs = now();
       const expired: HeldTransaction[] = [];
       for (const transaction of held) {
         const step = expireCommitment(transaction.track, observedSlot, commitmentPolicy);
@@ -786,10 +839,17 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
     freshness(maxAgeMs) {
       checkPositive("maxAgeMs", maxAgeMs);
       const shown = held.filter(({ rows }) => rows.length > 0);
+      const proven = shown.filter(({ proof }) => proof === undefined);
+      const update = proven.length > 0 ? newestOf(proven) : newest;
+      const { arrivedAtMs = Number.NaN, slot = 0, blockTime = Number.NaN } = update ?? {};
+      const atMs = now();
+      const floorSlot = newsFloor();
       return labelLiveTape({
-        revision, maxAgeMs, ageMs: now() - updatedAtMs, hasRows: shown.length > 0, awaiting: awaiting(),
+        revision, maxAgeMs, hasRows: shown.length > 0, awaiting: awaiting(),
+        sinceClockMs: atMs - (clockedAtMs ?? Number.NaN), sinceArrivalMs: atMs - arrivedAtMs,
+        sinceBlockMs: wallNow() - blockTime * 1_000, isHistory: slot < floorSlot,
         rolledBack: [
-          ...departed.open(newsFloor()).filter((signature) => bySignature[signature] === undefined),
+          ...departed.open(floorSlot).filter((signature) => bySignature[signature] === undefined),
           ...shown.filter(({ proof }) => proof !== undefined).map(({ signature }) => signature),
         ],
       });
