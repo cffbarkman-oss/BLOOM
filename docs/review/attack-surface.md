@@ -827,6 +827,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `data` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
+| [packages/server/src/server.ts](../../packages/server/src/server.ts) | `data` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
 | [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
 | [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md`, `package.json` |
