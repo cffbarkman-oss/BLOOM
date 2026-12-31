@@ -32,6 +32,23 @@ export interface NotificationEvent {
   readonly recipientIds: readonly string[];
   /** Integer Unix seconds, from the original source observation. */
   readonly observedAt: number;
+  /** Bad recipient IDs that the source adapter left out. An intake counts them as skipped. */
+  readonly skippedRecipients?: number;
+}
+
+/** What one intake did. Each distinct valid ID and each bad ID is in exactly one count. */
+export interface NotificationIntake {
+  readonly synthetic: true;
+  /** Has a new notice on at least one channel, perhaps a pending one. */
+  readonly noticed: number;
+  /** Taken in without a notice: no opt-in, an open window or a late slot. */
+  readonly unnoticed: number;
+  /** Taken in before. Nothing changed. */
+  readonly repeated: number;
+  /** Not taken in: the event has expired or this recipient has no access. */
+  readonly refused: number;
+  /** Bad IDs. Only a social event may have them. */
+  readonly skipped: number;
 }
 
 /** A first-party order alert. Here `kind` is the alert kind. NotificationEvent
@@ -90,6 +107,22 @@ export interface Preference {
   readonly digestTimeZone?: string;
 }
 
+/** How many entries social notices may take in each store of the engine. Every
+ * recipient takes at least one. The rest of maxEntries stays free for claims,
+ * support and every other category. */
+export interface SocialShare {
+  /** For all social notices together. It must leave at least one entry to the others. */
+  readonly maxEntries: number;
+  /** The second limit: for the social notices of one actor. */
+  readonly maxEntriesPerActor: number;
+}
+
+/** A social event did not fit its own limits. Nothing of it was stored. The
+ * reserved entries are untouched. This never means that the engine is full. */
+export class SocialShareError extends Error {
+  constructor(readonly limit: "actor" | "share") { super(`Synthetic social notification ${limit === "actor" ? "limit of one actor" : limit} reached`); }
+}
+
 export interface NotificationConfig {
   readonly synthetic: true;
   /** TODO(Q05): host-specified synthetic duration, not an approved policy. */
@@ -97,7 +130,12 @@ export interface NotificationConfig {
   readonly dedupeWindowSeconds: number;
   /** Hard per-map memory limit for the local prototype. */
   readonly maxEntries: number;
+  /** Without it, social notices may take half of maxEntries. One actor may take half of that. */
+  readonly social?: SocialShare;
 }
+
+/** Trusted host lookup: does this user block this actor now? Only `false` lists the notice. */
+export type SocialBlockLookup = (userId: string, actorId: string) => boolean;
 
 /** Synthetic host binding for the opt-in private tracking category. The
  * subjectId is an opaque, non-reusable tracking record ID, NOT an address.
