@@ -2,7 +2,7 @@
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isClaimFact } from "./claim-facts.js";
+import { isClaimFact, receiptsOfClaim, type ClaimTrace } from "./claim-facts.js";
 import { decodeRecord, encodeRecord, parseRecord } from "./codec.js";
 import type { BeneficiaryId, ClaimReceipt, JournalEntry, LedgerRecord, ProjectId } from "./types.js";
 
@@ -15,10 +15,15 @@ export interface LedgerReadStore {
    * record matched, never a zero balance. A store without it is read through records().
    */
   claimFacts?(projectId: ProjectId, beneficiary: BeneficiaryId): readonly (JournalEntry | ClaimReceipt)[];
+  /** Optional scoped read of the receipts that touch one claim, under the same rules as claimFacts. */
+  claimReceipts?(claim: ClaimTrace): readonly ClaimReceipt[];
 }
 
 export interface LedgerStore extends LedgerReadStore {
-  /** Exact replay is a no-op; a different record with the same table-local id/key is a conflict. */
+  /**
+   * Exact replay is a no-op; a different record with the same table-local id/key is a conflict.
+   * A claim replayed under a new id and key passes unseen. Record claims with recordClaimReceipt.
+   */
   append(record: LedgerRecord): "appended" | "duplicate";
 }
 
@@ -60,6 +65,11 @@ export class InMemoryLedgerStore implements LedgerStore {
     this.assertOpen();
     // Select before copying, so the copy grows with the matches, not with the log.
     return structuredClone(this.log.filter(record => isClaimFact(record, projectId, beneficiary)));
+  }
+
+  claimReceipts(claim: ClaimTrace): readonly ClaimReceipt[] {
+    this.assertOpen();
+    return structuredClone(receiptsOfClaim(this.log, claim));
   }
 
   private assertUnique(record: LedgerRecord): void {

@@ -16,10 +16,16 @@
  *   dropped. A finalized copy that arrives later still counts. A processed event is not kept at all.
  * - Only fresh ones. An event older than `maxAgeSeconds` is reported as stale. It never fires and never
  *   re-arms a price rule. An event that is ahead of the host clock has no known age, so it does not count either.
+ *   The engine checks the age again before each send, because a failed save or a slow channel can hold an alert back.
  * - Only those of the configured network. Every input names its network. Mainnet cannot be configured.
  *   Data with a synthetic marker is refused.
  * - Only trades with a known price: a known quote mint, a positive amount on both sides, and a layout that
  *   the decoder knows. The price is the exact ratio of the two amounts.
+ *
+ * Expiry. An alert that is too old when its turn comes, or whose age is then unknown, does not go out. The engine
+ * reports it as expired, in words that do not call its price current, and never sends it on a later call. Its rule
+ * has fired all the same: a price rule stays disarmed until the price leaves the band, and a graduation rule stays
+ * used. That is also what a crash between the save and the send leaves behind.
  *
  * Restart. `memory()` returns what the rules know, as plain JSON data. Store it together with the feed's
  * checkpoint, and pass it to the next run. A replay of old events then triggers nothing again, because each price rule
@@ -166,6 +172,8 @@ export interface LiveMarketAlertOptions {
 }
 
 export interface LiveMarketAlerts {
+  /** The oldest event that may trigger, in seconds. Whoever sends a delivery has to check its age against this once more. */
+  readonly maxAgeSeconds: number;
   /** Take one input. `now` is Unix seconds from the host's clock. Bad data is refused; only a bad `now` throws. */
   apply(input: LiveAlertInput, now: number): LiveAlertStep;
   memory(): LiveAlertMemory;
@@ -508,6 +516,7 @@ export function createLiveMarketAlerts(options: LiveMarketAlertOptions): LiveMar
   }
 
   return {
+    maxAgeSeconds: maxAge,
     apply(input, now) {
       if (!isOrdinal(now) || now > MAX_TIME) throw new RangeError("now must be in Unix seconds");
       let checked: Checked;

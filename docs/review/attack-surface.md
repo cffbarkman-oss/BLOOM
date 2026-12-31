@@ -1006,6 +1006,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
+| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
@@ -1197,7 +1198,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `JSON.parse` |
 | [packages/cli/src/commands/prices.ts](../../packages/cli/src/commands/prices.ts) | `JSON.parse` |
 | [packages/cli/src/commands/resolve.ts](../../packages/cli/src/commands/resolve.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify` |
+| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify`, `URL` |
 | [packages/cli/src/commands/watch.ts](../../packages/cli/src/commands/watch.ts) | `URL` |
 | [packages/cli/src/entry.ts](../../packages/cli/src/entry.ts) | `Buffer.from` |
 | [packages/cli/src/exact-amount.ts](../../packages/cli/src/exact-amount.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `parseExactAmount` |
