@@ -186,7 +186,7 @@ test("an order past its deadline is expired and never described as still recover
     article: {
       kind: "article", locale: "en", status: "draft", title: "The refund deadline of this bridge transfer has passed",
       body: bodyOf({
-        answer: "**Not confirmed.** The funds are not back yet. That is no proof that they are lost.",
+        answer: "**Not confirmed.** Do not count on the funds yet. This is no proof that they are lost.",
         fact: "No delivery was seen on Base Sepolia. No refund was seen on BNB Smart Chain testnet.",
         route: "Bridge: Mayan Swift, from BNB Smart Chain testnet to Base Sepolia. Transfer status: `expired`. "
           + "Oldest reading: 2027-01-15 08:09:55 UTC.",

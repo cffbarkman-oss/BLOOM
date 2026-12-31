@@ -123,7 +123,7 @@ const ANSWERS: Readonly<Record<BridgeHelpRecovery, readonly [title: string, answ
   recoverable: ["You can still recover this bridge escrow",
     "**Yes, for now.** The escrow is still recoverable by you. A delivery would end that."],
   expired: ["The refund deadline of this bridge transfer has passed",
-    "**Not confirmed.** The funds are not back yet. That is no proof that they are lost."],
+    "**Not confirmed.** Do not count on the funds yet. This is no proof that they are lost."],
   refunding: ["A refund was seen, but it is not confirmed",
     "**Not yet.** Do not count on the refund before it is confirmed."],
   refunded: ["This bridge transfer was refunded",
