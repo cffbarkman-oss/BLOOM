@@ -21,3 +21,4 @@ export type {
   GraduationCurveAmounts, GraduationCurveReading, GraduationEvidence, GraduationMarket, GraduationMigration, GraduationProgressInput,
   GraduationRaise, GraduationReadings, GraduationSection,
 } from "./tokenpage-graduation-progress.js";
+export * from "./jupiter-zero-fee-preview.js";
