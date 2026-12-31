@@ -11,6 +11,7 @@
  */
 
 import { assertCandles, type Candle, type Marker, markersInWindow } from "@bark/chart";
+import { buildJupiterPreviewSection, JUPITER_PREVIEW_STALE_AFTER_SECONDS, type JupiterPreviewInput, type JupiterPreviewSection } from "./jupiter-zero-fee-preview.js";
 import {
   buildGraduationSection, GRADUATION_STALE_AFTER_SECONDS, type GraduationProgressInput, type GraduationSection,
 } from "./tokenpage-graduation-progress.js";
@@ -108,6 +109,8 @@ export interface TokenPage {
   authenticity: { verified: boolean; warnings: string[] };
   /** Curve progress and graduation state. Present only when the caller supplied graduation readings. */
   graduation?: GraduationSection;
+  /** A read-only Jupiter preview of one swap, or the reason that there is none. Present only when the caller supplied one. */
+  jupiterPreview?: JupiterPreviewSection;
   /** Unix seconds when this view was composed. */
   generatedAt: number;
 }
@@ -147,6 +150,8 @@ export interface TokenPageInput {
    * that no graduation is verified, and the section's own state says what is known.
    */
   graduation?: GraduationProgressInput;
+  /** The host's last Jupiter Router `/build` preview for this mint, without its transaction. */
+  jupiterPreview?: JupiterPreviewInput;
   now: number;
   /**
    * Optional display window for markers, both ends included. The default runs from the first candle's
@@ -225,10 +230,11 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   const byAmounts = launchPhase(input.launch);
   const now = input.now;
   const readings = input.graduation ?? null;
-  const graduation = readings === null ? null : buildGraduationSection(readings, {
-    mint: input.tradeSubject.mint,
-    atMs: Number.isFinite(now) ? now * 1000 : null,
-    staleAfterSeconds: GRADUATION_STALE_AFTER_SECONDS,
+  const at = { mint: input.tradeSubject.mint, atMs: Number.isFinite(now) ? now * 1000 : null };
+  const graduation = readings === null ? null : buildGraduationSection(readings, { ...at, staleAfterSeconds: GRADUATION_STALE_AFTER_SECONDS });
+  const swap = input.jupiterPreview ?? null;
+  const jupiterPreview = swap === null ? null : buildJupiterPreviewSection(swap, {
+    ...at, staleAfterSeconds: JUPITER_PREVIEW_STALE_AFTER_SECONDS, tokenDecimals: input.identity.decimals,
   });
   const phase: Phase = graduation === null ? byAmounts : graduation.state === "graduated" ? "graduated" : "curve";
   if (!Number.isInteger(input.launch.reservedReleasedBps) || input.launch.reservedReleasedBps < 0 || input.launch.reservedReleasedBps > 10_000) {
@@ -254,6 +260,7 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     launch: input.launch,
     authenticity: input.authenticity,
     ...(graduation === null ? {} : { graduation }),
+    ...(jupiterPreview === null ? {} : { jupiterPreview }),
     generatedAt: now,
   };
 }
