@@ -52,6 +52,8 @@ const replies = ({ tx, slot, at, mint = MINT, holds }: Spec): readonly unknown[]
   meta: { err: null, preTokenBalances: [], postTokenBalances: [{ accountIndex: 0, mint, uiTokenAmount: { amount: holds.toString(), decimals: 6 } }] } }];
 const seenAs = (commitment: Commitment, ...specs: readonly Spec[]): LiveObservation =>
   ({ commitment, programId: specs[0]?.program ?? PUMP, events: specs.map(trade), transactions: specs.flatMap(replies) });
+/** A reply that holds no trade of this program, only of another one. */
+const withoutTrade = (commitment: Commitment, spec: Spec): LiveObservation => ({ ...seenAs(commitment, { holds: 7n, ...spec }), events: [] });
 
 /** A feed with a clock that the test can move. */
 function clocked(options: Partial<LiveProjectionOptions> = {}): { readonly live: LiveProjectionFeed; readonly clock: { seconds: number } } {
@@ -255,19 +257,132 @@ test("a subscriber hears that a replay made a fact older, but no repeat", () => 
   assert.deepEqual(holderAge(live, "finalized", NOW), { ageSeconds: 0, freshness: "fresh" }, "the balance of the later transaction is not touched");
 });
 
-/** One observation of one transaction, `after` seconds past its block. */
-interface Seen { readonly tx: number; readonly replayed: boolean; readonly commitment: Commitment; readonly balances: boolean; readonly after: number }
+// ---- Two programs in one transaction ----
+
+/** The times of the trades of each program, over all tokens. */
+const timesByProgram = (live: LiveProjectionFeed, commitment: Commitment) => Object.fromEntries([...live.read().projects.values()]
+  .flatMap(project => project[commitment].tradeHistory.status === "observed" ? value(project[commitment].tradeHistory) : [])
+  .map(item => [item.programId, item.observedAt]));
+
+test("a replayed trade stays stale when another program makes the transaction final first", () => {
+  const at = NOW - DAY;
+  for (const mint of [MINT, OTHER_MINT]) for (const swapped of [false, true]) {
+    const curve: Spec = { tx: 1, slot: 100, at }, pool: Spec = { ...curve, program: PUMP_SWAP, mint };
+    const [first, second] = swapped ? [pool, curve] : [curve, pool];
+    const live7 = (spec: Spec) => (live: LiveProjectionFeed) => live.observe(seenAs("finalized", { ...spec, holds: 7n }));
+    const stored = (commitment: Commitment, spec: Spec) => (live: LiveProjectionFeed) => live.replay(seenAs(commitment, spec));
+    const ways: Readonly<Record<string, readonly ((live: LiveProjectionFeed) => void)[]>> = {
+      "both replayed as confirmed": [stored("confirmed", first), stored("confirmed", second), live7(first), live7(second)],
+      "one replayed as finalized": [stored("finalized", first), stored("confirmed", second), live7(second)],
+      "replayed as confirmed after the other was final": [live7(first), stored("confirmed", first), stored("confirmed", second), live7(second)],
+      "replayed after both were final": [live7(first), live7(second), stored("confirmed", first), stored("confirmed", second)],
+      "a finalized reply without a trade in between": [stored("confirmed", first), stored("confirmed", second),
+        live => live.observe(withoutTrade("finalized", first)), live7(first), live7(second)],
+    };
+    for (const [name, steps] of Object.entries(ways)) {
+      const { live } = clocked();
+      for (const step of steps) step(live);
+      for (const commitment of COMMITMENTS) {
+        assert.deepEqual(timesByProgram(live, commitment), { [PUMP]: iso(at), [PUMP_SWAP]: iso(at) }, name);
+        const { items } = discoverLive(live.read(), { commitment, asOf: iso(NOW), holderFreshnessLimitSeconds: LIMIT });
+        const labels = items.map(row => row.interpretation.holderAge).filter(age => age.freshness !== "unknown");
+        // The program that was replayed as finalized brought no balances. Its own token then has none.
+        assert.equal(labels.length, mint === MINT || name === "one replayed as finalized" ? 1 : 2, name);
+        for (const { ageSeconds, freshness } of labels) assert.deepEqual({ ageSeconds, freshness }, { ageSeconds: DAY, freshness: "stale" }, name);
+      }
+    }
+
+    // Only the program without a trade is final so far. The trade of the other arrives later.
+    const { live } = clocked();
+    live.replay(seenAs("confirmed", second));
+    live.observe(withoutTrade("finalized", first));
+    assert.equal(live.read().projects.size, 0);
+    live7(second)(live);
+    assert.deepEqual(timesByProgram(live, "finalized"), { [second.program ?? PUMP]: iso(at) });
+    assert.deepEqual(discoverLive(live.read(), { commitment: "finalized", asOf: iso(NOW), holderFreshnessLimitSeconds: LIMIT })
+      .items.map(row => row.interpretation.holderAge.freshness), ["stale"]);
+  }
+});
+
+test("balances are as old as the first trade of their token, from whichever program", () => {
+  const curve: Spec = { tx: 1, slot: 100, at: NOW - DAY }, pool: Spec = { ...curve, program: PUMP_SWAP, holds: 7n };
+  for (const stored of COMMITMENTS) {
+    const { live } = clocked();
+    live.replay(seenAs(stored, curve));
+    for (const commitment of COMMITMENTS) {
+      live.observe(seenAs(commitment, pool));
+      if (stored === "finalized" && commitment === "confirmed") continue; // The transaction is final, so this copy is not used.
+      assert.deepEqual(holderAge(live, commitment, NOW), { ageSeconds: DAY, freshness: "stale" }, "finality does not refresh a balance");
+    }
+    assert.equal(timesByProgram(live, "finalized")[PUMP_SWAP], iso(NOW), "the trade of the other program was not in the store");
+
+    const { live: reversed } = clocked();
+    for (const commitment of COMMITMENTS) reversed.observe(seenAs(commitment, pool));
+    assert.deepEqual(holderAge(reversed, "finalized", NOW), { ageSeconds: 0, freshness: "fresh" });
+    const heard: (readonly string[])[] = [];
+    reversed.subscribe((_, change) => heard.push(change.changed));
+    for (let repeat = 0; repeat < 2; repeat++) reversed.replay(seenAs(stored, curve));
+    assert.deepEqual(heard, [[ID], [ID]], "the replay is one change and its repeat is none");
+    assert.deepEqual(content(reversed), content(live));
+
+    // A balance of a token that the stored trade does not name is new.
+    const { live: apart } = clocked();
+    apart.replay(seenAs(stored, curve));
+    apart.observe(seenAs("finalized", { ...pool, mint: OTHER_MINT }));
+    assert.deepEqual(observedTimes(track(apart, "finalized", "solana-devnet:" + OTHER_MINT)), [iso(NOW)]);
+  }
+});
+
+test("another program's final slot decides whether a replayed copy counts", () => {
+  const before: Spec = { tx: 1, slot: 100, at: NOW - 50, program: PUMP_SWAP }, again: Spec = { tx: 1, slot: 120, at: NOW - 1 };
+  for (const late of [false, true]) {
+    const { live } = clocked();
+    const steps = [() => live.replay(seenAs("confirmed", before)), () => live.observe(seenAs("finalized", again))];
+    for (const step of late ? steps.reverse() : steps) step();
+    live.observe(seenAs("finalized", { ...again, program: PUMP_SWAP }));
+    assert.deepEqual(timesByProgram(live, "finalized"), { [PUMP]: iso(NOW), [PUMP_SWAP]: iso(NOW) }, "the copy is from a fork that lost");
+  }
+});
+
+test("what the feed remembers of finalized transactions stays within its limits", () => {
+  const maxTransactions = 10;
+  const { live } = clocked({ limits: { maxTransactions, maxTradesPerToken: 5 } });
+  // Every map that starts empty. The list of programs does not.
+  const kept = Object.values(live).filter((field): field is Map<unknown, unknown> => field instanceof Map && field.size === 0);
+  const sizes = () => kept.map(field => field.size);
+  for (let tx = 0; tx < 50; tx++) {
+    const curve: Spec = { tx, slot: 100 + tx, at: NOW - DAY + tx };
+    live.replay(seenAs("confirmed", { ...curve, program: PUMP_SWAP }));
+    live.observe(seenAs("finalized", curve));
+    live.replay(seenAs("confirmed", { ...curve, program: PUMP_SWAP }));
+    assert.ok(Math.max(...sizes()) <= maxTransactions, "after transaction " + tx);
+  }
+  assert.ok(sizes().filter(size => size > 1).length >= 2, "the signatures and the times are both kept for a while");
+  live.finalizedThrough(10_000);
+  assert.ok(Math.max(...sizes()) <= 1, "only the token itself is left");
+});
+
+/** One observation of one transaction, `after` seconds past its block. In "none", the program has no trade in it. */
+interface Seen {
+  readonly tx: number; readonly by: "curve" | "pool" | "none"; readonly replayed: boolean; readonly commitment: Commitment;
+  readonly balances: boolean; readonly after: number;
+}
 
 test("any order of replays and live copies gives the same times, and the earliest one counts", () => {
-  const seen = fc.record({ tx: fc.nat(3), replayed: fc.boolean(), commitment: fc.constantFrom(...COMMITMENTS), balances: fc.boolean(), after: fc.nat(200) });
-  let mixed = 0;
-  fc.assert(fc.property(fc.array(seen, { minLength: 1, maxLength: 12 }), fc.infiniteStream(fc.nat()), (all: readonly Seen[], random) => {
+  const seen = fc.record({ tx: fc.nat(3), by: fc.constantFrom("curve", "curve", "pool", "pool", "none"), replayed: fc.boolean(),
+    commitment: fc.constantFrom(...COMMITMENTS), balances: fc.boolean(), after: fc.nat(200) });
+  let mixed = 0, crossed = 0, borrowed = 0;
+  fc.assert(fc.property(fc.array(seen, { minLength: 1, maxLength: 16 }), fc.infiniteStream(fc.nat()), (all: readonly Seen[], random) => {
     const blockOf = (tx: number) => NOW - DAY + 10 * tx;
+    // In every second transaction the two programs trade different tokens.
+    const mintOf = (tx: number, by: Seen["by"]) => by === "pool" && tx % 2 === 1 ? OTHER_MINT : MINT;
     const run = (order: readonly Seen[]): LiveProjectionFeed => {
       const { live, clock } = clocked();
-      for (const { tx, replayed, commitment, balances, after } of order) {
+      for (const { tx, by, replayed, commitment, balances, after } of order) {
         clock.seconds = blockOf(tx) + after;
-        const observation = seenAs(commitment, { tx, slot: 100 + tx, at: blockOf(tx), ...(balances ? { holds: BigInt(tx + 1) } : {}) });
+        const spec: Spec = { tx, slot: 100 + tx, at: blockOf(tx), mint: mintOf(tx, by), program: by === "pool" ? PUMP_SWAP : PUMP,
+          ...(balances ? { holds: BigInt(tx + 1) } : {}) };
+        const observation = by === "none" ? withoutTrade(commitment, spec) : seenAs(commitment, spec);
         if (replayed) live.replay(observation); else live.observe(observation);
       }
       return live;
@@ -276,18 +391,32 @@ test("any order of replays and live copies gives the same times, and the earlies
     const live = run(all), other = run(shuffled);
     assert.deepEqual(content(other), content(live));
 
+    const firstOf = (copies: readonly Seen[]) => iso(Math.min(...copies.map(item => blockOf(item.tx) + (item.replayed ? 0 : item.after))));
     for (const tx of new Set(all.map(item => item.tx))) {
-      const copies = all.filter(item => item.tx === tx);
-      const first = Math.min(...copies.map(item => blockOf(tx) + (item.replayed ? 0 : item.after)));
-      if (copies.some(item => item.replayed) && copies.some(item => !item.replayed && item.after > 0)) mixed++;
-      assert.equal(timesOf(track(live, "confirmed"))[signature(tx)], iso(first));
-      if (copies.some(item => item.commitment === "finalized")) assert.equal(timesOf(track(live, "finalized"))[signature(tx)], iso(first));
-      // The balances are as old as the trade. It does not matter which copy brought them.
-      const { holderSnapshot } = track(live, "confirmed");
-      if (holderSnapshot.slot === 100 + tx) assert.equal(holderSnapshot.observedAt, iso(first));
+      const copies = all.filter(item => item.tx === tx), traded = copies.filter(item => item.by !== "none");
+      const final = copies.some(item => item.commitment === "finalized");
+      if (traded.some(item => item.replayed) && traded.some(item => !item.replayed && item.after > 0)) mixed++;
+      for (const by of ["curve", "pool"] as const) {
+        const own = traded.filter(item => item.by === by), ownFinal = own.some(item => item.commitment === "finalized");
+        const shown = COMMITMENTS.map(commitment => live.read().projects.get("solana-devnet:" + mintOf(tx, by))?.[commitment].tradeHistory)
+          .map(history => history?.status === "observed" ? value(history) : [])
+          .map(trades => trades.find(item => item.value.signature === signature(tx) && item.programId === (by === "pool" ? PUMP_SWAP : PUMP))?.observedAt);
+        // Any finalized copy ends the confirmed ones of both programs. The finalized trade still has their time.
+        assert.deepEqual(shown, own.length === 0 ? [undefined, undefined]
+          : [ownFinal || !final ? firstOf(own) : undefined, ownFinal ? firstOf(own) : undefined]);
+        if (ownFinal && firstOf(own) < firstOf(own.filter(item => item.commitment === "finalized"))) crossed++;
+      }
+      // Balances are as old as the first trade of their token. It does not matter which copy or which program brought them.
+      for (const mint of [MINT, OTHER_MINT]) for (const commitment of COMMITMENTS) {
+        const snapshot = live.read().projects.get("solana-devnet:" + mint)?.[commitment].holderSnapshot;
+        if (snapshot?.slot !== 100 + tx) continue;
+        const about = traded.filter(item => mintOf(tx, item.by) === mint);
+        assert.equal(snapshot.observedAt, firstOf(about));
+        if (new Set(about.map(item => item.by)).size === 2) borrowed++;
+      }
     }
-  }), { seed: 20261231, numRuns: 300 });
-  assert.ok(mixed > 100, "the runs must mix replays with later live copies");
+  }), { seed: 20261231, numRuns: 400 });
+  assert.ok(mixed > 100 && crossed > 50 && borrowed > 50, "the runs must mix replays, finality and both programs: " + [mixed, crossed, borrowed].join());
 });
 
 test("a program that reports the same transaction keeps the time of its own trade", () => {
