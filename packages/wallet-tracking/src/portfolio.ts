@@ -75,7 +75,8 @@ export interface PortfolioHolding {
   readonly observedAt: number;
   readonly source: string;
   readonly price: PortfolioPrice | Unknown;
-  /** Truncated down to whole quote base units; never spendable value. */
+  /** Truncated down to whole quote base units; never spendable value. Unknown unless both
+   * the amount and the price are known and within the store's age limit. */
   readonly valueBaseUnits: string | Unknown;
 }
 export interface PortfolioSnapshot {
@@ -93,6 +94,7 @@ export interface PortfolioSnapshot {
   /** Sum of included, individually truncated, fresh observed valuations only.
    * No qualifying holding means unknown, not a zero-valued portfolio. */
   readonly totalValueBaseUnits: string | Unknown;
+  /** Holdings without a value, so the total leaves them out. */
   readonly excludedCount: number;
 }
 
@@ -448,7 +450,8 @@ export class PortfolioStore {
         const stale = now - mark.observedAt > this.#staleSeconds;
         price = Object.freeze({ ...labels, source: mark.source, observedAt: mark.observedAt,
           stale, numerator: mark.numerator.toString(), denominator: mark.denominator.toString() });
-        if (!stale && amount !== "unknown") {
+        // A fresh price does not make an old amount current. This is the limit that gives "stale-amount".
+        if (!stale && now - latest.observedAt <= this.#staleSeconds && amount !== "unknown") {
           const value = amount * mark.numerator / (mark.denominator * 10n ** BigInt(decimals));
           valueBaseUnits = value.toString();
           total += value;

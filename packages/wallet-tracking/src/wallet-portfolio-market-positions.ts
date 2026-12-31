@@ -10,7 +10,8 @@
  * One trade without proof makes the amounts unknown. The sum of the others would look exact, but be wrong.
  *
  * A trade stays true, however old it is. So the age of a position counts from the balance. Without a balance it counts
- * from the newest trade.
+ * from the newest trade. The portfolio's own age limit holds here too. A reader can only ask for a shorter one.
+ * So a position is never completed by a balance that the portfolio calls stale.
  *
  * Read-only: nothing is fetched, kept, signed or sent. The caller holds the last view and passes it to the next read.
  * If that read fails, the answer is the last view again, labelled stale. The portfolio store decides each time who may read.
@@ -51,7 +52,7 @@ export const PORTFOLIO_MARKET_POSITION_REASONS = Object.freeze({
   "balance-below-amount": "partial",
   /** The newest read failed or brought older evidence. These facts are from an earlier one. */
   "refresh-failed": "stale",
-  /** The balance is above the age limit or older than the newest trade. Without a balance, that trade is above the limit. */
+  /** The balance is above the age limit, or not later than the newest trade. Without a balance, that trade is above the limit. */
   "stale-evidence": "stale",
 } as const satisfies Record<string, PortfolioMarketPositionStatus>);
 export type PortfolioMarketPositionReason = keyof typeof PORTFOLIO_MARKET_POSITION_REASONS;
@@ -100,6 +101,7 @@ export interface PortfolioMarketPositions
   readonly status: PortfolioMarketPositionStatus;
   /** The reader's clock for this answer. */
   readonly asOf: number;
+  /** The limit that was applied: the smaller of the reader's and the portfolio's own. */
   readonly maxAgeSeconds: number;
   /** The reader's clock when these facts were read. Earlier than `asOf` when a refresh failed since. */
   readonly readAt: number;
@@ -113,7 +115,7 @@ export interface PortfolioMarketPositionsOptions {
   /** All of the host's records, as for portfolioMarketActivity(). They may name any wallet and token.
    * A trade that is left out here is not part of the position. */
   readonly records: readonly MarketTradeRecord[];
-  /** The reader's clock and age limit. */
+  /** The reader's clock and age limit. A limit above the portfolio's own is lowered to that one. */
   readonly freshness: WalletFeedClock;
   /** The previous answer for this wallet, unchanged. It is given again, labelled stale, when this read fails or brings
    * older evidence. Without it, a read that fails throws. Leave it out to start afresh, as after a network reset. */
@@ -200,13 +202,19 @@ function holdingOf(address: string, mint: string, trades: readonly ProvenTrade[]
   };
 }
 
+/** Whether a balance can count the newest trade. Times are whole seconds, so one from the second of the trade may have been
+ * read just before it. Without a proven trade there is nothing that it could miss. */
+function after({ observedAt }: { readonly observedAt: number }, tradedAt: number | Unknown): boolean {
+  return tradedAt === "unknown" || observedAt > tradedAt;
+}
+
 /** The position with its label. `found` holds the reasons that do not depend on the clock. */
 function judged(facts: Facts, found: Reasons, { asOf, maxAgeSeconds }: WalletFeedClock,
   refreshFailed: boolean): PortfolioMarketPosition {
   const { balance, tradedAt } = facts;
   const seenAt = balance === "unknown" ? tradedAt : balance.observedAt;
   const held: Reasons = { ...found, "refresh-failed": refreshFailed,
-    "stale-evidence": seenAt !== "unknown" && (asOf - seenAt > maxAgeSeconds || (tradedAt !== "unknown" && seenAt < tradedAt)) };
+    "stale-evidence": seenAt !== "unknown" && (asOf - seenAt > maxAgeSeconds || (balance !== "unknown" && !after(balance, tradedAt))) };
   const reasons = Object.freeze(REASONS.filter(reason => held[reason] === true));
   return Object.freeze({ ...facts, reasons,
     status: reasons[0] === undefined ? "completed" : PORTFOLIO_MARKET_POSITION_REASONS[reasons[0]] });
@@ -230,9 +238,9 @@ function position(address: string, mint: string, trades: readonly (ProvenTrade |
     ...found,
     "trades-unproven": proven.length === 0, "trades-incomplete": proven.length > 0 && whole === null,
     "decimals-unknown": decimals === "unknown", "balance-unknown": balance === "unknown",
-    // A balance from before the newest trade says nothing about what is left. It is stale instead.
-    "balance-below-amount": balance !== "unknown" && amounts.amountBaseUnits !== "unknown" && tradedAt !== "unknown" &&
-      balance.observedAt >= tradedAt && BigInt(balance.amountBaseUnits) < BigInt(amounts.amountBaseUnits),
+    // A balance that is not later than the newest trade says nothing about what is left. It is stale instead.
+    "balance-below-amount": balance !== "unknown" && amounts.amountBaseUnits !== "unknown" && after(balance, tradedAt) &&
+      BigInt(balance.amountBaseUnits) < BigInt(amounts.amountBaseUnits),
   }, clock, false);
 }
 
@@ -267,8 +275,8 @@ export function portfolioMarketPositions(portfolio: PortfolioStore, userId: stri
     fail("Invalid marketplace positions request");
   }
   const { records, freshness, last = null } = options;
-  const { clock } = pageRequest({ freshness });
-  if (clock === null) fail("Marketplace positions need the reader's clock");
+  const { clock: reader } = pageRequest({ freshness });
+  if (reader === null) fail("Marketplace positions need the reader's clock");
   if (last !== null && (!Object.hasOwn(last, MADE_HERE) || last.trackingId !== trackingId)) {
     fail("The last view must be an earlier, unchanged answer for the same wallet");
   }
@@ -283,9 +291,11 @@ export function portfolioMarketPositions(portfolio: PortfolioStore, userId: stri
     if (last === null) throw cause;
   }
   // The source is the host's code. So whether the user may still read is asked after it ran, before anything is shown.
-  const snapshot = portfolio.view(userId, trackingId, clock.asOf);
+  const snapshot = portfolio.view(userId, trackingId, reader.asOf);
   const first = portfolio.tracking.activity(userId, trackingId, { limit: 200 });
   if (snapshot === null || first === null) return null;
+  const clock: WalletFeedClock = { asOf: reader.asOf,
+    maxAgeSeconds: Math.min(reader.maxAgeSeconds, snapshot.freshness.maxAgeSeconds) };
 
   const evidenceSlot = observed === null ? null : observed.reduce<number | null>((highest, { commitment, slot }) =>
     commitment === "finalized" && (highest === null || slot > highest) ? slot : highest, null);

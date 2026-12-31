@@ -101,7 +101,7 @@ test("portfolio: bigint valuation scales the base precision in quote units", () 
 
 test("portfolio: stale marks keep provenance but no stale contribution", () => {
   const { p, view } = setup();
-  p.observeBalance(balance(A, 100n, 2));
+  for (const at of [60, 150]) p.observeBalance(balance(A, 100n, 2, at)); // The amount is never the old part here.
   p.observePrice(price(A, 1000n, 1n));
   assert.equal(view(119).holdings[0]!.price, "unknown");
   assert.equal(view(180).totalValueBaseUnits, "1000");
@@ -203,6 +203,71 @@ test("portfolio: non-test profiles refuse synthetic history and valuation", () =
     else process.env.BARK_FRONTIER_PROFILE = old;
   }
   assert.equal(p.history("alice", a.id)?.length, 1);
+});
+
+test("portfolio: a stale balance at a fresh price has no value and is excluded", () => {
+  const { p, view } = setup();
+  p.observeBalance(balance(A, 100n, 2));
+  p.observeBalance(balance(B, 20n, 2, 61));
+  for (const mint of [A, B]) p.observePrice(price(mint, 1000n, 1n));
+  const read = (now: number) => {
+    const { holdings, totalValueBaseUnits, excludedCount, freshness } = view(now);
+    return { values: [A, B].map(mint => holdings.find(holding => holding.mint === mint)!.valueBaseUnits),
+      totalValueBaseUnits, excludedCount, level: freshness.level, reasons: freshness.reasons };
+  };
+  assert.deepEqual(read(121), { values: ["unknown", "200"], totalValueBaseUnits: "200", excludedCount: 1,
+    level: "stale", reasons: ["stale-amount"] });
+  // The old amount and the fresh price stay visible. Only what was made of the two is gone.
+  const { amountBaseUnits, observedAt, price: mark } = view(121).holdings.find(({ mint }) => mint === A)!;
+  assert.deepEqual([amountBaseUnits, observedAt, mark], ["100", 60, { synthetic: true, indicative: true, source: "candle-source",
+    observedAt: 120, stale: false, numerator: "1000", denominator: "1" }]);
+  // With no holding left to value, the total is unknown and not zero.
+  assert.deepEqual(read(122), { values: ["unknown", "unknown"], totalValueBaseUnits: "unknown", excludedCount: 2,
+    level: "stale", reasons: ["stale-amount"] });
+  // A balance that arrives late, but is still too old, does not help. A newer one does.
+  p.observeBalance(balance(A, 300n, 2, 61));
+  assert.deepEqual(read(122).values, ["unknown", "unknown"]);
+  p.observeBalance(balance(A, 300n, 2, 62));
+  assert.deepEqual(read(122), { values: ["3000", "unknown"], totalValueBaseUnits: "3000", excludedCount: 1,
+    level: "stale", reasons: ["stale-amount"] });
+});
+
+test("portfolio: a balance exactly at the limit is valued, one second later it is not", () => {
+  for (const [amount, value] of [[100n, "1000"], [0n, "0"], [2n ** 64n - 1n, "184467440737095516150"]] as const) {
+    const { p, view } = setup();
+    p.observeBalance(balance(A, amount, 2));
+    for (const at of [120, 121]) p.observePrice(price(A, 1000n, 1n, at));
+    const seen = [120, 121].map(view);
+    assert.deepEqual(seen.map(({ holdings, totalValueBaseUnits, excludedCount, freshness }) =>
+      [holdings[0]!.valueBaseUnits, totalValueBaseUnits, excludedCount, freshness.level]),
+    [[value, value, 0, "current"], ["unknown", "unknown", 1, "stale"]]);
+  }
+});
+
+test("portfolio: the age of an amount counts from the last transfer that extends it", () => {
+  const { p, view } = setup();
+  p.observeBalance(balance(A, 200n, 2));
+  p.observeTransfer(transfer(A, 50n, 60, 100, true));
+  p.observePrice(price(A, 100n, 1n));
+  const value = (now: number) => view(now).holdings[0]!.valueBaseUnits;
+  assert.deepEqual([121, 160, 161].map(value), ["250", "250", "unknown"]);
+  // An incomplete transfer is newer evidence, but it does not say how much is left there.
+  p.observeTransfer(transfer(A, 1n, 100, 110, false));
+  assert.deepEqual([value(121), view(121).freshness.reasons], ["unknown", ["amount-unknown"]]);
+});
+
+test("portfolio: a recorded close leaves out a balance that was stale at the close", () => {
+  const { p, a } = setup();
+  p.observeBalance(balance(A, 100n, 2));
+  for (const at of [120, 121]) p.observePrice(price(A, 1000n, 1n, at));
+  const fresh = p.recordClose("alice", a.id, close(120))!;
+  const stale = p.recordClose("alice", a.id, close(121))!;
+  assert.deepEqual([fresh.totalValueBaseUnits, fresh.excludedCount], ["1000", 0]);
+  assert.deepEqual([stale.totalValueBaseUnits, stale.excludedCount, stale.holdings[0]!.amountBaseUnits], ["unknown", 1, "100"]);
+  // A balance that comes later does not rewrite the record.
+  p.observeBalance(balance(A, 100n, 2, 121));
+  assert.equal(p.recordClose("alice", a.id, close(121)), stale);
+  assert.deepEqual(p.history("alice", a.id), [fresh, stale]);
 });
 
 test.todo("TODO(frontier: F14): real-purpose portfolio scope and retention await Q05/Q14 and Q08 durability");
