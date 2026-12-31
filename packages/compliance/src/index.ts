@@ -42,3 +42,11 @@ export {
 } from "./alpha-notice.js";
 export type { PublicBody, PublicSurface, PublicView, PublicViewRefusal } from "./gate-private-discovery.js";
 export { publicView, PublicViewError } from "./gate-private-discovery.js";
+export type {
+  AllowedTradePreview,
+  MarketplaceTrade,
+  RefusedTradePreview,
+  TradeEligibilityInput,
+  TradeEligibilityResult,
+} from "./trade-eligibility-gate.js";
+export { gateTradeEligibility, MARKETPLACE_TRADE_SERVICES } from "./trade-eligibility-gate.js";
