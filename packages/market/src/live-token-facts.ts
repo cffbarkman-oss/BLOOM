@@ -142,12 +142,14 @@ export function liveTokenFacts(
     const last = trades.at(-1), holders = seen(holderSnapshot), observedStage = seen(stage);
     let lastTrade: LiveTokenTrade | null = null, stageHolds = false;
     if (last !== undefined) {
-      const { value: trade, slot, programId } = seen(last) ?? inconsistent();
+      const { value: trade, slot, programId, source } = seen(last) ?? inconsistent();
       const { blockTime, baseSize, transactionIndex } = trade, age = ageOf(blockTime);
       const missing = newestGap >= slot || unavailableEvents.some(event => event.slot === null || event.slot >= slot);
-      // Without block positions, the model's order inside a slot is fixed but proves nothing.
-      const tied = trades.filter(({ slot: at, value: other }) => at === slot && other.signature !== trade.signature &&
-        (transactionIndex === undefined || other.transactionIndex === transactionIndex));
+      // Without block positions, the model's order inside a slot is fixed but proves nothing. Inside one transaction, each
+      // decoder counts its own trades from zero, so only trades of one program and source have a proven order.
+      const tied = trades.filter(({ slot: at, programId: venue, source: decoder, value: other }) => at === slot &&
+        (other.signature === trade.signature ? venue !== programId || decoder !== source
+          : transactionIndex === undefined || other.transactionIndex === transactionIndex));
       stageHolds = age.freshness === "fresh" && !missing && tied.every(other => other.programId === programId);
       lastTrade = {
         id: trade.id, commitment: last.commitment, programId, slot, blockTime, baseSize,

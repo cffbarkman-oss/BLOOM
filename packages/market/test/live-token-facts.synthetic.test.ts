@@ -36,7 +36,7 @@ interface Trade {
   /** What each account holds after the transaction, from zero before it. */
   readonly holds?: readonly (readonly [account: string, amount: bigint])[];
 }
-const event = ({ tx, slot, mint = MINT, payload = {}, position, index = 0 }: Trade, source: "pumpfun" | "pumpswap"): LiveObservation["events"][number] => ({
+const event = ({ tx, slot, mint = MINT, payload = {}, position, index = 0 }: Trade, source: LiveObservation["events"][number]["source"]): LiveObservation["events"][number] => ({
   id: signature(tx) + ":" + source + ":trade:" + index, kind: "trade", source, slot, index, blockTime: slotTime(slot), signature: signature(tx), mint,
   ...(position === undefined ? {} : { transactionIndex: position }),
   payload: { price: 0.5, baseSize: BASE, quoteSize: QUOTE, quoteMint: NATIVE_SOL_MINT, quoteDecimals: 9, trader: address("alice"), side: "buy", ...payload },
@@ -317,6 +317,35 @@ test("trades of one slot are ordered only where something proves it", () => {
     assert.deepEqual([lastTrade?.mayNotBeLast, stage], [true, null]);
   }
   assert.deepEqual([...orders].sort(), [PUMP, POOL].sort(), "the model put each of them last at times");
+});
+
+test("trades of one transaction on two venues have no proven order", () => {
+  // Each decoder counts its own trades from zero. With two curve trades, the second one stands last.
+  for (const position of [undefined, 7]) for (const curveTrades of [1, 2, 3]) for (const poolTrades of [1, 2, 3]) {
+    const trades = (count: number): Trade[] => Array.from({ length: count }, (_, index) => ({ tx: "both", slot: 90, index, ...(position === undefined ? {} : { position }) }));
+    const live = newFeed();
+    live.observe(seen("finalized", ...trades(curveTrades)));
+    live.observe(inPool(...trades(poolTrades)));
+    const { lastTrade, stage } = facts(live), label = [position, curveTrades, poolTrades].join(" ");
+    assert.deepEqual([lastTrade?.age.freshness, lastTrade?.mayNotBeLast, stage], ["fresh", true, null], label);
+    if (curveTrades > poolTrades) assert.equal(lastTrade?.programId, PUMP, "a curve trade stands last: " + label);
+
+    // A later trade on the curve settles it.
+    live.observe(seen("finalized", { tx: "after", slot: 91 }));
+    assert.deepEqual([facts(live).lastTrade?.mayNotBeLast, facts(live).stage], [false, "curve-trading"], label);
+  }
+
+  // One source name can stand for two programs, here a curve and a pool.
+  const raydium = newFeed(), both = { tx: "both", slot: 90 };
+  raydium.observe({ commitment: "finalized", programId: venue("Raydium LaunchLab"), events: [event({ ...both, index: 1 }, "raydium")] });
+  raydium.observe({ commitment: "finalized", programId: venue("Raydium CPMM"), events: [event(both, "raydium")] });
+  assert.equal(facts(raydium).lastTrade?.programId, venue("Raydium LaunchLab"));
+  assert.deepEqual([facts(raydium).lastTrade?.mayNotBeLast, facts(raydium).stage], [true, null]);
+
+  // Two decoders may read one program. Both trades are then on its curve, so only their order is open.
+  const live = newFeed();
+  live.observe({ commitment: "finalized", programId: venue("Meteora DBC"), events: [event(both, "meteora"), event({ ...both, index: 1 }, "meteora"), event(both, "bags")] });
+  assert.deepEqual([facts(live).lastTrade?.mayNotBeLast, facts(live).stage], [true, "curve-trading"]);
 });
 
 // ---- Commitment ----
