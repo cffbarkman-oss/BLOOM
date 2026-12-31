@@ -437,7 +437,7 @@ describe("many markets come out as one ordered stream", () => {
       for (answer of ["failed", "old"] as const) {
         const before = node.count("list A");
         await pass(clock, 4_000);
-        assert.deepEqual([through(), node.count("list A") - before], [2_000, 4], "once in each round interval");
+        assert.deepEqual([through(), node.count("list A") - before], [2_000, 4_000 / 250], "once in each round interval");
       }
       assert.ok(failures.some((failure) => failure.market === A && failure.code === "read-failed"));
       answer = "good";
@@ -574,10 +574,15 @@ describe("many markets come out as one ordered stream", () => {
     node.add(row(4, 2_005, A));
     node.announce(hidden);
     node.tip = 3_000;
-    const before = node.calls.length;
+    // Each market has a single old trade, so every listing needs a second page to see that nothing lies below.
+    const pages = { "list A": 2, "list B": 2, slot: 1 };
+    const before = Object.keys(pages).map(node.count);
     await pass(clock, 8_000);
     assert.deepEqual([sink.sold(), feed.status().bufferedEvents], [[1, 2], 1]);
-    assert.ok(node.calls.length - before < 40, "it asks again at a steady pace and not in a tight loop");
+    for (const [i, [kind, most]] of Object.entries(pages).entries()) {
+      const asked = node.count(kind) - before[i]!;
+      assert.ok(asked <= most * (1 + 8_000 / 250), kind + " was asked " + asked + " times: not at a steady pace but in a tight loop");
+    }
     node.addQuiet(hidden);
     await until(clock, () => sink.sold().length === 4, "both trades");
     assert.deepEqual([sink.sold(), sink.gaps(), feed.status().counts.late], [[1, 2, 3, 4], [], 0]);
@@ -972,7 +977,7 @@ describe("a failure costs time, not trades", () => {
       ]],
     ] as const) {
       test("it keeps its place in the order " + what, async () => {
-        const { clock, sink, feed, node, codes } = await restarted(markets, backlog, 1_000);
+        const { clock, sink, feed, node, codes } = await restarted(markets, backlog, 2_000);
         const total = markets.length + backlog.length;
         await until(clock, () => sink.sold().length === total, "all trades");
         assert.ok(clock.now() > 3 * limits.maxStallMs, "the backfill was too short to show anything");
@@ -1915,6 +1920,78 @@ describe("in market order no market waits for another", () => {
       assert.deepEqual([feed.status().counts.late, codes(), feed.status().markets.filter((market) => market.place !== "in-order")], [0, [], []]);
       check();
       await feed.stop();
+    });
+  }
+
+  test("by default the markets share sixteen reads, eight for each, and batches are as large as before", async () => {
+    const markets = [A, B, C, D];
+    const backlog = numbers(1, 320).map((n) => row(n, 10 + n, markets[n % 4]!));
+    const node = nodeOn(backlog);
+    const clock = virtualTimers();
+    slowDown(node, clock, 50);
+    const owner = new Map(backlog.map((entry) => [sig(entry.n), entry.at[0]!]));
+    const running: string[] = [];
+    const most = { all: 0, one: 0 };
+    const { getTransaction } = node.endpoint.rpc;
+    Object.assign(node.endpoint.rpc, {
+      getTransaction: async (signature: string, signal: AbortSignal) => {
+        const market = owner.get(signature)!;
+        running.push(market);
+        most.all = Math.max(most.all, running.length);
+        most.one = Math.max(most.one, running.filter((other) => other === market).length);
+        return getTransaction(signature, signal).finally(() => void running.splice(running.indexOf(market), 1));
+      },
+    });
+    const { sink, feed, check } = startByMarket([node], { clock, markets });
+    await until(clock, () => sink.sold().length === 320, "the backlog");
+    assert.deepEqual(most, { all: 16, one: 8 });
+    assert.equal(Math.max(...sink.batches.map((batch) => batch.events.length)), 31);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("by default a trade 10 ms after another is committed within 500 ms", async () => {
+    const node = nodeOn([row(1, 10, A), row(2, 20, A, B), row(3, 30, B)]);
+    const clock = virtualTimers();
+    // A listing shows what there was when it was asked for.
+    const { rpc } = node.endpoint;
+    const { getSignaturesForAddress: list, getTransaction: read } = rpc;
+    Object.assign(rpc, {
+      getSignaturesForAddress: async (...query: Parameters<typeof list>) => {
+        const rows = await list(...query);
+        await wait(clock, 50);
+        return rows;
+      },
+      getTransaction: (...query: Parameters<typeof read>) => wait(clock, 50).then(() => read(...query)),
+    });
+    const { sink, feed, check, isLive } = startByMarket([node], { clock });
+    await until(clock, () => sink.stored.size === 4 && isLive(), "the backfill");
+    await pass(clock, 5_000);
+    const from = clock.now();
+    node.add(row(4, 2_000, A));
+    await pass(clock, 10);
+    node.add(row(5, 2_001, A));
+    await until(clock, () => sink.stored.size === 6, "both trades");
+    assert.deepEqual([sink.batches.slice(-2).map(numbersOf), clock.now() - from - 10], [[[4], [5]], 440]);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  for (const order of ["slots", "markets"] as const) {
+    test("70 quiet seconds in the order of " + order + " cost the same requests as at an interval of 1,000 ms", async () => {
+      const requests = async (marketLimits: Partial<LiveDevnetLimits>) => {
+        const node = nodeOn([row(1, 10, A, B), row(2, 20, A), row(3, 30, B)]);
+        const { clock, feed, place } = start([node], { order, marketLimits });
+        await pass(clock, 5_000);
+        const before = node.calls.length;
+        await pass(clock, 70_000);
+        assert.deepEqual([place(A), place(B)], ["in-order", "in-order"]);
+        await stopCleanly(feed, clock, node);
+        return node.calls.slice(before);
+      };
+      const usual = await requests({});
+      assert.deepEqual(usual, await requests({ roundIntervalMs: 1_000 }));
+      assert.deepEqual(usual, ["list A", "list B", "list A", "list B"]);
     });
   }
 
