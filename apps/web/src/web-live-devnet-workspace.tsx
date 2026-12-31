@@ -2,7 +2,7 @@ import type { MarketProject } from "@bark/api-client";
 import type { LiveBalanceFeed, LiveBalanceSnapshot, LiveBalanceView, TokenBalance, TradingWarning } from "@bark/projection";
 import type { FormEvent, ReactNode } from "react";
 import { StateBanner } from "./components.js";
-import { base58, isAddress, LIVE_LIMIT, liveReads, liveToken, liveValue, readFailure, type LiveReads, type LiveToken } from "./data.js";
+import { base58, isAddress, LIVE_LIMIT, liveReads, liveToken, liveValue, NOT_OFFERED, readFailure, type LiveFeed, type LiveReads, type LiveToken } from "./data.js";
 import { checkTicket, decimalText, MarketTradeTicket, recordTicketReview, type MarketTicket, type TicketReview, type TicketSide } from "./market-trade-ticket.js";
 import { LiveReadStatus, type LiveReading } from "./read-status.js";
 import { neutral } from "./text-screen.js";
@@ -35,6 +35,8 @@ const MAX_ACCOUNT_RENT = 5_000_000n;
 const READ_MS = 15_000;
 const CONNECT_MS = 120_000;
 const SEND_MS = 60_000;
+/** How long the page repeats that the feed is live. The answer does not say how long it holds. */
+const LIVE_SECONDS = 60;
 
 // ---- What the host supplies ----
 
@@ -298,10 +300,15 @@ export type SentTrade = {
   readonly looking: boolean;
 };
 export type LiveMarket = {readonly query: string; readonly tokens: readonly LiveToken[]; readonly withheld: number; readonly total: number; readonly coverage: string; readonly readAt: number};
+/** What the newest market answer said about the live feed. "unknown" when it said nothing, "not-offered" when the host has no live form. */
+export type LiveFeedReading = {readonly state: LiveFeed["state"] | "unknown" | "not-offered"; readonly readAt: number};
 export type LiveSession = {
   /** The search text as typed. The results name the text they were read for. */
   readonly query: string;
   readonly market: LiveReading<LiveMarket>;
+  readonly feed: LiveFeedReading;
+  /** The newest state that the server reported. An answer without a state, a failed read and an older report do not change it. */
+  readonly report: LiveFeed | null;
   readonly selection: LiveSelection | null;
   readonly account: LiveConnection | null;
   /** The balance reading under way. A later one replaces it. */
@@ -329,10 +336,26 @@ const unresolved = (sent: SentTrade | null) => sent !== null && ["sending", "fai
 
 const newTrade = (side: TicketSide = "buy"): LiveTrade => ({side, amount: "", step: "edit", problem: null, ticket: null, review: null, checked: null});
 export const openLive = (sent: SentTrade | null = null): LiveSession =>
-  ({query: "", market: {status: "loading"}, selection: null, account: null, refreshing: null, trade: newTrade(), sent, notice: "", focus: null});
+  ({query: "", market: {status: "loading"}, feed: {state: "unknown", readAt: 0}, report: null, selection: null, account: null, refreshing: null, trade: newTrade(), sent, notice: "", focus: null});
 
 export const LIVE_DISCLOSURE = "Live devnet mode. This is Solana's test network, not real funds. Anyone can create a token and copy a name. "
   + "Prices can change and you can lose everything you trade. Nothing is signed until you press Sign and approve it in your wallet.";
+
+const utc = (second: number) => new Date(second * 1000).toISOString().slice(0, 19) + "Z";
+/** The page's own clock, in Unix seconds. */
+const clockOf = ({clock}: LiveDevnetPorts) => Math.floor((clock ?? Date.now)() / 1000);
+/** Why the tokens may not be current, or null. Only a later report of a live feed ends a doubt. */
+const feedDoubt = ({report}: LiveSession) =>
+  report === null || report.state === "live" ? null : "Live feed " + report.state + " at " + utc(report.asOf) + ". " + report.reason;
+const NO_TRADE = " No trade can start until the feed is live again. To read it again, search with an empty field.";
+/** The feed's state as it was reported. A live report proves nothing about now once it is old or the page is offline. */
+function feedText({feed: {state, readAt}, report}: LiveSession, now: number, offline: boolean): string {
+  if (state === "not-offered") return "Feed not offered · This host has no live list.";
+  if (state === "unknown" || report === null) return "Feed unknown · The last read came without a feed state.";
+  if (state !== "live") return "Feed " + state + " · " + report.reason + (report.observedAt === null ? "" : " Last confirmed at " + utc(report.observedAt) + ".");
+  return offline || now < readAt || now - readAt > LIVE_SECONDS ? "Feed unknown · It was live at " + utc(report.asOf) + ". Search again to read it now."
+    : "Feed live · Its source confirmed this list at " + utc(report.observedAt!) + ".";
+}
 
 const tokenLabel = ({symbol, mint}: LiveToken) => symbol.text ?? mint;
 const walletLabel = ({name}: LiveWallet) => neutral(name) && name.length <= 32 ? name.trim() : "Unnamed wallet";
@@ -379,7 +402,7 @@ const LEFT_DEVNET = "The connection does not lead to Solana devnet, so your wall
 export type LiveActions = ReturnType<typeof liveActions>;
 /** Everything a user can do. `read` and `write` reach the one session that the caller keeps. */
 export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, write: (session: LiveSession) => void) {
-  const now = () => Math.floor((ports.clock ?? Date.now)() / 1000);
+  const now = () => clockOf(ports);
   const change = (part: Partial<LiveSession>) => write({...read(), ...part});
   /** Ends the open trade. A later answer or signature for it is dropped. */
   const endTrade = (why: string): Partial<LiveSession> => {
@@ -390,15 +413,29 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
   async function search() {
     const query = read().query.trim(), market: LiveSession["market"] = {status: "loading"};
     change({market});
-    let next: LiveSession["market"];
+    let next: LiveSession["market"], state: LiveFeedReading["state"] = "unknown", report: LiveFeed | null = null;
     try {
       const found = await ports.market.search(query);
+      report = found.feed ?? null;
       const tokens = found.results.flatMap(row => liveToken(row) ?? []);
-      next = found.state !== "observed" ? {status: "failed", reason: "The live source has no observation for this search."} : {status: "ready", value: {
+      next = report?.state === "unavailable" ? {status: "failed", reason: "The live feed is unavailable. " + report.reason} : found.state !== "observed" ? {status: "failed", reason: "The live source has no observation for this search."} : {status: "ready", value: {
         query, tokens, withheld: found.results.length - tokens.length, total: found.total, readAt: now(),
         coverage: (found.coverage.examined ?? "unknown") + " of " + (found.coverage.total ?? "unknown")}};
-    } catch (error) { next = {status: "failed", reason: readFailure(error)}; }
-    if (read().market === market) change({market: next});
+    } catch (error) {
+      const reason = readFailure(error);
+      next = {status: "failed", reason};
+      // Only the live list has a live form. A host without the text search says nothing about its feed.
+      if (query === "" && reason === NOT_OFFERED) state = "not-offered";
+    }
+    if (read().market !== market) return;
+    const {report: held, trade} = read(), doubt = feedDoubt(read());
+    if (report !== null && held !== null && report.asOf < held.asOf) {
+      next = {status: "failed", reason: "The live source answered with an older list than before."};
+      report = null;
+    }
+    // A trade that was refused for the older report no longer has that reason. No step is under way while a reason shows.
+    const outdated = report !== null && doubt !== null && trade.problem?.startsWith(doubt);
+    change({market: next, feed: {state: report?.state ?? state, readAt: now()}, report: report ?? held, ...(outdated ? {trade: {...trade, problem: null}} : {})});
   }
 
   async function select(token: LiveToken) {
@@ -474,6 +511,8 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
     const {selection, sent} = read();
     if (unresolved(sent)) return "Your last trade has no final outcome yet. Check it before you trade again.";
     if (selection === null) return "Select a token first.";
+    const doubt = feedDoubt(read());
+    if (doubt !== null) return doubt + NO_TRADE;
     if (selection.token.listing !== "listed") return "This token is not listed for trading.";
     return selection.decimals.status === "ready" ? null : selection.decimals.status === "loading" ? "Waiting for the token's decimals."
       : "The token's decimals are unknown, so an amount cannot be read. " + selection.decimals.reason;
@@ -564,7 +603,7 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       if (typeof run.lamportsBefore !== "bigint" || typeof run.lamportsAfter !== "bigint") return refuse("The test run did not report your SOL, so there is nothing to sign.");
       const taken = run.lamportsBefore + checked.credit - run.lamportsAfter, rent = taken > known ? taken - known : 0n;
       if (rent > (rentFee ?? BigInt(checked.newAccounts) * MAX_ACCOUNT_RENT)) refuse("In a test run the transaction took " + sol(rent) + " more than the trade and its fees.");
-      const stale = staleReview(before);
+      const stale = tradeBlock() ?? staleReview(before);
       if (stale !== null) return refuse(stale);
       change({trade: {...trade, step: "checked", checked: {...checked, rent, debit: known + rent}},
         notice: "The transaction matches the ticket you reviewed. It is not signed.", focus: {id: "live-check"}});
@@ -597,7 +636,7 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       if (!open()) return change({notice: "A signature arrived for a trade that you had left. Bark dropped it and sent nothing."});
       if (!still) return drop(LEFT_DEVNET);
       if (walletChanged(account.wallet)) return;
-      const late = staleReview(trade);
+      const late = tradeBlock() ?? staleReview(trade);
       if (late !== null) return refuse(late + " Bark sent nothing.");
     } catch (error) {
       if (open()) stop(reasonOf(error, "The wallet's answer could not be read. Bark sent nothing."));
@@ -656,15 +695,16 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
 // ---- The screen ----
 
 type LiveProps = {readonly ports: LiveDevnetPorts; readonly session: LiveSession; readonly actions: LiveActions; readonly offline: boolean};
-const utc = (second: number) => new Date(second * 1000).toISOString().slice(0, 19) + "Z";
 const Facts = ({facts}: {facts: readonly (readonly [string, ReactNode, string?])[]}) => <dl className="facts">{facts.map(([name, value, note]) =>
   <div key={name}><dt className="kicker">{name}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}</dl>;
 const submit = (run: () => unknown) => (event: FormEvent) => { event.preventDefault(); void run(); };
 /** A heading that can take the focus after an action. */
 const Title = ({id, children}: {id: string; children: ReactNode}) => <h2 id={id} tabIndex={-1}>{children}</h2>;
 
-function freshness({freshness: state, ageSeconds}: LiveToken["age"]): string {
-  return state === "unknown" || ageSeconds === null ? "Age unknown" : (state === "stale" ? "Stale" : "Fresh") + " · observed " + ageSeconds + " s before the answer";
+/** How current one token is. The live list gives no verdict on a quiet token. A doubt about its feed comes first, and then nothing is called fresh. */
+function observation({commitment, age: {freshness, ageSeconds}}: LiveToken, doubt: string | null): string {
+  const verdict = freshness === "stale" ? "Stale · observed " : freshness === "fresh" && doubt === null ? "Fresh · observed " : "Last event ";
+  return commitment + " · " + (doubt === null ? "" : doubt + " · ") + (ageSeconds === null ? "Age unknown" : verdict + ageSeconds + " s before the answer");
 }
 
 export function LiveDisclosures({connected}: {connected: boolean}) {
@@ -676,12 +716,14 @@ export function LiveDisclosures({connected}: {connected: boolean}) {
   </section>;
 }
 
-function Market({session: {query, market, selection}, actions, offline}: LiveProps) {
+function Market({ports, session, actions, offline}: LiveProps) {
+  const {query, market, selection} = session, doubt = feedDoubt(session);
   return <section className="card" aria-labelledby="live-market"><Title id="live-market">Live tokens</Title>
     <form role="search" onSubmit={submit(actions.search)}>
       <label>Search by name, symbol or mint address<input type="search" maxLength={128} value={query} onChange={event => actions.type(event.target.value)}/></label>
       <button disabled={offline}>Search live tokens</button></form>
     <LiveReadStatus subject="Live tokens" reading={market}/>
+    {market.status !== "loading" && <p>{feedText(session, clockOf(ports), offline)}</p>}
     {market.status === "ready" && <>
       <p>{market.value.total > LIVE_LIMIT ? "The first " + LIVE_LIMIT + " of " + market.value.total + " tokens" : market.value.total + " tokens found"}{market.value.query && " for " + market.value.query} · Coverage {market.value.coverage} · Read {utc(market.value.readAt)}</p>
       {market.value.withheld > 0 && <p>{market.value.withheld} not shown: on another network, synthetic, or without an exact mint address.</p>}
@@ -693,19 +735,21 @@ function Market({session: {query, market, selection}, actions, offline}: LivePro
               aria-describedby={"live-token-" + index} onClick={() => { void actions.select(token); }}>Select {tokenLabel(token)}</button>
               <small id={"live-token-" + index}>{token.name.text ?? "Name " + token.name.missing} · Mint {token.mint}</small></th>
             <td><span className="mobile-label" aria-hidden="true">Stage and listing</span>{token.stage ?? "Stage unknown"} · {token.listing ?? "Listing unknown"}</td>
-            <td><span className="mobile-label" aria-hidden="true">Observation</span>{token.commitment} · {freshness(token.age)}</td></tr>)}</tbody></table>}</>}
+            <td><span className="mobile-label" aria-hidden="true">Observation</span>{observation(token, doubt)}</td></tr>)}</tbody></table>}</>}
   </section>;
 }
 
-function Selected({session: {selection}}: LiveProps) {
+function Selected({session}: LiveProps) {
+  const {selection} = session, doubt = feedDoubt(session);
   if (!selection) return null;
   const {token, project, decimals} = selection;
   const usd = (fact: MarketProject["priceUsd"]) => { const value = liveValue(fact); return value === null ? "Unknown — no observation" : value + " USD"; };
   return <section className="card" aria-labelledby="live-token"><Title id="live-token">{tokenLabel(token)}</Title>
+    {doubt !== null && <StateBanner state="stale">{doubt} Everything shown about this token may have changed.</StateBanner>}
     <Facts facts={[["Name", token.name.text ?? "Name " + token.name.missing, "Chosen by the creator. Anyone can copy it."], ["Mint", token.mint],
       ["Stage", token.stage ?? "Unknown — no observation"], ["Listing", token.listing ?? "Unknown — no observation"],
       ["Decimals", decimals.status === "ready" ? decimals.value : decimals.status === "loading" ? "Reading" : "Unknown. " + decimals.reason],
-      ["Observation", token.commitment + " · " + freshness(token.age)]]}/>
+      ["Observation", observation(token, doubt)]]}/>
     <LiveReadStatus subject="Token details" reading={project}/>
     {project.status === "ready" && <Facts facts={[["Indicative price", usd(project.value.priceUsd)], ["Indicative liquidity", usd(project.value.liquidityUsd)]]}/>}
   </section>;
@@ -769,14 +813,15 @@ function Check({checked, ticket, wallet}: {checked: NonNullable<LiveTrade["check
 function Trade({ports, session, actions, offline}: LiveProps) {
   const {selection, trade, account, sent} = session, {side, amount, step, ticket, checked, problem} = trade;
   if (!selection) return null;
-  const now = Math.floor((ports.clock ?? Date.now)() / 1000);
-  const waiting = unresolved(sent), busy = step === "quoting" || step === "checking" || step === "signing";
+  const now = clockOf(ports), doubt = feedDoubt(session);
+  const waiting = unresolved(sent), closed = offline || waiting || doubt !== null, busy = step === "quoting" || step === "checking" || step === "signing";
   const spends = side === "buy" ? "devnet SOL" : tokenLabel(selection.token);
   const view = liveBalances(ports, account);
   const holdings = view && "snapshot" in view ? view.snapshot.tokens.flatMap(row => row.status === "observed" && row.mint === selection.token.mint ? row : []) : null;
   const fresh = ticket !== null && checkTicket(ticket, now).status === "ready";
   return <section className="card" aria-labelledby="live-trade"><Title id="live-trade">Trade {tokenLabel(selection.token)}</Title>
     {waiting && <StateBanner state="blocked">Your last trade has no final outcome yet. Check it below before you trade again.</StateBanner>}
+    {doubt !== null && <StateBanner state="blocked">{doubt}{NO_TRADE}</StateBanner>}
     {side === "sell" && holdings !== null && <p>You hold {selection.decimals.status !== "ready" ? "an unknown amount"
       : decimalText(holdings.reduce((sum, row) => sum + row.amount, 0n), selection.decimals.value)} {tokenLabel(selection.token)} in {holdings.length} token accounts.</p>}
     <form onSubmit={submit(actions.quote)}>
@@ -785,18 +830,18 @@ function Trade({ports, session, actions, offline}: LiveProps) {
       <label htmlFor="live-amount">Amount of {spends} to {side === "buy" ? "spend" : "sell"}</label>
       <input id="live-amount" inputMode="decimal" autoComplete="off" maxLength={64} value={amount} readOnly={busy} aria-invalid={problem !== null && ticket === null}
         aria-describedby={problem === null ? undefined : "live-problem"} onChange={event => actions.edit({amount: event.target.value})}/>
-      <button disabled={offline || waiting} aria-disabled={busy}>{step === "quoting" ? "Asking for a quote" : ticket ? "Get a new quote" : "Get a quote"}</button></form>
+      <button disabled={closed} aria-disabled={busy}>{step === "quoting" ? "Asking for a quote" : ticket ? "Get a new quote" : "Get a quote"}</button></form>
     {problem !== null && <p id="live-problem" role="alert">{problem}</p>}
     {ticket && <>
       <div id="live-ticket" tabIndex={-1} role="group" aria-label="Trade ticket">
-        <MarketTradeTicket ticket={ticket} now={now} review={trade.review} available={!offline && !waiting} onConfirm={actions.review}/></div>
+        <MarketTradeTicket ticket={ticket} now={now} review={trade.review} available={!closed} onConfirm={actions.review}/></div>
       <section aria-labelledby="live-check"><Title id="live-check">Check and sign</Title>
         {checked === null || account?.status !== "connected" ? <><p id="live-prepare-note">Bark requests an unsigned transaction and compares it with the ticket. Your public address is sent for this. Nothing is signed.</p>
-          <button type="button" aria-describedby="live-prepare-note" disabled={offline || waiting || !fresh || trade.review === null || account?.status !== "connected"} aria-disabled={busy}
+          <button type="button" aria-describedby="live-prepare-note" disabled={closed || !fresh || trade.review === null || account?.status !== "connected"} aria-disabled={busy}
             onClick={() => { void actions.prepare(); }}>{step === "checking" ? "Checking the transaction" : "Prepare and check the transaction"}</button>
           {account?.status !== "connected" ? <p>Connect a wallet to continue.</p> : trade.review === null && <p>Mark the ticket as reviewed to continue.</p>}</> : <>
           <Check checked={checked} ticket={ticket} wallet={account.wallet}/>
-          <button type="button" disabled={offline || waiting || !fresh} aria-disabled={busy} onClick={() => { void actions.sign(); }}>
+          <button type="button" disabled={closed || !fresh} aria-disabled={busy} onClick={() => { void actions.sign(); }}>
             {step === "signing" ? "Waiting for " + walletLabel(account.wallet) : "Sign in " + walletLabel(account.wallet) + " and send to devnet"}</button></>}{" "}
         <button type="button" onClick={actions.cancel}>Cancel this trade</button>
       </section></>}
