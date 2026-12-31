@@ -126,8 +126,8 @@ async function live(options: Setup = {}) {
 
 /** Lets time pass without a trade. The answers to pings show that the connection is alive. */
 async function idle({ clock, connection }: { clock: ReturnType<typeof fakeClock>; connection: HyperliquidCandleConnection }, ms: number) {
-  for (let left = ms; left > 0; left -= 30 * SECOND) {
-    await clock.pass(Math.min(left, 30 * SECOND));
+  for (let left = ms; left > 0; left -= 10 * SECOND) {
+    await clock.pass(Math.min(left, 10 * SECOND));
     connection.receive(pong);
   }
 }
@@ -148,7 +148,7 @@ test("history and live candles make one candle per interval, and a missing inter
   assert.deepEqual(view().slots.map(({ openMs }) => openMs), [0, 1, 2, 3, 4].map((at) => SIX + at * MINUTE));
   assert.deepEqual(view().slots[2], { openMs: SIX + 2 * MINUTE, bar: "closed", covered: true, status: "missing" });
   // The next minute opens. The one before keeps its volume, and the gap stays.
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   connection.receive(push(candle(TEN + MINUTE, ["60.0", "60.0", "60.0", "60.0"], "0.1", 1)));
   assert.deepEqual(brief(view()), [...expected.slice(1, 4), "60.2 60.4 60.1 60.1 2.75 5 venue", "60.0 60.0 60.0 60.0 0.1 1 venue ~"]);
   assert.equal(requests.length, 2);
@@ -212,7 +212,7 @@ test("trades show at once, and the candle that includes them does not repeat the
   connection.receive(push(candle(TEN, ["60.2", "60.3", "60.15", "60.15"], "2.123", 4)));
   assert.equal(last(view()), "60.2 60.3 60.15 60.15 2.123 4 venue ~");
   // A whole minute from trades alone, with the digits that floats would lose.
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   const next = TEN + MINUTE;
   connection.receive(prints(trade(next, "60.1", "0.1"), trade(next, "60.1", "0.2")));
   connection.receive(prints(trade(next + 5, "9.99", "1000000000000000.00001"), trade(next + 6, "100.5", "3")));
@@ -225,7 +225,7 @@ test("trades that may be incomplete are left to the candle of the venue", async 
   // The first message starts inside the minute, so earlier trades of it are unknown.
   connection.receive(prints(...Array.from({ length: 30 }, (_, at) => trade(TEN + 100 + at, "70.0", "1.0"))));
   assert.equal(last(view()), held);
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   // The next minute is complete, up to a trade that is out of order.
   const next = TEN + MINUTE;
   connection.receive(prints(trade(next + 10, "60.0", "1.0"), trade(next + 20, "61.0", "1.0")));
@@ -235,7 +235,7 @@ test("trades that may be incomplete are left to the candle of the venue", async 
   connection.receive(push(candle(next, ["60.0", "99.0", "60.0", "62.0"], "4.0", 4)));
   assert.equal(last(view()), "60.0 99.0 60.0 62.0 4.0 4 venue ~");
   // The minute after that is complete again. The disorder before it has no effect.
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   connection.receive(prints(trade(next + MINUTE, "62.5", "1.0")));
   assert.equal(last(view()), "62.5 62.5 62.5 62.5 1.0 1 trades ~");
 });
@@ -389,6 +389,164 @@ test("a history that contradicts the live data is refused", async () => {
   assert.deepEqual([view().status, view().problem], ["live", null]);
 });
 
+const CONTRADICTION = "candle contradicts an earlier one";
+/** What the venue says later about the time of `history`. The last three candles contradict the earlier ones. */
+const corrected = [
+  ...history.slice(0, 2), candle(SIX + 2 * MINUTE, ["60.0", "60.0", "60.0", "60.0"], "0.5", 1),
+  candle(SIX + 3 * MINUTE, ["60.0", "60.2", "60.0", "60.1"], "0.75", 2), candle(TEN, ["60.1", "60.3", "60.1", "60.3"], "2.0", 3),
+];
+
+test("a contradiction fails until a new connection, which starts over from the history", async () => {
+  const all = await live({ bars: 10, replies: [holding(...history), holding(...history)], standing: holding(...corrected) });
+  const { clock, connection, connect, view, requests } = all;
+  connection.receive(push(corrected[4]));
+  assert.deepEqual([view().status, view().problem], ["catching-up", { kind: "push-refused", detail: CONTRADICTION }]);
+  await idle(all, 6 * MINUTE);
+  const refused = { kind: "answer-refused", detail: CONTRADICTION };
+  assert.deepEqual([view().status, view().problem], ["failed", refused]);
+  assert.deepEqual(brief(view()).slice(2, 4), ["60.0 60.2 60.0 60.2 0.75 2 venue", "60.2 60.3 60.2 60.3 2.0 3 venue ?"]);
+
+  // Nothing of it is left once the next connection starts, so nothing can be taken for current.
+  const count = requests.length, again = connect(false);
+  assert.deepEqual([view().status, view().covered, view().problem], ["disconnected", null, refused]);
+  assert.ok(view().slots.every(({ status, covered }) => status === "missing" && !covered));
+  // The venue may take half a second to confirm. One read is still enough.
+  await clock.pass(500);
+  for (const type of ["candle", "trades"] as const) again.receive(answer(type));
+  await clock.pass(1_999);
+  assert.deepEqual([view().status, view().covered, requests.length], ["catching-up", null, count]);
+  await clock.pass(1);
+  const first = view().slots[0]!.openMs;
+  assert.deepEqual(requests.slice(count).map(({ req }) => [req.startTime, req.endTime]), [[first, first + 10 * MINUTE - 1]], "all bars, once");
+  assert.deepEqual([view().status, view().problem, view().covered?.fromMs], ["live", null, first]);
+  assert.deepEqual(brief(view()).slice(0, 4), [
+    "60.5 60.5 60.0 60.0 1.25 2 venue", "60.0 60.0 60.0 60.0 0.5 1 venue", "60.0 60.2 60.0 60.1 0.75 2 venue", "60.1 60.3 60.1 60.3 2.0 3 venue",
+  ]);
+  assert.ok(view().slots.every(({ covered }) => covered));
+});
+
+test("without a new connection, a contradiction is refused for good", async () => {
+  // Both orders: the closed minute 00:09 and the current one. A read that starts at 00:10 would miss the older one.
+  for (const order of [[3, 4], [4, 3]]) {
+    const all = await live({ bars: 100, replies: [holding(...history), holding(...history)], standing: holding(...history.slice(0, 3), corrected[3]!, history[4]!) });
+    const { clock, connection, view, requests, changes } = all, before = brief(view()).slice(-5, -1);
+    for (const at of order) connection.receive(push(corrected[at]));
+    await clock.pass(2_500);
+    assert.deepEqual(requests.slice(2).map(({ req }) => req.startTime), [SIX + 3 * MINUTE]);
+    assert.deepEqual([view().status, view().problem?.detail, brief(view()).slice(-5, -1)], ["catching-up", CONTRADICTION, before]);
+    await idle(all, 10 * MINUTE);
+    assert.equal(view().status, "failed");
+    const count = requests.length, calls = changes();
+    await idle(all, 50 * MINUTE);
+    assert.deepEqual([view().status, view().problem?.detail, requests.length, changes()], ["failed", CONTRADICTION, count, calls]);
+    const kept = view().slots.filter(({ openMs }) => openMs >= SIX && openMs < TEN);
+    assert.deepEqual(brief({ ...view(), slots: kept }), before, "the first word stays");
+  }
+});
+
+test("a contradiction that the history settles still makes the next connection start over, once", async () => {
+  const all = await live(), { clock, connection, connect, view, requests } = all, known = brief(view());
+  connection.receive(push(corrected[4]));
+  await clock.pass(2_500);
+  assert.deepEqual([view().status, view().problem, brief(view())], ["live", null, known], "the history agrees with the held candle");
+  connection.lost();
+  assert.equal(brief(view())[0], known[0], "a lost connection alone deletes nothing");
+  const again = connect();
+  assert.deepEqual([view().covered, view().slots.filter(({ status }) => status !== "missing")], [null, []]);
+  await clock.pass(2_500);
+  assert.deepEqual([view().status, brief(view())], ["live", known]);
+  again.lost();
+  connect();
+  assert.deepEqual(brief(view()).slice(0, 4), known.slice(0, 4), "no contradiction since, so nothing is forgotten");
+  await clock.pass(2_500);
+  assert.deepEqual([view().status, requests.slice(3).map(({ req }) => req.startTime)], ["live", [SIX, TEN]]);
+});
+
+test("one read is enough when the new connection follows the contradiction at once", async () => {
+  const { clock, connection, connect, view, requests } = await live();
+  connection.receive(push(corrected[4]));
+  // The read for the contradiction is due in 1.5 seconds. That is too early to include what this connection misses.
+  await clock.pass(SECOND);
+  connect();
+  await clock.pass(2_499);
+  assert.deepEqual([view().status, requests.length], ["catching-up", 2]);
+  await clock.pass(1);
+  assert.deepEqual([view().status, requests.slice(2).map(({ req }) => req.startTime)], ["live", [SIX]]);
+});
+
+test("a read from before the new start cannot pass for the whole history", async () => {
+  // This reader ignores the signal, so its old answer still arrives.
+  const slow: ((body: unknown) => void)[] = [], starts: number[] = [], signals: AbortSignal[] = [];
+  const { clock, connect, view } = setup({ read: ({ req }, signal) => new Promise((resolve) => {
+    starts.push(req.startTime);
+    signals.push(signal);
+    slow.push((body) => { resolve({ body, receivedAtMs: clock.nowMs() }); });
+  }) });
+  await clock.pass(0);
+  slow[0]!(history);
+  const connection = connect();
+  await clock.pass(2_500);
+  slow[1]!([history[4]]);
+  await clock.pass(0);
+  connection.receive(push(corrected[4]));
+  await clock.pass(2_500);
+  assert.deepEqual([starts.length, signals[2]?.aborted], [3, false]);
+  const again = connect();
+  assert.equal(signals[2]?.aborted, true);
+  slow[2]!([corrected[4]]);
+  await clock.pass(2_499);
+  assert.deepEqual([view().covered, starts.length], [null, 3]);
+  assert.ok(view().slots.every(({ status }) => status === "missing"));
+  await clock.pass(1);
+  assert.deepEqual(starts, [SIX, TEN, TEN, SIX]);
+  // Not even the time limit of the old read is left.
+  await idle({ clock, connection: again }, 29 * SECOND);
+  slow[3]!(corrected);
+  await clock.pass(0);
+  assert.deepEqual([view().status, view().problem, view().covered?.fromMs], ["live", null, SIX]);
+});
+
+test("after a contradiction, the history is read even if the new connection fails", async () => {
+  const all = await live({ bars: 10, replies: [holding(...history), holding(...history)], standing: holding(...corrected) });
+  const { clock, session, connection, view, requests } = all;
+  connection.receive(push(corrected[4]));
+  await idle(all, 6 * MINUTE);
+  assert.equal(view().status, "failed");
+  const count = requests.length;
+  session.connect(() => { throw new Error("closing"); });
+  assert.deepEqual([view().status, view().covered], ["disconnected", null]);
+  await clock.pass(2_500);
+  assert.deepEqual([view().status, requests.length, brief(view())[3]], ["disconnected", count + 1, "60.1 60.3 60.1 60.3 2.0 3 venue"]);
+  assert.equal(view().slots.at(-1)?.covered, false);
+});
+
+test("a caller who closes the session when a read is aborted sees nothing sent after that", async () => {
+  const { clock, session, connection, view, signals } = await live({ replies: [holding(...history), holding(...history)], standing: "never" });
+  connection.receive(push(corrected[4]));
+  await clock.pass(2_500);
+  signals[2]!.addEventListener("abort", () => { session.close(); });
+  session.connect(() => { assert.fail("sent after the end"); });
+  assert.deepEqual([view().status, clock.waiting()], ["closed", 0]);
+});
+
+test("a new start also forgets how far the candles had reached", async () => {
+  const { clock, connection, connect, view, requests } = await live();
+  const known = brief(view());
+  // This clock and the venue both run ten minutes ahead for a moment.
+  clock.set(NOW + 10 * MINUTE);
+  for (const volume of ["1.0", "2.0"]) connection.receive(push(candle(TEN + 10 * MINUTE, flat, volume, 1)));
+  assert.equal(view().problem?.detail, CONTRADICTION);
+  clock.set(NOW);
+  const all = { clock, connection: connect() }, count = requests.length;
+  await clock.pass(2_500);
+  assert.deepEqual([view().status, brief(view())], ["live", known]);
+  // A hole behind a later trade is found again too.
+  await idle(all, 2 * MINUTE);
+  all.connection.receive(push(candle(TEN + 2 * MINUTE, flat, "1.0", 1)));
+  await clock.pass(2_500);
+  assert.deepEqual(requests.slice(count).map(({ req }) => req.startTime), [SIX, TEN + MINUTE]);
+});
+
 test("the trades of one moment are only told apart up to a limit", async () => {
   const { connection, view } = await live();
   const moment = () => prints(...Array.from({ length: 1_500 }, () => trade(TEN + 1, "60.2", "1.0")));
@@ -406,10 +564,10 @@ test("the venue has the last word on a candle that was added up here", async () 
   const word = [candle(next, ["60.0", "60.0", "60.0", "60.0"], "1.0", 1), candle(next + MINUTE, ["60.5", "60.5", "60.5", "60.5"], "1.0", 1)];
   const { clock, connection, view, requests } = await live({ replies: [holding(...history), holding(...history), { body: word }] });
   connection.receive(prints(trade(TEN - 1, "60.2", "0.5")));
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   connection.receive(prints(trade(next + 1, "60.0", "1.0"), trade(next + 2, "60.0", "1.0")));
   assert.equal(last(view()), "60.0 60.0 60.0 60.0 2.0 2 trades ~");
-  await clock.pass(MINUTE);
+  await idle({ clock, connection }, MINUTE);
   assert.equal(requests.length, 2, "the candle of the venue may still come");
   connection.receive(prints(trade(next + MINUTE, "60.5", "1.0")));
   await clock.pass(2_500);
@@ -419,8 +577,9 @@ test("the venue has the last word on a candle that was added up here", async () 
 
 test("silence turns into stale, and a message ends it once the history is read", async () => {
   const { clock, connection, view, changes } = await live();
-  // The last message came at NOW. A minute after that is still fine.
-  await clock.pass(MINUTE - 2_500);
+  // The last message comes ten seconds before the minute ends. Fifteen seconds after it are still fine.
+  await idle({ clock, connection }, TEN + 50 * SECOND - clock.nowMs());
+  await clock.pass(15 * SECOND);
   assert.equal(view().status, "live");
   assert.deepEqual(brief(view()).slice(3), ["60.2 60.3 60.2 60.3 2.0 3 venue ~", "missing ~"], "nothing proves yet that 00:10 is over");
   await clock.pass(1);
@@ -444,6 +603,33 @@ test("silence turns into stale, and a message ends it once the history is read",
   const strict = await live({ maxSilenceMs: 5_000 });
   await strict.clock.pass(2_501);
   assert.equal(strict.view().status, "stale");
+});
+
+test("by default, 15 seconds of silence are live, and one millisecond more is stale and not covered", async () => {
+  // The venue confirmed the subscriptions at NOW. Nothing has arrived since.
+  const { clock, view } = await live();
+  await clock.pass(NOW + 15_000 - clock.nowMs());
+  assert.deepEqual([view().status, view().slots.at(-1)?.covered], ["live", true]);
+  await clock.pass(1);
+  assert.deepEqual([view().status, view().slots.at(-1)?.covered], ["stale", false]);
+  assert.equal(last(view()), "60.2 60.3 60.2 60.3 2.0 3 venue ? ~", "the values stay, with the label");
+});
+
+test("a quiet market stays live as long as a pong comes every ten seconds", async () => {
+  const { clock, connection, view, requests, changes } = await live();
+  const before = changes();
+  for (let at = 0; at < 60; at += 1) {
+    await clock.pass(10 * SECOND);
+    assert.deepEqual([view().status, view().slots.at(-1)?.covered], ["live", true], "before pong " + at);
+    connection.receive(pong);
+  }
+  assert.deepEqual([requests.length, changes()], [2, before], "a pong is no reason to read the history");
+  // This pong takes five seconds.
+  await clock.pass(15 * SECOND);
+  connection.receive(pong);
+  assert.equal(view().status, "live");
+  await clock.pass(15 * SECOND + 1);
+  assert.deepEqual([view().status, view().slots.at(-1)?.covered], ["stale", false], "the pongs have stopped");
 });
 
 test("a message after a long silence says nothing about the trades before it", async () => {
@@ -492,8 +678,7 @@ test("a long silence is not covered by a read that began before it", async () =>
 
 test("an interval closes two seconds late, because its last trades can still be on their way", async () => {
   const { clock, connection, view } = await live();
-  await clock.pass(TEN + MINUTE + 1_999 - clock.nowMs());
-  connection.receive(pong);
+  await idle({ clock, connection }, TEN + MINUTE + 1_999 - clock.nowMs());
   assert.equal(brief(view())[3], "60.2 60.3 60.2 60.3 2.0 3 venue ~");
   connection.receive(push(candle(TEN, ["60.2", "60.4", "60.2", "60.4"], "2.5", 4)));
   await clock.pass(1);
@@ -771,7 +956,7 @@ test("the number of kept candles stays bounded", async () => {
   const { clock, connection, view, requests } = await live({ replies: [holding(...history), holding(...history)], standing: new Error("offline") });
   connection.receive(pong);
   for (let minute = 1; minute <= 300; minute += 1) {
-    await clock.pass(MINUTE);
+    await idle({ clock, connection }, MINUTE);
     connection.receive(push(candle(TEN + minute * MINUTE, flat, minute + ".0", 1)));
   }
   assert.deepEqual(view().slots.map((slot) => slot.status === "observed" ? slot.volume : slot.status), ["296.0", "297.0", "298.0", "299.0", "300.0"]);
@@ -825,13 +1010,13 @@ test("a time in the future is refused and named", async () => {
   // The venue may be two seconds ahead. Then its new minute shows before it starts here.
   const { clock, connection, view } = await live();
   const next = TEN + MINUTE;
-  await clock.pass(next - 2_000 - clock.nowMs());
+  await idle({ clock, connection }, next - 2_000 - clock.nowMs());
   connection.receive(push(candle(next, flat, "1.0", 1)));
   assert.deepEqual([view().status, view().slots.at(-1)?.openMs, view().slots.length], ["live", next, 5]);
   assert.equal(brief(view())[3], "60.2 60.3 60.2 60.3 2.0 3 venue ~");
   for (const message of [push(candle(next, flat, "1.0", 1)), prints(trade(next, "60.0", "1.0"))]) {
     const early = await live();
-    await early.clock.pass(next - 2_001 - early.clock.nowMs());
+    await idle(early, next - 2_001 - early.clock.nowMs());
     early.connection.receive(message);
     assert.equal(early.view().problem?.kind, "clock-skew");
     assert.equal(early.view().status, "catching-up");
@@ -985,6 +1170,12 @@ function fakeVenue(seed: number, clock: ReturnType<typeof fakeClock>) {
       // The real venue was never seen to repeat itself, but it does not promise that either.
       if (dice(5) === 0) send(wire, prints(...fresh.map(printOf)), 0);
       if (dice(9) === 0) send(wire, dice(2) === 0 ? push(7) : { channel: "trades", data: null }, 0);
+      // The same candle with another volume. It comes right after the true one, so it contradicts that.
+      if (dice(9) === 0) {
+        const same = candleOf(time - time % MINUTE, within(time - time % MINUTE, time));
+        send(wire, push(same), 0);
+        send(wire, push({ ...same, v: "9" + same.v }), 0);
+      }
     },
     /** The history as it was up to 1.9 seconds ago. Between two trades, it has empty candles. */
     history({ req: { startTime, endTime } }: HyperliquidCandleRequest): unknown[] {
@@ -1019,6 +1210,7 @@ const valuesOf = (slot: Extract<HyperliquidCandleSlot, { status: "observed" }>) 
 
 test("through outages, lag and repeats, every number is exact and every claim is true", async () => {
   const tally = { live: 0, "catching-up": 0, stale: 0, disconnected: 0, failed: 0, closed: 0 }, readings = { venue: 0, trades: 0, "no-trades": 0, missing: 0 };
+  let contradicted = 0;
   for (let seed = 1; seed <= 30; seed += 1) {
     const clock = fakeClock(), venue = fakeVenue(seed, clock), sentAt: number[] = [];
     const session = createHyperliquidCandleHistory({
@@ -1033,6 +1225,7 @@ test("through outages, lag and repeats, every number is exact and every claim is
     const check = (where: string): HyperliquidCandleView => {
       const view = session.view();
       tally[view.status] += 1;
+      if (view.problem?.detail === CONTRADICTION) contradicted += 1;
       for (const slot of view.slots) {
         const { openMs, status, bar, covered } = slot, name = where + ", " + new Date(openMs).toISOString();
         const truth = venue.within(openMs, Infinity), count = status === "observed" ? slot.trades : 0;
@@ -1074,10 +1267,10 @@ test("through outages, lag and repeats, every number is exact and every claim is
     }
     // The request limit can delay the last answers by a minute.
     venue.trade();
-    venue.ping();
-    await clock.pass(50 * SECOND);
-    venue.ping();
-    await clock.pass(40 * SECOND);
+    for (let at = 0; at < 9; at += 1) {
+      venue.ping();
+      await clock.pass(10 * SECOND);
+    }
     venue.ping();
     await clock.pass(SECOND);
     const view = check("seed " + seed + ", end");
@@ -1091,4 +1284,5 @@ test("through outages, lag and repeats, every number is exact and every claim is
   // The simulation reached every kind of view that it is meant to judge.
   assert.ok(tally.live > 500 && tally["catching-up"] > 100 && tally.stale > 20 && tally.disconnected > 100, JSON.stringify(tally));
   assert.ok(Object.values(readings).every((count) => count > 100), JSON.stringify(readings));
+  assert.ok(contradicted > 100, "contradictions: " + contradicted);
 });

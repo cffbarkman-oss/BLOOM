@@ -18,8 +18,14 @@
  *   and after each long silence, the history is read again from where the live data stopped.
  * - An interval without a candle stays "missing". Between two trades, the history fills quiet intervals
  *   with empty candles. So once a later trade shows such a hole, the history is asked for it, once.
+ * - Two candles of the venue that cannot both be true are a contradiction, and nothing here can tell which one
+ *   is wrong. The later one is refused, and the history is asked for that interval. If it contradicts the held
+ *   candle too, reads fail until the next connection, which forgets all candles and reads every bar again.
  *
  * Prices and sizes stay the exact decimal strings of the venue.
+ *
+ * The caller must ping at least every 10 seconds, because a quiet market sends nothing by itself. Without the
+ * pongs, it looks like a dead connection after `maxSilenceMs`.
  *
  * Known limits: the clock must be right to about a second. When the venue silently drops a subscription
  * but keeps the connection, this looks like a quiet market. A message that comes over two seconds late is
@@ -77,7 +83,8 @@ export interface HyperliquidCandleOptions {
    * example to "stale", and causes no call. So a screen must read on a timer too. Must not throw. */
   readonly changed?: () => void;
   /** After a longer silence, a connection is "stale", and the next message leads to another read of the
-   * history. Default: a minute. The caller has to send pings more often than that. */
+   * history. Default: 15 seconds. The caller must ping at least every 10 seconds. That leaves 5 seconds
+   * for the pong of a quiet market. */
   readonly maxSilenceMs?: number;
   readonly nowMs?: () => number;
   /** Runs a function later, and returns a function that cancels this. Default: `setTimeout`. */
@@ -90,7 +97,8 @@ export interface HyperliquidCandleOptions {
  * The history is read soon.
  * stale: nothing arrived for a while, but the connection was not reported as lost.
  * disconnected: there is no connection, or the venue has not confirmed both subscriptions yet.
- * failed: like catching-up, but the history could not be read. The next connection tries again.
+ * failed: like catching-up, but the history could not be read, or it kept contradicting the candles held here.
+ * Nothing is tried until the next connection. After a contradiction, that one starts without the old candles.
  */
 export type HyperliquidCandleStatus = "live" | "catching-up" | "stale" | "disconnected" | "failed" | "closed";
 
@@ -147,7 +155,8 @@ export interface HyperliquidCandleConnection {
 }
 
 export interface HyperliquidCandleHistory {
-  /** Call this for each new WebSocket once it is open. It subscribes, and replaces the connection before. */
+  /** Call this for each new WebSocket once it is open. It subscribes, and replaces the connection before. Ping at
+   * least every 10 seconds. After a contradiction, every candle is "missing" until the history was read again. */
   connect(send: (message: HyperliquidCandleSubscription) => void): HyperliquidCandleConnection;
   view(): HyperliquidCandleView;
   /** Ends the session for good. The WebSocket belongs to the caller and stays open. */
@@ -165,6 +174,8 @@ const READ_TIMEOUT_MS = 30_000;
 const READS_PER_MINUTE = 10;
 /** In a row, over about five minutes. */
 const MAX_FAILURES = 8;
+/** A ping every 10 seconds, and half of that again for a slow pong. */
+const MAX_SILENCE_MS = 15_000;
 /** The most trades in one message, and at one moment. Real messages had at most 30 trades. */
 const MAX_TRADES = 2_000;
 /** Longer than any real value. It keeps the maths cheap for hostile input. */
@@ -294,7 +305,7 @@ function grown(candle: Candle | undefined, openMs: number, { price, size }: Trad
 /** Starts to read the history on the next turn, also without a connection. Runs until `close()`. */
 export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions): HyperliquidCandleHistory {
   const {
-    read, coin, interval, bars = 500, changed, maxSilenceMs = MINUTE_MS, nowMs = Date.now,
+    read, coin, interval, bars = 500, changed, maxSilenceMs = MAX_SILENCE_MS, nowMs = Date.now,
     schedule = (run, delayMs) => { const timer = setTimeout(run, delayMs); return () => { clearTimeout(timer); }; },
   } = options;
   if (typeof read !== "function" || typeof nowMs !== "function" || typeof schedule !== "function"
@@ -333,6 +344,9 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
   let begun: readonly number[] = [];
   let failures = 0;
   let problem: HyperliquidCandleProblem | null = null;
+  /** The oldest interval whose held candle the venue has contradicted. It stays when the history agrees with that
+   * candle later, because others can be wrong too. */
+  let contradictedMs: number | undefined;
   let closed = false;
 
   const subscribed = (): boolean => link !== undefined && link.candle && link.trades;
@@ -366,6 +380,14 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
     if (firstMs <= heldFromMs) return;
     heldFromMs = firstMs;
     for (const openMs of Object.keys(held).map(Number)) if (openMs < firstMs) delete held[openMs];
+  };
+
+  /** Refuses a candle that contradicts the held one. */
+  const agree = (candle: Candle): void => {
+    const { openMs } = candle, known = held[openMs];
+    if (known?.source !== "venue" || !contradict(known, candle)) return;
+    contradictedMs = Math.min(contradictedMs ?? openMs, openMs);
+    throw refused("candle contradicts an earlier one");
   };
 
   /** A checked candle, or undefined when it belongs to another market or interval. */
@@ -407,8 +429,7 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
     const values = Array.isArray(data) ? list(data, HYPERLIQUID_CANDLE_MAX_BARS, "candles") : [data];
     const candles = values.map((value) => candleOf(value, atMs)).filter((candle) => candle !== undefined);
     for (const candle of candles) {
-      const known = held[candle.openMs];
-      if (known?.source === "venue" && contradict(known, candle)) throw refused("candle contradicts an earlier one");
+      agree(candle);
       keep(candle);
     }
     return candles.length > 0;
@@ -462,7 +483,7 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
     // Behind the newest candle, a hole or a sum of trades needs the word of the venue.
     while (newestMs !== undefined && askedToMs < newestMs && held[askedToMs]?.source === "venue") askedToMs += sizeMs;
     const hole = newestMs !== undefined && askedToMs < newestMs ? askedToMs : undefined;
-    const seam = link?.joined === true ? undefined : openOf(covered.toMs);
+    const seam = link?.joined === true ? undefined : openOf(Math.min(covered.toMs, contradictedMs ?? Infinity));
     if (hole === undefined && seam === undefined) return undefined;
     return Math.max(firstMs, Math.min(hole ?? Infinity, seam ?? Infinity));
   };
@@ -492,8 +513,7 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
       const candle = candleOf(value, atMs);
       if (candle === undefined) throw refused("a candle for another market");
       if (candle.openMs < fromMs || candle.openMs > lastMs) throw refused("a candle outside the requested time");
-      const known = held[candle.openMs];
-      if (known?.source === "venue" && contradict(known, candle)) throw refused("candle contradicts an earlier one");
+      agree(candle);
       return candle;
     });
     candles.forEach(({ openMs }, at) => {
@@ -547,6 +567,22 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
   };
   timer = { dueMs: 0, cancel: schedule(start, 0) };
 
+  /** Starts over like a new session. The request limit stays, and so does the problem until a read succeeds. */
+  const forget = (): void => {
+    for (const openMs of Object.keys(held).map(Number)) delete held[openMs];
+    newestMs = covered = contradictedMs = undefined;
+    heldFromMs = askedToMs = failures = 0;
+    // A read under way began where the forgotten candles ended. Its answer would hide that the rest is missing.
+    const old = reading;
+    reading = undefined;
+    timer?.cancel();
+    timer = undefined;
+    // At once, because the history needs no confirmed connection.
+    plan();
+    // The last step, because the reader may call back.
+    old?.abort();
+  };
+
   /** Whether nothing arrived for too long. A clock that was set back cannot tell, so it counts as well. */
   const isSilent = (at: Link, atMs: number): boolean => {
     const silentMs = atMs - at.heardAtMs;
@@ -576,6 +612,7 @@ export function createHyperliquidCandleHistory(options: HyperliquidCandleOptions
         link = undefined;
         notify();
       };
+      if (!closed && contradictedMs !== undefined) forget();
       if (!closed) {
         covered = coveredNow();
         link = at;
