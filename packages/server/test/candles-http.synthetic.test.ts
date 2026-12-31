@@ -43,7 +43,8 @@ function harness() {
     idempotency: { begin: unexpected, complete: unexpected },
   };
   const build = (configured: MarketOptions | undefined) => createMarketHandler(undefined, configured,
-    createRateLimiter(fixture.now).consumeRoute);
+    // A public read has no key to verify again, so it never asks for the time.
+    createRateLimiter(fixture.now).consumeRoute, unexpected);
   const handler = build(options);
   const dispatch = async (target: string, payload?: string, configured = true) => {
     const url = new URL(target, "http://synthetic.invalid");
