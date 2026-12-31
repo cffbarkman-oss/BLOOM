@@ -1325,13 +1325,15 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
 
 /**
  * Draws a view with `renderCandlesSvg`, on a time axis. A bucket without a bar keeps its empty place, a gap is
- * shaded, and the caption says "live" only while the stream is.
+ * shaded, and the caption says "live" only while the stream is. Without any bar, a text says
+ * what is known: trades without a price, unknown trades, or none.
  */
 export function renderLiveMarketChart(view: LiveChartView, options: Omit<RenderOptions, "window"> = {}): string {
   const { slots, interval, network, stream, history } = view;
   const candles = slots.flatMap(({ candle }): Candle[] => (candle === null ? [] : [{ ...candle }]));
   assertCandles(candles);
   const unknown = slots.filter(({ coverage }) => coverage === "gap").map(({ time }) => time);
+  const unpricedTrades = slots.reduce((sum, slot) => sum + slot.unpricedTrades, 0);
   const caption = [
     network + " " + interval,
     stream === "live" ? "live" : "not live: stream " + stream,
@@ -1339,6 +1341,7 @@ export function renderLiveMarketChart(view: LiveChartView, options: Omit<RenderO
     ...(unknown.length === 0 ? [] : [unknown.length + " of " + slots.length + " buckets have gaps"]),
   ].join(" - ");
   return renderCandlesSvg(candles, {
-    ...options, window: { from: slots[0]!.time, step: INTERVAL_SECONDS[interval], count: slots.length, unknown, caption },
+    ...options,
+    window: { from: slots[0]!.time, step: INTERVAL_SECONDS[interval], count: slots.length, unknown, unpricedTrades, caption },
   });
 }

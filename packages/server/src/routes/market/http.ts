@@ -236,9 +236,10 @@ function checkedBody(body: unknown): unknown {
   })) as unknown;
 }
 
-/** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here. */
+/** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here.
+ * `clock` is the host clock in Unix seconds. An admin write reads it once its body has arrived. */
 export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined,
-  consumeWindow: ConsumeRouteWindow, clock?: () => number) {
+  consumeWindow: ConsumeRouteWindow, clock: () => number) {
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
@@ -277,8 +278,10 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
           return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
         queryKeys(url, []);
         const { body } = await readBody(req);
-        // Verify the same key again on the host clock once the body has arrived (a key can expire during upload).
-        const current = clock === undefined ? identity : adminKey(keys, parsed, Math.max(now, clock()));
+        // The key can expire, be revoked or lose its scope while the body arrives. Verify it again before
+        // the body is judged or any receipt, reservation or listing is touched. No await may come between
+        // this check and the listing call. An unreadable clock refuses the key.
+        const current = adminKey(keys, parsed, Math.max(now, clock()));
         if (!current?.ok || current.key.id !== principalId) return adminRefusal(current, error);
         const path = match.route.path;
         let reason: DelistReason | undefined;

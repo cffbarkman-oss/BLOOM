@@ -403,11 +403,16 @@ export function liveTrack(input: LiveTrackInput): LiveProjectTrack {
 
 // ---------------------------------------------------------------- the input of the feed
 
+/** A transaction by name, for example one that a source could not deliver. */
+export interface LiveHole {
+  readonly slot: number;
+  readonly signature: string;
+}
 /** A place where a source knows that something may be missing. `LiveDevnetGap` of @bark/indexer satisfies it. */
 export interface LiveGap {
   readonly range: SlotRange;
   /** The missing transactions, if they are known. */
-  readonly holes?: readonly { readonly slot: number; readonly signature: string }[];
+  readonly holes?: readonly LiveHole[];
 }
 
 /** One delivery of a finalized source. `LiveDevnetBatch` of @bark/indexer satisfies it. */
@@ -416,6 +421,8 @@ export interface LiveTradeBatch {
   readonly gaps?: readonly LiveGap[];
   /** How many transactions had evidence that the decoder could not read in full. */
   readonly incomplete?: { readonly transactions: number };
+  /** Never here. A batch of `startMultiMarketFeed` has its gaps in this field, and `connectMarkets` takes it. */
+  readonly markets?: never;
 }
 
 export interface LiveObservation extends LiveTradeBatch {
@@ -424,4 +431,32 @@ export interface LiveObservation extends LiveTradeBatch {
   readonly programId: string;
   /** `getTransaction` replies for the events. Without them the holders of a token stay unknown. */
   readonly transactions?: readonly unknown[];
+}
+
+/** What one delivery says about one program. */
+export interface LiveDelivery {
+  readonly programId: string;
+  readonly events: readonly EventEnvelope[];
+  readonly ranges: readonly SlotRange[];
+  /** Transactions that are missing by name. A reply to one of them is not an arrival. */
+  readonly holes: readonly LiveHole[];
+  readonly incomplete: number;
+  readonly replies: (signature: string) => readonly LiveTransactionReading[];
+  /** The transactions that came with this delivery, also those without a trade in them. */
+  readonly arrived: readonly LiveHole[];
+}
+
+/** What a source says about missing data, read once. A gap whose transactions are not all named properly counts with its whole range. */
+export function readGaps(gaps: unknown, incomplete: LiveTradeBatch["incomplete"]): Pick<LiveDelivery, "ranges" | "holes" | "incomplete"> {
+  if (!Array.isArray(gaps)) throw new TypeError("Live gaps must be an array");
+  const ranges: SlotRange[] = [], holes: LiveHole[] = [];
+  for (const { range, holes: named = [] } of gaps as readonly LiveGap[]) {
+    const { from, to } = range;
+    if (!isSlot(from) || !isSlot(to) || from > to || !Array.isArray(named)) throw new RangeError("Invalid live gap");
+    const found = (named as readonly LiveHole[]).map(hole => ({ signature: hole?.signature, slot: hole?.slot }));
+    if (found.length > 0 && found.every(hole => isTransactionSignature(hole.signature) && isSlot(hole.slot))) holes.push(...found);
+    else ranges.push({ from, to });
+  }
+  const transactions = incomplete?.transactions;
+  return { ranges, holes, incomplete: isSlot(transactions) ? transactions : 0 };
 }

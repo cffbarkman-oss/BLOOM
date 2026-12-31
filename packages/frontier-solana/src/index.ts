@@ -8,3 +8,5 @@ if (flagEnabled("F06") || process.env.BARK_FRONTIER_F06_RAYDIUM === "devnet") {
 
 if (flagEnabled("F11")) requireDecision(requireAssumption("DECISION-Q04-CONDUCT").question);
 export type { ConductPolicy, ConductRule, AppealRecord, OpeningHypothesis } from "./conduct.js";
+// The root exports only types. The check itself is in "@bark/frontier-solana/devnet-receipt-replay".
+export type { AcceptedFills, DevnetFill, DevnetReceipt, DevnetReceiptCheck, FillIdentity } from "./devnet-receipt-replay.js";
