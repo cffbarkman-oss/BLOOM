@@ -778,6 +778,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | --- | --- |
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `state.json` |
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
+| [packages/api-client/src/hyperliquid-margin-liquidation.ts](../../packages/api-client/src/hyperliquid-margin-liquidation.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `config` |
