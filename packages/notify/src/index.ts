@@ -20,3 +20,7 @@ export {
   type MarketTradeTicket, type MarketTradeTicketRefusal,
 } from "./market-trade-preview.js";
 export * from "./market-trade-receipt-preview.js";
+export {
+  MAX_CYCLE_BUCKETS, runMarketAlertCycle, type MarketAlertBucket, type MarketAlertCycle, type MarketAlertCycleInput,
+  type MarketAlertObserver, type MarketCycleAlert,
+} from "./market-alert-cycle.js";
