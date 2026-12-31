@@ -1501,6 +1501,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/raydium-migration-events.ts](../../packages/venues/src/raydium-migration-events.ts) | `Buffer.from`, `decodeCpmmPoolInitialization`, `decodeLaunchLabMigration` |
 | [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `decode`, `decodeRugCheckReport` |
 | [packages/venues/src/venue-fee-configs.ts](../../packages/venues/src/venue-fee-configs.ts) | `BigInt`, `decodeCpmmAmmConfigFees`, `decodeDammV2ConfigFees`, `decodeDammV2PoolFees`, `decodeDbcPoolConfigFees`, `decodeLaunchLabGlobalConfigFees`, `decodeLaunchLabPlatformConfigFees` |
+| [packages/wallet-tracking/src/marketplace-fill-activity.ts](../../packages/wallet-tracking/src/marketplace-fill-activity.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |
