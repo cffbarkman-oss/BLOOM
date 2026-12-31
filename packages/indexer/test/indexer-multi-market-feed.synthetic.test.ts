@@ -1408,6 +1408,10 @@ describe("the options are checked before anything starts", () => {
     ["a negative settle time", { limits: { settleSlots: -1 } }, /settleSlots must be an integer from 0/u],
     ["a buffer without room for each market", { limits: { maxMarkets: 10, maxBufferedEvents: 639 } }, /64 for each/u],
     ["a page above the limit of the RPC method", { marketLimits: { pageSize: 1_001 } }, /pageSize/u],
+    ["the order none", { order: "none" }, /order must be "slots" or "markets"/u],
+    ["an order that is null", { order: null }, /order must be/u],
+    ["an order in capitals", { order: "Markets" }, /order must be/u],
+    ["a list that holds an order", { order: ["markets"] }, /order must be/u],
   ];
   for (const [what, change, message] of bad) {
     test("refuses " + what, async () => {
@@ -1524,7 +1528,95 @@ describe("the event merge", () => {
     const step = merge.next()!;
     assert.deepEqual([step.events, step.told, merge.settle(), merge.frontier()], [[], [], [A], 90]);
   });
+
+  describe("in market order", () => {
+    const byMarket = (maxDelivered = 10, ...markets: readonly string[]) => {
+      const merge = createEventMerge({ maxDelivered, order: "markets" });
+      for (const market of markets) merge.follow(market);
+      return merge;
+    };
+
+    test("the batch that was held first leaves first and in full, whatever its slots", () => {
+      const merge = byMarket(10, A, B, C);
+      merge.hold(B, batch(50, 90, 50, 90));
+      merge.hold(C, batch(10, 10, 10));
+      merge.hold(A, batch(5, 7, 5, 7));
+      const seen: unknown[] = [];
+      for (let step = merge.next(); step !== null; step = merge.next()) {
+        assert.deepEqual(slotsOf(merge.next()), slotsOf(step), "a step changes nothing until it is settled");
+        seen.push([step.markets, slotsOf(step), step.told.map((part) => part.market), merge.settle()]);
+        // Market B is busy: its next batch comes at once, and goes to the end of the line.
+        if (seen.length === 1) merge.hold(B, batch(91, 91, 91));
+      }
+      assert.deepEqual(seen, [[[B], [50, 90], [B], [B]], [[C], [10], [C], [C]], [[A], [5, 7], [A], [A]], [[B], [91], [B], [B]]]);
+      assert.deepEqual([merge.held(), merge.settle()], [0, []]);
+    });
+
+    test("there is no frontier, not even after a checkpoint, a proof or a batch", () => {
+      const merge = byMarket(10, A, B);
+      merge.resume(A, 500);
+      merge.cover(B, 700);
+      merge.hold(A, batch(501, 502, 501, 502));
+      const step = merge.next()!;
+      assert.deepEqual([step.through, step.late, merge.frontier(), merge.settle(), merge.frontier()], [-1, false, -1, [A], -1]);
+      assert.equal(merge.place(A)!.through, 502, "the market itself is complete up to its last batch");
+    });
+
+    test("a market is behind until it rejoins, and a batch alone does not bring it back", () => {
+      const merge = byMarket(10, A, B);
+      const behind = () => {
+        merge.hold(A, batch(5, 5, 5));
+        const step = merge.next()!;
+        merge.settle();
+        return step.behind;
+      };
+      assert.deepEqual(behind(), [A, B]);
+      merge.rejoin(A);
+      assert.deepEqual([behind(), merge.place(A)!.waitedFor, merge.place(B)!.waitedFor], [[B], true, false]);
+      merge.rejoin(B);
+      merge.setAside(A);
+      assert.deepEqual([behind(), merge.place(A)!.waitedFor], [[A], false]);
+      merge.rejoin(C);
+      assert.equal(merge.place(C), null, "a stranger is not taken in");
+    });
+
+    test("an event of two markets comes once, and one that may be a repeat is marked", () => {
+      const merge = byMarket(2, A, B);
+      merge.hold(A, batch(1, 3, 1, 2, 3));
+      merge.hold(B, batch(1, 3, 1, 2, 3));
+      merge.next();
+      merge.settle();
+      const step = merge.next()!;
+      // The memory holds two events. So it no longer knows that the event in slot 1 has left.
+      assert.deepEqual([slotsOf(step), step.repeats, step.late, step.markets], [[1], 2, true, [B]]);
+      merge.settle();
+      merge.hold(B, batch(4, 4, 4));
+      assert.equal(merge.next()!.late, false);
+    });
+
+    test("a batch below the checkpoint of its market is late, also when it holds only a gap", () => {
+      const merge = byMarket(10, A);
+      merge.hold(A, { ...batch(5, 5), slots: null, gaps: [{ range: { from: 4, to: 4 } }] });
+      const step = merge.next()!;
+      assert.deepEqual([step.late, step.events, step.told.length, merge.settle()], [true, [], 1, [A]]);
+    });
+
+    test("another order is refused", () => {
+      assert.throws(() => createEventMerge({ maxDelivered: 1, order: "none" as "slots" }), /order must be "slots" or "markets"/u);
+    });
+  });
 });
+
+/** Repeatable random numbers from 0 to below 1. */
+function random(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
 
 /**
  * Many random histories with faults that healthy nodes recover from. The oracle is the chain itself: every trade
@@ -1533,16 +1625,6 @@ describe("the event merge", () => {
  * There the faults may cost time, but never the order.
  */
 describe("random faults lose nothing and repeat nothing", () => {
-  function random(seed: number): () => number {
-    let state = seed;
-    return () => {
-      state = (state + 0x6d2b79f5) | 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-    };
-  }
-
   test("over sixty seeds with outages, lags, failed commits, removals and restarts", async () => {
     const totals = { failures: 0, late: 0, repeated: 0, removals: 0, restarts: 0, shared: 0, waits: 0 };
     for (let seed = 1; seed <= 60; seed += 1) {
@@ -1649,5 +1731,698 @@ describe("random faults lose nothing and repeat nothing", () => {
     // The histories were worth something only if the faults happened.
     const { failures, late, repeated, removals, restarts, shared, waits } = totals;
     assert.ok(failures > 300 && late > 100 && repeated > 300 && removals > 100 && restarts > 50 && shared > 500 && waits > 100, JSON.stringify(totals));
+  });
+});
+
+describe("in market order no market waits for another", () => {
+  /** Resolves after `ms` of virtual time. */
+  const wait = (clock: Clock, ms: number) => new Promise<void>((resolve) => void clock.timers.set(resolve, ms));
+
+  /** Every read of this node takes `ms` of virtual time. */
+  function slowDown(node: Node, clock: Clock, ms: number): void {
+    const { rpc } = node.endpoint;
+    node.endpoint = {
+      ...node.endpoint,
+      rpc: {
+        getGenesisHash: (signal) => wait(clock, ms).then(() => rpc.getGenesisHash(signal)),
+        getSignaturesForAddress: (query, signal) => wait(clock, ms).then(() => rpc.getSignaturesForAddress(query, signal)),
+        getTransaction: (signature, signal) => wait(clock, ms).then(() => rpc.getTransaction(signature, signal)),
+        getSlot: (signal) => wait(clock, ms).then(() => rpc.getSlot(signal)),
+      },
+    };
+  }
+
+  /**
+   * A feed in market order. Its host checks what that order promises about every batch: one market, in the order of that
+   * market, and no frontier. The feed repeats a commit that throws, so `check` tells what was wrong.
+   */
+  function startByMarket(nodes: readonly Node[], { commit, clock = virtualTimers(), ...given }: Omit<Given, "timers"> & { readonly clock?: Clock } = {}) {
+    const sink = given.sink ?? hostSink();
+    const wrong: unknown[] = [];
+    const reached = new Map<string, number>();
+    const run = start(nodes, {
+      ...given, sink, timers: clock.timers, order: "markets",
+      commit: async (batch) => {
+        await commit?.(batch);
+        try {
+          assert.deepEqual([batch.through, batch.markets.length], [null, 1]);
+          const { address, late } = batch.markets[0]!;
+          assert.equal(batch.late, late);
+          for (const { slot } of late ? [] : batch.events) {
+            assert.ok(slot >= (reached.get(address) ?? 0), "market " + address[0] + " went back to slot " + slot);
+            reached.set(address, slot);
+          }
+          sink.commit(batch);
+        } catch (error) {
+          wrong.push(error);
+          throw error;
+        }
+      },
+    });
+    return {
+      ...run, sink, clock,
+      check() {
+        assert.deepEqual(wrong, []);
+        assert.ok(sink.batches.length > 0);
+        assert.equal(run.feed.status().through, null);
+        assert.deepEqual(nodes.map((node) => node.count("slot")), nodes.map(() => 0), "no slot is asked for");
+      },
+    };
+  }
+
+  /** The time from the moment a trade was on the chain to its commit, for the slowest of the fastest 95 percent. */
+  function p95(delays: readonly number[]): number {
+    return [...delays].sort((x, y) => x - y)[Math.ceil(delays.length * 0.95) - 1]!;
+  }
+
+  for (const [what, breakIt, behind] of [
+    ["is silent", () => {}, []],
+    ["never connects", (node: Node) => void (node.subscribe = (address) => (address === B ? never() : Promise.resolve())), [B]],
+  ] as const) {
+    test("a trade of one market is committed while another " + what + ", without a single getSlot", async () => {
+      const node = nodeOn([row(1, 10, A), row(2, 20, A)]);
+      breakIt(node);
+      const { clock, sink, stores, feed, check, place } = startByMarket([node], { marketLimits: { requestTimeoutMs: 1_000_000 } });
+      await until(clock, () => sink.sold().length === 2 && place(A) === "in-order", "the backfill");
+      await pass(clock, 2_000);
+      const before = clock.now();
+      node.add(row(3, 2_000, A));
+      await until(clock, () => sink.sold().length === 3, "the live trade");
+      assert.ok(clock.now() - before <= 1_000, "it took " + (clock.now() - before) + " ms");
+      assert.deepEqual([sink.batches.at(-1)!.behind, feed.status().bufferedEvents], [behind, 0]);
+      await until(clock, isStored(stores, { [A]: 2_000 }), "the checkpoint");
+      await pass(clock, 300_000);
+      assert.deepEqual([place(A), place(B)], ["in-order", behind.length === 0 ? "in-order" : "behind"], "a quiet market is not taken for stuck");
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
+  for (const [what, die] of [
+    ["answers nothing", (node: Node, dead: string, own: ReadonlySet<string>) => {
+      const { read, endpoint } = node;
+      const { rpc } = endpoint;
+      const list = rpc.getSignaturesForAddress;
+      Object.assign(rpc, { getSignaturesForAddress: (query: Parameters<typeof list>[0], signal: AbortSignal) => (query.address === dead ? never() : list(query, signal)) });
+      node.read = (signature) => (own.has(signature) ? never() : read(signature));
+    }],
+    ["lists, but returns no transaction", (node: Node, _: string, own: ReadonlySet<string>) => {
+      const { read } = node;
+      node.read = (signature) => (own.has(signature) ? never() : read(signature));
+    }],
+    ["loses its connection for good", (node: Node, dead: string) => {
+      node.subscribe = (address) => (address === dead ? Promise.reject(new Error("refused")) : Promise.resolve());
+      node.drop(dead);
+    }],
+  ] as const) {
+    test("one of ten markets " + what + ", and the others stay under 500 ms at rounds of 250 ms", async () => {
+      const markets = numbers(1, 10).map((n) => sig(n).slice(-43));
+      const dead = markets[3]!;
+      const clock = virtualTimers();
+      const node = nodeOn(markets.map((address, i) => row(i + 1, 10 + i, address)));
+      slowDown(node, clock, 40);
+      const landed = new Map<number, number>();
+      const delays: number[] = [];
+      const { sink, feed, check, place } = startByMarket([node], {
+        clock, markets, marketLimits: { roundIntervalMs: 250 }, commit: () => wait(clock, 5),
+      });
+      await until(clock, () => markets.every((address) => place(address) === "in-order"), "the backfill");
+      const own = new Set<string>();
+      let diedAt = Infinity;
+      let told = 0;
+      // Every 100 ms a trade, for 80 seconds: longer than the 60 seconds in which the dead market has to be named.
+      for (let n = 100; n < 900; n += 1) {
+        const address = markets[(n * 7) % 10]!;
+        if (address === dead) own.add(sig(n));
+        if (n === 150) {
+          die(node, dead, own);
+          diedAt = clock.now();
+        }
+        node.add(row(n, 2_000 + Math.floor(n / 4), address));
+        landed.set(n, clock.now());
+        const known = sink.batches.length;
+        await pass(clock, 100);
+        for (const batch of sink.batches.slice(known)) {
+          for (const sold of numbersOf(batch)) if (batch.markets[0]!.address !== dead) delays.push(clock.now() - landed.get(sold)!);
+          if (clock.now() - 100 < diedAt + 60_000) continue;
+          assert.deepEqual(batch.behind, [dead]);
+          told += 1;
+        }
+        if (clock.now() >= diedAt + 60_000) assert.equal(place(dead), "behind");
+      }
+      await pass(clock, 1_000);
+      assert.deepEqual([sink.sold().filter((n) => n >= 150 && markets[(n * 7) % 10] !== dead).length, told > 50], [675, true]);
+      assert.ok(delays.length > 700 && p95(delays) < 500, "p95 is " + p95(delays) + " ms");
+      check();
+      await feed.stop();
+    });
+  }
+
+  // Real launchpads look like the second load: a few markets have most of the trades.
+  for (const [what, readMs, skew] of [["evenly spread", 100, 1], ["mostly in a few markets", 60, 2]] as const) {
+    test("fifty markets with a hundred trades in each second, " + what + ", deliver all of them with a p95 under 1,500 ms", async () => {
+      const markets = numbers(1, 50).map((n) => sig(n).slice(-43));
+      const clock = virtualTimers();
+      const node = nodeOn(markets.map((address, i) => row(i + 1, 10 + i, address)));
+      const rows = new Map(node.chain.map((entry) => [sig(entry.n), entry]));
+      node.read = async (signature) => transactionOf(rows.get(signature)!);
+      slowDown(node, clock, readMs);
+      const landed = new Map<number, number>();
+      const delays: number[] = [];
+      // The host needs 5 ms for each commit, and takes one at a time.
+      const { sink, feed, check, place, codes } = startByMarket([node], {
+        clock, markets, limits: { maxConcurrentReads: 32 },
+        commit: async (batch) => {
+          await wait(clock, 5);
+          for (const n of numbersOf(batch)) if (landed.has(n)) delays.push(clock.now() - landed.get(n)!);
+        },
+      });
+      await until(clock, () => markets.every((address) => place(address) === "in-order"), "the backfill");
+      const next = random(7);
+      const end = clock.now() + 35_000;
+      for (let n = 1_000; clock.now() < end; n += 1) {
+        // Every slot takes 400 ms.
+        const entry = row(n, 2_000 + Math.floor((n - 1_000) / 40), markets[Math.floor(50 * next() ** skew)]!);
+        rows.set(sig(n), entry);
+        landed.set(n, clock.now());
+        node.add(entry);
+        await pass(clock, 10);
+      }
+      await pass(clock, 2_000);
+      assert.equal(landed.size, 3_500);
+      assert.deepEqual([...sink.sold()].sort((x, y) => x - y), [...numbers(1, 50), ...landed.keys()]);
+      assert.ok(p95(delays) < 1_500, "p95 is " + p95(delays) + " ms");
+      assert.deepEqual([feed.status().counts.late, codes(), feed.status().markets.filter((market) => market.place !== "in-order")], [0, [], []]);
+      check();
+      await feed.stop();
+    });
+  }
+
+  test("two busy markets cannot starve a third", async () => {
+    const backlog = numbers(1, 600).map((n) => row(n, 10 + n, n % 2 === 0 ? A : B));
+    const node = nodeOn([...backlog, row(700, 900, C)]);
+    const clock = virtualTimers();
+    const { read } = node;
+    let atRead = -1;
+    const { sink, feed, check } = startByMarket([node], {
+      clock, markets: [A, B, C], marketLimits: { maxBatch: 5, initialTransactions: 1_000 }, commit: () => wait(clock, 100),
+    });
+    node.read = async (signature) => {
+      if (signature === sig(701)) atRead = sink.batches.length;
+      return read(signature);
+    };
+    await pass(clock, 2_000);
+    assert.ok(sink.sold().includes(700));
+    node.add(row(701, 2_000, C));
+    await until(clock, () => sink.sold().includes(701), "the trade of the quiet market");
+    const position = sink.batches.findIndex((batch) => numbersOf(batch).includes(701));
+    // One commit was running, and one batch had waited longer.
+    assert.ok(atRead > 0 && position - atRead <= 2, position - atRead + " batches went first");
+    assert.ok(sink.sold().length < 300, "the others still have a long way to go");
+    await until(clock, () => sink.sold().length === 602, "the backlog");
+    check();
+    await feed.stop();
+  });
+
+  test("a market with a damaged checkpoint is reported as failed, and only that one", async () => {
+    const node = nodeOn([row(1, 10, A), row(2, 20, B), row(3, 30, A)]);
+    const sink = hostSink();
+    const damaged = memoryStore("{}");
+    const stores = { [B]: guardedStore(B, () => node.chain, sink, damaged) };
+    const { clock, feed, failures, place, market, check } = startByMarket([node], { sink, stores });
+    await until(clock, () => sink.sold().length === 2 && place(A) === "in-order", "the healthy market");
+    node.add(row(4, 2_000, A));
+    await until(clock, () => sink.sold().length === 3, "a live trade");
+    assert.deepEqual([place(B), sink.batches.every((batch) => batch.behind.includes(B)), sink.batches.at(-1)!.behind], ["failed", true, [B]]);
+    assert.deepEqual([failures.map((failure) => [failure.market, failure.code]), damaged.text], [[[B, "checkpoint-refused"]], "{}"]);
+
+    // The operator repairs the store.
+    await feed.remove(B);
+    damaged.text = null;
+    feed.add(market(B));
+    assert.equal(place(B), "behind", "nothing is known about it yet");
+    await until(clock, () => sink.sold().length === 4 && place(B) === "in-order", "the repaired market");
+    assert.deepEqual([sink.sold(), sink.batches.at(-1)!.late], [[1, 3, 4, 2], false]);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("leaving the order out is slot order, and market order is another one", async () => {
+    const seen = async (order: "slots" | "markets" | undefined) => {
+      const node = nodeOn([row(1, 10, A), row(2, 20, B), row(3, 30, A), row(4, 40, B)]);
+      const { clock, sink, feed } = start([node], { order });
+      await until(clock, () => sink.sold().length === 4, "all trades");
+      await stopCleanly(feed, clock, node);
+      return sink.batches;
+    };
+    assert.deepEqual(await seen(undefined), await seen("slots"));
+    assert.deepEqual((await seen("slots")).map((batch) => [numbersOf(batch), batch.through]), [[[1, 2, 3], 30], [[4], 40]]);
+    assert.deepEqual((await seen("markets")).map((batch) => [numbersOf(batch), batch.through]), [[[1, 3], null], [[2, 4], null]]);
+  });
+
+  test("a transaction in two markets comes once, and no checkpoint passes it before that", async () => {
+    const node = nodeOn([row(1, 10, A), row(2, 20, A, B), row(3, 30, B)]);
+    const sink = hostSink();
+    let isOpen = false;
+    const { clock, stores, feed, check } = startByMarket([node], {
+      sink, commit: () => {
+        if (!isOpen) throw new Error("disk full");
+      },
+    });
+    await pass(clock, 3_000);
+    assert.deepEqual([sink.batches, stores[A]!.writes, stores[B]!.writes], [[], 0, 0]);
+    isOpen = true;
+    await until(clock, isStored(stores, { [A]: 20, [B]: 30 }), "both checkpoints");
+    // Transaction 2 holds a trade in each market. Market A brings both. Market B has only trade 3 left.
+    assert.deepEqual([sink.batches.map((batch) => [batch.markets[0]!.address, numbersOf(batch)]), feed.status().counts.repeated], [[[A, [1, 2, 2]], [B, [3]]], 2]);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a failed commit is repeated with the same batch before any other leaves", async () => {
+    const node = nodeOn([row(1, 10, B), row(2, 20, A), row(3, 30, B)]);
+    const seen: number[][] = [];
+    const { clock, sink, feed, check, codes } = startByMarket([node], {
+      commit: (batch) => {
+        seen.push(numbersOf(batch));
+        if (seen.length === 1) node.add(row(4, 2_000, A));
+        if (seen.length < 4) throw new Error("disk full");
+      },
+    });
+    await until(clock, () => sink.sold().length === 4, "all trades");
+    assert.deepEqual([seen, codes()], [[[2], [2], [2], [2], [1, 3], [4]], Array(3).fill("commit-failed")]);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  describe("a market is named while nothing shows that it is up to date", () => {
+    /** Markets A and B are up to date. A listing speaks for its market for 15 seconds. */
+    async function upToDate(given: Omit<Given, "timers"> & { readonly clock?: Clock } = {}) {
+      const node = nodeOn([row(1, 10, A), row(2, 20, B)]);
+      const run = startByMarket([node], {
+        ...given, limits: { maxStallMs: 5_000 }, marketLimits: { idleMs: 10_000, maxFailures: 1_000, maxUnlistedRounds: 1_000, ...given.marketLimits },
+      });
+      await until(run.clock, () => run.place(A) === "in-order" && run.place(B) === "in-order", "the backfill");
+      return { node, ...run };
+    }
+
+    for (const [what, isShown] of [
+      ["lacks an announced trade", (entry: LiveDevnetSignature) => entry.slot < 2_000],
+      ["ends before the checkpoint", () => false],
+      ["fails", null],
+    ] as const) {
+      test("when its listing " + what, async () => {
+        const { node, clock, sink, feed, place, check } = await upToDate();
+        const { list } = node;
+        node.list = (address, ...query) => {
+          if (address === B && isShown === null) throw new Error("rate limit");
+          return list(address, ...query).filter((entry) => address !== B || isShown!(entry));
+        };
+        node.add(row(3, 2_000, B));
+        const before = clock.now();
+        await until(clock, () => place(B) === "behind", "the name");
+        assert.ok(clock.now() - before <= 15_000, "it took " + (clock.now() - before) + " ms");
+        node.add(row(4, 2_010, A));
+        await until(clock, () => sink.sold().includes(4), "the trade of the healthy market");
+        assert.deepEqual([sink.batches.at(-1)!.behind, place(A), feed.status().markets[1]!.through], [[B], "in-order", 20]);
+        await pass(clock, 60_000);
+        assert.equal(place(B), "behind", "rounds that show nothing do not bring it back");
+        node.list = list;
+        await until(clock, () => sink.sold().includes(3) && place(B) === "in-order", "the recovery");
+        assert.deepEqual([sink.sold(), sink.gaps(), feed.status().counts.late], [[1, 2, 4, 3], [], 0]);
+        check();
+        await stopCleanly(feed, clock, node);
+      });
+    }
+
+    test("when a trade is missing in the slot of its checkpoint", async () => {
+      const { node, clock, sink, feed, place, check } = await upToDate();
+      const hidden = row(4, 2_000, B);
+      node.add(row(3, 2_000, B));
+      node.announce(hidden);
+      await until(clock, () => sink.sold().includes(3), "the listed trade");
+      await pass(clock, 15_000);
+      assert.deepEqual([place(A), place(B), feed.status().markets[1]!.through], ["in-order", "behind", 1_999]);
+      node.addQuiet(hidden);
+      await until(clock, () => sink.sold().includes(4) && place(B) === "in-order", "the missing trade");
+      assert.deepEqual([sink.sold(), feed.status().markets[1]!.through, feed.status().counts.late], [[1, 2, 3, 4], 2_000, 0]);
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+
+    test("when its node stands still and every announced trade ends as a gap", async () => {
+      const { node, clock, sink, feed, place, check } = await upToDate({ marketLimits: { maxUnlistedRounds: 3, maxAttempts: 1 } });
+      const { list, read } = node;
+      const isMissing = (entry: { readonly slot: number }) => entry.slot >= 2_000;
+      node.list = (address, ...query) => list(address, ...query).filter((entry) => address !== B || !isMissing(entry));
+      node.read = async (signature) => (node.chain.some((entry) => sig(entry.n) === signature && isMissing(entry)) ? null : read(signature));
+      const before = clock.now();
+      for (let n = 10; n < 50; n += 1) {
+        node.add(row(n, 2_000 + n, B));
+        await pass(clock, 1_000);
+        if (clock.now() - before >= 15_000) assert.equal(place(B), "behind", "after " + (clock.now() - before) + " ms");
+      }
+      assert.deepEqual([sink.gaps().length > 20, sink.gaps().every((gap) => gap.reason === "transaction-unavailable"), sink.sold()], [true, true, [1, 2]]);
+      assert.equal(feed.status().markets[1]!.through, 20);
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+
+    test("when it dies while its batch waits for a slow commit", async () => {
+      const clock = virtualTimers();
+      let commitMs = 0;
+      const { node, sink, feed, place, check } = await upToDate({ clock, commit: () => wait(clock, commitMs) });
+      commitMs = 9_000;
+      const { list, read } = node;
+      let diedAt = -1;
+      node.list = (address, ...query) => {
+        if (address === B && diedAt >= 0) throw new Error("rate limit");
+        return list(address, ...query);
+      };
+      node.read = (signature) => {
+        diedAt = clock.now();
+        return read(signature);
+      };
+      node.add(row(3, 2_000, B));
+      await until(clock, () => sink.sold().includes(3), "the slow commit");
+      assert.deepEqual([clock.now() - diedAt, place(B)], [9_000, "in-order"]);
+      await pass(clock, diedAt + 15_000 - clock.now());
+      assert.equal(place(B), "behind", "the time counts from the listing and not from the commit");
+      check();
+      await feed.stop();
+    });
+
+    test("until a long backfill is over, however many batches it has", async () => {
+      const clock = virtualTimers();
+      const { node, sink, feed, place, check } = await upToDate({ clock, marketLimits: { maxBatch: 1 } });
+      const { read } = node;
+      node.read = async (signature) => (await wait(clock, 1_000), read(signature));
+      node.add(...numbers(1, 30).map((n) => row(10 + n, 2_000 + n, B)));
+      const seen = new Map<number, readonly string[]>();
+      for (let i = 0; i < 34; i += 1) {
+        await pass(clock, 1_000);
+        if (place(B) === "behind") seen.set(sink.sold().length, sink.batches.at(-1)!.behind);
+      }
+      assert.deepEqual([sink.sold().length, seen.get(20), seen.get(31)], [32, [B], [B]]);
+      // The listing of that long round is too old. The next one is short, and shows that nothing is missing.
+      assert.equal(place(B), "behind");
+      await until(clock, () => place(B) === "in-order", "the next round");
+      assert.deepEqual([place(A), sink.sold().length], ["in-order", 32]);
+      check();
+      await feed.stop();
+    });
+
+    test("but not because new trades are announced during each round", async () => {
+      const clock = virtualTimers();
+      const node = nodeOn([row(1, 10, A)]);
+      slowDown(node, clock, 60);
+      const { sink, feed, place, check } = startByMarket([node], {
+        clock, markets: [A], limits: { maxStallMs: 1_000 }, marketLimits: { idleMs: 1_000, roundIntervalMs: 100 },
+      });
+      await until(clock, () => place(A) === "in-order", "the backfill");
+      let open = 0;
+      for (let n = 2; n < 1_000; n += 1) {
+        node.add(row(n, 2_000 + Math.floor(n / 8), A));
+        await pass(clock, 50);
+        assert.equal(place(A), "in-order", "after trade " + n);
+        if (feed.status().markets[0]!.feed.waiting > 0) open += 1;
+      }
+      assert.ok(open > 900, "something was announced and not yet delivered nearly all the time");
+      await pass(clock, 2_000);
+      assert.deepEqual(sink.sold(), numbers(1, 999));
+      check();
+      await feed.stop();
+    });
+
+    test("at once when its feed gives up", async () => {
+      const { node, clock, sink, feed, place, check } = await upToDate({ marketLimits: { maxFailures: 2, backoffBaseMs: 100 } });
+      const { list } = node;
+      node.list = (address, ...query) => {
+        if (address === B) throw new Error("rate limit");
+        return list(address, ...query);
+      };
+      node.add(row(3, 2_000, B));
+      await until(clock, () => place(B) === "failed", "the end of market B");
+      assert.ok(clock.now() < 5_000, "the watch of 15 seconds had not run out");
+      node.add(row(4, 2_010, A));
+      await until(clock, () => sink.sold().includes(4), "the trade of the healthy market");
+      assert.deepEqual([sink.batches.at(-1)!.behind, place(A)], [[B], "in-order"]);
+      await pass(clock, 2_000);
+      assert.equal(clock.active.size, 2, "the failed market keeps no timer");
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+
+    test("and the watch of a removed market does not act for its successor", async () => {
+      const { node, clock, feed, place, market, check } = await upToDate();
+      await pass(clock, 9_000);
+      await feed.remove(B);
+      feed.add(market(B));
+      assert.equal(place(B), "behind");
+      await until(clock, () => place(B) === "in-order", "the successor");
+      for (let i = 0; i < 40; i += 1) {
+        await pass(clock, 1_000);
+        assert.equal(place(B), "in-order");
+        assert.equal(clock.active.size, 4, "each market waits for its next round and has one watch");
+      }
+      check();
+      await stopCleanly(feed, clock, node);
+    });
+  });
+
+  test("a restart names every market until its first round has ended, and loses nothing", async () => {
+    const node = nodeOn([row(1, 10, A), row(2, 20, B)]);
+    const [sink, stores] = [hostSink(), {} as Stores];
+    const first = startByMarket([node], { sink, stores });
+    await until(first.clock, () => first.place(A) === "in-order" && first.place(B) === "in-order", "the first run");
+    await stopCleanly(first.feed, first.clock, node);
+    node.addQuiet(row(3, 3_000, B), row(4, 3_010, A), row(5, 3_020, B), row(6, 3_030, A));
+    const second = startByMarket([node], { sink, stores, marketLimits: { maxBatch: 1 } });
+    assert.deepEqual([second.place(A), second.place(B)], ["behind", "behind"]);
+    await until(second.clock, () => second.place(A) === "in-order" && second.place(B) === "in-order", "the second run");
+    assert.deepEqual([[...sink.sold()].sort(), sink.gaps(), second.feed.status().counts.late], [[1, 2, 3, 4, 5, 6], [], 0]);
+    const own = sink.batches.slice(-4).map(({ markets, behind }) => behind.includes(markets[0]!.address));
+    assert.deepEqual(own, [true, true, true, true], "each of them still had more to come");
+    second.check();
+    await stopCleanly(second.feed, second.clock, node);
+  });
+
+  test("a trade that turns up below the checkpoint is marked late", async () => {
+    const node = nodeOn([row(1, 10, A), row(2, 20, B)]);
+    const { clock, sink, feed, place, check } = startByMarket([node]);
+    await until(clock, () => place(A) === "in-order" && place(B) === "in-order", "the backfill");
+    node.add(row(4, 2_010, A));
+    await until(clock, () => sink.sold().includes(4), "the newer trade");
+    node.add(row(3, 2_000, A));
+    await until(clock, () => sink.sold().includes(3), "the older trade");
+    assert.deepEqual([sink.batches.at(-1)!.late, sink.batches.at(-2)!.late, feed.status().counts.late], [true, false, 1]);
+    assert.equal(feed.status().markets[0]!.through, 2_010, "it does not move the market back");
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("the longest waits do not add up to a timer that fires at once", async () => {
+    const longest = 2_147_483_647;
+    const node = nodeOn([row(1, 10, A)]);
+    const clock = virtualTimers();
+    const given: number[] = [];
+    const { feed, place, check } = startByMarket([node], {
+      clock: { ...clock, timers: { ...clock.timers, set: (run, ms) => (given.push(ms), clock.timers.set(run, ms)) } },
+      markets: [A], limits: { maxStallMs: longest }, marketLimits: { idleMs: longest },
+    });
+    await until(clock, () => place(A) === "in-order", "the backfill");
+    await pass(clock, 5_000);
+    assert.deepEqual([Math.max(...given), place(A)], [longest, "in-order"]);
+    check();
+    await stopCleanly(feed, clock, node);
+  });
+
+  for (const [what, end] of [["stop", (feed) => feed.stop()], ["removal", (feed) => feed.remove(A)]] as readonly (readonly [string, (feed: MultiMarketFeed) => Promise<unknown>])[]) {
+    test("a " + what + " while a checkpoint is read again leaves no timer behind", async () => {
+      const node = nodeOn([row(1, 10, A)]);
+      const sink = hostSink();
+      const text = memoryStore();
+      let answer: (() => void) | null = null;
+      let isBroken = true;
+      const stores = { [A]: guardedStore(A, () => node.chain, sink, {
+        // After the failed write the feed reads the store again. That answer comes only after the end.
+        read: () => (isBroken ? text.text : new Promise((resolve) => void (answer = () => resolve(text.text)))),
+        write: () => {
+          isBroken = false;
+          throw new Error("disk full");
+        },
+      }) };
+      const { clock, feed, codes } = startByMarket([node], { sink, stores, markets: [A] });
+      await until(clock, () => answer !== null, "the second read");
+      const ended = end(feed);
+      answer!();
+      await ended;
+      await settle();
+      assert.deepEqual([clock.active.size, codes(), sink.sold(), feed.status().through], [0, ["checkpoint-failed"], [1], null]);
+      await feed.stop();
+    });
+  }
+
+  /**
+   * Random histories in which one market dies for good, on top of the faults that healthy nodes recover from. The
+   * oracle is the chain, as above. The dead market has to be named in time and to stay named. In the end it has to be the only one.
+   */
+  test("over two hundred seeds nothing is lost, repeated or misplaced, and every dead market is named", async () => {
+    const deaths = ["hangs", "fails", "forgets", "refuses", "damaged"] as const;
+    const totals = { failures: 0, late: 0, repeated: 0, removals: 0, restarts: 0, told: 0 };
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const next = random(seed);
+      const chance = (p: number) => next() < p;
+      const pick = (from: number, to: number) => from + Math.floor(next() * (to - from + 1));
+      const markets = [A, B, C, D].slice(0, pick(2, 4));
+      const dead = markets[pick(1, markets.length) - 1]!;
+      const death = deaths[seed % deaths.length]!;
+      const [idleMs, maxStallMs, deathStep] = [pick(3_000, 20_000), pick(3_000, 20_000), pick(2, 12)];
+      const chain = markets.map((address, i) => row(i + 1, 100 + i, address));
+      const nodes = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+      const clock = virtualTimers();
+      let faults = true;
+      let hasCheckpoints = false;
+      let diedAt: number | null = null;
+      const isDead = (address: string) => address === dead && diedAt !== null;
+      const mustBeNamed = () => diedAt !== null && clock.now() >= diedAt + idleMs + maxStallMs;
+      for (const node of nodes) {
+        node.tip = 110;
+        const flaky = (p: number) => {
+          if (faults && chance(p)) throw new Error("fault");
+        };
+        const { read, list } = node;
+        node.read = async (signature) => (flaky(0.05), faults && chance(0.05) ? null : read(signature));
+        node.list = (address, ...query) => {
+          if (isDead(address) && death === "fails") throw new Error("dead");
+          if (isDead(address) && death === "forgets") return [];
+          flaky(0.05);
+          return hasCheckpoints && faults && chance(0.05) ? [] : list(address, ...query);
+        };
+        node.subscribe = async (address) => {
+          if (isDead(address) && death === "refuses") throw new Error("dead");
+          flaky(0.1);
+        };
+        const { rpc } = node.endpoint;
+        const listed = rpc.getSignaturesForAddress;
+        Object.assign(rpc, {
+          getSignaturesForAddress: (query: Parameters<typeof listed>[0], signal: AbortSignal) => (isDead(query.address) && death === "hangs" ? never() : listed(query, signal)),
+        });
+      }
+      const sink = hostSink();
+      const texts = Object.fromEntries(markets.map((address) => [address, memoryStore()]));
+      const stores: Stores = Object.fromEntries(markets.map((address) => [address, guardedStore(address, () => chain, sink, texts[address]!)]));
+      const unnamed: number[] = [];
+      const begin = () => startByMarket(nodes, {
+        clock, sink, stores, markets, limits: { maxStallMs },
+        marketLimits: { idleMs, maxAttempts: 8, maxFailures: 5_000, maxBatch: pick(1, 4), maxUnlistedRounds: 5_000, pageSize: 3, initialTransactions: 3, maxPages: 1_000, requestTimeoutMs: 2_000, backoffMaxMs: 4_000 },
+        commit: ({ behind }) => {
+          if (faults && chance(0.1)) throw new Error("commit");
+          if (!mustBeNamed()) return;
+          totals.told += 1;
+          if (!behind.includes(dead)) unnamed.push(clock.now());
+        },
+      });
+      let run = begin();
+      const tally = (): void => {
+        const { counts } = run.feed.status();
+        for (const name of ["failures", "late", "repeated"] as const) totals[name] += counts[name];
+        run.check();
+      };
+      const restart = async (change = () => {}): Promise<void> => {
+        await settle();
+        if (sink.batches.length > 0) tally();
+        await stopCleanly(run.feed, clock, ...nodes);
+        change();
+        run = begin();
+      };
+      await until(clock, () => markets.every((address) => stores[address]!.writes > 0), "the first checkpoints of seed " + seed);
+      hasCheckpoints = true;
+
+      let slot = 110;
+      let saved: string | null = null;
+      const away = new Set<string>();
+      for (let step = 0; step < 25; step += 1) {
+        if (step === deathStep) {
+          if (away.delete(dead)) run.feed.add(run.market(dead));
+          if (death === "damaged") {
+            await restart(() => {
+              saved = texts[dead]!.text;
+              texts[dead]!.text = "{}";
+            });
+            away.clear();
+          }
+          diedAt = clock.now();
+          if (death === "refuses") for (const node of nodes) node.drop(dead);
+        }
+        slot += pick(1, 4);
+        const entry: Row = { n: 100 + step, slot, at: markets.filter(() => chance(0.4)), err: chance(0.1) ? { InstructionError: [0, "Custom"] } : null };
+        chain.push(entry);
+        for (const node of nodes) {
+          node.tip = chance(0.2) ? Math.max(node.tip, slot - 3) : slot;
+          const behind = chance(0.3) ? pick(0, 7) : 0;
+          node.lag = (address) => (address === markets[step % markets.length] ? behind : 0);
+          if (entry.err === null && chance(0.7)) node.announce(entry);
+          if (chance(0.05)) node.drop(markets[pick(1, markets.length) - 1]);
+        }
+        if (chance(0.7)) await pass(clock, pick(1, 5_000));
+        if (mustBeNamed()) assert.notEqual(run.place(dead), "in-order", "seed " + seed + " does not name the dead market");
+        if (chance(0.15)) {
+          const address = markets[pick(1, markets.length) - 1]!;
+          if (isDead(address)) continue;
+          if (away.delete(address)) run.feed.add(run.market(address));
+          else {
+            totals.removals += 1;
+            away.add(address);
+            await run.feed.remove(address);
+          }
+        }
+        if (chance(0.08)) {
+          totals.restarts += 1;
+          await restart();
+          away.clear();
+        }
+      }
+      faults = false;
+      for (const address of away) run.feed.add(run.market(address));
+      const healthy = markets.filter((address) => address !== dead);
+      /** Both nodes have the same chain. */
+      const land = (entry: Row): void => {
+        chain.push(entry);
+        for (const node of nodes) {
+          Object.assign(node, { lag: () => 0, tip: entry.slot });
+          node.announce(entry);
+        }
+      };
+      land(row(900, slot + 1, healthy[0]!));
+      const expected = (isWanted: (entry: Row) => boolean) => chain.filter((entry) => entry.err === null && isWanted(entry))
+        .flatMap((entry) => entry.at.map((address) => entry.n + " " + address)).sort();
+      await pass(clock, idleMs + maxStallMs);
+      for (const trade of expected((entry) => entry.at.some((address) => address !== dead))) assert.ok(sink.stored.has(trade), "seed " + seed + " lacks trade " + trade);
+      assert.deepEqual(run.feed.status().markets.map(({ address, place }) => [address, place]).sort(), markets.map((address) => (
+        [address, address !== dead ? "in-order" : death === "damaged" ? "failed" : "behind"]
+      )), "seed " + seed);
+      land(row(901, slot + 2, healthy[0]!));
+      await until(clock, () => sink.sold().includes(901), "the last trade of seed " + seed);
+      assert.deepEqual([sink.batches.at(-1)!.behind, unnamed], [[dead], []], "seed " + seed);
+
+      // The dead market comes back, and then it has to catch up with everything that it missed.
+      diedAt = null;
+      if (death === "damaged") {
+        await run.feed.remove(dead);
+        texts[dead]!.text = saved;
+        run.feed.add(run.market(dead));
+      }
+      const all = expected(() => true);
+      await until(clock, () => sink.stored.size === all.length && run.place(dead) === "in-order", "all trades of seed " + seed);
+      await pass(clock, idleMs + maxStallMs);
+      assert.deepEqual([[...sink.stored].sort(), sink.gaps()], [all, []], "seed " + seed);
+      assert.ok(run.feed.status().markets.every((market) => market.place === "in-order"), "seed " + seed + " left a market behind");
+      tally();
+      await stopCleanly(run.feed, clock, ...nodes);
+    }
+    const { failures, late, repeated, removals, restarts, told } = totals;
+    assert.equal(late, 0, "a listing here never shows a trade after a newer one, so nothing may be marked");
+    assert.ok(failures > 1_000 && repeated > 1_000 && removals > 200 && restarts > 200 && told > 500, JSON.stringify(totals));
   });
 });

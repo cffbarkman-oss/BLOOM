@@ -19,6 +19,16 @@
  * several of them at the same time. Then it goes on, names them in `behind`, and waits for each again once it
  * makes progress.
  *
+ * Market order. With `order: "markets"` no market waits for another, which suits a host that needs each trade fast and
+ * keeps every market apart. The batch that has waited longest leaves first, and it leaves in full. So a busy market
+ * cannot starve another. A batch holds what one market delivered, in that market's order. The feed never asks for the
+ * newest slot here. It claims nothing across markets: there is no frontier, and `through` is null. A new market is in
+ * `behind` until a round has ended in full: all that its listing showed is committed. Such a listing speaks for the
+ * market for `idleMs + maxStallMs`. After that, or when its feed fails, the market is in `behind` again. A quiet
+ * market lists itself every `idleMs`, so it stays out of there. Two limits remain. A node that stands still and
+ * announces nothing looks like a quiet market. And markets share the reads: one whose reads hang keeps its turns until
+ * `requestTimeoutMs`.
+ *
  * Checkpoints. The host gives each market its own store, in the format that a single feed writes. A market's
  * checkpoint moves only after the host has committed all events and gaps before it. A stop, a crash or a removal
  * in between costs nothing: the next start reads the same transactions again.
@@ -28,13 +38,16 @@
  * no market can take the room of another, and the order can never wait for room.
  *
  * Contract for the host, besides the one in indexer-live-devnet.ts:
- * - `commit` gets one batch at a time. A failed commit is repeated, and the batch can have grown by then.
+ * - `commit` gets one batch at a time. A failed commit is repeated, and the batch can have grown by then. In market
+ *   order it is the same batch again.
  * - Within one run an event is delivered once, also when its transaction belongs to several markets. Only a
  *   market that catches up over more than `maxDelivered` events can repeat one, and that one is `late`.
  * - The next run can deliver an event again. Part of a batch can have left when a stop or a crash comes, and the
  *   checkpoint waits for all of it. So `commit` must be idempotent by event id, as for a single feed.
  * - Order between batches holds per slot. When a market has more transactions in one slot than its batch can
  *   hold, that slot spans several batches, and `through` stays below it until the last of them.
+ * - In market order that holds for the batches of one market only. A transaction in several markets comes with the
+ *   first of them that delivers it. For the others it can come before their older events.
  * - Never await `remove()` or `stop()` inside `commit`, because both wait for that commit.
  */
 
@@ -57,7 +70,7 @@ import {
   type LiveDevnetStatus,
   type LiveDevnetTimers,
 } from "./indexer-live-devnet.js";
-import { createEventMerge, type IndexerOptions, type MergeStep, type TradeDecoder } from "./indexer.js";
+import { createEventMerge, type IndexerOptions, type MergeOrder, type MergeStep, type TradeDecoder } from "./indexer.js";
 
 export interface MultiMarketRpc extends LiveDevnetRpc {
   /** The newest finalized slot. */
@@ -86,11 +99,17 @@ export interface MultiMarketPart extends Omit<LiveDevnetBatch, "events"> {
 export interface MultiMarketBatch {
   /** In the shared replay order (`compareEvents`), each event once. It can be empty when there is a part to tell. */
   readonly events: EventEnvelope[];
-  /** False: every event lies above `through` of the batches before. True: the events lie at or below it. */
+  /**
+   * False: every event lies above `through` of the batches before. True: the events lie at or below it. In market
+   * order true means that they lie below their market's checkpoint, or that they can be a repeat.
+   */
   readonly late: boolean;
-  /** Every market that is not in `behind` is complete up to this slot. Null before the first such slot. */
+  /** Every market that is not in `behind` is complete up to this slot. Null before the first such slot, and in market order. */
   readonly through: number | null;
-  /** The markets that may still have older events: they catch up, are stuck, or have failed. */
+  /**
+   * The markets that may still have older events: they catch up, are stuck, or have failed. In market order the market
+   * of this batch can be one of them.
+   */
   readonly behind: readonly string[];
   readonly markets: readonly MultiMarketPart[];
 }
@@ -112,12 +131,15 @@ export interface MultiMarketLimits {
   /**
    * Longest time that the stream waits for a market that proves nothing new. Every batch proves something. Make it
    * longer than one listing of every market takes with `maxConcurrentReads`, and longer than the reads of one batch
-   * of every market take, or healthy markets are set aside too.
+   * of every market take, or healthy markets are set aside too. In market order nothing waits. A market is then set
+   * aside `idleMs + maxStallMs` after its last listing that was committed in full, so make this longer than
+   * `roundIntervalMs` plus two rounds.
    */
   readonly maxStallMs: number;
   /**
    * How far below the newest slot of a node its listing counts as complete. The nodes behind one endpoint can be
-   * a few slots apart. More slots mean fewer late events and a longer wait. Zero is for a single node.
+   * a few slots apart. More slots mean fewer late events and a longer wait. Zero is for a single node. Market order
+   * does not use it.
    */
   readonly settleSlots: number;
 }
@@ -136,6 +158,11 @@ export interface MultiMarketFeedOptions {
   readonly markets?: readonly MultiMarket[];
   /** Stores one batch. The checkpoints move only after this has completed. */
   readonly commit: (batch: MultiMarketBatch) => void | Promise<void>;
+  /**
+   * "slots", the default: one stream in slot order over all markets. "markets": each market in its own order, without
+   * waiting for the others. See "Market order" at the top of this file.
+   */
+  readonly order?: MergeOrder;
   /** Hears of every failure, also of those the feed recovers from. What it throws is ignored. */
   readonly onFailure?: (failure: MultiMarketFailure) => void;
   readonly limits?: Partial<MultiMarketLimits>;
@@ -148,12 +175,17 @@ export interface MultiMarketMarketStatus {
   readonly address: string;
   readonly source: EventSource;
   /**
-   * "in-order": the stream waits for this market. "behind": it does not, until the market has caught up.
+   * "in-order": the stream waits for this market. "behind": it does not, until the market has caught up. In market
+   * order the stream waits for none, and "in-order" means that a listing of this market has been committed in full
+   * and is not older than `idleMs + maxStallMs`.
    * "failed": its feed has given up. Remove the market and add it again to go on from its checkpoint.
    * "ended": it was removed, or the whole feed has stopped.
    */
   readonly place: "in-order" | "behind" | "failed" | "ended";
-  /** The market is complete up to this slot, with the events that still wait counted in. Null when it has ended. */
+  /**
+   * The market is complete up to this slot, with the events that still wait counted in. Null when it has ended. In
+   * market order only its own batches move this, so in a quiet market it stays at the last trade.
+   */
   readonly through: number | null;
   readonly feed: LiveDevnetStatus;
 }
@@ -161,7 +193,7 @@ export interface MultiMarketMarketStatus {
 export interface MultiMarketStatus {
   /** "stopping" ends when the last commit has finished. "stopped" and "failed" are final. */
   readonly phase: "running" | "stopping" | "stopped" | "failed";
-  /** The frontier: see `MultiMarketBatch.through`. */
+  /** The frontier: see `MultiMarketBatch.through`. Always null in market order. */
   readonly through: number | null;
   readonly markets: readonly MultiMarketMarketStatus[];
   /** Events that wait for their place in the order. */
@@ -227,8 +259,15 @@ interface Market extends MultiMarket {
   peeking: boolean;
   /** True from the listing of a round to its end. */
   inRound: boolean;
-  /** Runs while the stream waits for this market. Aborting it clears the timer. */
+  /**
+   * Runs while the stream waits for this market. Aborting it clears the timer. In market order it runs from the
+   * last listing that was committed in full.
+   */
   stall: AbortController | null;
+  /** Market order only: runs from the listing of the current round, and becomes `stall` if that one ends in full. */
+  nextStall: AbortController | null;
+  /** Market order only: the lowest announced slot that the last round left open. Infinity when it left none. */
+  open: number;
   /** Set once the market is being removed. */
   leaving: Promise<MultiMarketMarketStatus> | null;
 }
@@ -317,7 +356,7 @@ function boundedDecoder(decoder: TradeDecoder): TradeDecoder {
 export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMarketFeed {
   const limits = limitsOf(options.limits);
   if (options.marketLimits !== undefined && !isRecord(options.marketLimits)) throw new TypeError("marketLimits must be an object when given");
-  const { cluster, localGenesis, endpoints, indexers, timers } = options;
+  const { cluster, localGenesis, endpoints, indexers, timers, order } = options;
   /** What the feeds of all markets share. */
   const shared = { cluster, localGenesis, endpoints, timers };
   const wanted = checkLiveDevnetOptions({
@@ -335,7 +374,10 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
 
   const { pause, request } = createPortCalls(wanted.requestTimeoutMs, timers);
   const enterRead = createTurns(limits.maxConcurrentReads);
-  const merge = createEventMerge<LiveDevnetBatch>(limits);
+  const merge = createEventMerge<LiveDevnetBatch>({ maxDelivered: limits.maxDelivered, order });
+  const inMarketOrder = order === "markets";
+  /** Market order: how long a listing speaks for its market. A longer timer than the highest limit would fire at once. */
+  const freshMs = Math.min(wanted.idleMs + limits.maxStallMs, LIMITS.maxStallMs[2]);
   const ended = new AbortController();
   const tips = endpoints.map((endpoint): Tip => ({ endpoint, slot: null, asking: false, failures: 0 }));
   let markets: readonly Market[] = [];
@@ -458,10 +500,11 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
 
   /**
    * Gets every market that holds something up to prove how far it is, and stops waiting for a stuck one.
-   * It asks all of them at once. One after the other would cost a round per quiet market.
+   * It asks all of them at once. One after the other would cost a round per quiet market. In market order none of them
+   * holds anything up.
    */
   function hurry(some: readonly Market[] = markets): void {
-    if (phase !== "running") return;
+    if (phase !== "running" || inMarketOrder) return;
     const slots = merge.waiting();
     for (const market of some) {
       const place = merge.place(market.address);
@@ -510,18 +553,51 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
   /** The market has proved more, or nobody waits for it. */
   function calm(market: Market): void {
     market.stall?.abort();
-    market.stall = null;
+    market.nextStall?.abort();
+    market.stall = market.nextStall = null;
   }
 
   function watchStall(market: Market): void {
+    market.stall = startStall(market, limits.maxStallMs);
+  }
+
+  /** Sets a market aside after `ms`, if this is still the `stall` of the market by then. */
+  function startStall(market: Market, ms: number): AbortController {
     const stall = new AbortController();
-    market.stall = stall;
-    void pause(limits.maxStallMs, stall.signal).then((how) => {
-      if (how === "woken" || market.stall !== stall) return;
+    void pause(ms, stall.signal).then((how) => {
+      if (how === "woken") return;
+      // The listing of the round that still runs is too old to speak for the market when that round ends.
+      if (market.nextStall === stall) market.nextStall = null;
+      if (market.stall !== stall) return;
       market.stall = null;
       merge.setAside(market.address);
       pump();
     });
+    return stall;
+  }
+
+  /**
+   * Market order: a market is up to date when a round has ended in full. That holds while the listing of that round is
+   * fresh, so the time starts before it. A batch alone shows nothing: a long backfill has many.
+   */
+  function watchRound(market: Market): (open: number | null | undefined) => void {
+    // A feed that ends can still come this far. It must not leave a timer.
+    if (market.leaving !== null || phase !== "running") return () => {};
+    // The round before may have broken off.
+    market.nextStall?.abort();
+    market.nextStall = startStall(market, freshMs);
+    return (open) => {
+      const { nextStall, open: last } = market;
+      market.nextStall = null;
+      // In a busy market there is always an announced trade that the listing is too old for. By the next round the
+      // checkpoint has to get there. A node that lacks this trade can make it a gap, but does not move the checkpoint.
+      const isFull = open === null || (open !== undefined && open > last && (market.feed.status().slot ?? -1) >= last);
+      if (open !== undefined) market.open = open ?? Infinity;
+      if (!isFull || nextStall === null) return void nextStall?.abort();
+      market.stall?.abort();
+      market.stall = nextStall;
+      merge.rejoin(market.address);
+    };
   }
 
   function tipOf(endpoint: string | null): Tip {
@@ -580,13 +656,14 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
         // Throws, and so rejects, once the market has been let go.
         merge.hold(address, batch);
         // A backfill can go on for longer than `maxStallMs`. Each of its batches is progress.
-        if (batch.slots !== null) calm(market);
+        if (batch.slots !== null && !inMarketOrder) calm(market);
         market.answer = { stored: resolve, dropped: () => reject(new Error("the market was given up")), hasMore: false };
         pump();
       }),
       group: {
         enterRead,
         startRound(endpoint, slot) {
+          if (inMarketOrder) return watchRound(market);
           market.inRound = true;
           if (slot !== null) merge.resume(address, slot);
           // Read before the listing, so that is at least as new.
@@ -600,7 +677,8 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       },
     };
     const market: Market = {
-      address, source, checkpoint, feed: startLiveDevnetFeed(given), answer: null, peeking: false, inRound: false, stall: null, leaving: null,
+      address, source, checkpoint, feed: startLiveDevnetFeed(given), answer: null, peeking: false, inRound: false,
+      stall: null, nextStall: null, open: Infinity, leaving: null,
     };
     merge.follow(address);
     markets = [...markets, market];
@@ -608,6 +686,7 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       if (last.phase !== "failed") return;
       // It says no more, so the stream goes on without it. The market stays in the status and in `behind`.
       merge.setAside(address);
+      calm(market);
       pump();
     });
   }
