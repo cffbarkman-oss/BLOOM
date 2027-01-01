@@ -1,5 +1,5 @@
 import { array, choices, decimal, literal, nullable, num, obj, ref, str, union, nil, type WireRoute, type WireSchema } from "../../wire-schema.js";
-import { r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, pending, pendingSchema,
+import { r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, pending, pendingSchema, wholeSeconds,
   type R2Mode, type R2State } from "./common.js";
 
 /** TODO(Q14): host flags cover only the synthetic read capability, never delivery or public distribution. */
@@ -21,15 +21,6 @@ export interface ConditionalEvidence<T> {
   readonly method: string;
   readonly kind: "fact";
   readonly modelCard: null;
-}
-/** Sources report Unix seconds, often with milliseconds as a fraction; the wire carries whole seconds.
- * The sign is checked after flooring, so a time just before the epoch becomes -1 and is refused.
- * Truncation would turn it into an observation at 0. Rounding could claim a time later than the source did.
- * Returns null for anything that is not a usable time, including values past the safe-integer range. */
-function wholeSeconds(observedAt: unknown): number | null {
-  if (typeof observedAt !== "number") return null;
-  const seconds = Math.floor(observedAt);
-  return Number.isSafeInteger(seconds) && seconds >= 0 ? seconds : null;
 }
 export function conditionalEvidence<T, U>(source: (Omit<ConditionalEvidence<T>, "kind" | "modelCard" | "observedAt" | "coverage"> & { readonly kind: string; readonly observedAt: number | null; readonly coverage: { readonly examined: number | null; readonly total: number | null } }) | undefined, method: string,
   select: (value: T) => U): ConditionalEvidence<U> {
