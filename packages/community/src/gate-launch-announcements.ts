@@ -4,7 +4,7 @@ import type { CanonicalTokenId, Evidence } from "@bark/project";
 import { AnnouncementScheduler, announcementModerationTargetId, type AnnouncementPublisher } from "./announcement-scheduler.js";
 import { CreatorContent, CreatorContentError } from "./creator-content.js";
 import type { ModerationWorkspace } from "./moderation-workspace.js";
-import { isRemoved, isRestricted, isVisible, replayCommunity } from "./moderation.js";
+import { currentCommunity, isRemoved, isRestricted, isVisible } from "./moderation.js";
 import type { ChatPolicy, ContentPolicy } from "./policy.js";
 import { communityPostId, PostingDenied, PostingService, type AnnouncementGate, type ProjectAbuseOptions } from "./posting.js";
 import { PreferenceStore } from "./preferences.js";
@@ -175,7 +175,7 @@ export function gateLaunchAnnouncements(options: LaunchAnnouncementOptions, host
     },
     visibility(postId) {
       try {
-        const state = replayCommunity(journal.all()), post = state.posts.get(postId);
+        const { state } = currentCommunity(journal), post = state.posts.get(postId);
         if (!post) return "unavailable";
         if (!listed(moderation.view(), post) || isRemoved(state, post)) return "deny";
         return isVisible(state, post) ? "allow" : "hold";
@@ -203,10 +203,10 @@ export function gateLaunchAnnouncements(options: LaunchAnnouncementOptions, host
         if (listedProfile(viewer, creatorId) === null) return { items: [] };
         const { muted, blocked } = preferences.get(viewer);
         if (muted.includes(creatorId) || blocked.includes(creatorId)) return { items: [] };
-        const state = replayCommunity(journal.all()), view = moderation.view();
+        const { state } = currentCommunity(journal), view = moderation.view();
         const authored = [...state.posts.values()].filter((post): post is Announcement => post.kind === "announcement" &&
           post.authorId === creatorId && isVisible(state, post) && listed(view, post));
-        return paginate(authored.reverse(), clampLimit(limit), cursor, "launch-announcements:" + creatorId);
+        return structuredClone(paginate(authored.reverse(), clampLimit(limit), cursor, "launch-announcements:" + creatorId));
       },
     },
     targets: {
