@@ -17552,10 +17552,11 @@ Required fields: `synthetic`, `acknowledged`, `id`, `acknowledgedAt`.
 | `createdAt` | required | `integer`; `minimum` `0` |
 | `href` | required | `string`; `pattern` `"^/(?:v1/(?:wallet-tracking\|views/(?:r1/(?:(?:project\|lifecycle\|claims)/[A-Za-z0-9](?:[A-Za-z0-9._-]\|%3A)*\|support)\|r2/(?:moderation\|profile/[A-Za-z0-9](?:[A-Za-z0-9._-]\|%3A)*))\|market/[A-Za-z0-9](?:[A-Za-z0-9._-]\|%3A)*/candles\\?chain=[A-Za-z0-9](?:[A-Za-z0-9._-]\|%3A)*&interval=(?:1s\|1m\|5m\|15m\|1h\|4h\|1d)&commitment=(?:confirmed\|finalized)&from=[0-9]+&to=[0-9]+)\|market/projects/[A-Za-z0-9](?:[A-Za-z0-9._-]\|%3A)*(?:/holders)?)$"` |
 | `id` | required | `string`; `pattern` `"^[0-9a-f]{64}$"` |
+| `read` | required | `string`; Unknown means the notice may already have been read before a service restart. It is never unread.; `enum` `["read","unread","unknown"]` |
 | `synthetic` | required | `const` `true` |
 | `title` | required | `string` |
 
-Required fields: `synthetic`, `id`, `category`, `title`, `body`, `href`, `createdAt`, `acknowledgedAt`.
+Required fields: `synthetic`, `id`, `category`, `title`, `body`, `href`, `createdAt`, `acknowledgedAt`, `read`.
 
 `additionalProperties`: `false`.
 
@@ -17566,11 +17567,13 @@ Required fields: `synthetic`, `id`, `category`, `title`, `body`, `href`, `create
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `coverage` | required | `string`; How much of this user's read history the service knows. Unless it is complete, notices may be missing and an empty inbox does not mean nothing new.; `enum` `["complete","partial","stale","unknown"]` |
 | `items` | required | [Inline schema 162](#inline-schema-162) |
 | `nextCursor` | optional | `string` |
 | `synthetic` | required | `const` `true` |
+| `unread` | required | [Inline schema 163](#inline-schema-163) |
 
-Required fields: `synthetic`, `items`.
+Required fields: `synthetic`, `coverage`, `unread`, `items`.
 
 `additionalProperties`: `false`.
 
@@ -17586,7 +17589,7 @@ Required fields: `synthetic`, `items`.
 | `minimumTrades` | required | `const` `3` |
 | `mode` | required | `const` `"paper"` |
 | `period` | required | `string`; `enum` `["day","week","all-time"]` |
-| `rows` | required | [Inline schema 163](#inline-schema-163) |
+| `rows` | required | [Inline schema 164](#inline-schema-164) |
 | `simulated` | required | `const` `true` |
 | `simulator` | required | `const` `"reference-naive"` |
 | `startsAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
@@ -17625,18 +17628,18 @@ Required fields: `synthetic`, `simulated`, `handle`, `rank`, `completedTrades`.
 | `baseAssetId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[^\\s/\\\\\\u0000-\\u001f\\u007f]+$"` |
 | `baseUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
 | `createdAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
-| `fill` | required | [Inline schema 165](#inline-schema-165) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
+| `fill` | required | [Inline schema 166](#inline-schema-166) |
 | `id` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:order:[A-Za-z0-9:._-]+$"` |
 | `kind` | required | `string`; `enum` `["market","limit"]` |
-| `limitQuoteUnits` | required | [Inline schema 166](#inline-schema-166) |
+| `limitQuoteUnits` | required | [Inline schema 167](#inline-schema-167) |
 | `mode` | required | `const` `"paper"` |
 | `quoteRequestId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[^\\s/\\\\\\u0000-\\u001f\\u007f]+$"` |
-| `reason` | required | [Inline schema 167](#inline-schema-167) |
+| `reason` | required | [Inline schema 168](#inline-schema-168) |
 | `side` | required | `string`; `enum` `["buy","sell"]` |
 | `simulator` | required | `const` `"reference-naive"` |
 | `status` | required | `string`; `enum` `["open","filled","rejected","cancelled"]` |
-| `transitions` | required | [Inline schema 168](#inline-schema-168) |
+| `transitions` | required | [Inline schema 169](#inline-schema-169) |
 | `updatedAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 
 Required fields: `mode`, `simulator`, `disclosure`, `side`, `baseAssetId`, `baseUnits`, `quoteRequestId`, `id`, `accountId`, `kind`, `limitQuoteUnits`, `status`, `updatedAtMs`, `createdAtMs`, `fill`, `reason`, `transitions`.
@@ -17651,14 +17654,14 @@ Required fields: `mode`, `simulator`, `disclosure`, `side`, `baseAssetId`, `base
 | Field | Required | Schema |
 | --- | --- | --- |
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
-| `baseBalances` | required | [Inline schema 169](#inline-schema-169) |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `baseBalances` | required | [Inline schema 170](#inline-schema-170) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
 | `openedAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `quoteAsset` | required | `const` `"paper-usd-cent"` |
 | `quoteUnits` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `recordedThroughMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `resetFrom` | required | [Inline schema 170](#inline-schema-170) |
+| `resetFrom` | required | [Inline schema 171](#inline-schema-171) |
 | `simulator` | required | `const` `"reference-naive"` |
 | `status` | required | `string`; `enum` `["active","retired"]` |
 
@@ -17675,7 +17678,7 @@ Required fields: `mode`, `simulator`, `disclosure`, `accountId`, `openedAtMs`, `
 | --- | --- | --- |
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
 | `content` | required | `string` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `format` | required | `string`; `enum` `["json","csv"]` |
 | `mode` | required | `const` `"paper"` |
 | `simulator` | required | `const` `"reference-naive"` |
@@ -17694,7 +17697,7 @@ Required fields: `mode`, `simulator`, `disclosure`, `accountId`, `format`, `cont
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
 | `baseAssetId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[^\\s/\\\\\\u0000-\\u001f\\u007f]+$"` |
 | `baseUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `filledAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `id` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:fill:[A-Za-z0-9:._-]+$"` |
 | `mode` | required | `const` `"paper"` |
@@ -17715,10 +17718,10 @@ Required fields: `mode`, `simulator`, `disclosure`, `side`, `baseAssetId`, `base
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
 | `nextCursor` | required | [Inline schema 80](#inline-schema-80) |
-| `records` | required | [Inline schema 171](#inline-schema-171) |
+| `records` | required | [Inline schema 172](#inline-schema-172) |
 | `simulator` | required | `const` `"reference-naive"` |
 
 Required fields: `mode`, `simulator`, `disclosure`, `records`, `nextCursor`.
@@ -17732,8 +17735,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 172](#inline-schema-172)
 - [Inline schema 173](#inline-schema-173)
+- [Inline schema 174](#inline-schema-174)
 
 <a id="schema-paperrecordmutationdto"></a>
 ### PaperRecordMutationDto
@@ -17744,10 +17747,10 @@ No scalar constraints declared
 | --- | --- | --- |
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
 | `action` | required | `string`; `enum` `["created-account","created-order","cancelled-order","reset-account"]` |
-| `archiveAccountId` | required | [Inline schema 170](#inline-schema-170) |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `archiveAccountId` | required | [Inline schema 171](#inline-schema-171) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
-| `orderId` | required | [Inline schema 174](#inline-schema-174) |
+| `orderId` | required | [Inline schema 175](#inline-schema-175) |
 | `simulator` | required | `const` `"reference-naive"` |
 
 Required fields: `mode`, `simulator`, `disclosure`, `action`, `accountId`, `orderId`, `archiveAccountId`.
@@ -17762,9 +17765,9 @@ Required fields: `mode`, `simulator`, `disclosure`, `action`, `accountId`, `orde
 | Field | Required | Schema |
 | --- | --- | --- |
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
-| `performance` | required | [Inline schema 175](#inline-schema-175) |
+| `performance` | required | [Inline schema 176](#inline-schema-176) |
 | `purpose` | required | `const` `"reporting-only"` |
 | `simulator` | required | `const` `"reference-naive"` |
 
@@ -17780,7 +17783,7 @@ Required fields: `mode`, `simulator`, `disclosure`, `accountId`, `purpose`, `per
 | Field | Required | Schema |
 | --- | --- | --- |
 | `accountId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
 | `reason` | required | `const` `"owner-decision"` |
 | `simulator` | required | `const` `"reference-naive"` |
@@ -17798,9 +17801,9 @@ Required fields: `mode`, `simulator`, `disclosure`, `accountId`, `status`, `reas
 | Field | Required | Schema |
 | --- | --- | --- |
 | `atMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `disclosure` | required | [Inline schema 164](#inline-schema-164) |
+| `disclosure` | required | [Inline schema 165](#inline-schema-165) |
 | `mode` | required | `const` `"paper"` |
-| `reason` | required | [Inline schema 167](#inline-schema-167) |
+| `reason` | required | [Inline schema 168](#inline-schema-168) |
 | `simulator` | required | `const` `"reference-naive"` |
 | `status` | required | `string`; `enum` `["open","filled","rejected","cancelled"]` |
 
@@ -17816,7 +17819,7 @@ Required fields: `mode`, `simulator`, `disclosure`, `status`, `atMs`, `reason`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `indicative` | required | `const` `true` |
-| `items` | required | [Inline schema 176](#inline-schema-176) |
+| `items` | required | [Inline schema 177](#inline-schema-177) |
 | `synthetic` | required | `const` `true` |
 
 Required fields: `synthetic`, `indicative`, `items`.
@@ -17830,15 +17833,15 @@ Required fields: `synthetic`, `indicative`, `items`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amountBaseUnits` | required | [Inline schema 177](#inline-schema-177) |
-| `decimals` | required | [Inline schema 178](#inline-schema-178) |
+| `amountBaseUnits` | required | [Inline schema 178](#inline-schema-178) |
+| `decimals` | required | [Inline schema 179](#inline-schema-179) |
 | `indicative` | required | `const` `true` |
 | `mint` | required | `string`; Canonical base58 encoding of exactly 32 public address bytes; no identity or ownership claim.; `pattern` `"^[1-9A-HJ-NP-Za-km-z]{32,44}$"` |
 | `observedAt` | required | `integer`; `maximum` `253402041599`; `minimum` `0` |
-| `price` | required | [Inline schema 179](#inline-schema-179) |
+| `price` | required | [Inline schema 180](#inline-schema-180) |
 | `source` | required | `string`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 | `synthetic` | required | `const` `true` |
-| `valueBaseUnits` | required | [Inline schema 180](#inline-schema-180) |
+| `valueBaseUnits` | required | [Inline schema 181](#inline-schema-181) |
 
 Required fields: `synthetic`, `indicative`, `mint`, `decimals`, `amountBaseUnits`, `observedAt`, `source`, `price`, `valueBaseUnits`.
 
@@ -17875,12 +17878,12 @@ Required fields: `synthetic`, `indicative`, `source`, `observedAt`, `stale`, `nu
 | `chain` | required | `string`; `enum` `["solana-localnet","solana-devnet"]` |
 | `coverage` | required | `string`; `enum` `["partial","unknown"]` |
 | `excludedCount` | required | `integer`; `maximum` `200`; `minimum` `0` |
-| `holdings` | required | [Inline schema 181](#inline-schema-181) |
+| `holdings` | required | [Inline schema 182](#inline-schema-182) |
 | `indicative` | required | `const` `true` |
 | `quoteDecimals` | required | `integer`; `maximum` `255`; `minimum` `0` |
 | `quoteMint` | required | `string`; Canonical base58 encoding of exactly 32 public address bytes; no identity or ownership claim.; `pattern` `"^[1-9A-HJ-NP-Za-km-z]{32,44}$"` |
 | `synthetic` | required | `const` `true` |
-| `totalValueBaseUnits` | required | [Inline schema 182](#inline-schema-182) |
+| `totalValueBaseUnits` | required | [Inline schema 183](#inline-schema-183) |
 | `trackingId` | required | `string`; `pattern` `"^[0-9a-f]{64}$"` |
 
 Required fields: `synthetic`, `indicative`, `trackingId`, `address`, `chain`, `asOf`, `coverage`, `holdings`, `quoteMint`, `quoteDecimals`, `totalValueBaseUnits`, `excludedCount`.
@@ -17894,10 +17897,10 @@ Required fields: `synthetic`, `indicative`, `trackingId`, `address`, `chain`, `a
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `manifest` | required | [Inline schema 183](#inline-schema-183) |
+| `manifest` | required | [Inline schema 184](#inline-schema-184) |
 | `manifestSha256` | required | `string`; `pattern` `"^[0-9a-f]{64}$"` |
 | `schemaVersion` | required | `const` `1` |
-| `stores` | required | [Inline schema 184](#inline-schema-184) |
+| `stores` | required | [Inline schema 185](#inline-schema-185) |
 | `synthetic` | required | `const` `true` |
 
 Required fields: `synthetic`, `schemaVersion`, `manifest`, `manifestSha256`, `stores`.
@@ -17914,7 +17917,7 @@ Required fields: `synthetic`, `schemaVersion`, `manifest`, `manifestSha256`, `st
 
 Required fields: none.
 
-`additionalProperties`: [Inline schema 185](#inline-schema-185).
+`additionalProperties`: [Inline schema 186](#inline-schema-186).
 
 <a id="schema-privacyrequestdto"></a>
 ### PrivacyRequestDto
@@ -17927,7 +17930,7 @@ Required fields: none.
 | `id` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 | `kind` | required | `string`; `enum` `["export","delete"]` |
 | `status` | required | `string`; `enum` `["pending","review-required","complete"]` |
-| `stores` | required | [Inline schema 186](#inline-schema-186) |
+| `stores` | required | [Inline schema 187](#inline-schema-187) |
 | `synthetic` | required | `const` `true` |
 | `updatedAt` | required | `string`; Exact Unix seconds.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 
@@ -17970,9 +17973,9 @@ Required fields: `storeId`, `status`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `admission` | required | [Inline schema 187](#inline-schema-187) |
-| `delistReason` | required | [Inline schema 188](#inline-schema-188) |
-| `history` | required | [Inline schema 189](#inline-schema-189) |
+| `admission` | required | [Inline schema 188](#inline-schema-188) |
+| `delistReason` | required | [Inline schema 189](#inline-schema-189) |
+| `history` | required | [Inline schema 190](#inline-schema-190) |
 | `originState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
 | `status` | required | `string`; `enum` `["listed","pending","refused","delisted"]` |
 
@@ -17988,7 +17991,7 @@ Required fields: `status`, `admission`, `originState`, `delistReason`, `history`
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 190](#inline-schema-190) |
+| `data` | required | [Inline schema 191](#inline-schema-191) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-08"` |
@@ -18007,7 +18010,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 191](#inline-schema-191) |
+| `data` | required | [Inline schema 192](#inline-schema-192) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-05"` |
@@ -18026,7 +18029,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 192](#inline-schema-192) |
+| `data` | required | [Inline schema 193](#inline-schema-193) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-07"` |
@@ -18045,7 +18048,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 193](#inline-schema-193) |
+| `data` | required | [Inline schema 194](#inline-schema-194) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-09"` |
@@ -18064,7 +18067,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 194](#inline-schema-194) |
+| `data` | required | [Inline schema 195](#inline-schema-195) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-01"` |
@@ -18083,7 +18086,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 195](#inline-schema-195) |
+| `data` | required | [Inline schema 196](#inline-schema-196) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-06"` |
@@ -18102,7 +18105,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 196](#inline-schema-196) |
+| `data` | required | [Inline schema 197](#inline-schema-197) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-03"` |
@@ -18121,7 +18124,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 197](#inline-schema-197) |
+| `data` | required | [Inline schema 198](#inline-schema-198) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-04"` |
@@ -18140,7 +18143,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 198](#inline-schema-198) |
+| `data` | required | [Inline schema 199](#inline-schema-199) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-02"` |
@@ -18159,7 +18162,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 199](#inline-schema-199) |
+| `data` | required | [Inline schema 200](#inline-schema-200) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R1-10"` |
@@ -18178,7 +18181,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 200](#inline-schema-200) |
+| `data` | required | [Inline schema 201](#inline-schema-201) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-05"` |
@@ -18197,7 +18200,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 201](#inline-schema-201) |
+| `data` | required | [Inline schema 202](#inline-schema-202) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `const` `"demo"` |
 | `screen` | required | `const` `"R2-11"` |
@@ -18216,7 +18219,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 202](#inline-schema-202) |
+| `data` | required | [Inline schema 203](#inline-schema-203) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-03"` |
@@ -18235,7 +18238,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 203](#inline-schema-203) |
+| `data` | required | [Inline schema 204](#inline-schema-204) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-10"` |
@@ -18254,7 +18257,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 204](#inline-schema-204) |
+| `data` | required | [Inline schema 205](#inline-schema-205) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-01"` |
@@ -18273,7 +18276,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 205](#inline-schema-205) |
+| `data` | required | [Inline schema 206](#inline-schema-206) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-07"` |
@@ -18292,7 +18295,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 206](#inline-schema-206) |
+| `data` | required | [Inline schema 207](#inline-schema-207) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `const` `"paper"` |
 | `screen` | required | `const` `"R2-08"` |
@@ -18311,7 +18314,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 207](#inline-schema-207) |
+| `data` | required | [Inline schema 208](#inline-schema-208) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `const` `"paper"` |
 | `screen` | required | `const` `"R2-09"` |
@@ -18330,7 +18333,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 208](#inline-schema-208) |
+| `data` | required | [Inline schema 209](#inline-schema-209) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-06"` |
@@ -18349,7 +18352,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 209](#inline-schema-209) |
+| `data` | required | [Inline schema 210](#inline-schema-210) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-02"` |
@@ -18368,7 +18371,7 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | `const` `"blocked"` |
-| `data` | required | [Inline schema 210](#inline-schema-210) |
+| `data` | required | [Inline schema 211](#inline-schema-211) |
 | `freshness` | required | `string`; `enum` `["not-established","stale"]` |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `screen` | required | `const` `"R2-04"` |
@@ -18387,8 +18390,8 @@ Required fields: `screen`, `mode`, `synthetic`, `state`, `freshness`, `action`, 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `asOf` | required | `number` |
-| `entries` | required | [Inline schema 211](#inline-schema-211) |
-| `grade` | required | [Inline schema 212](#inline-schema-212) |
+| `entries` | required | [Inline schema 212](#inline-schema-212) |
+| `grade` | required | [Inline schema 213](#inline-schema-213) |
 | `subject` | required | [ResearchSubject](#schema-researchsubject) |
 
 Required fields: `subject`, `asOf`, `entries`, `grade`.
@@ -18402,8 +18405,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 213](#inline-schema-213)
 - [Inline schema 214](#inline-schema-214)
+- [Inline schema 215](#inline-schema-215)
 
 <a id="schema-researchcoverage"></a>
 ### ResearchCoverage
@@ -18426,8 +18429,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
 - [Inline schema 216](#inline-schema-216)
+- [Inline schema 217](#inline-schema-217)
 
 <a id="schema-researchfreshness"></a>
 ### ResearchFreshness
@@ -18455,9 +18458,9 @@ Required fields: `ageSeconds`, `limitSeconds`, `state`.
 | `caveats` | required | [Inline schema 2](#inline-schema-2) |
 | `detector` | required | `string` |
 | `heldOutValidated` | required | `const` `false` |
-| `holdoutReport` | required | [Inline schema 217](#inline-schema-217) |
-| `holdoutResults` | required | [Inline schema 218](#inline-schema-218) |
-| `labels` | required | [Inline schema 219](#inline-schema-219) |
+| `holdoutReport` | required | [Inline schema 218](#inline-schema-218) |
+| `holdoutResults` | required | [Inline schema 219](#inline-schema-219) |
+| `labels` | required | [Inline schema 220](#inline-schema-220) |
 
 Required fields: `detector`, `labels`, `heldOutValidated`, `calibrationReference`, `holdoutReport`, `holdoutResults`, `caveats`.
 
@@ -18480,9 +18483,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 220](#inline-schema-220)
 - [Inline schema 221](#inline-schema-221)
 - [Inline schema 222](#inline-schema-222)
+- [Inline schema 223](#inline-schema-223)
 
 <a id="schema-roomeligibility"></a>
 ### RoomEligibility
@@ -18491,8 +18494,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 223](#inline-schema-223)
 - [Inline schema 224](#inline-schema-224)
+- [Inline schema 225](#inline-schema-225)
 
 <a id="schema-roommembership"></a>
 ### RoomMembership
@@ -18517,7 +18520,7 @@ Required fields: `roomId`, `principalId`, `state`, `updatedAt`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 225](#inline-schema-225) |
+| `items` | required | [Inline schema 226](#inline-schema-226) |
 | `nextCursor` | optional | `string` |
 | `rankingVersion` | required | `string` |
 | `suggestions` | required | [Inline schema 2](#inline-schema-2) |
@@ -18535,7 +18538,7 @@ Required fields: `synthetic`, `rankingVersion`, `items`, `total`, `suggestions`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `barkLaunched` | required | [Inline schema 226](#inline-schema-226) |
+| `barkLaunched` | required | [Inline schema 227](#inline-schema-227) |
 | `exactAddress` | required | `boolean` |
 | `recency` | required | [Inline schema 48](#inline-schema-48) |
 | `textMatch` | required | `integer`; 3 exact name or ticker; 2 all exact words; 1 prefix or skeleton; 0 address only.; `maximum` `3`; `minimum` `0` |
@@ -18556,7 +18559,7 @@ Required fields: `verifiedMatch`, `exactAddress`, `textMatch`, `recency`, `barkL
 | `components` | required | [SearchRankingComponents](#schema-searchrankingcomponents) |
 | `id` | required | `string` |
 | `kind` | required | `string`; `enum` `["token","project","profile","post","room"]` |
-| `label` | required | [Inline schema 227](#inline-schema-227) |
+| `label` | required | [Inline schema 228](#inline-schema-228) |
 | `subjectId` | required | `string` |
 | `ticker` | required | [Inline schema 80](#inline-schema-80) |
 | `title` | required | `string` |
@@ -18630,8 +18633,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 228](#inline-schema-228)
 - [Inline schema 229](#inline-schema-229)
+- [Inline schema 230](#inline-schema-230)
 
 <a id="schema-socialmarkup"></a>
 ### SocialMarkup
@@ -18640,8 +18643,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 230](#inline-schema-230)
 - [Inline schema 231](#inline-schema-231)
+- [Inline schema 232](#inline-schema-232)
 
 <a id="schema-socialmoderationaction"></a>
 ### SocialModerationAction
@@ -18658,7 +18661,7 @@ No scalar constraints declared
 | `id` | required | `string` |
 | `reason` | required | `string` |
 | `role` | required | `const` `"bark-moderator"` |
-| `target` | required | [Inline schema 232](#inline-schema-232) |
+| `target` | required | [Inline schema 233](#inline-schema-233) |
 
 Required fields: `id`, `actorId`, `affectedId`, `action`, `ground`, `reason`, `createdAt`, `target`, `role`.
 
@@ -18671,8 +18674,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 233](#inline-schema-233)
 - [Inline schema 234](#inline-schema-234)
+- [Inline schema 235](#inline-schema-235)
 
 <a id="schema-socialpost"></a>
 ### SocialPost
@@ -18682,18 +18685,18 @@ No scalar constraints declared
 | Field | Required | Schema |
 | --- | --- | --- |
 | `authorId` | required | `string` |
-| `content` | required | [Inline schema 235](#inline-schema-235) |
+| `content` | required | [Inline schema 236](#inline-schema-236) |
 | `createdAt` | required | `integer`; `minimum` `0` |
 | `endorsement` | required | `const` `"not-implied"` |
 | `evidenceReferences` | required | [Inline schema 2](#inline-schema-2) |
 | `id` | required | `string` |
 | `kind` | required | `string`; `enum` `["ruff","thesis"]` |
-| `link` | required | [Inline schema 236](#inline-schema-236) |
-| `moderationLabels` | optional | [Inline schema 237](#inline-schema-237) |
+| `link` | required | [Inline schema 237](#inline-schema-237) |
+| `moderationLabels` | optional | [Inline schema 238](#inline-schema-238) |
 | `revision` | required | `integer`; `minimum` `1` |
 | `statement` | required | `string`; `enum` `["author-opinion","user-statement"]` |
 | `updatedAt` | required | `integer`; `minimum` `0` |
-| `verification` | required | [Inline schema 238](#inline-schema-238) |
+| `verification` | required | [Inline schema 239](#inline-schema-239) |
 | `visibility` | required | `string`; `enum` `["public","followers","friends","private"]` |
 
 Required fields: `id`, `authorId`, `kind`, `link`, `evidenceReferences`, `createdAt`, `updatedAt`, `revision`, `content`, `visibility`, `statement`, `verification`, `endorsement`.
@@ -18727,8 +18730,8 @@ Required fields: `id`, `purpose`, `postId`, `authorId`, `postRevision`, `sequenc
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `current` | required | [Inline schema 239](#inline-schema-239) |
-| `history` | required | [Inline schema 240](#inline-schema-240) |
+| `current` | required | [Inline schema 240](#inline-schema-240) |
+| `history` | required | [Inline schema 241](#inline-schema-241) |
 
 Required fields: `current`, `history`.
 
@@ -18755,14 +18758,14 @@ Required fields: `items`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `bio` | required | [Inline schema 235](#inline-schema-235) |
+| `bio` | required | [Inline schema 236](#inline-schema-236) |
 | `displayName` | required | `string` |
 | `handle` | required | `string` |
 | `id` | required | `string` |
 | `links` | required | [Inline schema 2](#inline-schema-2) |
-| `moderationLabels` | optional | [Inline schema 237](#inline-schema-237) |
-| `privacy` | required | [Inline schema 241](#inline-schema-241) |
-| `wallets` | required | [Inline schema 242](#inline-schema-242) |
+| `moderationLabels` | optional | [Inline schema 238](#inline-schema-238) |
+| `privacy` | required | [Inline schema 242](#inline-schema-242) |
+| `wallets` | required | [Inline schema 243](#inline-schema-243) |
 
 Required fields: `id`, `handle`, `displayName`, `bio`, `links`, `privacy`, `wallets`.
 
@@ -18776,8 +18779,8 @@ Required fields: `id`, `handle`, `displayName`, `bio`, `links`, `privacy`, `wall
 | Field | Required | Schema |
 | --- | --- | --- |
 | `blocked` | required | [Inline schema 2](#inline-schema-2) |
-| `following` | required | [Inline schema 243](#inline-schema-243) |
-| `friendships` | required | [Inline schema 244](#inline-schema-244) |
+| `following` | required | [Inline schema 244](#inline-schema-244) |
+| `friendships` | required | [Inline schema 245](#inline-schema-245) |
 | `muted` | required | [Inline schema 2](#inline-schema-2) |
 
 Required fields: `following`, `friendships`, `muted`, `blocked`.
@@ -18791,8 +18794,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 245](#inline-schema-245)
 - [Inline schema 246](#inline-schema-246)
+- [Inline schema 247](#inline-schema-247)
 
 <a id="schema-supportassignmentinput"></a>
 ### SupportAssignmentInput
@@ -18801,8 +18804,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 247](#inline-schema-247)
 - [Inline schema 248](#inline-schema-248)
+- [Inline schema 249](#inline-schema-249)
 
 <a id="schema-supportattachmentinput"></a>
 ### SupportAttachmentInput
@@ -18859,14 +18862,14 @@ Required fields: `synthetic`, `sha256`, `mimeType`, `sizeBytes`, `version`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `attachments` | required | [Inline schema 249](#inline-schema-249) |
+| `attachments` | required | [Inline schema 250](#inline-schema-250) |
 | `audience` | required | `string`; `enum` `["requester","admin"]` |
 | `caseId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 | `category` | required | `string`; `enum` `["trading","launch","claims","moderation","account"]` |
 | `financialImpact` | required | `string`; `enum` `["unknown","money-related","not-money-related"]` |
-| `history` | required | [Inline schema 250](#inline-schema-250) |
+| `history` | required | [Inline schema 251](#inline-schema-251) |
 | `openedAt` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"` |
-| `retention` | required | [Inline schema 251](#inline-schema-251) |
+| `retention` | required | [Inline schema 252](#inline-schema-252) |
 | `status` | required | `string`; `enum` `["open","in-progress","waiting-on-user","resolved","unresolved: frontier-pending (F10/F15)"]` |
 | `synthetic` | required | `const` `true` |
 | `updatedAt` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"` |
@@ -18882,9 +18885,9 @@ Required fields: `synthetic`, `caseId`, `audience`, `category`, `status`, `opene
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `queues` | required | [Inline schema 252](#inline-schema-252) |
+| `queues` | required | [Inline schema 253](#inline-schema-253) |
 | `synthetic` | required | `const` `true` |
-| `unassigned` | required | [Inline schema 253](#inline-schema-253) |
+| `unassigned` | required | [Inline schema 254](#inline-schema-254) |
 
 Required fields: `synthetic`, `queues`, `unassigned`.
 
@@ -18904,7 +18907,7 @@ Required fields: `synthetic`, `queues`, `unassigned`.
 | `category` | required | `string`; `enum` `["wallet","fees","claims","account","abuse"]` |
 | `kind` | required | `string`; `enum` `["routed","reassigned"]` |
 | `language` | required | `string`; `maxLength` `35`; `pattern` `"^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$"` |
-| `previous` | required | [Inline schema 254](#inline-schema-254) |
+| `previous` | required | [Inline schema 255](#inline-schema-255) |
 | `synthetic` | required | `const` `true` |
 | `version` | required | `integer`; `maximum` `128`; `minimum` `1` |
 
@@ -18922,7 +18925,7 @@ Required fields: `synthetic`, `caseId`, `version`, `kind`, `actorId`, `at`, `cat
 | `assignment` | required | [SupportAssignment](#schema-supportassignment) |
 | `caseId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 | `category` | required | `string`; `enum` `["wallet","fees","claims","account","abuse"]` |
-| `history` | required | [Inline schema 255](#inline-schema-255) |
+| `history` | required | [Inline schema 256](#inline-schema-256) |
 | `language` | required | `string`; `maxLength` `35`; `pattern` `"^[a-z]{2,8}(?:-[a-z0-9]{1,8}){0,3}$"` |
 | `synthetic` | required | `const` `true` |
 | `version` | required | `integer`; `maximum` `128`; `minimum` `1` |
@@ -18955,11 +18958,11 @@ Required fields: `category`, `caseCount`, `firstResponse`, `resolution`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `breachedCount` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `meanElapsedMs` | required | [Inline schema 256](#inline-schema-256) |
+| `meanElapsedMs` | required | [Inline schema 257](#inline-schema-257) |
 | `metCount` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `observedCount` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `pendingCount` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `targetMs` | required | [Inline schema 257](#inline-schema-257) |
+| `targetMs` | required | [Inline schema 258](#inline-schema-258) |
 | `unavailableCount` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 
 Required fields: `targetMs`, `observedCount`, `pendingCount`, `breachedCount`, `metCount`, `unavailableCount`, `meanElapsedMs`.
@@ -18974,7 +18977,7 @@ Required fields: `targetMs`, `observedCount`, `pendingCount`, `breachedCount`, `
 | Field | Required | Schema |
 | --- | --- | --- |
 | `basis` | required | `const` `"reporting-only"` |
-| `categories` | required | [Inline schema 258](#inline-schema-258) |
+| `categories` | required | [Inline schema 259](#inline-schema-259) |
 | `evaluatedAt` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"` |
 | `synthetic` | required | `const` `true` |
 | `windowEnd` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"` |
@@ -19042,12 +19045,12 @@ Required fields: `synthetic`, `id`, `category`, `projectId`, `address`, `blockTi
 | --- | --- | --- |
 | `attributionCoverage` | required | `const` `"unknown"` |
 | `coverage` | required | `string`; `enum` `["partial","unknown"]` |
-| `gaps` | required | [Inline schema 259](#inline-schema-259) |
+| `gaps` | required | [Inline schema 260](#inline-schema-260) |
 | `gapsTruncated` | required | `boolean` |
-| `items` | required | [Inline schema 260](#inline-schema-260) |
+| `items` | required | [Inline schema 261](#inline-schema-261) |
 | `nextCursor` | optional | `string` |
 | `synthetic` | required | `const` `true` |
-| `window` | required | [Inline schema 261](#inline-schema-261) |
+| `window` | required | [Inline schema 262](#inline-schema-262) |
 
 Required fields: `synthetic`, `items`, `coverage`, `window`, `gaps`, `gapsTruncated`, `attributionCoverage`.
 
@@ -19108,7 +19111,7 @@ Required fields: `address`, `label`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 262](#inline-schema-262) |
+| `items` | required | [Inline schema 263](#inline-schema-263) |
 | `nextCursor` | optional | `string` |
 | `synthetic` | required | `const` `true` |
 
@@ -19191,7 +19194,7 @@ Required fields: `synthetic`, `deliveryId`, `eventId`, `kind`, `attempt`, `at`, 
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 263](#inline-schema-263) |
+| `items` | required | [Inline schema 264](#inline-schema-264) |
 | `synthetic` | required | `const` `true` |
 
 Required fields: `synthetic`, `items`.
@@ -19206,7 +19209,7 @@ Required fields: `synthetic`, `items`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `id` | required | `string`; `maxLength` `36`; `minLength` `36`; `pattern` `"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"` |
-| `scopes` | required | [Inline schema 264](#inline-schema-264) |
+| `scopes` | required | [Inline schema 265](#inline-schema-265) |
 | `synthetic` | required | `const` `true` |
 | `url` | required | `string`; HTTPS endpoint, no user info or fragment. HTTP loopback only in an explicitly configured synthetic test host.; `maxLength` `2048`; `minLength` `1` |
 
@@ -19221,7 +19224,7 @@ Required fields: `synthetic`, `id`, `url`, `scopes`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `scopes` | required | [Inline schema 264](#inline-schema-264) |
+| `scopes` | required | [Inline schema 265](#inline-schema-265) |
 | `url` | required | `string`; HTTPS endpoint, no user info or fragment. HTTP loopback only in an explicitly configured synthetic test host.; `maxLength` `2048`; `minLength` `1` |
 
 Required fields: `url`, `scopes`.
@@ -19235,7 +19238,7 @@ Required fields: `url`, `scopes`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 265](#inline-schema-265) |
+| `items` | required | [Inline schema 266](#inline-schema-266) |
 | `synthetic` | required | `const` `true` |
 
 Required fields: `synthetic`, `items`.
@@ -19357,7 +19360,7 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 9](#inline-schema-9)
-- [Inline schema 266](#inline-schema-266)
+- [Inline schema 267](#inline-schema-267)
 
 <a id="inline-schema-12"></a>
 ### Inline schema 12
@@ -19474,7 +19477,7 @@ Array `items`: [SocialModerationState](#schema-socialmoderationstate).
 | `action` | required | `string`; `enum` `["hide","remove"]` |
 | `ground` | required | `string`; `enum` `["spam","harassment","threatening-content","prohibited-link","impersonation-report","scam-report"]` |
 | `reason` | required | `string` |
-| `target` | required | [Inline schema 232](#inline-schema-232) |
+| `target` | required | [Inline schema 233](#inline-schema-233) |
 
 Required fields: `target`, `action`, `ground`, `reason`.
 
@@ -19576,7 +19579,7 @@ Required fields: none.
 | --- | --- | --- |
 | `evidenceReferences` | optional | [Inline schema 2](#inline-schema-2) |
 | `kind` | required | `string`; `enum` `["ruff","thesis"]` |
-| `link` | required | [Inline schema 236](#inline-schema-236) |
+| `link` | required | [Inline schema 237](#inline-schema-237) |
 | `text` | required | `string` |
 | `visibility` | optional | `string`; `enum` `["public","followers","friends","private"]` |
 
@@ -19610,7 +19613,7 @@ Required fields: `text`.
 | `displayName` | required | `string` |
 | `handle` | required | `string` |
 | `links` | optional | [Inline schema 2](#inline-schema-2) |
-| `privacy` | optional | [Inline schema 267](#inline-schema-267) |
+| `privacy` | optional | [Inline schema 268](#inline-schema-268) |
 
 Required fields: `handle`, `displayName`, `bio`.
 
@@ -19637,9 +19640,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 268](#inline-schema-268)
 - [Inline schema 269](#inline-schema-269)
 - [Inline schema 270](#inline-schema-270)
+- [Inline schema 271](#inline-schema-271)
 
 <a id="inline-schema-35"></a>
 ### Inline schema 35
@@ -19686,7 +19689,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 271](#inline-schema-271)
+- [Inline schema 272](#inline-schema-272)
 - `null`
 
 <a id="inline-schema-39"></a>
@@ -19722,7 +19725,7 @@ Array `items`: [CreatorMediaRecord](#schema-creatormediarecord).
 
 `array`
 
-Array `items`: [Inline schema 272](#inline-schema-272).
+Array `items`: [Inline schema 273](#inline-schema-273).
 
 <a id="inline-schema-44"></a>
 ### Inline schema 44
@@ -19740,7 +19743,7 @@ Array `items`: `string`; `maxLength` `256`; `minLength` `1`; `pattern` `"^[A-Za-
 | --- | --- | --- |
 | `endsAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `observed` | required | `const` `true` |
-| `rows` | required | [Inline schema 273](#inline-schema-273) |
+| `rows` | required | [Inline schema 274](#inline-schema-274) |
 | `startsAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `status` | required | `const` `"ranked"` |
 | `synthetic` | required | `const` `true` |
@@ -19758,7 +19761,7 @@ Required fields: `synthetic`, `observed`, `status`, `startsAtMs`, `endsAtMs`, `r
 | --- | --- | --- |
 | `endsAtMs` | required | `const` `null` |
 | `observed` | required | `const` `true` |
-| `rows` | required | [Inline schema 274](#inline-schema-274) |
+| `rows` | required | [Inline schema 275](#inline-schema-275) |
 | `startsAtMs` | required | `const` `null` |
 | `status` | required | `const` `"unavailable"` |
 | `synthetic` | required | `const` `true` |
@@ -19837,8 +19840,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 275](#inline-schema-275)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 276](#inline-schema-276)
 
 <a id="inline-schema-55"></a>
 ### Inline schema 55
@@ -19875,8 +19878,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 276](#inline-schema-276)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 277](#inline-schema-277)
 
 <a id="inline-schema-58"></a>
 ### Inline schema 58
@@ -19931,9 +19934,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
 - [Inline schema 279](#inline-schema-279)
+- [Inline schema 280](#inline-schema-280)
 
 <a id="inline-schema-62"></a>
 ### Inline schema 62
@@ -19942,7 +19945,7 @@ No scalar constraints declared
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidence` | required | [Inline schema 280](#inline-schema-280) |
+| `evidence` | required | [Inline schema 281](#inline-schema-281) |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `synthetic` | required | `const` `true` |
 
@@ -19957,7 +19960,7 @@ Required fields: `mode`, `synthetic`, `evidence`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidence` | required | [Inline schema 281](#inline-schema-281) |
+| `evidence` | required | [Inline schema 282](#inline-schema-282) |
 | `mode` | required | `string`; `enum` `["paper","demo","live","event"]` |
 | `synthetic` | optional | `const` `true` |
 
@@ -19972,9 +19975,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 282](#inline-schema-282)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 283](#inline-schema-283)
 
 <a id="inline-schema-65"></a>
 ### Inline schema 65
@@ -20012,9 +20015,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 283](#inline-schema-283)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 284](#inline-schema-284)
 
 <a id="inline-schema-68"></a>
 ### Inline schema 68
@@ -20023,9 +20026,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 284](#inline-schema-284)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 285](#inline-schema-285)
 
 <a id="inline-schema-69"></a>
 ### Inline schema 69
@@ -20034,9 +20037,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 285](#inline-schema-285)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 286](#inline-schema-286)
 
 <a id="inline-schema-70"></a>
 ### Inline schema 70
@@ -20052,9 +20055,9 @@ Array `items`: [LegacyCandle](#schema-legacycandle).
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `indexer` | required | [Inline schema 286](#inline-schema-286) |
-| `pipeline` | required | [Inline schema 287](#inline-schema-287) |
-| `store` | required | [Inline schema 288](#inline-schema-288) |
+| `indexer` | required | [Inline schema 287](#inline-schema-287) |
+| `pipeline` | required | [Inline schema 288](#inline-schema-288) |
+| `store` | required | [Inline schema 289](#inline-schema-289) |
 
 Required fields: `store`, `indexer`, `pipeline`.
 
@@ -20077,7 +20080,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 289](#inline-schema-289)
+- [Inline schema 290](#inline-schema-290)
 - `null`
 
 <a id="inline-schema-74"></a>
@@ -20102,14 +20105,14 @@ Array `items`: [WalletActivityGap](#schema-walletactivitygap).
 
 `array`
 
-Array `items`: [Inline schema 290](#inline-schema-290).
+Array `items`: [Inline schema 291](#inline-schema-291).
 
 <a id="inline-schema-77"></a>
 ### Inline schema 77
 
 `array`
 
-Array `items`: [Inline schema 291](#inline-schema-291).
+Array `items`: [Inline schema 292](#inline-schema-292).
 
 <a id="inline-schema-78"></a>
 ### Inline schema 78
@@ -20126,7 +20129,7 @@ No scalar constraints declared
 
 `array`
 
-Array `items`: [Inline schema 292](#inline-schema-292).
+Array `items`: [Inline schema 293](#inline-schema-293).
 
 <a id="inline-schema-80"></a>
 ### Inline schema 80
@@ -20143,14 +20146,14 @@ No scalar constraints declared
 
 `array`
 
-Array `items`: [Inline schema 293](#inline-schema-293).
+Array `items`: [Inline schema 294](#inline-schema-294).
 
 <a id="inline-schema-82"></a>
 ### Inline schema 82
 
 `array`
 
-Array `items`: [Inline schema 294](#inline-schema-294).
+Array `items`: [Inline schema 295](#inline-schema-295).
 
 <a id="inline-schema-83"></a>
 ### Inline schema 83
@@ -20159,7 +20162,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 295](#inline-schema-295)
+- [Inline schema 296](#inline-schema-296)
 - `null`
 
 <a id="inline-schema-84"></a>
@@ -20169,7 +20172,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 296](#inline-schema-296)
+- [Inline schema 297](#inline-schema-297)
 - `null`
 
 <a id="inline-schema-85"></a>
@@ -20179,7 +20182,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 297](#inline-schema-297)
+- [Inline schema 298](#inline-schema-298)
 - `null`
 
 <a id="inline-schema-86"></a>
@@ -20209,18 +20212,18 @@ No scalar constraints declared
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `authenticity` | required | [Inline schema 298](#inline-schema-298) |
+| `authenticity` | required | [Inline schema 299](#inline-schema-299) |
 | `candles` | required | [Inline schema 70](#inline-schema-70) |
-| `concentration` | required | [Inline schema 299](#inline-schema-299) |
-| `cost` | required | [Inline schema 300](#inline-schema-300) |
-| `flow` | required | [Inline schema 301](#inline-schema-301) |
+| `concentration` | required | [Inline schema 300](#inline-schema-300) |
+| `cost` | required | [Inline schema 301](#inline-schema-301) |
+| `flow` | required | [Inline schema 302](#inline-schema-302) |
 | `generatedAt` | required | `number` |
-| `highestRisk` | required | [Inline schema 302](#inline-schema-302) |
-| `identity` | required | [Inline schema 303](#inline-schema-303) |
-| `launch` | required | [Inline schema 304](#inline-schema-304) |
-| `markers` | required | [Inline schema 305](#inline-schema-305) |
+| `highestRisk` | required | [Inline schema 303](#inline-schema-303) |
+| `identity` | required | [Inline schema 304](#inline-schema-304) |
+| `launch` | required | [Inline schema 305](#inline-schema-305) |
+| `markers` | required | [Inline schema 306](#inline-schema-306) |
 | `phase` | required | `string`; `enum` `["curve","graduated"]` |
-| `risks` | required | [Inline schema 306](#inline-schema-306) |
+| `risks` | required | [Inline schema 307](#inline-schema-307) |
 
 Required fields: `identity`, `phase`, `candles`, `markers`, `cost`, `risks`, `highestRisk`, `concentration`, `flow`, `launch`, `authenticity`, `generatedAt`.
 
@@ -20240,7 +20243,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 307](#inline-schema-307)
+- [Inline schema 308](#inline-schema-308)
 - `null`
 
 <a id="inline-schema-91"></a>
@@ -20248,14 +20251,14 @@ No scalar constraints declared
 
 `array`
 
-Array `items`: [Inline schema 308](#inline-schema-308).
+Array `items`: [Inline schema 309](#inline-schema-309).
 
 <a id="inline-schema-92"></a>
 ### Inline schema 92
 
 `array`; Realized PnL per quote asset, in the order the positions first name them. Never add two entries: each has its own unit. With a null mint the asset of that total is unknown.
 
-Array `items`: [Inline schema 309](#inline-schema-309).
+Array `items`: [Inline schema 310](#inline-schema-310).
 
 <a id="inline-schema-93"></a>
 ### Inline schema 93
@@ -20271,7 +20274,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 310](#inline-schema-310)
+- [Inline schema 311](#inline-schema-311)
 - `null`
 
 <a id="inline-schema-95"></a>
@@ -20281,7 +20284,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 311](#inline-schema-311)
+- [Inline schema 312](#inline-schema-312)
 - `null`
 
 <a id="inline-schema-96"></a>
@@ -20291,7 +20294,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 312](#inline-schema-312)
+- [Inline schema 313](#inline-schema-313)
 - `null`
 
 <a id="inline-schema-97"></a>
@@ -20301,7 +20304,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 313](#inline-schema-313)
+- [Inline schema 314](#inline-schema-314)
 - `null`
 
 <a id="inline-schema-98"></a>
@@ -20519,12 +20522,12 @@ Required fields: `asset`, `intervalSeconds`, `cooldownSeconds`, `condition`, `me
 | Field | Required | Schema |
 | --- | --- | --- |
 | `asset` | required | [ListingAssetDto](#schema-listingassetdto) |
-| `candles` | required | [Inline schema 314](#inline-schema-314) |
+| `candles` | required | [Inline schema 315](#inline-schema-315) |
 | `commitment` | required | `const` `"confirmed"` |
 | `disclosure` | required | `const` `"display-only: not an executable price"` |
 | `from` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `interval` | required | `string`; `enum` `["1s","1m","5m","15m","1h","4h","1d"]` |
-| `nextCursor` | required | [Inline schema 315](#inline-schema-315) |
+| `nextCursor` | required | [Inline schema 316](#inline-schema-316) |
 | `stats` | required | [MarketConfirmedStats](#schema-marketconfirmedstats) |
 | `synthetic` | required | `const` `true` |
 | `to` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
@@ -20541,12 +20544,12 @@ Required fields: `synthetic`, `disclosure`, `asset`, `interval`, `commitment`, `
 | Field | Required | Schema |
 | --- | --- | --- |
 | `asset` | required | [ListingAssetDto](#schema-listingassetdto) |
-| `candles` | required | [Inline schema 316](#inline-schema-316) |
+| `candles` | required | [Inline schema 317](#inline-schema-317) |
 | `commitment` | required | `const` `"finalized"` |
 | `disclosure` | required | `const` `"display-only: not an executable price"` |
 | `from` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `interval` | required | `string`; `enum` `["1s","1m","5m","15m","1h","4h","1d"]` |
-| `nextCursor` | required | [Inline schema 315](#inline-schema-315) |
+| `nextCursor` | required | [Inline schema 316](#inline-schema-316) |
 | `stats` | required | [MarketFinalizedStats](#schema-marketfinalizedstats) |
 | `synthetic` | required | `const` `true` |
 | `to` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
@@ -20569,7 +20572,7 @@ Required fields: `synthetic`, `disclosure`, `asset`, `interval`, `commitment`, `
 | `low` | required | `null` |
 | `open` | required | `null` |
 | `orderingUncertain` | required | `const` `false` |
-| `priceRatios` | required | [Inline schema 317](#inline-schema-317) |
+| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
 | `priceRounding` | required | `const` `"unavailable"` |
 | `priceStatus` | required | `const` `"no-observations"` |
 | `quoteMint` | required | `null` |
@@ -20597,7 +20600,7 @@ Required fields: `time`, `open`, `high`, `low`, `close`, `priceRatios`, `priceRo
 | `low` | required | `null` |
 | `open` | required | `null` |
 | `orderingUncertain` | required | `boolean` |
-| `priceRatios` | required | [Inline schema 317](#inline-schema-317) |
+| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
 | `priceRounding` | required | `const` `"unavailable"` |
 | `priceStatus` | required | `string`; `enum` `["unknown-denomination","mixed-denomination"]` |
 | `quoteMint` | required | `null` |
@@ -20625,7 +20628,7 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 | `low` | required | `null` |
 | `open` | required | `null` |
 | `orderingUncertain` | required | `boolean` |
-| `priceRatios` | required | [Inline schema 317](#inline-schema-317) |
+| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
 | `priceRounding` | required | `const` `"unavailable"` |
 | `priceStatus` | required | `const` `"invalid-amount"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20653,7 +20656,7 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 | `low` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `open` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `orderingUncertain` | required | `const` `false` |
-| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
+| `priceRatios` | required | [Inline schema 319](#inline-schema-319) |
 | `priceRounding` | required | `string`; `enum` `["exact","rounded"]` |
 | `priceStatus` | required | `const` `"observed"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20674,14 +20677,14 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `close` | required | [Inline schema 319](#inline-schema-319) |
+| `close` | required | [Inline schema 320](#inline-schema-320) |
 | `coverage` | required | `const` `"partial"` |
 | `finality` | required | `const` `"provisional"` |
 | `high` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `low` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
-| `open` | required | [Inline schema 319](#inline-schema-319) |
+| `open` | required | [Inline schema 320](#inline-schema-320) |
 | `orderingUncertain` | required | `const` `true` |
-| `priceRatios` | required | [Inline schema 320](#inline-schema-320) |
+| `priceRatios` | required | [Inline schema 321](#inline-schema-321) |
 | `priceRounding` | required | `string`; `enum` `["exact","rounded"]` |
 | `priceStatus` | required | `const` `"observed"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20754,8 +20757,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 321](#inline-schema-321)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 322](#inline-schema-322)
 
 <a id="inline-schema-121"></a>
 ### Inline schema 121
@@ -20771,7 +20774,7 @@ No scalar constraints declared
 | `low` | required | `null` |
 | `open` | required | `null` |
 | `orderingUncertain` | required | `boolean` |
-| `priceRatios` | required | [Inline schema 317](#inline-schema-317) |
+| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
 | `priceRounding` | required | `const` `"unavailable"` |
 | `priceStatus` | required | `string`; `enum` `["unknown-denomination","mixed-denomination"]` |
 | `quoteMint` | required | `null` |
@@ -20799,7 +20802,7 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 | `low` | required | `null` |
 | `open` | required | `null` |
 | `orderingUncertain` | required | `boolean` |
-| `priceRatios` | required | [Inline schema 317](#inline-schema-317) |
+| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
 | `priceRounding` | required | `const` `"unavailable"` |
 | `priceStatus` | required | `const` `"invalid-amount"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20827,7 +20830,7 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 | `low` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `open` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `orderingUncertain` | required | `const` `false` |
-| `priceRatios` | required | [Inline schema 318](#inline-schema-318) |
+| `priceRatios` | required | [Inline schema 319](#inline-schema-319) |
 | `priceRounding` | required | `string`; `enum` `["exact","rounded"]` |
 | `priceStatus` | required | `const` `"observed"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20848,14 +20851,14 @@ Required fields: `time`, `volumeBase`, `trades`, `status`, `coverage`, `finality
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `close` | required | [Inline schema 319](#inline-schema-319) |
+| `close` | required | [Inline schema 320](#inline-schema-320) |
 | `coverage` | required | `const` `"partial"` |
 | `finality` | required | `const` `"finalized"` |
 | `high` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
 | `low` | required | `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"` |
-| `open` | required | [Inline schema 319](#inline-schema-319) |
+| `open` | required | [Inline schema 320](#inline-schema-320) |
 | `orderingUncertain` | required | `const` `true` |
-| `priceRatios` | required | [Inline schema 320](#inline-schema-320) |
+| `priceRatios` | required | [Inline schema 321](#inline-schema-321) |
 | `priceRounding` | required | `string`; `enum` `["exact","rounded"]` |
 | `priceStatus` | required | `const` `"observed"` |
 | `quoteMint` | required | `string`; `maxLength` `512`; `minLength` `1` |
@@ -20913,8 +20916,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 322](#inline-schema-322)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 323](#inline-schema-323)
 
 <a id="inline-schema-128"></a>
 ### Inline schema 128
@@ -20923,8 +20926,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 323](#inline-schema-323)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 324](#inline-schema-324)
 
 <a id="inline-schema-129"></a>
 ### Inline schema 129
@@ -20933,8 +20936,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 324](#inline-schema-324)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 325](#inline-schema-325)
 
 <a id="inline-schema-130"></a>
 ### Inline schema 130
@@ -20943,8 +20946,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 325](#inline-schema-325)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 326](#inline-schema-326)
 
 <a id="inline-schema-131"></a>
 ### Inline schema 131
@@ -20960,9 +20963,9 @@ Array `items`: [Inline schema 132](#inline-schema-132).
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `admission` | required | [Inline schema 187](#inline-schema-187) |
-| `audit` | required | [Inline schema 326](#inline-schema-326) |
-| `delistReason` | required | [Inline schema 188](#inline-schema-188) |
+| `admission` | required | [Inline schema 188](#inline-schema-188) |
+| `audit` | required | [Inline schema 327](#inline-schema-327) |
+| `delistReason` | required | [Inline schema 189](#inline-schema-189) |
 | `id` | required | `string` |
 | `originState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
 | `status` | required | `string`; `enum` `["listed","pending","refused","delisted"]` |
@@ -20979,8 +20982,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 327](#inline-schema-327)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 328](#inline-schema-328)
 
 <a id="inline-schema-134"></a>
 ### Inline schema 134
@@ -20989,8 +20992,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 328](#inline-schema-328)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 329](#inline-schema-329)
 
 <a id="inline-schema-135"></a>
 ### Inline schema 135
@@ -21005,7 +21008,7 @@ No scalar constraints declared
 | `liquidityUsd` | required | [MarketObservationAge](#schema-marketobservationage) |
 | `name` | required | [MarketObservationAge](#schema-marketobservationage) |
 | `priceUsd` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `rankingInputs` | required | [Inline schema 329](#inline-schema-329) |
+| `rankingInputs` | required | [Inline schema 330](#inline-schema-330) |
 | `stage` | required | [MarketObservationAge](#schema-marketobservationage) |
 | `symbol` | required | [MarketObservationAge](#schema-marketobservationage) |
 
@@ -21020,8 +21023,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 330](#inline-schema-330)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 331](#inline-schema-331)
 
 <a id="inline-schema-137"></a>
 ### Inline schema 137
@@ -21030,8 +21033,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 331](#inline-schema-331)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 332](#inline-schema-332)
 
 <a id="inline-schema-138"></a>
 ### Inline schema 138
@@ -21056,8 +21059,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 332](#inline-schema-332)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 333](#inline-schema-333)
 
 <a id="inline-schema-140"></a>
 ### Inline schema 140
@@ -21066,7 +21069,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 333](#inline-schema-333)
+- [Inline schema 334](#inline-schema-334)
 - `null`
 
 <a id="inline-schema-141"></a>
@@ -21088,7 +21091,7 @@ Array `items`: `string`; `enum` `["recency","volume","holders","graduationProgre
 
 `array`
 
-Array `items`: [Inline schema 334](#inline-schema-334).
+Array `items`: [Inline schema 335](#inline-schema-335).
 
 <a id="inline-schema-144"></a>
 ### Inline schema 144
@@ -21126,7 +21129,7 @@ Array `items`: [MarketWatchlist](#schema-marketwatchlist).
 | Field | Required | Schema |
 | --- | --- | --- |
 | `authorId` | required | `string` |
-| `content` | required | [Inline schema 235](#inline-schema-235) |
+| `content` | required | [Inline schema 236](#inline-schema-236) |
 | `createdAt` | required | `integer`; `minimum` `0` |
 | `expiresAt` | required | `integer`; `minimum` `0` |
 | `id` | required | `string` |
@@ -21209,7 +21212,7 @@ Required fields: `state`, `action`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | [MessageModerationAction](#schema-messagemoderationaction) |
-| `reversal` | required | [Inline schema 335](#inline-schema-335) |
+| `reversal` | required | [Inline schema 336](#inline-schema-336) |
 | `state` | required | `const` `"reversed"` |
 
 Required fields: `state`, `action`, `reversal`.
@@ -21295,19 +21298,29 @@ Array `items`: [NotificationInboxItem](#schema-notificationinboxitem).
 <a id="inline-schema-163"></a>
 ### Inline schema 163
 
+Unread notices in the whole inbox, the same on every page. Null means not known, never zero.
+
+`anyOf`:
+
+- `integer`; `minimum` `0`
+- `null`
+
+<a id="inline-schema-164"></a>
+### Inline schema 164
+
 `array`
 
 Array `items`: [PaperLeaderboardRowDto](#schema-paperleaderboardrowdto).
 
-<a id="inline-schema-164"></a>
-### Inline schema 164
+<a id="inline-schema-165"></a>
+### Inline schema 165
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `impactModel` | required | `const` `"quote-only-no-additional-impact"` |
-| `latencyModel` | required | [Inline schema 336](#inline-schema-336) |
+| `latencyModel` | required | [Inline schema 337](#inline-schema-337) |
 | `model` | required | `const` `"reference-naive"` |
 | `seed` | required | `integer`; `maximum` `4294967295`; `minimum` `0` |
 | `simulated` | required | `const` `true` |
@@ -21318,16 +21331,6 @@ Required fields: `simulated`, `verification`, `model`, `latencyModel`, `impactMo
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-165"></a>
-### Inline schema 165
-
-No scalar constraints declared
-
-`anyOf`:
-
-- [PaperRecordFillDto](#schema-paperrecordfilldto)
-- `null`
-
 <a id="inline-schema-166"></a>
 ### Inline schema 166
 
@@ -21335,7 +21338,7 @@ No scalar constraints declared
 
 `anyOf`:
 
-- `string`; `pattern` `"^[1-9][0-9]*$"`
+- [PaperRecordFillDto](#schema-paperrecordfilldto)
 - `null`
 
 <a id="inline-schema-167"></a>
@@ -21345,25 +21348,35 @@ No scalar constraints declared
 
 `anyOf`:
 
-- `string`; `enum` `["unknown-quote","unavailable-quote","quote-mismatch","invalid-quote","insufficient-paper-balance","user-cancelled","account-reset"]`
+- `string`; `pattern` `"^[1-9][0-9]*$"`
 - `null`
 
 <a id="inline-schema-168"></a>
 ### Inline schema 168
 
-`array`
+No scalar constraints declared
 
-Array `items`: [PaperRecordTransitionDto](#schema-paperrecordtransitiondto).
+`anyOf`:
+
+- `string`; `enum` `["unknown-quote","unavailable-quote","quote-mismatch","invalid-quote","insufficient-paper-balance","user-cancelled","account-reset"]`
+- `null`
 
 <a id="inline-schema-169"></a>
 ### Inline schema 169
 
 `array`
 
-Array `items`: [Inline schema 337](#inline-schema-337).
+Array `items`: [PaperRecordTransitionDto](#schema-paperrecordtransitiondto).
 
 <a id="inline-schema-170"></a>
 ### Inline schema 170
+
+`array`
+
+Array `items`: [Inline schema 338](#inline-schema-338).
+
+<a id="inline-schema-171"></a>
+### Inline schema 171
 
 No scalar constraints declared
 
@@ -21372,15 +21385,15 @@ No scalar constraints declared
 - `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:account:[A-Za-z0-9:._-]+$"`
 - `null`
 
-<a id="inline-schema-171"></a>
-### Inline schema 171
+<a id="inline-schema-172"></a>
+### Inline schema 172
 
 `array`
 
 Array `items`: [PaperOrderRecordDto](#schema-paperorderrecorddto).
 
-<a id="inline-schema-172"></a>
-### Inline schema 172
+<a id="inline-schema-173"></a>
+### Inline schema 173
 
 `object`
 
@@ -21398,8 +21411,8 @@ Required fields: `mode`, `side`, `baseAssetId`, `baseUnits`, `quoteRequestId`, `
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-173"></a>
-### Inline schema 173
+<a id="inline-schema-174"></a>
+### Inline schema 174
 
 `object`
 
@@ -21417,8 +21430,8 @@ Required fields: `mode`, `side`, `baseAssetId`, `baseUnits`, `quoteRequestId`, `
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-174"></a>
-### Inline schema 174
+<a id="inline-schema-175"></a>
+### Inline schema 175
 
 No scalar constraints declared
 
@@ -21427,32 +21440,22 @@ No scalar constraints declared
 - `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^paper:order:[A-Za-z0-9:._-]+$"`
 - `null`
 
-<a id="inline-schema-175"></a>
-### Inline schema 175
+<a id="inline-schema-176"></a>
+### Inline schema 176
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 338](#inline-schema-338)
 - [Inline schema 339](#inline-schema-339)
-
-<a id="inline-schema-176"></a>
-### Inline schema 176
-
-`array`; `maxItems` `200`
-
-Array `items`: [PortfolioSnapshot](#schema-portfoliosnapshot).
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-177"></a>
 ### Inline schema 177
 
-No scalar constraints declared
+`array`; `maxItems` `200`
 
-`oneOf`:
-
-- `string`; Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.; `maxLength` `128`; `pattern` `"^(0\|[1-9][0-9]*)$"`
-- `const` `"unknown"`
+Array `items`: [PortfolioSnapshot](#schema-portfoliosnapshot).
 
 <a id="inline-schema-178"></a>
 ### Inline schema 178
@@ -21461,7 +21464,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- `integer`; `maximum` `255`; `minimum` `0`
+- `string`; Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.; `maxLength` `128`; `pattern` `"^(0\|[1-9][0-9]*)$"`
 - `const` `"unknown"`
 
 <a id="inline-schema-179"></a>
@@ -21471,8 +21474,8 @@ No scalar constraints declared
 
 `oneOf`:
 
+- `integer`; `maximum` `255`; `minimum` `0`
 - `const` `"unknown"`
-- [PortfolioPrice](#schema-portfolioprice)
 
 <a id="inline-schema-180"></a>
 ### Inline schema 180
@@ -21481,18 +21484,28 @@ No scalar constraints declared
 
 `oneOf`:
 
-- `string`; Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.; `maxLength` `512`; `pattern` `"^(0\|[1-9][0-9]*)$"`
 - `const` `"unknown"`
+- [PortfolioPrice](#schema-portfolioprice)
 
 <a id="inline-schema-181"></a>
 ### Inline schema 181
+
+No scalar constraints declared
+
+`oneOf`:
+
+- `string`; Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.; `maxLength` `512`; `pattern` `"^(0\|[1-9][0-9]*)$"`
+- `const` `"unknown"`
+
+<a id="inline-schema-182"></a>
+### Inline schema 182
 
 `array`; `maxItems` `200`
 
 Array `items`: [PortfolioHolding](#schema-portfolioholding).
 
-<a id="inline-schema-182"></a>
-### Inline schema 182
+<a id="inline-schema-183"></a>
+### Inline schema 183
 
 No scalar constraints declared
 
@@ -21501,8 +21514,8 @@ No scalar constraints declared
 - `string`; Exact nonnegative observed base-unit amount, not a JSON number or an authoritative balance.; `maxLength` `515`; `pattern` `"^(0\|[1-9][0-9]*)$"`
 - `const` `"unknown"`
 
-<a id="inline-schema-183"></a>
-### Inline schema 183
+<a id="inline-schema-184"></a>
+### Inline schema 184
 
 `object`
 
@@ -21511,21 +21524,21 @@ No scalar constraints declared
 | `createdAt` | required | `string`; Exact Unix seconds.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `expiresAt` | required | `string`; Exact Unix seconds.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `requestId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
-| `stores` | required | [Inline schema 340](#inline-schema-340) |
+| `stores` | required | [Inline schema 341](#inline-schema-341) |
 
 Required fields: `requestId`, `createdAt`, `expiresAt`, `stores`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-184"></a>
-### Inline schema 184
+<a id="inline-schema-185"></a>
+### Inline schema 185
 
 `array`
 
-Array `items`: [Inline schema 341](#inline-schema-341).
+Array `items`: [Inline schema 342](#inline-schema-342).
 
-<a id="inline-schema-185"></a>
-### Inline schema 185
+<a id="inline-schema-186"></a>
+### Inline schema 186
 
 No scalar constraints declared
 
@@ -21536,21 +21549,21 @@ No scalar constraints declared
 - `number`
 - `null`
 
-<a id="inline-schema-186"></a>
-### Inline schema 186
+<a id="inline-schema-187"></a>
+### Inline schema 187
 
 `array`
 
 Array `items`: [PrivacyStoreProgress](#schema-privacystoreprogress).
 
-<a id="inline-schema-187"></a>
-### Inline schema 187
+<a id="inline-schema-188"></a>
+### Inline schema 188
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidenceReferences` | required | [Inline schema 342](#inline-schema-342) |
+| `evidenceReferences` | required | [Inline schema 343](#inline-schema-343) |
 | `reason` | required | `string`; `enum` `["bark-origin-observed","external-origin-observed","origin-not-established","configured-policy"]` |
 | `state` | required | `string`; `enum` `["admitted","pending","refused"]` |
 
@@ -21558,8 +21571,8 @@ Required fields: `state`, `reason`, `evidenceReferences`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-188"></a>
-### Inline schema 188
+<a id="inline-schema-189"></a>
+### Inline schema 189
 
 No scalar constraints declared
 
@@ -21568,22 +21581,12 @@ No scalar constraints declared
 - `string`; `enum` `["owner-request","listing-policy","source-unavailable","administrative"]`
 - `null`
 
-<a id="inline-schema-189"></a>
-### Inline schema 189
-
-`array`
-
-Array `items`: [Inline schema 343](#inline-schema-343).
-
 <a id="inline-schema-190"></a>
 ### Inline schema 190
 
-No scalar constraints declared
+`array`
 
-`anyOf`:
-
-- [Inline schema 344](#inline-schema-344)
-- `null`
+Array `items`: [Inline schema 344](#inline-schema-344).
 
 <a id="inline-schema-191"></a>
 ### Inline schema 191
@@ -21638,63 +21641,44 @@ No scalar constraints declared
 <a id="inline-schema-196"></a>
 ### Inline schema 196
 
+No scalar constraints declared
+
+`anyOf`:
+
+- [Inline schema 350](#inline-schema-350)
+- `null`
+
+<a id="inline-schema-197"></a>
+### Inline schema 197
+
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `balance` | required | [Inline schema 350](#inline-schema-350) |
-| `chart` | required | [Inline schema 351](#inline-schema-351) |
-| `disclosures` | required | [Inline schema 352](#inline-schema-352) |
-| `draft` | required | [Inline schema 353](#inline-schema-353) |
-| `finalFill` | required | [Inline schema 354](#inline-schema-354) |
-| `graduationThreshold` | required | [Inline schema 354](#inline-schema-354) |
-| `inventory` | required | [Inline schema 355](#inline-schema-355) |
-| `lifecycle` | required | [Inline schema 356](#inline-schema-356) |
-| `migration` | required | [Inline schema 357](#inline-schema-357) |
-| `pause` | required | [Inline schema 358](#inline-schema-358) |
+| `balance` | required | [Inline schema 351](#inline-schema-351) |
+| `chart` | required | [Inline schema 352](#inline-schema-352) |
+| `disclosures` | required | [Inline schema 353](#inline-schema-353) |
+| `draft` | required | [Inline schema 354](#inline-schema-354) |
+| `finalFill` | required | [Inline schema 355](#inline-schema-355) |
+| `graduationThreshold` | required | [Inline schema 355](#inline-schema-355) |
+| `inventory` | required | [Inline schema 356](#inline-schema-356) |
+| `lifecycle` | required | [Inline schema 357](#inline-schema-357) |
+| `migration` | required | [Inline schema 358](#inline-schema-358) |
+| `pause` | required | [Inline schema 359](#inline-schema-359) |
 | `presentation` | required | `const` `"requested-configuration"` |
-| `protection` | required | [Inline schema 358](#inline-schema-358) |
-| `reserves` | required | [Inline schema 359](#inline-schema-359) |
-| `riskAndHolders` | required | [Inline schema 351](#inline-schema-351) |
-| `tokenAndPool` | required | [Inline schema 351](#inline-schema-351) |
-| `tradeIntent` | required | [Inline schema 360](#inline-schema-360) |
-| `trades` | required | [Inline schema 351](#inline-schema-351) |
+| `protection` | required | [Inline schema 359](#inline-schema-359) |
+| `reserves` | required | [Inline schema 360](#inline-schema-360) |
+| `riskAndHolders` | required | [Inline schema 352](#inline-schema-352) |
+| `tokenAndPool` | required | [Inline schema 352](#inline-schema-352) |
+| `tradeIntent` | required | [Inline schema 361](#inline-schema-361) |
+| `trades` | required | [Inline schema 352](#inline-schema-352) |
 
 Required fields: `draft`, `presentation`, `disclosures`, `lifecycle`, `tokenAndPool`, `chart`, `trades`, `riskAndHolders`, `inventory`, `reserves`, `finalFill`, `graduationThreshold`, `migration`, `protection`, `pause`, `balance`, `tradeIntent`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-197"></a>
-### Inline schema 197
-
-No scalar constraints declared
-
-`anyOf`:
-
-- [Inline schema 361](#inline-schema-361)
-- `null`
-
 <a id="inline-schema-198"></a>
 ### Inline schema 198
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `configurationPolicy` | required | [Inline schema 351](#inline-schema-351) |
-| `contentAndLayout` | required | [Inline schema 351](#inline-schema-351) |
-| `creatorBuy` | required | [Inline schema 360](#inline-schema-360) |
-| `disclosures` | required | [Inline schema 352](#inline-schema-352) |
-| `draft` | required | [Inline schema 353](#inline-schema-353) |
-| `presentation` | required | `const` `"requested-configuration"` |
-| `protection` | required | [Inline schema 358](#inline-schema-358) |
-
-Required fields: `draft`, `presentation`, `disclosures`, `configurationPolicy`, `contentAndLayout`, `creatorBuy`, `protection`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-199"></a>
-### Inline schema 199
 
 No scalar constraints declared
 
@@ -21702,6 +21686,25 @@ No scalar constraints declared
 
 - [Inline schema 362](#inline-schema-362)
 - `null`
+
+<a id="inline-schema-199"></a>
+### Inline schema 199
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `configurationPolicy` | required | [Inline schema 352](#inline-schema-352) |
+| `contentAndLayout` | required | [Inline schema 352](#inline-schema-352) |
+| `creatorBuy` | required | [Inline schema 361](#inline-schema-361) |
+| `disclosures` | required | [Inline schema 353](#inline-schema-353) |
+| `draft` | required | [Inline schema 354](#inline-schema-354) |
+| `presentation` | required | `const` `"requested-configuration"` |
+| `protection` | required | [Inline schema 359](#inline-schema-359) |
+
+Required fields: `draft`, `presentation`, `disclosures`, `configurationPolicy`, `contentAndLayout`, `creatorBuy`, `protection`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-200"></a>
 ### Inline schema 200
@@ -21766,28 +21769,38 @@ No scalar constraints declared
 <a id="inline-schema-206"></a>
 ### Inline schema 206
 
+No scalar constraints declared
+
+`anyOf`:
+
+- [Inline schema 369](#inline-schema-369)
+- `null`
+
+<a id="inline-schema-207"></a>
+### Inline schema 207
+
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `account` | required | [Inline schema 369](#inline-schema-369) |
+| `account` | required | [Inline schema 370](#inline-schema-370) |
 | `accountStatus` | required | `string`; `enum` `["active","retired","not-created","unknown"]` |
-| `balance` | required | [Inline schema 370](#inline-schema-370) |
-| `calibration` | required | [Inline schema 371](#inline-schema-371) |
-| `disclosure` | required | [Inline schema 372](#inline-schema-372) |
-| `equity` | required | [Inline schema 373](#inline-schema-373) |
-| `fills` | required | [Inline schema 374](#inline-schema-374) |
+| `balance` | required | [Inline schema 371](#inline-schema-371) |
+| `calibration` | required | [Inline schema 372](#inline-schema-372) |
+| `disclosure` | required | [Inline schema 373](#inline-schema-373) |
+| `equity` | required | [Inline schema 374](#inline-schema-374) |
+| `fills` | required | [Inline schema 375](#inline-schema-375) |
 | `leaderboard` | required | `const` `"unassigned"` |
 | `liveRewards` | required | `const` `"ineligible"` |
 | `model` | required | `const` `"reference-naive"` |
-| `orders` | required | [Inline schema 375](#inline-schema-375) |
-| `performance` | required | [Inline schema 376](#inline-schema-376) |
+| `orders` | required | [Inline schema 376](#inline-schema-376) |
+| `performance` | required | [Inline schema 377](#inline-schema-377) |
 | `quoteAsset` | required | `const` `"paper-usd-cent"` |
-| `rank` | required | [Inline schema 377](#inline-schema-377) |
-| `receipts` | required | [Inline schema 378](#inline-schema-378) |
-| `recordedThroughMs` | required | [Inline schema 379](#inline-schema-379) |
-| `reset` | required | [Inline schema 351](#inline-schema-351) |
-| `resetAllocation` | required | [Inline schema 373](#inline-schema-373) |
+| `rank` | required | [Inline schema 378](#inline-schema-378) |
+| `receipts` | required | [Inline schema 379](#inline-schema-379) |
+| `recordedThroughMs` | required | [Inline schema 380](#inline-schema-380) |
+| `reset` | required | [Inline schema 352](#inline-schema-352) |
+| `resetAllocation` | required | [Inline schema 374](#inline-schema-374) |
 | `simulated` | required | `const` `true` |
 | `simulator` | required | `const` `"ReferenceSimulator"` |
 | `statement` | required | `const` `"Simulated results only; not live or verified performance."` |
@@ -21797,27 +21810,27 @@ Required fields: `simulator`, `model`, `simulated`, `verification`, `statement`,
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-207"></a>
-### Inline schema 207
+<a id="inline-schema-208"></a>
+### Inline schema 208
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `account` | required | [Inline schema 369](#inline-schema-369) |
+| `account` | required | [Inline schema 370](#inline-schema-370) |
 | `accountStatus` | required | `string`; `enum` `["active","retired","not-created","unknown"]` |
-| `balance` | required | [Inline schema 370](#inline-schema-370) |
-| `calibration` | required | [Inline schema 371](#inline-schema-371) |
-| `disclosure` | required | [Inline schema 372](#inline-schema-372) |
+| `balance` | required | [Inline schema 371](#inline-schema-371) |
+| `calibration` | required | [Inline schema 372](#inline-schema-372) |
+| `disclosure` | required | [Inline schema 373](#inline-schema-373) |
 | `model` | required | `const` `"reference-naive"` |
-| `quote` | required | [Inline schema 371](#inline-schema-371) |
+| `quote` | required | [Inline schema 372](#inline-schema-372) |
 | `quoteAsset` | required | `const` `"paper-usd-cent"` |
-| `receipt` | required | [Inline schema 380](#inline-schema-380) |
+| `receipt` | required | [Inline schema 381](#inline-schema-381) |
 | `recordState` | required | `string`; `enum` `["idle","unknown","recorded"]` |
-| `recordedThroughMs` | required | [Inline schema 379](#inline-schema-379) |
-| `review` | required | [Inline schema 371](#inline-schema-371) |
-| `settlement` | required | [Inline schema 351](#inline-schema-351) |
-| `simulate` | required | [Inline schema 371](#inline-schema-371) |
+| `recordedThroughMs` | required | [Inline schema 380](#inline-schema-380) |
+| `review` | required | [Inline schema 372](#inline-schema-372) |
+| `settlement` | required | [Inline schema 352](#inline-schema-352) |
+| `simulate` | required | [Inline schema 372](#inline-schema-372) |
 | `simulated` | required | `const` `true` |
 | `simulator` | required | `const` `"ReferenceSimulator"` |
 | `statement` | required | `const` `"Simulated results only; not live or verified performance."` |
@@ -21826,16 +21839,6 @@ Required fields: `simulator`, `model`, `simulated`, `verification`, `statement`,
 Required fields: `simulator`, `model`, `simulated`, `verification`, `statement`, `quoteAsset`, `disclosure`, `calibration`, `accountStatus`, `account`, `balance`, `recordedThroughMs`, `quote`, `review`, `simulate`, `recordState`, `receipt`, `settlement`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-208"></a>
-### Inline schema 208
-
-No scalar constraints declared
-
-`anyOf`:
-
-- [Inline schema 381](#inline-schema-381)
-- `null`
 
 <a id="inline-schema-209"></a>
 ### Inline schema 209
@@ -21860,28 +21863,38 @@ No scalar constraints declared
 <a id="inline-schema-211"></a>
 ### Inline schema 211
 
+No scalar constraints declared
+
+`anyOf`:
+
+- [Inline schema 384](#inline-schema-384)
+- `null`
+
+<a id="inline-schema-212"></a>
+### Inline schema 212
+
 `array`
 
 Array `items`: [ResearchEvidence](#schema-researchevidence).
 
-<a id="inline-schema-212"></a>
-### Inline schema 212
+<a id="inline-schema-213"></a>
+### Inline schema 213
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | [Inline schema 384](#inline-schema-384) |
-| `dataQuality` | required | [Inline schema 385](#inline-schema-385) |
-| `freshness` | required | [Inline schema 386](#inline-schema-386) |
-| `method` | required | [Inline schema 387](#inline-schema-387) |
+| `coverage` | required | [Inline schema 385](#inline-schema-385) |
+| `dataQuality` | required | [Inline schema 386](#inline-schema-386) |
+| `freshness` | required | [Inline schema 387](#inline-schema-387) |
+| `method` | required | [Inline schema 388](#inline-schema-388) |
 
 Required fields: `dataQuality`, `method`, `coverage`, `freshness`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-213"></a>
-### Inline schema 213
+<a id="inline-schema-214"></a>
+### Inline schema 214
 
 `object`
 
@@ -21894,8 +21907,8 @@ Required fields: `basis`, `score`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-214"></a>
-### Inline schema 214
+<a id="inline-schema-215"></a>
+### Inline schema 215
 
 `object`
 
@@ -21908,8 +21921,8 @@ Required fields: `basis`, `level`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-215"></a>
-### Inline schema 215
+<a id="inline-schema-216"></a>
+### Inline schema 216
 
 `object`
 
@@ -21920,7 +21933,7 @@ Required fields: `basis`, `level`.
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `string`; `enum` `["unknown","unavailable"]` |
@@ -21930,19 +21943,19 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-216"></a>
-### Inline schema 216
+<a id="inline-schema-217"></a>
+### Inline schema 217
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -21951,16 +21964,6 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-217"></a>
-### Inline schema 217
-
-No scalar constraints declared
-
-`anyOf`:
-
-- [Inline schema 390](#inline-schema-390)
-- `null`
 
 <a id="inline-schema-218"></a>
 ### Inline schema 218
@@ -21975,6 +21978,16 @@ No scalar constraints declared
 <a id="inline-schema-219"></a>
 ### Inline schema 219
 
+No scalar constraints declared
+
+`anyOf`:
+
+- [Inline schema 392](#inline-schema-392)
+- `null`
+
+<a id="inline-schema-220"></a>
+### Inline schema 220
+
 `object`
 
 | Field | Required | Schema |
@@ -21988,8 +22001,8 @@ Required fields: `total`, `rug`, `unclear`, `survivor`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-220"></a>
-### Inline schema 220
+<a id="inline-schema-221"></a>
+### Inline schema 221
 
 `object`
 
@@ -22005,8 +22018,8 @@ Required fields: `id`, `ownerId`, `createdAt`, `title`, `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-221"></a>
-### Inline schema 221
+<a id="inline-schema-222"></a>
+### Inline schema 222
 
 `object`
 
@@ -22023,8 +22036,8 @@ Required fields: `id`, `ownerId`, `createdAt`, `title`, `kind`, `projectId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-222"></a>
-### Inline schema 222
+<a id="inline-schema-223"></a>
+### Inline schema 223
 
 `object`
 
@@ -22042,8 +22055,8 @@ Required fields: `id`, `ownerId`, `createdAt`, `title`, `kind`, `projectId`, `as
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-223"></a>
-### Inline schema 223
+<a id="inline-schema-224"></a>
+### Inline schema 224
 
 `object`
 
@@ -22056,8 +22069,8 @@ Required fields: `eligible`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-224"></a>
-### Inline schema 224
+<a id="inline-schema-225"></a>
+### Inline schema 225
 
 `object`
 
@@ -22070,22 +22083,12 @@ Required fields: `eligible`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-225"></a>
-### Inline schema 225
+<a id="inline-schema-226"></a>
+### Inline schema 226
 
 `array`
 
 Array `items`: [SearchResultItem](#schema-searchresultitem).
-
-<a id="inline-schema-226"></a>
-### Inline schema 226
-
-No scalar constraints declared
-
-`anyOf`:
-
-- `boolean`
-- `null`
 
 <a id="inline-schema-227"></a>
 ### Inline schema 227
@@ -22094,11 +22097,21 @@ No scalar constraints declared
 
 `anyOf`:
 
-- `const` `"similar name"`
+- `boolean`
 - `null`
 
 <a id="inline-schema-228"></a>
 ### Inline schema 228
+
+No scalar constraints declared
+
+`anyOf`:
+
+- `const` `"similar name"`
+- `null`
+
+<a id="inline-schema-229"></a>
+### Inline schema 229
 
 `object`
 
@@ -22111,23 +22124,23 @@ Required fields: `state`, `appeal`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-229"></a>
-### Inline schema 229
+<a id="inline-schema-230"></a>
+### Inline schema 230
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `appeal` | required | [SocialAppeal](#schema-socialappeal) |
-| `decision` | required | [Inline schema 392](#inline-schema-392) |
+| `decision` | required | [Inline schema 393](#inline-schema-393) |
 | `state` | required | `const` `"decided"` |
 
 Required fields: `state`, `appeal`, `decision`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-230"></a>
-### Inline schema 230
+<a id="inline-schema-231"></a>
+### Inline schema 231
 
 `object`
 
@@ -22140,8 +22153,8 @@ Required fields: `kind`, `text`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-231"></a>
-### Inline schema 231
+<a id="inline-schema-232"></a>
+### Inline schema 232
 
 `object`
 
@@ -22155,8 +22168,8 @@ Required fields: `kind`, `text`, `href`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-232"></a>
-### Inline schema 232
+<a id="inline-schema-233"></a>
+### Inline schema 233
 
 `object`
 
@@ -22169,8 +22182,8 @@ Required fields: `kind`, `id`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-233"></a>
-### Inline schema 233
+<a id="inline-schema-234"></a>
+### Inline schema 234
 
 `object`
 
@@ -22183,30 +22196,30 @@ Required fields: `state`, `action`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-234"></a>
-### Inline schema 234
+<a id="inline-schema-235"></a>
+### Inline schema 235
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `action` | required | [SocialModerationAction](#schema-socialmoderationaction) |
-| `reversal` | required | [Inline schema 393](#inline-schema-393) |
+| `reversal` | required | [Inline schema 394](#inline-schema-394) |
 | `state` | required | `const` `"reversed"` |
 
 Required fields: `state`, `action`, `reversal`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-235"></a>
-### Inline schema 235
+<a id="inline-schema-236"></a>
+### Inline schema 236
 
 `array`
 
 Array `items`: [SocialMarkup](#schema-socialmarkup).
 
-<a id="inline-schema-236"></a>
-### Inline schema 236
+<a id="inline-schema-237"></a>
+### Inline schema 237
 
 `object`
 
@@ -22219,15 +22232,15 @@ Required fields: `kind`, `id`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-237"></a>
-### Inline schema 237
+<a id="inline-schema-238"></a>
+### Inline schema 238
 
 `array`
 
-Array `items`: [Inline schema 394](#inline-schema-394).
+Array `items`: [Inline schema 395](#inline-schema-395).
 
-<a id="inline-schema-238"></a>
-### Inline schema 238
+<a id="inline-schema-239"></a>
+### Inline schema 239
 
 `object`
 
@@ -22239,8 +22252,8 @@ Required fields: `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-239"></a>
-### Inline schema 239
+<a id="inline-schema-240"></a>
+### Inline schema 240
 
 No scalar constraints declared
 
@@ -22249,15 +22262,15 @@ No scalar constraints declared
 - [SocialPostConsent](#schema-socialpostconsent)
 - `null`
 
-<a id="inline-schema-240"></a>
-### Inline schema 240
+<a id="inline-schema-241"></a>
+### Inline schema 241
 
 `array`
 
 Array `items`: [SocialPostConsent](#schema-socialpostconsent).
 
-<a id="inline-schema-241"></a>
-### Inline schema 241
+<a id="inline-schema-242"></a>
+### Inline schema 242
 
 `object`
 
@@ -22270,13 +22283,6 @@ Array `items`: [SocialPostConsent](#schema-socialpostconsent).
 Required fields: `visibility`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-242"></a>
-### Inline schema 242
-
-`array`
-
-Array `items`: [Inline schema 395](#inline-schema-395).
 
 <a id="inline-schema-243"></a>
 ### Inline schema 243
@@ -22295,6 +22301,13 @@ Array `items`: [Inline schema 397](#inline-schema-397).
 <a id="inline-schema-245"></a>
 ### Inline schema 245
 
+`array`
+
+Array `items`: [Inline schema 398](#inline-schema-398).
+
+<a id="inline-schema-246"></a>
+### Inline schema 246
+
 `object`
 
 | Field | Required | Schema |
@@ -22306,8 +22319,8 @@ Required fields: `state`, `queueId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-246"></a>
-### Inline schema 246
+<a id="inline-schema-247"></a>
+### Inline schema 247
 
 `object`
 
@@ -22319,8 +22332,8 @@ Required fields: `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-247"></a>
-### Inline schema 247
+<a id="inline-schema-248"></a>
+### Inline schema 248
 
 `object`
 
@@ -22335,8 +22348,8 @@ Required fields: `kind`, `category`, `language`, `expectedVersion`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-248"></a>
-### Inline schema 248
+<a id="inline-schema-249"></a>
+### Inline schema 249
 
 `object`
 
@@ -22350,22 +22363,22 @@ Required fields: `kind`, `queueId`, `expectedVersion`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-249"></a>
-### Inline schema 249
-
-`array`
-
-Array `items`: [SupportAttachmentMetadata](#schema-supportattachmentmetadata).
-
 <a id="inline-schema-250"></a>
 ### Inline schema 250
 
 `array`
 
-Array `items`: [Inline schema 398](#inline-schema-398).
+Array `items`: [SupportAttachmentMetadata](#schema-supportattachmentmetadata).
 
 <a id="inline-schema-251"></a>
 ### Inline schema 251
+
+`array`
+
+Array `items`: [Inline schema 399](#inline-schema-399).
+
+<a id="inline-schema-252"></a>
+### Inline schema 252
 
 `object`
 
@@ -22373,7 +22386,7 @@ Array `items`: [Inline schema 398](#inline-schema-398).
 | --- | --- | --- |
 | `basis` | required | `const` `"last-case-entry"` |
 | `deletion` | required | `const` `"frontier-pending"` |
-| `dueAt` | required | [Inline schema 399](#inline-schema-399) |
+| `dueAt` | required | [Inline schema 400](#inline-schema-400) |
 | `evaluatedAt` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"` |
 | `state` | required | `string`; `enum` `["unavailable","not-due","review-due"]` |
 
@@ -22381,22 +22394,22 @@ Required fields: `basis`, `deletion`, `state`, `dueAt`, `evaluatedAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-252"></a>
-### Inline schema 252
-
-`array`
-
-Array `items`: [Inline schema 400](#inline-schema-400).
-
 <a id="inline-schema-253"></a>
 ### Inline schema 253
 
 `array`
 
-Array `items`: [SupportRoutingSnapshot](#schema-supportroutingsnapshot).
+Array `items`: [Inline schema 401](#inline-schema-401).
 
 <a id="inline-schema-254"></a>
 ### Inline schema 254
+
+`array`
+
+Array `items`: [SupportRoutingSnapshot](#schema-supportroutingsnapshot).
+
+<a id="inline-schema-255"></a>
+### Inline schema 255
 
 No scalar constraints declared
 
@@ -22405,22 +22418,12 @@ No scalar constraints declared
 - [SupportAssignment](#schema-supportassignment)
 - `null`
 
-<a id="inline-schema-255"></a>
-### Inline schema 255
+<a id="inline-schema-256"></a>
+### Inline schema 256
 
 `array`
 
 Array `items`: [SupportRoutingEvent](#schema-supportroutingevent).
-
-<a id="inline-schema-256"></a>
-### Inline schema 256
-
-No scalar constraints declared
-
-`anyOf`:
-
-- `integer`; `maximum` `9007199254740991`; `minimum` `0`
-- `null`
 
 <a id="inline-schema-257"></a>
 ### Inline schema 257
@@ -22429,32 +22432,42 @@ No scalar constraints declared
 
 `anyOf`:
 
-- `integer`; `maximum` `9007199254740991`; `minimum` `1`
+- `integer`; `maximum` `9007199254740991`; `minimum` `0`
 - `null`
 
 <a id="inline-schema-258"></a>
 ### Inline schema 258
 
-`array`
+No scalar constraints declared
 
-Array `items`: [SupportSlaCategory](#schema-supportslacategory).
+`anyOf`:
+
+- `integer`; `maximum` `9007199254740991`; `minimum` `1`
+- `null`
 
 <a id="inline-schema-259"></a>
 ### Inline schema 259
 
 `array`
 
-Array `items`: [WalletActivityGap](#schema-walletactivitygap).
+Array `items`: [SupportSlaCategory](#schema-supportslacategory).
 
 <a id="inline-schema-260"></a>
 ### Inline schema 260
 
 `array`
 
-Array `items`: [WalletActivityItem](#schema-walletactivityitem).
+Array `items`: [WalletActivityGap](#schema-walletactivitygap).
 
 <a id="inline-schema-261"></a>
 ### Inline schema 261
+
+`array`
+
+Array `items`: [WalletActivityItem](#schema-walletactivityitem).
+
+<a id="inline-schema-262"></a>
+### Inline schema 262
 
 No scalar constraints declared
 
@@ -22463,36 +22476,36 @@ No scalar constraints declared
 - [WalletActivityInterval](#schema-walletactivityinterval)
 - `null`
 
-<a id="inline-schema-262"></a>
-### Inline schema 262
-
-`array`
-
-Array `items`: [WalletTrackingRecord](#schema-wallettrackingrecord).
-
 <a id="inline-schema-263"></a>
 ### Inline schema 263
 
 `array`
 
-Array `items`: [WebhookDeliveryLog](#schema-webhookdeliverylog).
+Array `items`: [WalletTrackingRecord](#schema-wallettrackingrecord).
 
 <a id="inline-schema-264"></a>
 ### Inline schema 264
+
+`array`
+
+Array `items`: [WebhookDeliveryLog](#schema-webhookdeliverylog).
+
+<a id="inline-schema-265"></a>
+### Inline schema 265
 
 `array`; One to three distinct event scopes.; `maxItems` `3`; `minItems` `1`; `uniqueItems` `true`
 
 Array `items`: `string`; `enum` `["project.observed","listing.status.changed","alert.fired"]`.
 
-<a id="inline-schema-265"></a>
-### Inline schema 265
+<a id="inline-schema-266"></a>
+### Inline schema 266
 
 `array`
 
 Array `items`: [WebhookSubscription](#schema-webhooksubscription).
 
-<a id="inline-schema-266"></a>
-### Inline schema 266
+<a id="inline-schema-267"></a>
+### Inline schema 267
 
 `object`
 
@@ -22504,8 +22517,8 @@ Required fields: `restoreRevision`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-267"></a>
-### Inline schema 267
+<a id="inline-schema-268"></a>
+### Inline schema 268
 
 `object`
 
@@ -22519,8 +22532,8 @@ Required fields: none.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-268"></a>
-### Inline schema 268
+<a id="inline-schema-269"></a>
+### Inline schema 269
 
 `object`
 
@@ -22533,8 +22546,8 @@ Required fields: `title`, `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-269"></a>
-### Inline schema 269
+<a id="inline-schema-270"></a>
+### Inline schema 270
 
 `object`
 
@@ -22548,8 +22561,8 @@ Required fields: `title`, `kind`, `projectId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-270"></a>
-### Inline schema 270
+<a id="inline-schema-271"></a>
+### Inline schema 271
 
 `object`
 
@@ -22564,8 +22577,8 @@ Required fields: `title`, `kind`, `projectId`, `assetId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-271"></a>
-### Inline schema 271
+<a id="inline-schema-272"></a>
+### Inline schema 272
 
 `object`
 
@@ -22578,8 +22591,8 @@ Required fields: `version`, `publishedAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-272"></a>
-### Inline schema 272
+<a id="inline-schema-273"></a>
+### Inline schema 273
 
 `object`
 
@@ -22592,41 +22605,19 @@ Required fields: `label`, `url`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-273"></a>
-### Inline schema 273
-
-`array`
-
-Array `items`: [CreatorRankingRowDto](#schema-creatorrankingrowdto).
-
 <a id="inline-schema-274"></a>
 ### Inline schema 274
 
-`array`; `maxItems` `0`
+`array`
 
 Array `items`: [CreatorRankingRowDto](#schema-creatorrankingrowdto).
 
 <a id="inline-schema-275"></a>
 ### Inline schema 275
 
-`object`
+`array`; `maxItems` `0`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 401](#inline-schema-401) |
-
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
-
-`additionalProperties`: `false`.
+Array `items`: [CreatorRankingRowDto](#schema-creatorrankingrowdto).
 
 <a id="inline-schema-276"></a>
 ### Inline schema 276
@@ -22635,12 +22626,12 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -22657,13 +22648,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `const` `"unknown"` |
-| `observedAt` | required | `null` |
-| `source` | required | `null` |
-| `state` | required | `const` `"unknown"` |
-| `value` | required | `null` |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 403](#inline-schema-403) |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -22675,9 +22671,9 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `coverage` | required | `const` `"unknown"` |
-| `observedAt` | required | [Inline schema 80](#inline-schema-80) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"unavailable"` |
+| `observedAt` | required | `null` |
+| `source` | required | `null` |
+| `state` | required | `const` `"unknown"` |
 | `value` | required | `null` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
@@ -22691,11 +22687,11 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 403](#inline-schema-403) |
+| `coverage` | required | `const` `"unknown"` |
+| `observedAt` | required | [Inline schema 80](#inline-schema-80) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"unavailable"` |
+| `value` | required | `null` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -22721,16 +22717,6 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 <a id="inline-schema-281"></a>
 ### Inline schema 281
 
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
-
-<a id="inline-schema-282"></a>
-### Inline schema 282
-
 `object`
 
 | Field | Required | Schema |
@@ -22744,6 +22730,16 @@ No scalar constraints declared
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
+
+<a id="inline-schema-282"></a>
+### Inline schema 282
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 
 <a id="inline-schema-283"></a>
 ### Inline schema 283
@@ -22803,14 +22799,31 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 409](#inline-schema-409) |
+
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-287"></a>
+### Inline schema 287
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
 | `state` | required | `string`; `enum` `["ok","starting","stopped","failed","stale","unknown"]` |
 
 Required fields: `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-287"></a>
-### Inline schema 287
+<a id="inline-schema-288"></a>
+### Inline schema 288
 
 `object`
 
@@ -22824,8 +22837,8 @@ Required fields: `state`, `lagSlots`, `lastCheckpointAgeSeconds`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-288"></a>
-### Inline schema 288
+<a id="inline-schema-289"></a>
+### Inline schema 289
 
 `object`
 
@@ -22837,8 +22850,8 @@ Required fields: `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-289"></a>
-### Inline schema 289
+<a id="inline-schema-290"></a>
+### Inline schema 290
 
 `object`
 
@@ -22847,19 +22860,19 @@ Required fields: `state`.
 | `consecutiveFailures` | required | [Inline schema 48](#inline-schema-48) |
 | `freshnessWindowMs` | required | [Inline schema 48](#inline-schema-48) |
 | `lagSeconds` | required | [Inline schema 48](#inline-schema-48) |
-| `lastBatch` | required | [Inline schema 409](#inline-schema-409) |
-| `lastError` | required | [Inline schema 410](#inline-schema-410) |
+| `lastBatch` | required | [Inline schema 410](#inline-schema-410) |
+| `lastError` | required | [Inline schema 411](#inline-schema-411) |
 | `lastSuccessAt` | required | [Inline schema 74](#inline-schema-74) |
 | `pendingTransactions` | required | [Inline schema 48](#inline-schema-48) |
-| `running` | required | [Inline schema 226](#inline-schema-226) |
+| `running` | required | [Inline schema 227](#inline-schema-227) |
 | `runs` | required | [Inline schema 48](#inline-schema-48) |
 
 Required fields: `running`, `runs`, `consecutiveFailures`, `lastSuccessAt`, `lagSeconds`, `freshnessWindowMs`, `lastError`, `lastBatch`, `pendingTransactions`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-290"></a>
-### Inline schema 290
+<a id="inline-schema-291"></a>
+### Inline schema 291
 
 `object`
 
@@ -22869,15 +22882,15 @@ Required fields: `running`, `runs`, `consecutiveFailures`, `lastSuccessAt`, `lag
 | `firstTradeAt` | required | `number` |
 | `lastTradeAt` | required | `number` |
 | `mint` | required | `string` |
-| `sources` | required | [Inline schema 411](#inline-schema-411) |
+| `sources` | required | [Inline schema 412](#inline-schema-412) |
 | `trades` | required | `integer`; `minimum` `0` |
 
 Required fields: `mint`, `firstTradeAt`, `lastTradeAt`, `trades`, `creator`, `sources`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-291"></a>
-### Inline schema 291
+<a id="inline-schema-292"></a>
+### Inline schema 292
 
 `object`
 
@@ -22893,8 +22906,8 @@ Required fields: `time`, `kind`, `label`, `source`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-292"></a>
-### Inline schema 292
+<a id="inline-schema-293"></a>
+### Inline schema 293
 
 `object`
 
@@ -22908,8 +22921,8 @@ Required fields: `state`, `at`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-293"></a>
-### Inline schema 293
+<a id="inline-schema-294"></a>
+### Inline schema 294
 
 `object`
 
@@ -22923,8 +22936,8 @@ Required fields: `mint`, `trades`, `lastTradeAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-294"></a>
-### Inline schema 294
+<a id="inline-schema-295"></a>
+### Inline schema 295
 
 `object`
 
@@ -22932,16 +22945,16 @@ Required fields: `mint`, `trades`, `lastTradeAt`.
 | --- | --- | --- |
 | `decimals` | required | [Inline schema 48](#inline-schema-48) |
 | `mint` | required | `string` |
-| `price` | required | [Inline schema 296](#inline-schema-296) |
+| `price` | required | [Inline schema 297](#inline-schema-297) |
 | `trades` | required | `integer`; `minimum` `0` |
-| `volume` | required | [Inline schema 412](#inline-schema-412) |
+| `volume` | required | [Inline schema 413](#inline-schema-413) |
 
 Required fields: `mint`, `decimals`, `trades`, `volume`, `price`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-295"></a>
-### Inline schema 295
+<a id="inline-schema-296"></a>
+### Inline schema 296
 
 `object`
 
@@ -22954,8 +22967,8 @@ Required fields: `mint`, `decimals`, `trades`, `volume`, `price`.
 | `identity` | required | `string`; `enum` `["owner","token-account","mixed","unknown"]` |
 | `observedSupply` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `snapshotSupply` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `top` | required | [Inline schema 413](#inline-schema-413) |
-| `topShares` | required | [Inline schema 414](#inline-schema-414) |
+| `top` | required | [Inline schema 414](#inline-schema-414) |
+| `topShares` | required | [Inline schema 415](#inline-schema-415) |
 | `totalSupply` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `whaleCount` | required | `integer`; `minimum` `0` |
 | `whaleThreshold` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
@@ -22964,8 +22977,8 @@ Required fields: `identity`, `holderCount`, `snapshotSupply`, `observedSupply`, 
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-296"></a>
-### Inline schema 296
+<a id="inline-schema-297"></a>
+### Inline schema 297
 
 `object`
 
@@ -22980,8 +22993,8 @@ Required fields: `open`, `last`, `high`, `low`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-297"></a>
-### Inline schema 297
+<a id="inline-schema-298"></a>
+### Inline schema 298
 
 `object`
 
@@ -22994,8 +23007,8 @@ Required fields: `mint`, `decimals`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-298"></a>
-### Inline schema 298
+<a id="inline-schema-299"></a>
+### Inline schema 299
 
 `object`
 
@@ -23008,8 +23021,8 @@ Required fields: `verified`, `warnings`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-299"></a>
-### Inline schema 299
+<a id="inline-schema-300"></a>
+### Inline schema 300
 
 `object`
 
@@ -23023,8 +23036,8 @@ Required fields: `holders`, `top10Bps`, `hhi`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-300"></a>
-### Inline schema 300
+<a id="inline-schema-301"></a>
+### Inline schema 301
 
 `object`
 
@@ -23039,8 +23052,8 @@ Required fields: `platformFeeBps`, `priorityLamports`, `rentLamports`, `totalLam
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-301"></a>
-### Inline schema 301
+<a id="inline-schema-302"></a>
+### Inline schema 302
 
 `object`
 
@@ -23054,18 +23067,18 @@ Required fields: `lateBuyerNetLamports`, `earlyBuyerNetLamports`, `topClusterVol
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-302"></a>
-### Inline schema 302
+<a id="inline-schema-303"></a>
+### Inline schema 303
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 415](#inline-schema-415)
+- [Inline schema 416](#inline-schema-416)
 - `null`
 
-<a id="inline-schema-303"></a>
-### Inline schema 303
+<a id="inline-schema-304"></a>
+### Inline schema 304
 
 `object`
 
@@ -23080,8 +23093,8 @@ Required fields: `mint`, `symbol`, `name`, `decimals`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-304"></a>
-### Inline schema 304
+<a id="inline-schema-305"></a>
+### Inline schema 305
 
 `object`
 
@@ -23095,39 +23108,39 @@ Required fields: `targetLamports`, `raisedLamports`, `reservedReleasedBps`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-305"></a>
-### Inline schema 305
-
-`array`
-
-Array `items`: [Inline schema 416](#inline-schema-416).
-
 <a id="inline-schema-306"></a>
 ### Inline schema 306
 
 `array`
 
-Array `items`: [Inline schema 415](#inline-schema-415).
+Array `items`: [Inline schema 417](#inline-schema-417).
 
 <a id="inline-schema-307"></a>
 ### Inline schema 307
+
+`array`
+
+Array `items`: [Inline schema 416](#inline-schema-416).
+
+<a id="inline-schema-308"></a>
+### Inline schema 308
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `best` | required | [Inline schema 417](#inline-schema-417) |
-| `conflicts` | required | [Inline schema 418](#inline-schema-418) |
-| `considered` | required | [Inline schema 418](#inline-schema-418) |
-| `coverage` | optional | [Inline schema 419](#inline-schema-419) |
+| `best` | required | [Inline schema 418](#inline-schema-418) |
+| `conflicts` | required | [Inline schema 419](#inline-schema-419) |
+| `considered` | required | [Inline schema 419](#inline-schema-419) |
+| `coverage` | optional | [Inline schema 420](#inline-schema-420) |
 | `stale` | required | `boolean` |
 
 Required fields: `best`, `conflicts`, `stale`, `considered`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-308"></a>
-### Inline schema 308
+<a id="inline-schema-309"></a>
+### Inline schema 309
 
 `object`
 
@@ -23139,26 +23152,11 @@ Required fields: `best`, `conflicts`, `stale`, `considered`.
 | `mint` | required | `string` |
 | `orderUnknown` | required | `boolean` |
 | `oversold` | required | `boolean` |
-| `quote` | required | [Inline schema 420](#inline-schema-420) |
+| `quote` | required | [Inline schema 421](#inline-schema-421) |
 | `realizedPnl` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 | `wallet` | required | `string` |
 
 Required fields: `mint`, `wallet`, `baseHeld`, `costBasis`, `averageCost`, `realizedPnl`, `oversold`, `orderUnknown`, `quote`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-309"></a>
-### Inline schema 309
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `positions` | required | `integer`; `minimum` `0` |
-| `quote` | required | [Inline schema 420](#inline-schema-420) |
-| `realizedPnl` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-
-Required fields: `quote`, `positions`, `realizedPnl`.
 
 `additionalProperties`: `false`.
 
@@ -23169,12 +23167,11 @@ Required fields: `quote`, `positions`, `realizedPnl`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actorId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
-| `at` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"` |
-| `evidenceRefs` | required | [Inline schema 93](#inline-schema-93) |
-| `review` | required | [Inline schema 421](#inline-schema-421) |
+| `positions` | required | `integer`; `minimum` `0` |
+| `quote` | required | [Inline schema 421](#inline-schema-421) |
+| `realizedPnl` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 
-Required fields: `actorId`, `at`, `evidenceRefs`, `review`.
+Required fields: `quote`, `positions`, `realizedPnl`.
 
 `additionalProperties`: `false`.
 
@@ -23186,7 +23183,23 @@ Required fields: `actorId`, `at`, `evidenceRefs`, `review`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `actorId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
-| `admission` | required | [Inline schema 422](#inline-schema-422) |
+| `at` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"` |
+| `evidenceRefs` | required | [Inline schema 93](#inline-schema-93) |
+| `review` | required | [Inline schema 422](#inline-schema-422) |
+
+Required fields: `actorId`, `at`, `evidenceRefs`, `review`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-312"></a>
+### Inline schema 312
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `actorId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
+| `admission` | required | [Inline schema 423](#inline-schema-423) |
 | `at` | required | `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"` |
 | `originState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
 | `reason` | required | `string`; `enum` `["policy-pending (Q07)","origin-not-established","bark-origin-observed"]` |
@@ -23195,8 +23208,8 @@ Required fields: `actorId`, `at`, `admission`, `originState`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-312"></a>
-### Inline schema 312
+<a id="inline-schema-313"></a>
+### Inline schema 313
 
 `object`
 
@@ -23210,8 +23223,8 @@ Required fields: `actorId`, `at`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-313"></a>
-### Inline schema 313
+<a id="inline-schema-314"></a>
+### Inline schema 314
 
 `object`
 
@@ -23224,15 +23237,15 @@ Required fields: `actorId`, `at`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-314"></a>
-### Inline schema 314
+<a id="inline-schema-315"></a>
+### Inline schema 315
 
 `array`
 
 Array `items`: [MarketConfirmedCandle](#schema-marketconfirmedcandle).
 
-<a id="inline-schema-315"></a>
-### Inline schema 315
+<a id="inline-schema-316"></a>
+### Inline schema 316
 
 No scalar constraints declared
 
@@ -23241,15 +23254,15 @@ No scalar constraints declared
 - `string`; `maxLength` `4096`; `minLength` `1`; `pattern` `"^[A-Za-z0-9_-]+$"`
 - `null`
 
-<a id="inline-schema-316"></a>
-### Inline schema 316
+<a id="inline-schema-317"></a>
+### Inline schema 317
 
 `array`
 
 Array `items`: [MarketFinalizedCandle](#schema-marketfinalizedcandle).
 
-<a id="inline-schema-317"></a>
-### Inline schema 317
+<a id="inline-schema-318"></a>
+### Inline schema 318
 
 `object`
 
@@ -23264,24 +23277,24 @@ Required fields: `open`, `high`, `low`, `close`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-318"></a>
-### Inline schema 318
+<a id="inline-schema-319"></a>
+### Inline schema 319
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `close` | required | [Inline schema 423](#inline-schema-423) |
-| `high` | required | [Inline schema 423](#inline-schema-423) |
-| `low` | required | [Inline schema 423](#inline-schema-423) |
-| `open` | required | [Inline schema 423](#inline-schema-423) |
+| `close` | required | [Inline schema 424](#inline-schema-424) |
+| `high` | required | [Inline schema 424](#inline-schema-424) |
+| `low` | required | [Inline schema 424](#inline-schema-424) |
+| `open` | required | [Inline schema 424](#inline-schema-424) |
 
 Required fields: `open`, `high`, `low`, `close`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-319"></a>
-### Inline schema 319
+<a id="inline-schema-320"></a>
+### Inline schema 320
 
 No scalar constraints declared
 
@@ -23290,22 +23303,6 @@ No scalar constraints declared
 - `string`; Quote units per base unit; see exact ratio and priceRounding.; `pattern` `"^([1-9][0-9]*(\\.[0-9]+)?\|0\\.[0-9]*[1-9][0-9]*)$(?![\\s\\S])"`
 - `null`
 
-<a id="inline-schema-320"></a>
-### Inline schema 320
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `close` | required | [Inline schema 424](#inline-schema-424) |
-| `high` | required | [Inline schema 423](#inline-schema-423) |
-| `low` | required | [Inline schema 423](#inline-schema-423) |
-| `open` | required | [Inline schema 424](#inline-schema-424) |
-
-Required fields: `open`, `high`, `low`, `close`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-321"></a>
 ### Inline schema 321
 
@@ -23313,18 +23310,12 @@ Required fields: `open`, `high`, `low`, `close`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [PublicMarketListing](#schema-publicmarketlisting) |
+| `close` | required | [Inline schema 425](#inline-schema-425) |
+| `high` | required | [Inline schema 424](#inline-schema-424) |
+| `low` | required | [Inline schema 424](#inline-schema-424) |
+| `open` | required | [Inline schema 425](#inline-schema-425) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `open`, `high`, `low`, `close`.
 
 `additionalProperties`: `false`.
 
@@ -23335,16 +23326,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `number` |
+| `value` | required | [PublicMarketListing](#schema-publicmarketlisting) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -23357,16 +23348,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 425](#inline-schema-425) |
+| `value` | required | `number` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -23379,16 +23370,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [ExactFraction](#schema-exactfraction) |
+| `value` | required | [Inline schema 426](#inline-schema-426) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -23401,12 +23392,34 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [ExactFraction](#schema-exactfraction) |
+
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-326"></a>
+### Inline schema 326
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -23416,8 +23429,8 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-326"></a>
-### Inline schema 326
+<a id="inline-schema-327"></a>
+### Inline schema 327
 
 `object`
 
@@ -23433,28 +23446,6 @@ Required fields: `action`, `at`, `reason`, `status`, `actorId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-327"></a>
-### Inline schema 327
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 426](#inline-schema-426) |
-
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-328"></a>
 ### Inline schema 328
 
@@ -23462,12 +23453,12 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -23484,12 +23475,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `graduationProgress` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `holders` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `recency` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `volume` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 428](#inline-schema-428) |
 
-Required fields: `recency`, `volume`, `holders`, `graduationProgress`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -23500,18 +23497,12 @@ Required fields: `recency`, `volume`, `holders`, `graduationProgress`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 428](#inline-schema-428) |
+| `graduationProgress` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `holders` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `recency` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `volume` | required | [MarketObservationAge](#schema-marketobservationage) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `recency`, `volume`, `holders`, `graduationProgress`.
 
 `additionalProperties`: `false`.
 
@@ -23522,16 +23513,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `string` |
+| `value` | required | [Inline schema 429](#inline-schema-429) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -23544,16 +23535,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 429](#inline-schema-429) |
+| `value` | required | `string` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -23566,15 +23557,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `expiry` | required | [Inline schema 430](#inline-schema-430) |
-| `fees` | required | [Inline schema 431](#inline-schema-431) |
-| `kind` | required | `const` `"route-quote-preview"` |
-| `quote` | required | [Inline schema 432](#inline-schema-432) |
-| `request` | required | [Inline schema 433](#inline-schema-433) |
-| `state` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 430](#inline-schema-430) |
 
-Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expiry`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -23585,9 +23579,28 @@ Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expir
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `expiry` | required | [Inline schema 431](#inline-schema-431) |
+| `fees` | required | [Inline schema 432](#inline-schema-432) |
+| `kind` | required | `const` `"route-quote-preview"` |
+| `quote` | required | [Inline schema 433](#inline-schema-433) |
+| `request` | required | [Inline schema 434](#inline-schema-434) |
+| `state` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
+
+Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expiry`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-335"></a>
+### Inline schema 335
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
 | `address` | required | [Inline schema 133](#inline-schema-133) |
 | `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `fieldAges` | required | [Inline schema 434](#inline-schema-434) |
+| `fieldAges` | required | [Inline schema 435](#inline-schema-435) |
 | `group` | required | `string`; `enum` `["new","near-graduation","graduated","unknown"]` |
 | `id` | required | `string` |
 | `listing` | required | [Inline schema 120](#inline-schema-120) |
@@ -23603,8 +23616,8 @@ Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `match`, `l
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-335"></a>
-### Inline schema 335
+<a id="inline-schema-336"></a>
+### Inline schema 336
 
 `object`
 
@@ -23619,8 +23632,8 @@ Required fields: `actorId`, `role`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-336"></a>
-### Inline schema 336
+<a id="inline-schema-337"></a>
+### Inline schema 337
 
 `object`
 
@@ -23633,8 +23646,8 @@ Required fields: `kind`, `delayMs`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-337"></a>
-### Inline schema 337
+<a id="inline-schema-338"></a>
+### Inline schema 338
 
 `object`
 
@@ -23647,22 +23660,22 @@ Required fields: `baseAssetId`, `baseUnits`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-338"></a>
-### Inline schema 338
+<a id="inline-schema-339"></a>
+### Inline schema 339
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 435](#inline-schema-435) |
+| `value` | required | [Inline schema 436](#inline-schema-436) |
 
 Required fields: `status`, `value`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-339"></a>
-### Inline schema 339
+<a id="inline-schema-340"></a>
+### Inline schema 340
 
 `object`
 
@@ -23675,36 +23688,36 @@ Required fields: `status`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-340"></a>
-### Inline schema 340
+<a id="inline-schema-341"></a>
+### Inline schema 341
 
 `array`
 
-Array `items`: [Inline schema 436](#inline-schema-436).
+Array `items`: [Inline schema 437](#inline-schema-437).
 
-<a id="inline-schema-341"></a>
-### Inline schema 341
+<a id="inline-schema-342"></a>
+### Inline schema 342
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `rows` | required | [Inline schema 437](#inline-schema-437) |
+| `rows` | required | [Inline schema 438](#inline-schema-438) |
 | `storeId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 
 Required fields: `storeId`, `rows`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-342"></a>
-### Inline schema 342
+<a id="inline-schema-343"></a>
+### Inline schema 343
 
 `array`
 
-Array `items`: [Inline schema 438](#inline-schema-438).
+Array `items`: [Inline schema 439](#inline-schema-439).
 
-<a id="inline-schema-343"></a>
-### Inline schema 343
+<a id="inline-schema-344"></a>
+### Inline schema 344
 
 `object`
 
@@ -23719,32 +23732,6 @@ Required fields: `action`, `at`, `reason`, `status`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-344"></a>
-### Inline schema 344
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `balances` | required | [Inline schema 350](#inline-schema-350) |
-| `binding` | required | `const` `"authenticated-account"` |
-| `browserSession` | required | [Inline schema 351](#inline-schema-351) |
-| `chain` | required | [Inline schema 351](#inline-schema-351) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `environment` | required | [Inline schema 351](#inline-schema-351) |
-| `grant` | required | `const` `"read"` |
-| `identityVisibility` | required | [Inline schema 351](#inline-schema-351) |
-| `independentExit` | required | [Inline schema 350](#inline-schema-350) |
-| `pendingAttempts` | required | [Inline schema 351](#inline-schema-351) |
-| `proofFreshness` | required | [Inline schema 351](#inline-schema-351) |
-| `recovery` | required | [Inline schema 350](#inline-schema-350) |
-| `walletProof` | required | [Inline schema 350](#inline-schema-350) |
-| `walletProvider` | required | [Inline schema 350](#inline-schema-350) |
-
-Required fields: `binding`, `grant`, `browserSession`, `chain`, `environment`, `identityVisibility`, `proofFreshness`, `walletProvider`, `walletProof`, `balances`, `recovery`, `independentExit`, `pendingAttempts`, `eligibility`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-345"></a>
 ### Inline schema 345
 
@@ -23752,27 +23739,22 @@ Required fields: `binding`, `grant`, `browserSession`, `chain`, `environment`, `
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amountsSpent` | required | [Inline schema 440](#inline-schema-440) |
-| `attemptReference` | required | [Inline schema 351](#inline-schema-351) |
-| `authorization` | required | [Inline schema 360](#inline-schema-360) |
-| `confirmation` | required | [Inline schema 440](#inline-schema-440) |
-| `destinationSpendability` | required | [Inline schema 440](#inline-schema-440) |
-| `feesIncurred` | required | [Inline schema 440](#inline-schema-440) |
-| `finality` | required | [Inline schema 440](#inline-schema-440) |
-| `history` | required | [Inline schema 351](#inline-schema-351) |
-| `inTransit` | required | [Inline schema 440](#inline-schema-440) |
-| `lifecycle` | required | [Inline schema 356](#inline-schema-356) |
-| `outstandingObligations` | required | [Inline schema 440](#inline-schema-440) |
-| `ownership` | required | [Inline schema 440](#inline-schema-440) |
-| `quotedTerms` | required | [Inline schema 360](#inline-schema-360) |
-| `receipts` | required | [Inline schema 441](#inline-schema-441) |
-| `reconciliation` | required | [Inline schema 440](#inline-schema-440) |
-| `request` | required | [Inline schema 440](#inline-schema-440) |
-| `sourceDebit` | required | [Inline schema 440](#inline-schema-440) |
-| `submission` | required | [Inline schema 440](#inline-schema-440) |
-| `unusedReserves` | required | [Inline schema 440](#inline-schema-440) |
+| `balances` | required | [Inline schema 351](#inline-schema-351) |
+| `binding` | required | `const` `"authenticated-account"` |
+| `browserSession` | required | [Inline schema 352](#inline-schema-352) |
+| `chain` | required | [Inline schema 352](#inline-schema-352) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `environment` | required | [Inline schema 352](#inline-schema-352) |
+| `grant` | required | `const` `"read"` |
+| `identityVisibility` | required | [Inline schema 352](#inline-schema-352) |
+| `independentExit` | required | [Inline schema 351](#inline-schema-351) |
+| `pendingAttempts` | required | [Inline schema 352](#inline-schema-352) |
+| `proofFreshness` | required | [Inline schema 352](#inline-schema-352) |
+| `recovery` | required | [Inline schema 351](#inline-schema-351) |
+| `walletProof` | required | [Inline schema 351](#inline-schema-351) |
+| `walletProvider` | required | [Inline schema 351](#inline-schema-351) |
 
-Required fields: `receipts`, `lifecycle`, `attemptReference`, `request`, `authorization`, `submission`, `confirmation`, `finality`, `reconciliation`, `quotedTerms`, `sourceDebit`, `inTransit`, `destinationSpendability`, `ownership`, `feesIncurred`, `outstandingObligations`, `amountsSpent`, `unusedReserves`, `history`.
+Required fields: `binding`, `grant`, `browserSession`, `chain`, `environment`, `identityVisibility`, `proofFreshness`, `walletProvider`, `walletProof`, `balances`, `recovery`, `independentExit`, `pendingAttempts`, `eligibility`.
 
 `additionalProperties`: `false`.
 
@@ -23783,31 +23765,27 @@ Required fields: `receipts`, `lifecycle`, `attemptReference`, `request`, `author
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accrued` | required | [Inline schema 442](#inline-schema-442) |
-| `asset` | required | [Inline schema 442](#inline-schema-442) |
-| `backing` | required | [Inline schema 442](#inline-schema-442) |
-| `batchThreshold` | required | [Inline schema 442](#inline-schema-442) |
-| `beneficiary` | required | [Inline schema 442](#inline-schema-442) |
-| `claimCharge` | required | [Inline schema 442](#inline-schema-442) |
-| `claimRequest` | required | [Inline schema 442](#inline-schema-442) |
-| `claimStatus` | required | [Inline schema 443](#inline-schema-443) |
-| `claimable` | required | [Inline schema 442](#inline-schema-442) |
-| `deliveredNet` | required | [Inline schema 442](#inline-schema-442) |
-| `destination` | required | [Inline schema 442](#inline-schema-442) |
-| `disputedResidual` | required | [Inline schema 442](#inline-schema-442) |
-| `effectivePeriod` | required | [Inline schema 442](#inline-schema-442) |
-| `eligibility` | required | [Inline schema 442](#inline-schema-442) |
-| `exactCarry` | required | [Inline schema 442](#inline-schema-442) |
-| `fundClasses` | required | [Inline schema 444](#inline-schema-444) |
-| `owed` | required | [Inline schema 442](#inline-schema-442) |
-| `payout` | required | [Inline schema 442](#inline-schema-442) |
-| `receipts` | required | [Inline schema 441](#inline-schema-441) |
-| `reconciledDischarge` | required | [Inline schema 442](#inline-schema-442) |
-| `requested` | required | [Inline schema 442](#inline-schema-442) |
-| `reserved` | required | [Inline schema 442](#inline-schema-442) |
-| `splitTerms` | required | [Inline schema 442](#inline-schema-442) |
+| `amountsSpent` | required | [Inline schema 441](#inline-schema-441) |
+| `attemptReference` | required | [Inline schema 352](#inline-schema-352) |
+| `authorization` | required | [Inline schema 361](#inline-schema-361) |
+| `confirmation` | required | [Inline schema 441](#inline-schema-441) |
+| `destinationSpendability` | required | [Inline schema 441](#inline-schema-441) |
+| `feesIncurred` | required | [Inline schema 441](#inline-schema-441) |
+| `finality` | required | [Inline schema 441](#inline-schema-441) |
+| `history` | required | [Inline schema 352](#inline-schema-352) |
+| `inTransit` | required | [Inline schema 441](#inline-schema-441) |
+| `lifecycle` | required | [Inline schema 357](#inline-schema-357) |
+| `outstandingObligations` | required | [Inline schema 441](#inline-schema-441) |
+| `ownership` | required | [Inline schema 441](#inline-schema-441) |
+| `quotedTerms` | required | [Inline schema 361](#inline-schema-361) |
+| `receipts` | required | [Inline schema 442](#inline-schema-442) |
+| `reconciliation` | required | [Inline schema 441](#inline-schema-441) |
+| `request` | required | [Inline schema 441](#inline-schema-441) |
+| `sourceDebit` | required | [Inline schema 441](#inline-schema-441) |
+| `submission` | required | [Inline schema 441](#inline-schema-441) |
+| `unusedReserves` | required | [Inline schema 441](#inline-schema-441) |
 
-Required fields: `claimStatus`, `receipts`, `asset`, `eligibility`, `accrued`, `owed`, `backing`, `claimable`, `reserved`, `requested`, `deliveredNet`, `reconciledDischarge`, `disputedResidual`, `fundClasses`, `splitTerms`, `effectivePeriod`, `beneficiary`, `destination`, `exactCarry`, `batchThreshold`, `claimCharge`, `payout`, `claimRequest`.
+Required fields: `receipts`, `lifecycle`, `attemptReference`, `request`, `authorization`, `submission`, `confirmation`, `finality`, `reconciliation`, `quotedTerms`, `sourceDebit`, `inTransit`, `destinationSpendability`, `ownership`, `feesIncurred`, `outstandingObligations`, `amountsSpent`, `unusedReserves`, `history`.
 
 `additionalProperties`: `false`.
 
@@ -23818,19 +23796,31 @@ Required fields: `claimStatus`, `receipts`, `asset`, `eligibility`, `accrued`, `
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `authorAttribution` | required | [Inline schema 351](#inline-schema-351) |
-| `continuation` | required | [Inline schema 351](#inline-schema-351) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `performance` | required | [Inline schema 351](#inline-schema-351) |
-| `permissions` | required | [Inline schema 351](#inline-schema-351) |
-| `projectId` | required | `string` |
-| `report` | required | [Inline schema 351](#inline-schema-351) |
-| `reputation` | required | [Inline schema 351](#inline-schema-351) |
-| `snapshot` | required | [Inline schema 445](#inline-schema-445) |
-| `subscription` | required | [Inline schema 351](#inline-schema-351) |
-| `unread` | required | [Inline schema 351](#inline-schema-351) |
+| `accrued` | required | [Inline schema 443](#inline-schema-443) |
+| `asset` | required | [Inline schema 443](#inline-schema-443) |
+| `backing` | required | [Inline schema 443](#inline-schema-443) |
+| `batchThreshold` | required | [Inline schema 443](#inline-schema-443) |
+| `beneficiary` | required | [Inline schema 443](#inline-schema-443) |
+| `claimCharge` | required | [Inline schema 443](#inline-schema-443) |
+| `claimRequest` | required | [Inline schema 443](#inline-schema-443) |
+| `claimStatus` | required | [Inline schema 444](#inline-schema-444) |
+| `claimable` | required | [Inline schema 443](#inline-schema-443) |
+| `deliveredNet` | required | [Inline schema 443](#inline-schema-443) |
+| `destination` | required | [Inline schema 443](#inline-schema-443) |
+| `disputedResidual` | required | [Inline schema 443](#inline-schema-443) |
+| `effectivePeriod` | required | [Inline schema 443](#inline-schema-443) |
+| `eligibility` | required | [Inline schema 443](#inline-schema-443) |
+| `exactCarry` | required | [Inline schema 443](#inline-schema-443) |
+| `fundClasses` | required | [Inline schema 445](#inline-schema-445) |
+| `owed` | required | [Inline schema 443](#inline-schema-443) |
+| `payout` | required | [Inline schema 443](#inline-schema-443) |
+| `receipts` | required | [Inline schema 442](#inline-schema-442) |
+| `reconciledDischarge` | required | [Inline schema 443](#inline-schema-443) |
+| `requested` | required | [Inline schema 443](#inline-schema-443) |
+| `reserved` | required | [Inline schema 443](#inline-schema-443) |
+| `splitTerms` | required | [Inline schema 443](#inline-schema-443) |
 
-Required fields: `projectId`, `snapshot`, `authorAttribution`, `permissions`, `continuation`, `unread`, `report`, `reputation`, `performance`, `subscription`, `eligibility`.
+Required fields: `claimStatus`, `receipts`, `asset`, `eligibility`, `accrued`, `owed`, `backing`, `claimable`, `reserved`, `requested`, `deliveredNet`, `reconciledDischarge`, `disputedResidual`, `fundClasses`, `splitTerms`, `effectivePeriod`, `beneficiary`, `destination`, `exactCarry`, `batchThreshold`, `claimCharge`, `payout`, `claimRequest`.
 
 `additionalProperties`: `false`.
 
@@ -23841,13 +23831,19 @@ Required fields: `projectId`, `snapshot`, `authorAttribution`, `permissions`, `c
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `identityMetadata` | required | [Inline schema 351](#inline-schema-351) |
-| `pricesAndVolume` | required | [Inline schema 446](#inline-schema-446) |
-| `projects` | required | [Inline schema 447](#inline-schema-447) |
-| `protection` | required | [Inline schema 351](#inline-schema-351) |
+| `authorAttribution` | required | [Inline schema 352](#inline-schema-352) |
+| `continuation` | required | [Inline schema 352](#inline-schema-352) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `performance` | required | [Inline schema 352](#inline-schema-352) |
+| `permissions` | required | [Inline schema 352](#inline-schema-352) |
+| `projectId` | required | `string` |
+| `report` | required | [Inline schema 352](#inline-schema-352) |
+| `reputation` | required | [Inline schema 352](#inline-schema-352) |
+| `snapshot` | required | [Inline schema 446](#inline-schema-446) |
+| `subscription` | required | [Inline schema 352](#inline-schema-352) |
+| `unread` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `commitment`, `projects`, `identityMetadata`, `pricesAndVolume`, `protection`.
+Required fields: `projectId`, `snapshot`, `authorAttribution`, `permissions`, `continuation`, `unread`, `report`, `reputation`, `performance`, `subscription`, `eligibility`.
 
 `additionalProperties`: `false`.
 
@@ -23858,28 +23854,45 @@ Required fields: `commitment`, `projects`, `identityMetadata`, `pricesAndVolume`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actualNetReserves` | required | [Inline schema 354](#inline-schema-354) |
-| `dualParity` | required | [Inline schema 357](#inline-schema-357) |
-| `finalFill` | required | [Inline schema 354](#inline-schema-354) |
-| `graduationThreshold` | required | [Inline schema 354](#inline-schema-354) |
-| `lifecycle` | required | [Inline schema 356](#inline-schema-356) |
-| `migration` | required | [Inline schema 357](#inline-schema-357) |
-| `netLiquidity` | required | [Inline schema 357](#inline-schema-357) |
-| `ownership` | required | [Inline schema 440](#inline-schema-440) |
-| `pathAndAttachments` | required | [Inline schema 351](#inline-schema-351) |
-| `pause` | required | [Inline schema 358](#inline-schema-358) |
-| `protection` | required | [Inline schema 358](#inline-schema-358) |
-| `reconciliation` | required | [Inline schema 440](#inline-schema-440) |
-| `successorPool` | required | [Inline schema 357](#inline-schema-357) |
-| `timeline` | required | [Inline schema 351](#inline-schema-351) |
-| `transferReceipts` | required | [Inline schema 448](#inline-schema-448) |
+| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
+| `identityMetadata` | required | [Inline schema 352](#inline-schema-352) |
+| `pricesAndVolume` | required | [Inline schema 447](#inline-schema-447) |
+| `projects` | required | [Inline schema 448](#inline-schema-448) |
+| `protection` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `lifecycle`, `pathAndAttachments`, `timeline`, `finalFill`, `actualNetReserves`, `graduationThreshold`, `migration`, `successorPool`, `netLiquidity`, `dualParity`, `protection`, `pause`, `ownership`, `transferReceipts`, `reconciliation`.
+Required fields: `commitment`, `projects`, `identityMetadata`, `pricesAndVolume`, `protection`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-350"></a>
 ### Inline schema 350
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `actualNetReserves` | required | [Inline schema 355](#inline-schema-355) |
+| `dualParity` | required | [Inline schema 358](#inline-schema-358) |
+| `finalFill` | required | [Inline schema 355](#inline-schema-355) |
+| `graduationThreshold` | required | [Inline schema 355](#inline-schema-355) |
+| `lifecycle` | required | [Inline schema 357](#inline-schema-357) |
+| `migration` | required | [Inline schema 358](#inline-schema-358) |
+| `netLiquidity` | required | [Inline schema 358](#inline-schema-358) |
+| `ownership` | required | [Inline schema 441](#inline-schema-441) |
+| `pathAndAttachments` | required | [Inline schema 352](#inline-schema-352) |
+| `pause` | required | [Inline schema 359](#inline-schema-359) |
+| `protection` | required | [Inline schema 359](#inline-schema-359) |
+| `reconciliation` | required | [Inline schema 441](#inline-schema-441) |
+| `successorPool` | required | [Inline schema 358](#inline-schema-358) |
+| `timeline` | required | [Inline schema 352](#inline-schema-352) |
+| `transferReceipts` | required | [Inline schema 449](#inline-schema-449) |
+
+Required fields: `lifecycle`, `pathAndAttachments`, `timeline`, `finalFill`, `actualNetReserves`, `graduationThreshold`, `migration`, `successorPool`, `netLiquidity`, `dualParity`, `protection`, `pause`, `ownership`, `transferReceipts`, `reconciliation`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-351"></a>
+### Inline schema 351
 
 `object`
 
@@ -23892,8 +23905,8 @@ Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-351"></a>
-### Inline schema 351
+<a id="inline-schema-352"></a>
+### Inline schema 352
 
 `object`
 
@@ -23906,22 +23919,6 @@ Required fields: `status`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-352"></a>
-### Inline schema 352
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `authority` | required | [Inline schema 351](#inline-schema-351) |
-| `fees` | required | [Inline schema 360](#inline-schema-360) |
-| `regions` | required | [Inline schema 449](#inline-schema-449) |
-| `warnings` | required | [Inline schema 351](#inline-schema-351) |
-
-Required fields: `regions`, `warnings`, `authority`, `fees`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-353"></a>
 ### Inline schema 353
 
@@ -23929,45 +23926,17 @@ Required fields: `regions`, `warnings`, `authority`, `fees`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidence` | required | [Inline schema 450](#inline-schema-450) |
-| `synthetic` | optional | `const` `true` |
+| `authority` | required | [Inline schema 352](#inline-schema-352) |
+| `fees` | required | [Inline schema 361](#inline-schema-361) |
+| `regions` | required | [Inline schema 450](#inline-schema-450) |
+| `warnings` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `evidence`.
+Required fields: `regions`, `warnings`, `authority`, `fees`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-354"></a>
 ### Inline schema 354
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `item` | required | `const` `"F2"` |
-| `status` | required | `const` `"frontier-pending"` |
-
-Required fields: `status`, `item`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-355"></a>
-### Inline schema 355
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `fixed` | required | [Inline schema 446](#inline-schema-446) |
-| `remaining` | required | [Inline schema 446](#inline-schema-446) |
-| `sold` | required | [Inline schema 446](#inline-schema-446) |
-| `team` | required | [Inline schema 442](#inline-schema-442) |
-
-Required fields: `fixed`, `sold`, `team`, `remaining`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-356"></a>
-### Inline schema 356
 
 `object`
 
@@ -23980,6 +23949,36 @@ Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
+<a id="inline-schema-355"></a>
+### Inline schema 355
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `item` | required | `const` `"F2"` |
+| `status` | required | `const` `"frontier-pending"` |
+
+Required fields: `status`, `item`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-356"></a>
+### Inline schema 356
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `fixed` | required | [Inline schema 447](#inline-schema-447) |
+| `remaining` | required | [Inline schema 447](#inline-schema-447) |
+| `sold` | required | [Inline schema 447](#inline-schema-447) |
+| `team` | required | [Inline schema 443](#inline-schema-443) |
+
+Required fields: `fixed`, `sold`, `team`, `remaining`.
+
+`additionalProperties`: `false`.
+
 <a id="inline-schema-357"></a>
 ### Inline schema 357
 
@@ -23987,10 +23986,10 @@ Required fields: `evidence`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `item` | required | `const` `"F8"` |
-| `status` | required | `const` `"frontier-pending"` |
+| `evidence` | required | [Inline schema 452](#inline-schema-452) |
+| `synthetic` | optional | `const` `true` |
 
-Required fields: `status`, `item`.
+Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
@@ -24001,7 +24000,7 @@ Required fields: `status`, `item`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `item` | required | `const` `"F7"` |
+| `item` | required | `const` `"F8"` |
 | `status` | required | `const` `"frontier-pending"` |
 
 Required fields: `status`, `item`.
@@ -24015,17 +24014,31 @@ Required fields: `status`, `item`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actualQuoteBacking` | required | [Inline schema 354](#inline-schema-354) |
-| `netPoolQuote` | required | [Inline schema 357](#inline-schema-357) |
-| `netPoolToken` | required | [Inline schema 357](#inline-schema-357) |
-| `virtualPricing` | required | [Inline schema 446](#inline-schema-446) |
+| `item` | required | `const` `"F7"` |
+| `status` | required | `const` `"frontier-pending"` |
 
-Required fields: `actualQuoteBacking`, `netPoolToken`, `netPoolQuote`, `virtualPricing`.
+Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-360"></a>
 ### Inline schema 360
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `actualQuoteBacking` | required | [Inline schema 355](#inline-schema-355) |
+| `netPoolQuote` | required | [Inline schema 358](#inline-schema-358) |
+| `netPoolToken` | required | [Inline schema 358](#inline-schema-358) |
+| `virtualPricing` | required | [Inline schema 447](#inline-schema-447) |
+
+Required fields: `actualQuoteBacking`, `netPoolToken`, `netPoolQuote`, `virtualPricing`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-361"></a>
+### Inline schema 361
 
 `object`
 
@@ -24038,47 +24051,6 @@ Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-361"></a>
-### Inline schema 361
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `action` | required | [Inline schema 360](#inline-schema-360) |
-| `aggregateRetryBound` | required | [Inline schema 360](#inline-schema-360) |
-| `asset` | required | [Inline schema 360](#inline-schema-360) |
-| `cancellation` | required | [Inline schema 360](#inline-schema-360) |
-| `consent` | required | [Inline schema 360](#inline-schema-360) |
-| `costs` | required | [Inline schema 452](#inline-schema-452) |
-| `creationTerms` | required | [Inline schema 360](#inline-schema-360) |
-| `disclosureRevision` | required | [Inline schema 360](#inline-schema-360) |
-| `expectedReceipt` | required | [Inline schema 360](#inline-schema-360) |
-| `expiry` | required | [Inline schema 360](#inline-schema-360) |
-| `feeSheet` | required | [Inline schema 360](#inline-schema-360) |
-| `freshness` | required | [Inline schema 360](#inline-schema-360) |
-| `fundClasses` | required | [Inline schema 360](#inline-schema-360) |
-| `intentBinding` | required | [Inline schema 360](#inline-schema-360) |
-| `maxAttempts` | required | [Inline schema 360](#inline-schema-360) |
-| `minimumReceipt` | required | [Inline schema 360](#inline-schema-360) |
-| `payer` | required | [Inline schema 360](#inline-schema-360) |
-| `physicalSources` | required | [Inline schema 360](#inline-schema-360) |
-| `policyRevision` | required | [Inline schema 360](#inline-schema-360) |
-| `project` | required | [Inline schema 360](#inline-schema-360) |
-| `quoteHash` | required | [Inline schema 360](#inline-schema-360) |
-| `quoteId` | required | [Inline schema 360](#inline-schema-360) |
-| `recipient` | required | [Inline schema 360](#inline-schema-360) |
-| `recovery` | required | [Inline schema 360](#inline-schema-360) |
-| `remainingRetryBound` | required | [Inline schema 360](#inline-schema-360) |
-| `requestedAmount` | required | [Inline schema 360](#inline-schema-360) |
-| `route` | required | [Inline schema 360](#inline-schema-360) |
-| `totalPotentialDebit` | required | [Inline schema 360](#inline-schema-360) |
-| `waterfall` | required | [Inline schema 453](#inline-schema-453) |
-
-Required fields: `quoteId`, `action`, `project`, `route`, `asset`, `payer`, `physicalSources`, `recipient`, `fundClasses`, `requestedAmount`, `minimumReceipt`, `expectedReceipt`, `totalPotentialDebit`, `waterfall`, `costs`, `aggregateRetryBound`, `remainingRetryBound`, `maxAttempts`, `creationTerms`, `expiry`, `freshness`, `quoteHash`, `disclosureRevision`, `feeSheet`, `policyRevision`, `intentBinding`, `cancellation`, `recovery`, `consent`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-362"></a>
 ### Inline schema 362
 
@@ -24086,16 +24058,37 @@ Required fields: `quoteId`, `action`, `project`, `route`, `asset`, `payer`, `phy
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `continuation` | required | [Inline schema 351](#inline-schema-351) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `links` | required | [Inline schema 351](#inline-schema-351) |
-| `notifications` | required | [Inline schema 351](#inline-schema-351) |
-| `paymentAmount` | required | [Inline schema 371](#inline-schema-371) |
-| `responseTarget` | required | [Inline schema 351](#inline-schema-351) |
-| `snapshot` | required | [Inline schema 454](#inline-schema-454) |
-| `subject` | required | [Inline schema 351](#inline-schema-351) |
+| `action` | required | [Inline schema 361](#inline-schema-361) |
+| `aggregateRetryBound` | required | [Inline schema 361](#inline-schema-361) |
+| `asset` | required | [Inline schema 361](#inline-schema-361) |
+| `cancellation` | required | [Inline schema 361](#inline-schema-361) |
+| `consent` | required | [Inline schema 361](#inline-schema-361) |
+| `costs` | required | [Inline schema 453](#inline-schema-453) |
+| `creationTerms` | required | [Inline schema 361](#inline-schema-361) |
+| `disclosureRevision` | required | [Inline schema 361](#inline-schema-361) |
+| `expectedReceipt` | required | [Inline schema 361](#inline-schema-361) |
+| `expiry` | required | [Inline schema 361](#inline-schema-361) |
+| `feeSheet` | required | [Inline schema 361](#inline-schema-361) |
+| `freshness` | required | [Inline schema 361](#inline-schema-361) |
+| `fundClasses` | required | [Inline schema 361](#inline-schema-361) |
+| `intentBinding` | required | [Inline schema 361](#inline-schema-361) |
+| `maxAttempts` | required | [Inline schema 361](#inline-schema-361) |
+| `minimumReceipt` | required | [Inline schema 361](#inline-schema-361) |
+| `payer` | required | [Inline schema 361](#inline-schema-361) |
+| `physicalSources` | required | [Inline schema 361](#inline-schema-361) |
+| `policyRevision` | required | [Inline schema 361](#inline-schema-361) |
+| `project` | required | [Inline schema 361](#inline-schema-361) |
+| `quoteHash` | required | [Inline schema 361](#inline-schema-361) |
+| `quoteId` | required | [Inline schema 361](#inline-schema-361) |
+| `recipient` | required | [Inline schema 361](#inline-schema-361) |
+| `recovery` | required | [Inline schema 361](#inline-schema-361) |
+| `remainingRetryBound` | required | [Inline schema 361](#inline-schema-361) |
+| `requestedAmount` | required | [Inline schema 361](#inline-schema-361) |
+| `route` | required | [Inline schema 361](#inline-schema-361) |
+| `totalPotentialDebit` | required | [Inline schema 361](#inline-schema-361) |
+| `waterfall` | required | [Inline schema 454](#inline-schema-454) |
 
-Required fields: `snapshot`, `subject`, `links`, `responseTarget`, `continuation`, `notifications`, `paymentAmount`, `eligibility`.
+Required fields: `quoteId`, `action`, `project`, `route`, `asset`, `payer`, `physicalSources`, `recipient`, `fundClasses`, `requestedAmount`, `minimumReceipt`, `expectedReceipt`, `totalPotentialDebit`, `waterfall`, `costs`, `aggregateRetryBound`, `remainingRetryBound`, `maxAttempts`, `creationTerms`, `expiry`, `freshness`, `quoteHash`, `disclosureRevision`, `feeSheet`, `policyRevision`, `intentBinding`, `cancellation`, `recovery`, `consent`.
 
 `additionalProperties`: `false`.
 
@@ -24106,18 +24099,16 @@ Required fields: `snapshot`, `subject`, `links`, `responseTarget`, `continuation
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `announcements` | required | [Inline schema 455](#inline-schema-455) |
-| `authorAttribution` | required | [Inline schema 351](#inline-schema-351) |
-| `continuation` | required | [Inline schema 351](#inline-schema-351) |
-| `discussion` | required | [Inline schema 456](#inline-schema-456) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `feed` | required | [Inline schema 457](#inline-schema-457) |
-| `freshnessPolicy` | required | [Inline schema 351](#inline-schema-351) |
-| `posting` | required | [Inline schema 351](#inline-schema-351) |
-| `projectId` | required | `string` |
-| `report` | required | [Inline schema 351](#inline-schema-351) |
+| `continuation` | required | [Inline schema 352](#inline-schema-352) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `links` | required | [Inline schema 352](#inline-schema-352) |
+| `notifications` | required | [Inline schema 352](#inline-schema-352) |
+| `paymentAmount` | required | [Inline schema 372](#inline-schema-372) |
+| `responseTarget` | required | [Inline schema 352](#inline-schema-352) |
+| `snapshot` | required | [Inline schema 455](#inline-schema-455) |
+| `subject` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `projectId`, `announcements`, `discussion`, `feed`, `authorAttribution`, `continuation`, `freshnessPolicy`, `posting`, `report`, `eligibility`.
+Required fields: `snapshot`, `subject`, `links`, `responseTarget`, `continuation`, `notifications`, `paymentAmount`, `eligibility`.
 
 `additionalProperties`: `false`.
 
@@ -24128,12 +24119,18 @@ Required fields: `projectId`, `announcements`, `discussion`, `feed`, `authorAttr
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `disclosure` | required | `string` |
-| `distribution` | required | [Inline schema 439](#inline-schema-439) |
-| `observations` | required | [Inline schema 458](#inline-schema-458) |
-| `publicRelease` | required | `const` `"not-approved"` |
+| `announcements` | required | [Inline schema 456](#inline-schema-456) |
+| `authorAttribution` | required | [Inline schema 352](#inline-schema-352) |
+| `continuation` | required | [Inline schema 352](#inline-schema-352) |
+| `discussion` | required | [Inline schema 457](#inline-schema-457) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `feed` | required | [Inline schema 458](#inline-schema-458) |
+| `freshnessPolicy` | required | [Inline schema 352](#inline-schema-352) |
+| `posting` | required | [Inline schema 352](#inline-schema-352) |
+| `projectId` | required | `string` |
+| `report` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `distribution`, `publicRelease`, `observations`, `disclosure`.
+Required fields: `projectId`, `announcements`, `discussion`, `feed`, `authorAttribution`, `continuation`, `freshnessPolicy`, `posting`, `report`, `eligibility`.
 
 `additionalProperties`: `false`.
 
@@ -24144,19 +24141,12 @@ Required fields: `distribution`, `publicRelease`, `observations`, `disclosure`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `address` | required | [Inline schema 459](#inline-schema-459) |
-| `attribution` | required | [Inline schema 351](#inline-schema-351) |
-| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `denomination` | required | [Inline schema 351](#inline-schema-351) |
-| `developerHistory` | required | [Inline schema 351](#inline-schema-351) |
-| `disclosure` | required | `const` `"observations-and-interpretations-not-verdicts"` |
-| `holders` | required | [Inline schema 460](#inline-schema-460) |
-| `intelHolders` | required | [Inline schema 461](#inline-schema-461) |
-| `listing` | required | [Inline schema 462](#inline-schema-462) |
-| `projectId` | required | `string` |
-| `research` | required | [Inline schema 463](#inline-schema-463) |
+| `disclosure` | required | `string` |
+| `distribution` | required | [Inline schema 440](#inline-schema-440) |
+| `observations` | required | [Inline schema 459](#inline-schema-459) |
+| `publicRelease` | required | `const` `"not-approved"` |
 
-Required fields: `projectId`, `address`, `commitment`, `listing`, `research`, `holders`, `intelHolders`, `denomination`, `developerHistory`, `attribution`, `disclosure`.
+Required fields: `distribution`, `publicRelease`, `observations`, `disclosure`.
 
 `additionalProperties`: `false`.
 
@@ -24167,22 +24157,45 @@ Required fields: `projectId`, `address`, `commitment`, `listing`, `research`, `h
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `address` | required | [Inline schema 459](#inline-schema-459) |
-| `appeal` | required | [Inline schema 351](#inline-schema-351) |
-| `delist` | required | [Inline schema 351](#inline-schema-351) |
-| `listing` | required | [Inline schema 462](#inline-schema-462) |
-| `policy` | required | `const` `"default-bark-origin-only"` |
-| `policyMeaning` | required | `const` `"administrative-not-trade-authority"` |
+| `address` | required | [Inline schema 460](#inline-schema-460) |
+| `attribution` | required | [Inline schema 352](#inline-schema-352) |
+| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
+| `denomination` | required | [Inline schema 352](#inline-schema-352) |
+| `developerHistory` | required | [Inline schema 352](#inline-schema-352) |
+| `disclosure` | required | `const` `"observations-and-interpretations-not-verdicts"` |
+| `holders` | required | [Inline schema 461](#inline-schema-461) |
+| `intelHolders` | required | [Inline schema 462](#inline-schema-462) |
+| `listing` | required | [Inline schema 463](#inline-schema-463) |
 | `projectId` | required | `string` |
-| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `review` | required | [Inline schema 351](#inline-schema-351) |
+| `research` | required | [Inline schema 464](#inline-schema-464) |
 
-Required fields: `projectId`, `address`, `listing`, `projectionAge`, `policy`, `policyMeaning`, `review`, `delist`, `appeal`.
+Required fields: `projectId`, `address`, `commitment`, `listing`, `research`, `holders`, `intelHolders`, `denomination`, `developerHistory`, `attribution`, `disclosure`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-367"></a>
 ### Inline schema 367
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `address` | required | [Inline schema 460](#inline-schema-460) |
+| `appeal` | required | [Inline schema 352](#inline-schema-352) |
+| `delist` | required | [Inline schema 352](#inline-schema-352) |
+| `listing` | required | [Inline schema 463](#inline-schema-463) |
+| `policy` | required | `const` `"default-bark-origin-only"` |
+| `policyMeaning` | required | `const` `"administrative-not-trade-authority"` |
+| `projectId` | required | `string` |
+| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `review` | required | [Inline schema 352](#inline-schema-352) |
+
+Required fields: `projectId`, `address`, `listing`, `projectionAge`, `policy`, `policyMeaning`, `review`, `delist`, `appeal`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-368"></a>
+### Inline schema 368
 
 `object`
 
@@ -24196,47 +24209,36 @@ Required fields: `projectId`, `address`, `listing`, `projectionAge`, `policy`, `
 | `query` | required | `string` |
 | `rankingInputs` | required | [Inline schema 142](#inline-schema-142) |
 | `resultLimit` | required | `integer`; `minimum` `0` |
-| `results` | required | [Inline schema 464](#inline-schema-464) |
+| `results` | required | [Inline schema 465](#inline-schema-465) |
 | `sort` | required | `string`; `enum` `["recency","volume","holders","graduationProgress"]` |
 | `sourceState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
-| `watchlist` | required | [Inline schema 351](#inline-schema-351) |
+| `watchlist` | required | [Inline schema 352](#inline-schema-352) |
 
 Required fields: `query`, `sort`, `ordering`, `rankingInputs`, `sourceState`, `coverage`, `resultLimit`, `localResultCount`, `matchingCount`, `results`, `listingMeaning`, `watchlist`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-368"></a>
-### Inline schema 368
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `audience` | required | `const` `"affected-only"` |
-| `audit` | required | [Inline schema 351](#inline-schema-351) |
-| `community` | required | [Inline schema 465](#inline-schema-465) |
-| `continuation` | required | [Inline schema 351](#inline-schema-351) |
-| `decisions` | required | [Inline schema 351](#inline-schema-351) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `projectId` | required | [Inline schema 80](#inline-schema-80) |
-| `reviewerQueue` | required | [Inline schema 351](#inline-schema-351) |
-| `social` | required | [Inline schema 465](#inline-schema-465) |
-| `support` | required | [Inline schema 351](#inline-schema-351) |
-
-Required fields: `audience`, `projectId`, `community`, `social`, `audit`, `reviewerQueue`, `support`, `continuation`, `decisions`, `eligibility`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-369"></a>
 ### Inline schema 369
 
-No scalar constraints declared
+`object`
 
-`oneOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `audience` | required | `const` `"affected-only"` |
+| `audit` | required | [Inline schema 352](#inline-schema-352) |
+| `community` | required | [Inline schema 466](#inline-schema-466) |
+| `continuation` | required | [Inline schema 352](#inline-schema-352) |
+| `decisions` | required | [Inline schema 352](#inline-schema-352) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `projectId` | required | [Inline schema 80](#inline-schema-80) |
+| `reviewerQueue` | required | [Inline schema 352](#inline-schema-352) |
+| `social` | required | [Inline schema 466](#inline-schema-466) |
+| `support` | required | [Inline schema 352](#inline-schema-352) |
 
-- [Inline schema 466](#inline-schema-466)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+Required fields: `audience`, `projectId`, `community`, `social`, `audit`, `reviewerQueue`, `support`, `continuation`, `decisions`, `eligibility`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-370"></a>
 ### Inline schema 370
@@ -24246,11 +24248,22 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 467](#inline-schema-467)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-371"></a>
 ### Inline schema 371
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 468](#inline-schema-468)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
+
+<a id="inline-schema-372"></a>
+### Inline schema 372
 
 `object`
 
@@ -24263,19 +24276,19 @@ Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-372"></a>
-### Inline schema 372
+<a id="inline-schema-373"></a>
+### Inline schema 373
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 468](#inline-schema-468)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 469](#inline-schema-469)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
-<a id="inline-schema-373"></a>
-### Inline schema 373
+<a id="inline-schema-374"></a>
+### Inline schema 374
 
 `object`
 
@@ -24287,17 +24300,6 @@ Required fields: `status`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-374"></a>
-### Inline schema 374
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 469](#inline-schema-469)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
-
 <a id="inline-schema-375"></a>
 ### Inline schema 375
 
@@ -24306,8 +24308,8 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 470](#inline-schema-470)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-376"></a>
 ### Inline schema 376
@@ -24316,35 +24318,35 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 338](#inline-schema-338)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 471](#inline-schema-471)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-377"></a>
 ### Inline schema 377
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `qualificationMethod` | required | [Inline schema 373](#inline-schema-373) |
-| `rank` | required | [Inline schema 373](#inline-schema-373) |
-| `thresholds` | required | [Inline schema 373](#inline-schema-373) |
-
-Required fields: `qualificationMethod`, `thresholds`, `rank`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-378"></a>
-### Inline schema 378
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 471](#inline-schema-471)
-- [Inline schema 373](#inline-schema-373)
 - [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
+
+<a id="inline-schema-378"></a>
+### Inline schema 378
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `qualificationMethod` | required | [Inline schema 374](#inline-schema-374) |
+| `rank` | required | [Inline schema 374](#inline-schema-374) |
+| `thresholds` | required | [Inline schema 374](#inline-schema-374) |
+
+Required fields: `qualificationMethod`, `thresholds`, `rank`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-379"></a>
 ### Inline schema 379
@@ -24354,8 +24356,8 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 472](#inline-schema-472)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-380"></a>
 ### Inline schema 380
@@ -24365,30 +24367,19 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 473](#inline-schema-473)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-381"></a>
 ### Inline schema 381
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `audience` | required | `string`; `enum` `["own","visible"]` |
-| `authority` | required | [Inline schema 351](#inline-schema-351) |
-| `communityPreferences` | required | [Inline schema 474](#inline-schema-474) |
-| `eligibility` | required | [Inline schema 439](#inline-schema-439) |
-| `identity` | required | [Inline schema 475](#inline-schema-475) |
-| `performance` | required | [Inline schema 351](#inline-schema-351) |
-| `preferenceMutation` | required | [Inline schema 351](#inline-schema-351) |
-| `reputation` | required | [Inline schema 476](#inline-schema-476) |
-| `socialPreferences` | required | [Inline schema 474](#inline-schema-474) |
-| `subscription` | required | [Inline schema 477](#inline-schema-477) |
+`oneOf`:
 
-Required fields: `audience`, `identity`, `reputation`, `subscription`, `communityPreferences`, `socialPreferences`, `performance`, `preferenceMutation`, `authority`, `eligibility`.
-
-`additionalProperties`: `false`.
+- [Inline schema 474](#inline-schema-474)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-382"></a>
 ### Inline schema 382
@@ -24397,22 +24388,18 @@ Required fields: `audience`, `identity`, `reputation`, `subscription`, `communit
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `authority` | required | [Inline schema 351](#inline-schema-351) |
-| `chart` | required | [Inline schema 478](#inline-schema-478) |
-| `chartAndAmounts` | required | [Inline schema 351](#inline-schema-351) |
-| `disclosureRegions` | required | [Inline schema 449](#inline-schema-449) |
-| `executableQuote` | required | [Inline schema 360](#inline-schema-360) |
-| `execution` | required | [Inline schema 479](#inline-schema-479) |
-| `fieldAges` | required | [Inline schema 480](#inline-schema-480) |
-| `history` | required | [Inline schema 481](#inline-schema-481) |
-| `liquidityUsd` | required | [Inline schema 482](#inline-schema-482) |
-| `preview` | required | [Inline schema 483](#inline-schema-483) |
-| `priceMeaning` | required | `const` `"indicative-only"` |
-| `priceUsd` | required | [Inline schema 482](#inline-schema-482) |
-| `project` | required | [Inline schema 484](#inline-schema-484) |
-| `warnings` | required | [Inline schema 351](#inline-schema-351) |
+| `audience` | required | `string`; `enum` `["own","visible"]` |
+| `authority` | required | [Inline schema 352](#inline-schema-352) |
+| `communityPreferences` | required | [Inline schema 475](#inline-schema-475) |
+| `eligibility` | required | [Inline schema 440](#inline-schema-440) |
+| `identity` | required | [Inline schema 476](#inline-schema-476) |
+| `performance` | required | [Inline schema 352](#inline-schema-352) |
+| `preferenceMutation` | required | [Inline schema 352](#inline-schema-352) |
+| `reputation` | required | [Inline schema 477](#inline-schema-477) |
+| `socialPreferences` | required | [Inline schema 475](#inline-schema-475) |
+| `subscription` | required | [Inline schema 478](#inline-schema-478) |
 
-Required fields: `project`, `priceUsd`, `liquidityUsd`, `chart`, `history`, `fieldAges`, `chartAndAmounts`, `priceMeaning`, `disclosureRegions`, `warnings`, `authority`, `preview`, `executableQuote`, `execution`.
+Required fields: `audience`, `identity`, `reputation`, `subscription`, `communityPreferences`, `socialPreferences`, `performance`, `preferenceMutation`, `authority`, `eligibility`.
 
 `additionalProperties`: `false`.
 
@@ -24423,26 +24410,52 @@ Required fields: `project`, `priceUsd`, `liquidityUsd`, `chart`, `history`, `fie
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `alertRules` | required | [Inline schema 351](#inline-schema-351) |
-| `coverage` | required | `string`; `enum` `["observed","partial","unknown"]` |
-| `delivery` | required | [Inline schema 439](#inline-schema-439) |
-| `disclosure` | required | `string` |
-| `dryRun` | required | [Inline schema 351](#inline-schema-351) |
-| `lists` | required | [Inline schema 485](#inline-schema-485) |
+| `authority` | required | [Inline schema 352](#inline-schema-352) |
+| `chart` | required | [Inline schema 479](#inline-schema-479) |
+| `chartAndAmounts` | required | [Inline schema 352](#inline-schema-352) |
+| `disclosureRegions` | required | [Inline schema 450](#inline-schema-450) |
+| `executableQuote` | required | [Inline schema 361](#inline-schema-361) |
+| `execution` | required | [Inline schema 480](#inline-schema-480) |
+| `fieldAges` | required | [Inline schema 481](#inline-schema-481) |
+| `history` | required | [Inline schema 482](#inline-schema-482) |
+| `liquidityUsd` | required | [Inline schema 483](#inline-schema-483) |
+| `preview` | required | [Inline schema 484](#inline-schema-484) |
+| `priceMeaning` | required | `const` `"indicative-only"` |
+| `priceUsd` | required | [Inline schema 483](#inline-schema-483) |
+| `project` | required | [Inline schema 485](#inline-schema-485) |
+| `warnings` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `lists`, `coverage`, `alertRules`, `dryRun`, `delivery`, `disclosure`.
+Required fields: `project`, `priceUsd`, `liquidityUsd`, `chart`, `history`, `fieldAges`, `chartAndAmounts`, `priceMeaning`, `disclosureRegions`, `warnings`, `authority`, `preview`, `executableQuote`, `execution`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-384"></a>
 ### Inline schema 384
 
-`array`
+`object`
 
-Array `items`: [Inline schema 486](#inline-schema-486).
+| Field | Required | Schema |
+| --- | --- | --- |
+| `alertRules` | required | [Inline schema 352](#inline-schema-352) |
+| `coverage` | required | `string`; `enum` `["observed","partial","unknown"]` |
+| `delivery` | required | [Inline schema 440](#inline-schema-440) |
+| `disclosure` | required | `string` |
+| `dryRun` | required | [Inline schema 352](#inline-schema-352) |
+| `lists` | required | [Inline schema 486](#inline-schema-486) |
+
+Required fields: `lists`, `coverage`, `alertRules`, `dryRun`, `delivery`, `disclosure`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-385"></a>
 ### Inline schema 385
+
+`array`
+
+Array `items`: [Inline schema 487](#inline-schema-487).
+
+<a id="inline-schema-386"></a>
+### Inline schema 386
 
 `object`
 
@@ -24456,13 +24469,6 @@ Required fields: `observed`, `unknown`, `unavailable`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-386"></a>
-### Inline schema 386
-
-`array`
-
-Array `items`: [Inline schema 487](#inline-schema-487).
-
 <a id="inline-schema-387"></a>
 ### Inline schema 387
 
@@ -24473,12 +24479,9 @@ Array `items`: [Inline schema 488](#inline-schema-488).
 <a id="inline-schema-388"></a>
 ### Inline schema 388
 
-No scalar constraints declared
+`array`
 
-`anyOf`:
-
-- [ResearchModelCard](#schema-researchmodelcard)
-- `null`
+Array `items`: [Inline schema 489](#inline-schema-489).
 
 <a id="inline-schema-389"></a>
 ### Inline schema 389
@@ -24487,11 +24490,21 @@ No scalar constraints declared
 
 `anyOf`:
 
-- [ResearchConfidence](#schema-researchconfidence)
+- [ResearchModelCard](#schema-researchmodelcard)
 - `null`
 
 <a id="inline-schema-390"></a>
 ### Inline schema 390
+
+No scalar constraints declared
+
+`anyOf`:
+
+- [ResearchConfidence](#schema-researchconfidence)
+- `null`
+
+<a id="inline-schema-391"></a>
+### Inline schema 391
 
 `object`
 
@@ -24504,15 +24517,15 @@ Required fields: `date`, `reference`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-391"></a>
-### Inline schema 391
+<a id="inline-schema-392"></a>
+### Inline schema 392
 
 `array`
 
-Array `items`: [Inline schema 489](#inline-schema-489).
+Array `items`: [Inline schema 490](#inline-schema-490).
 
-<a id="inline-schema-392"></a>
-### Inline schema 392
+<a id="inline-schema-393"></a>
+### Inline schema 393
 
 `object`
 
@@ -24527,8 +24540,8 @@ Required fields: `reviewerId`, `outcome`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-393"></a>
-### Inline schema 393
+<a id="inline-schema-394"></a>
+### Inline schema 394
 
 `object`
 
@@ -24543,8 +24556,8 @@ Required fields: `actorId`, `role`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-394"></a>
-### Inline schema 394
+<a id="inline-schema-395"></a>
+### Inline schema 395
 
 `object`
 
@@ -24557,8 +24570,8 @@ Required fields: `ground`, `status`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-395"></a>
-### Inline schema 395
+<a id="inline-schema-396"></a>
+### Inline schema 396
 
 `object`
 
@@ -24571,8 +24584,8 @@ Required fields: `walletId`, `association`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-396"></a>
-### Inline schema 396
+<a id="inline-schema-397"></a>
+### Inline schema 397
 
 `object`
 
@@ -24587,8 +24600,8 @@ Required fields: `followerId`, `targetId`, `enabled`, `updatedAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-397"></a>
-### Inline schema 397
+<a id="inline-schema-398"></a>
+### Inline schema 398
 
 `object`
 
@@ -24603,8 +24616,8 @@ Required fields: `requesterId`, `recipientId`, `state`, `updatedAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-398"></a>
-### Inline schema 398
+<a id="inline-schema-399"></a>
+### Inline schema 399
 
 `object`
 
@@ -24618,8 +24631,8 @@ Required fields: `type`, `at`, `role`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-399"></a>
-### Inline schema 399
+<a id="inline-schema-400"></a>
+### Inline schema 400
 
 No scalar constraints declared
 
@@ -24628,48 +24641,26 @@ No scalar constraints declared
 - `string`; `pattern` `"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$"`
 - `null`
 
-<a id="inline-schema-400"></a>
-### Inline schema 400
+<a id="inline-schema-401"></a>
+### Inline schema 401
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `cases` | required | [Inline schema 253](#inline-schema-253) |
+| `cases` | required | [Inline schema 254](#inline-schema-254) |
 | `queueId` | required | `string`; `maxLength` `128`; `minLength` `1`; `pattern` `"^[A-Za-z0-9][A-Za-z0-9:._-]{0,127}$"` |
 
 Required fields: `queueId`, `cases`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-401"></a>
-### Inline schema 401
-
-`array`
-
-Array `items`: [Inline schema 490](#inline-schema-490).
-
 <a id="inline-schema-402"></a>
 ### Inline schema 402
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `accounts` | required | [Inline schema 491](#inline-schema-491) |
-| `exclusions` | required | [Inline schema 492](#inline-schema-492) |
-| `observedShare` | required | [Inline schema 493](#inline-schema-493) |
-| `observedSupply` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `population` | required | `const` `"token-accounts"` |
-| `remainingObservedAmount` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `remainingObservedShare` | required | [Inline schema 493](#inline-schema-493) |
-| `snapshotReference` | required | `string` |
-| `totalSupply` | required | [Inline schema 130](#inline-schema-130) |
-| `truncated` | required | `boolean` |
-
-Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `observedSupply`, `totalSupply`, `observedShare`, `exclusions`, `remainingObservedAmount`, `remainingObservedShare`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 491](#inline-schema-491).
 
 <a id="inline-schema-403"></a>
 ### Inline schema 403
@@ -24678,9 +24669,18 @@ Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `ob
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `facts` | required | [Inline schema 494](#inline-schema-494) |
+| `accounts` | required | [Inline schema 492](#inline-schema-492) |
+| `exclusions` | required | [Inline schema 493](#inline-schema-493) |
+| `observedShare` | required | [Inline schema 494](#inline-schema-494) |
+| `observedSupply` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
+| `population` | required | `const` `"token-accounts"` |
+| `remainingObservedAmount` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
+| `remainingObservedShare` | required | [Inline schema 494](#inline-schema-494) |
+| `snapshotReference` | required | `string` |
+| `totalSupply` | required | [Inline schema 130](#inline-schema-130) |
+| `truncated` | required | `boolean` |
 
-Required fields: `facts`.
+Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `observedSupply`, `totalSupply`, `observedShare`, `exclusions`, `remainingObservedAmount`, `remainingObservedShare`.
 
 `additionalProperties`: `false`.
 
@@ -24691,11 +24691,9 @@ Required fields: `facts`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 495](#inline-schema-495) |
-| `nextCursor` | optional | `string` |
-| `synthetic` | optional | `const` `true`; Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate. |
+| `facts` | required | [Inline schema 495](#inline-schema-495) |
 
-Required fields: `items`.
+Required fields: `facts`.
 
 `additionalProperties`: `false`.
 
@@ -24706,14 +24704,11 @@ Required fields: `items`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `chain` | required | `string` |
-| `id` | required | `string` |
-| `identity` | required | [Inline schema 66](#inline-schema-66) |
-| `path` | required | [Inline schema 496](#inline-schema-496) |
-| `supply` | required | [Inline schema 497](#inline-schema-497) |
-| `templateVersion` | required | `string` |
+| `items` | required | [Inline schema 496](#inline-schema-496) |
+| `nextCursor` | optional | `string` |
+| `synthetic` | optional | `const` `true`; Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate. |
 
-Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
+Required fields: `items`.
 
 `additionalProperties`: `false`.
 
@@ -24724,10 +24719,14 @@ Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `state` | required | `string` |
-| `step` | required | [Inline schema 498](#inline-schema-498) |
+| `chain` | required | `string` |
+| `id` | required | `string` |
+| `identity` | required | [Inline schema 66](#inline-schema-66) |
+| `path` | required | [Inline schema 497](#inline-schema-497) |
+| `supply` | required | [Inline schema 498](#inline-schema-498) |
+| `templateVersion` | required | `string` |
 
-Required fields: `state`, `step`.
+Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
 
 `additionalProperties`: `false`.
 
@@ -24738,17 +24737,10 @@ Required fields: `state`, `step`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `action` | required | `string` |
-| `asset` | required | [LaunchpadAsset](#schema-launchpadasset) |
-| `costs` | required | [Inline schema 499](#inline-schema-499) |
-| `expiry` | required | [Inline schema 500](#inline-schema-500) |
-| `id` | required | `string` |
-| `minimumReceipt` | required | [LaunchpadAmount](#schema-launchpadamount) |
-| `route` | required | [Inline schema 496](#inline-schema-496) |
-| `totalPotentialDebit` | required | [Inline schema 501](#inline-schema-501) |
-| `waterfall` | required | [Inline schema 502](#inline-schema-502) |
+| `state` | required | `string` |
+| `step` | required | [Inline schema 499](#inline-schema-499) |
 
-Required fields: `id`, `action`, `route`, `asset`, `expiry`, `minimumReceipt`, `totalPotentialDebit`, `waterfall`, `costs`.
+Required fields: `state`, `step`.
 
 `additionalProperties`: `false`.
 
@@ -24759,22 +24751,33 @@ Required fields: `id`, `action`, `route`, `asset`, `expiry`, `minimumReceipt`, `
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 494](#inline-schema-494) |
-| `nextCursor` | optional | `string` |
+| `action` | required | `string` |
+| `asset` | required | [LaunchpadAsset](#schema-launchpadasset) |
+| `costs` | required | [Inline schema 500](#inline-schema-500) |
+| `expiry` | required | [Inline schema 501](#inline-schema-501) |
+| `id` | required | `string` |
+| `minimumReceipt` | required | [LaunchpadAmount](#schema-launchpadamount) |
+| `route` | required | [Inline schema 497](#inline-schema-497) |
+| `totalPotentialDebit` | required | [Inline schema 502](#inline-schema-502) |
+| `waterfall` | required | [Inline schema 503](#inline-schema-503) |
 
-Required fields: `items`.
+Required fields: `id`, `action`, `route`, `asset`, `expiry`, `minimumReceipt`, `totalPotentialDebit`, `waterfall`, `costs`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-409"></a>
 ### Inline schema 409
 
-No scalar constraints declared
+`object`
 
-`anyOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `items` | required | [Inline schema 495](#inline-schema-495) |
+| `nextCursor` | optional | `string` |
 
-- [Inline schema 503](#inline-schema-503)
-- `null`
+Required fields: `items`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-410"></a>
 ### Inline schema 410
@@ -24783,18 +24786,28 @@ No scalar constraints declared
 
 `anyOf`:
 
-- `const` `"internal"`
+- [Inline schema 504](#inline-schema-504)
 - `null`
 
 <a id="inline-schema-411"></a>
 ### Inline schema 411
 
+No scalar constraints declared
+
+`anyOf`:
+
+- `const` `"internal"`
+- `null`
+
+<a id="inline-schema-412"></a>
+### Inline schema 412
+
 `array`
 
 Array `items`: `string`; `enum` `["pumpfun","pumpswap","bags","raydium","meteora","bark"]`.
 
-<a id="inline-schema-412"></a>
-### Inline schema 412
+<a id="inline-schema-413"></a>
+### Inline schema 413
 
 No scalar constraints declared
 
@@ -24803,15 +24816,15 @@ No scalar constraints declared
 - [DenominatedAmount](#schema-denominatedamount)
 - `null`
 
-<a id="inline-schema-413"></a>
-### Inline schema 413
+<a id="inline-schema-414"></a>
+### Inline schema 414
 
 `array`
 
-Array `items`: [Inline schema 504](#inline-schema-504).
+Array `items`: [Inline schema 505](#inline-schema-505).
 
-<a id="inline-schema-414"></a>
-### Inline schema 414
+<a id="inline-schema-415"></a>
+### Inline schema 415
 
 `object`
 
@@ -24822,8 +24835,8 @@ Required fields: none.
 
 `additionalProperties`: `number`.
 
-<a id="inline-schema-415"></a>
-### Inline schema 415
+<a id="inline-schema-416"></a>
+### Inline schema 416
 
 `object`
 
@@ -24838,8 +24851,8 @@ Required fields: `id`, `severity`, `sentence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-416"></a>
-### Inline schema 416
+<a id="inline-schema-417"></a>
+### Inline schema 417
 
 `object`
 
@@ -24854,25 +24867,25 @@ Required fields: `time`, `kind`, `label`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-417"></a>
-### Inline schema 417
+<a id="inline-schema-418"></a>
+### Inline schema 418
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 505](#inline-schema-505)
+- [Inline schema 506](#inline-schema-506)
 - `null`
-
-<a id="inline-schema-418"></a>
-### Inline schema 418
-
-`array`
-
-Array `items`: [Inline schema 505](#inline-schema-505).
 
 <a id="inline-schema-419"></a>
 ### Inline schema 419
+
+`array`
+
+Array `items`: [Inline schema 506](#inline-schema-506).
+
+<a id="inline-schema-420"></a>
+### Inline schema 420
 
 `object`
 
@@ -24887,8 +24900,8 @@ Required fields: `status`, `acceptedRows`, `rejectedRows`, `duplicateRows`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-420"></a>
-### Inline schema 420
+<a id="inline-schema-421"></a>
+### Inline schema 421
 
 `object`; The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero.
 
@@ -24901,18 +24914,18 @@ Required fields: `mint`, `decimals`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-421"></a>
-### Inline schema 421
+<a id="inline-schema-422"></a>
+### Inline schema 422
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 506](#inline-schema-506)
+- [Inline schema 507](#inline-schema-507)
 - `null`
 
-<a id="inline-schema-422"></a>
-### Inline schema 422
+<a id="inline-schema-423"></a>
+### Inline schema 423
 
 `object`
 
@@ -24926,8 +24939,8 @@ Required fields: `state`, `reason`, `evidenceCount`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-423"></a>
-### Inline schema 423
+<a id="inline-schema-424"></a>
+### Inline schema 424
 
 `object`
 
@@ -24940,24 +24953,24 @@ Required fields: `numerator`, `denominator`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-424"></a>
-### Inline schema 424
+<a id="inline-schema-425"></a>
+### Inline schema 425
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 423](#inline-schema-423)
+- [Inline schema 424](#inline-schema-424)
 - `null`
 
-<a id="inline-schema-425"></a>
-### Inline schema 425
+<a id="inline-schema-426"></a>
+### Inline schema 426
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accounts` | required | [Inline schema 507](#inline-schema-507) |
+| `accounts` | required | [Inline schema 508](#inline-schema-508) |
 | `observedSupply` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 | `population` | required | `const` `"token-accounts"` |
 | `snapshotReference` | required | `string` |
@@ -24967,8 +24980,8 @@ Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `ob
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-426"></a>
-### Inline schema 426
+<a id="inline-schema-427"></a>
+### Inline schema 427
 
 `object`
 
@@ -24981,30 +24994,30 @@ Required fields: `chain`, `address`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-427"></a>
-### Inline schema 427
+<a id="inline-schema-428"></a>
+### Inline schema 428
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `candles` | required | [Inline schema 508](#inline-schema-508) |
+| `candles` | required | [Inline schema 509](#inline-schema-509) |
 | `interval` | required | `string`; `enum` `["1m","5m","15m","1h","4h","1d"]` |
-| `markers` | required | [Inline schema 509](#inline-schema-509) |
+| `markers` | required | [Inline schema 510](#inline-schema-510) |
 
 Required fields: `interval`, `candles`, `markers`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-428"></a>
-### Inline schema 428
+<a id="inline-schema-429"></a>
+### Inline schema 429
 
 `array`
 
-Array `items`: [Inline schema 510](#inline-schema-510).
+Array `items`: [Inline schema 511](#inline-schema-511).
 
-<a id="inline-schema-429"></a>
-### Inline schema 429
+<a id="inline-schema-430"></a>
+### Inline schema 430
 
 `object`
 
@@ -25013,7 +25026,7 @@ Array `items`: [Inline schema 510](#inline-schema-510).
 | `chain` | required | `string` |
 | `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
 | `coverage` | required | `const` `"partial"` |
-| `gaps` | required | [Inline schema 511](#inline-schema-511) |
+| `gaps` | required | [Inline schema 512](#inline-schema-512) |
 | `missingSlots` | required | `integer`; `minimum` `0` |
 | `window` | required | [WalletActivityInterval](#schema-walletactivityinterval) |
 
@@ -25021,8 +25034,8 @@ Required fields: `chain`, `commitment`, `window`, `coverage`, `gaps`, `missingSl
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-430"></a>
-### Inline schema 430
+<a id="inline-schema-431"></a>
+### Inline schema 431
 
 `object`
 
@@ -25035,8 +25048,8 @@ Required fields: `expiresAt`, `lastValidBlockHeight`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-431"></a>
-### Inline schema 431
+<a id="inline-schema-432"></a>
+### Inline schema 432
 
 `object`
 
@@ -25052,8 +25065,8 @@ Required fields: `feeBps`, `feeMint`, `signatureFeeLamports`, `prioritizationFee
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-432"></a>
-### Inline schema 432
+<a id="inline-schema-433"></a>
+### Inline schema 433
 
 `object`
 
@@ -25064,7 +25077,7 @@ Required fields: `feeBps`, `feeMint`, `signatureFeeLamports`, `prioritizationFee
 | `otherAmountThreshold` | required | [Inline schema 130](#inline-schema-130) |
 | `outAmount` | required | [Inline schema 130](#inline-schema-130) |
 | `priceImpactPct` | required | [Inline schema 127](#inline-schema-127) |
-| `routePlan` | required | [Inline schema 512](#inline-schema-512) |
+| `routePlan` | required | [Inline schema 513](#inline-schema-513) |
 | `slippageBps` | required | [Inline schema 127](#inline-schema-127) |
 | `swapUsdValue` | required | [Inline schema 127](#inline-schema-127) |
 | `timeTaken` | required | [Inline schema 127](#inline-schema-127) |
@@ -25073,8 +25086,8 @@ Required fields: `inAmount`, `outAmount`, `otherAmountThreshold`, `slippageBps`,
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-433"></a>
-### Inline schema 433
+<a id="inline-schema-434"></a>
+### Inline schema 434
 
 `object`
 
@@ -25089,23 +25102,6 @@ Required fields: `inputMint`, `outputMint`, `amount`, `network`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-434"></a>
-### Inline schema 434
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `address` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `name` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `rankingInputs` | required | [Inline schema 329](#inline-schema-329) |
-| `stage` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `symbol` | required | [MarketObservationAge](#schema-marketobservationage) |
-
-Required fields: `name`, `symbol`, `address`, `stage`, `rankingInputs`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-435"></a>
 ### Inline schema 435
 
@@ -25113,24 +25109,41 @@ Required fields: `name`, `symbol`, `address`, `stage`, `rankingInputs`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accountId` | required | `string` |
-| `fifo` | required | [Inline schema 513](#inline-schema-513) |
-| `flowNeutralPnl` | required | [Inline schema 514](#inline-schema-514) |
-| `moneyWeightedReturn` | required | [Inline schema 515](#inline-schema-515) |
-| `period` | required | [Inline schema 516](#inline-schema-516) |
-| `primaryReturn` | required | `const` `"time-weighted"` |
-| `purpose` | required | `const` `"reporting-only"` |
-| `quoteAsset` | required | `const` `"paper-usd-cent"` |
-| `roundTrips` | required | [Inline schema 517](#inline-schema-517) |
-| `timeWeightedReturn` | required | [Inline schema 518](#inline-schema-518) |
-| `weightedAverageCost` | required | [Inline schema 519](#inline-schema-519) |
+| `address` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `name` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `rankingInputs` | required | [Inline schema 330](#inline-schema-330) |
+| `stage` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `symbol` | required | [MarketObservationAge](#schema-marketobservationage) |
 
-Required fields: `purpose`, `accountId`, `quoteAsset`, `period`, `primaryReturn`, `timeWeightedReturn`, `moneyWeightedReturn`, `flowNeutralPnl`, `fifo`, `weightedAverageCost`, `roundTrips`.
+Required fields: `name`, `symbol`, `address`, `stage`, `rankingInputs`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-436"></a>
 ### Inline schema 436
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `accountId` | required | `string` |
+| `fifo` | required | [Inline schema 514](#inline-schema-514) |
+| `flowNeutralPnl` | required | [Inline schema 515](#inline-schema-515) |
+| `moneyWeightedReturn` | required | [Inline schema 516](#inline-schema-516) |
+| `period` | required | [Inline schema 517](#inline-schema-517) |
+| `primaryReturn` | required | `const` `"time-weighted"` |
+| `purpose` | required | `const` `"reporting-only"` |
+| `quoteAsset` | required | `const` `"paper-usd-cent"` |
+| `roundTrips` | required | [Inline schema 518](#inline-schema-518) |
+| `timeWeightedReturn` | required | [Inline schema 519](#inline-schema-519) |
+| `weightedAverageCost` | required | [Inline schema 520](#inline-schema-520) |
+
+Required fields: `purpose`, `accountId`, `quoteAsset`, `period`, `primaryReturn`, `timeWeightedReturn`, `moneyWeightedReturn`, `flowNeutralPnl`, `fifo`, `weightedAverageCost`, `roundTrips`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-437"></a>
+### Inline schema 437
 
 `object`
 
@@ -25144,15 +25157,15 @@ Required fields: `storeId`, `rowCount`, `sha256`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-437"></a>
-### Inline schema 437
+<a id="inline-schema-438"></a>
+### Inline schema 438
 
 `array`
 
 Array `items`: [PrivacyExportRow](#schema-privacyexportrow).
 
-<a id="inline-schema-438"></a>
-### Inline schema 438
+<a id="inline-schema-439"></a>
+### Inline schema 439
 
 `object`
 
@@ -25166,20 +25179,6 @@ Required fields: `id`, `source`, `observedAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-439"></a>
-### Inline schema 439
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `item` | required | `const` `"F14"` |
-| `status` | required | `const` `"frontier-pending"` |
-
-Required fields: `status`, `item`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-440"></a>
 ### Inline schema 440
 
@@ -25187,7 +25186,7 @@ Required fields: `status`, `item`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `item` | required | `const` `"F4"` |
+| `item` | required | `const` `"F14"` |
 | `status` | required | `const` `"frontier-pending"` |
 
 Required fields: `status`, `item`.
@@ -25201,29 +25200,15 @@ Required fields: `status`, `item`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidence` | required | [Inline schema 520](#inline-schema-520) |
-| `synthetic` | optional | `const` `true` |
-
-Required fields: `evidence`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-442"></a>
-### Inline schema 442
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `item` | required | `const` `"F5"` |
+| `item` | required | `const` `"F4"` |
 | `status` | required | `const` `"frontier-pending"` |
 
 Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-443"></a>
-### Inline schema 443
+<a id="inline-schema-442"></a>
+### Inline schema 442
 
 `object`
 
@@ -25236,24 +25221,22 @@ Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-444"></a>
-### Inline schema 444
+<a id="inline-schema-443"></a>
+### Inline schema 443
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `beneficiaryLiabilities` | required | [Inline schema 442](#inline-schema-442) |
-| `operatingMoney` | required | [Inline schema 442](#inline-schema-442) |
-| `restrictedProgrammeFunds` | required | [Inline schema 442](#inline-schema-442) |
-| `userFunds` | required | [Inline schema 442](#inline-schema-442) |
+| `item` | required | `const` `"F5"` |
+| `status` | required | `const` `"frontier-pending"` |
 
-Required fields: `userFunds`, `restrictedProgrammeFunds`, `beneficiaryLiabilities`, `operatingMoney`.
+Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-445"></a>
-### Inline schema 445
+<a id="inline-schema-444"></a>
+### Inline schema 444
 
 `object`
 
@@ -25266,22 +25249,24 @@ Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-446"></a>
-### Inline schema 446
+<a id="inline-schema-445"></a>
+### Inline schema 445
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `item` | required | `const` `"F1"` |
-| `status` | required | `const` `"frontier-pending"` |
+| `beneficiaryLiabilities` | required | [Inline schema 443](#inline-schema-443) |
+| `operatingMoney` | required | [Inline schema 443](#inline-schema-443) |
+| `restrictedProgrammeFunds` | required | [Inline schema 443](#inline-schema-443) |
+| `userFunds` | required | [Inline schema 443](#inline-schema-443) |
 
-Required fields: `status`, `item`.
+Required fields: `userFunds`, `restrictedProgrammeFunds`, `beneficiaryLiabilities`, `operatingMoney`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-447"></a>
-### Inline schema 447
+<a id="inline-schema-446"></a>
+### Inline schema 446
 
 `object`
 
@@ -25294,6 +25279,20 @@ Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
+<a id="inline-schema-447"></a>
+### Inline schema 447
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `item` | required | `const` `"F1"` |
+| `status` | required | `const` `"frontier-pending"` |
+
+Required fields: `status`, `item`.
+
+`additionalProperties`: `false`.
+
 <a id="inline-schema-448"></a>
 ### Inline schema 448
 
@@ -25301,31 +25300,34 @@ Required fields: `evidence`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `destinationSpendability` | required | [Inline schema 440](#inline-schema-440) |
-| `inTransit` | required | [Inline schema 440](#inline-schema-440) |
-| `sourceDebit` | required | [Inline schema 440](#inline-schema-440) |
+| `evidence` | required | [Inline schema 524](#inline-schema-524) |
+| `synthetic` | optional | `const` `true` |
 
-Required fields: `sourceDebit`, `inTransit`, `destinationSpendability`.
+Required fields: `evidence`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-449"></a>
 ### Inline schema 449
 
-`array`
+`object`
 
-Array `items`: `string`; `enum` `["identity","warnings","authority","fees"]`.
+| Field | Required | Schema |
+| --- | --- | --- |
+| `destinationSpendability` | required | [Inline schema 441](#inline-schema-441) |
+| `inTransit` | required | [Inline schema 441](#inline-schema-441) |
+| `sourceDebit` | required | [Inline schema 441](#inline-schema-441) |
+
+Required fields: `sourceDebit`, `inTransit`, `destinationSpendability`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-450"></a>
 ### Inline schema 450
 
-No scalar constraints declared
+`array`
 
-`oneOf`:
-
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
-- [Inline schema 524](#inline-schema-524)
+Array `items`: `string`; `enum` `["identity","warnings","authority","fees"]`.
 
 <a id="inline-schema-451"></a>
 ### Inline schema 451
@@ -25334,28 +25336,20 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 525](#inline-schema-525)
 
 <a id="inline-schema-452"></a>
 ### Inline schema 452
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `actualCost` | required | [Inline schema 360](#inline-schema-360) |
-| `cappedCost` | required | [Inline schema 360](#inline-schema-360) |
-| `conditionalCost` | required | [Inline schema 360](#inline-schema-360) |
-| `feeBearer` | required | [Inline schema 360](#inline-schema-360) |
-| `potentialCost` | required | [Inline schema 360](#inline-schema-360) |
-| `predictedCost` | required | [Inline schema 360](#inline-schema-360) |
-| `recoverableReserve` | required | [Inline schema 360](#inline-schema-360) |
+`oneOf`:
 
-Required fields: `actualCost`, `potentialCost`, `conditionalCost`, `predictedCost`, `cappedCost`, `recoverableReserve`, `feeBearer`.
-
-`additionalProperties`: `false`.
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 526](#inline-schema-526)
 
 <a id="inline-schema-453"></a>
 ### Inline schema 453
@@ -25364,17 +25358,15 @@ Required fields: `actualCost`, `potentialCost`, `conditionalCost`, `predictedCos
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `bridge` | required | [Inline schema 360](#inline-schema-360) |
-| `creator` | required | [Inline schema 360](#inline-schema-360) |
-| `financing` | required | [Inline schema 360](#inline-schema-360) |
-| `gas` | required | [Inline schema 360](#inline-schema-360) |
-| `provider` | required | [Inline schema 360](#inline-schema-360) |
-| `restrictedSupport` | required | [Inline schema 360](#inline-schema-360) |
-| `service` | required | [Inline schema 360](#inline-schema-360) |
-| `spreadOrImpact` | required | [Inline schema 360](#inline-schema-360) |
-| `venueOrLp` | required | [Inline schema 360](#inline-schema-360) |
+| `actualCost` | required | [Inline schema 361](#inline-schema-361) |
+| `cappedCost` | required | [Inline schema 361](#inline-schema-361) |
+| `conditionalCost` | required | [Inline schema 361](#inline-schema-361) |
+| `feeBearer` | required | [Inline schema 361](#inline-schema-361) |
+| `potentialCost` | required | [Inline schema 361](#inline-schema-361) |
+| `predictedCost` | required | [Inline schema 361](#inline-schema-361) |
+| `recoverableReserve` | required | [Inline schema 361](#inline-schema-361) |
 
-Required fields: `service`, `creator`, `restrictedSupport`, `venueOrLp`, `provider`, `gas`, `bridge`, `spreadOrImpact`, `financing`.
+Required fields: `actualCost`, `potentialCost`, `conditionalCost`, `predictedCost`, `cappedCost`, `recoverableReserve`, `feeBearer`.
 
 `additionalProperties`: `false`.
 
@@ -25385,22 +25377,33 @@ Required fields: `service`, `creator`, `restrictedSupport`, `venueOrLp`, `provid
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `evidence` | required | [Inline schema 526](#inline-schema-526) |
-| `synthetic` | optional | `const` `true` |
+| `bridge` | required | [Inline schema 361](#inline-schema-361) |
+| `creator` | required | [Inline schema 361](#inline-schema-361) |
+| `financing` | required | [Inline schema 361](#inline-schema-361) |
+| `gas` | required | [Inline schema 361](#inline-schema-361) |
+| `provider` | required | [Inline schema 361](#inline-schema-361) |
+| `restrictedSupport` | required | [Inline schema 361](#inline-schema-361) |
+| `service` | required | [Inline schema 361](#inline-schema-361) |
+| `spreadOrImpact` | required | [Inline schema 361](#inline-schema-361) |
+| `venueOrLp` | required | [Inline schema 361](#inline-schema-361) |
 
-Required fields: `evidence`.
+Required fields: `service`, `creator`, `restrictedSupport`, `venueOrLp`, `provider`, `gas`, `bridge`, `spreadOrImpact`, `financing`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-455"></a>
 ### Inline schema 455
 
-No scalar constraints declared
+`object`
 
-`oneOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `evidence` | required | [Inline schema 527](#inline-schema-527) |
+| `synthetic` | optional | `const` `true` |
 
-- [Inline schema 527](#inline-schema-527)
-- [Inline schema 528](#inline-schema-528)
+Required fields: `evidence`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-456"></a>
 ### Inline schema 456
@@ -25409,7 +25412,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 529](#inline-schema-529)
 
 <a id="inline-schema-457"></a>
@@ -25419,7 +25422,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 530](#inline-schema-530)
 
 <a id="inline-schema-458"></a>
@@ -25427,30 +25430,30 @@ No scalar constraints declared
 
 No scalar constraints declared
 
-`anyOf`:
+`oneOf`:
 
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 531](#inline-schema-531)
-- `null`
 
 <a id="inline-schema-459"></a>
 ### Inline schema 459
 
 No scalar constraints declared
 
-`oneOf`:
+`anyOf`:
 
 - [Inline schema 532](#inline-schema-532)
-- [Inline schema 533](#inline-schema-533)
+- `null`
 
 <a id="inline-schema-460"></a>
 ### Inline schema 460
 
 No scalar constraints declared
 
-`anyOf`:
+`oneOf`:
 
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 534](#inline-schema-534)
-- `null`
 
 <a id="inline-schema-461"></a>
 ### Inline schema 461
@@ -25467,51 +25470,47 @@ No scalar constraints declared
 
 No scalar constraints declared
 
-`oneOf`:
+`anyOf`:
 
-- [Inline schema 532](#inline-schema-532)
 - [Inline schema 536](#inline-schema-536)
+- `null`
 
 <a id="inline-schema-463"></a>
 ### Inline schema 463
 
 No scalar constraints declared
 
-`anyOf`:
+`oneOf`:
 
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 537](#inline-schema-537)
-- `null`
 
 <a id="inline-schema-464"></a>
 ### Inline schema 464
 
-`array`
+No scalar constraints declared
 
-Array `items`: [Inline schema 538](#inline-schema-538).
+`anyOf`:
+
+- [Inline schema 538](#inline-schema-538)
+- `null`
 
 <a id="inline-schema-465"></a>
 ### Inline schema 465
+
+`array`
+
+Array `items`: [Inline schema 539](#inline-schema-539).
+
+<a id="inline-schema-466"></a>
+### Inline schema 466
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
-- [Inline schema 539](#inline-schema-539)
-
-<a id="inline-schema-466"></a>
-### Inline schema 466
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 540](#inline-schema-540) |
-
-Required fields: `status`, `value`.
-
-`additionalProperties`: `false`.
+- [Inline schema 528](#inline-schema-528)
+- [Inline schema 540](#inline-schema-540)
 
 <a id="inline-schema-467"></a>
 ### Inline schema 467
@@ -25535,7 +25534,7 @@ Required fields: `status`, `value`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 164](#inline-schema-164) |
+| `value` | required | [Inline schema 542](#inline-schema-542) |
 
 Required fields: `status`, `value`.
 
@@ -25549,7 +25548,7 @@ Required fields: `status`, `value`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 542](#inline-schema-542) |
+| `value` | required | [Inline schema 165](#inline-schema-165) |
 
 Required fields: `status`, `value`.
 
@@ -25591,7 +25590,7 @@ Required fields: `status`, `value`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
+| `value` | required | [Inline schema 545](#inline-schema-545) |
 
 Required fields: `status`, `value`.
 
@@ -25605,7 +25604,7 @@ Required fields: `status`, `value`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 545](#inline-schema-545) |
+| `value` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 
 Required fields: `status`, `value`.
 
@@ -25614,12 +25613,16 @@ Required fields: `status`, `value`.
 <a id="inline-schema-474"></a>
 ### Inline schema 474
 
-No scalar constraints declared
+`object`
 
-`oneOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `status` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 546](#inline-schema-546) |
 
-- [Inline schema 527](#inline-schema-527)
-- [Inline schema 546](#inline-schema-546)
+Required fields: `status`, `value`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-475"></a>
 ### Inline schema 475
@@ -25628,7 +25631,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 547](#inline-schema-547)
 
 <a id="inline-schema-476"></a>
@@ -25638,7 +25641,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 548](#inline-schema-548)
 
 <a id="inline-schema-477"></a>
@@ -25648,7 +25651,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 527](#inline-schema-527)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 549](#inline-schema-549)
 
 <a id="inline-schema-478"></a>
@@ -25658,11 +25661,21 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
+- [Inline schema 528](#inline-schema-528)
 - [Inline schema 550](#inline-schema-550)
 
 <a id="inline-schema-479"></a>
 ### Inline schema 479
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 551](#inline-schema-551)
+
+<a id="inline-schema-480"></a>
+### Inline schema 480
 
 `object`
 
@@ -25675,8 +25688,8 @@ Required fields: `status`, `item`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-480"></a>
-### Inline schema 480
+<a id="inline-schema-481"></a>
+### Inline schema 481
 
 `object`
 
@@ -25691,16 +25704,6 @@ Required fields: `priceUsd`, `liquidityUsd`, `chart`, `history`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-481"></a>
-### Inline schema 481
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 551](#inline-schema-551)
-
 <a id="inline-schema-482"></a>
 ### Inline schema 482
 
@@ -25708,24 +25711,18 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 552](#inline-schema-552)
 
 <a id="inline-schema-483"></a>
 ### Inline schema 483
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `data` | required | [Inline schema 553](#inline-schema-553) |
-| `label` | required | `const` `"non-binding"` |
-| `state` | required | `string`; `enum` `["not-requested","unknown","unavailable","observed"]` |
-| `validity` | required | [Inline schema 351](#inline-schema-351) |
+`oneOf`:
 
-Required fields: `label`, `state`, `data`, `validity`.
-
-`additionalProperties`: `false`.
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 553](#inline-schema-553)
 
 <a id="inline-schema-484"></a>
 ### Inline schema 484
@@ -25734,35 +25731,51 @@ Required fields: `label`, `state`, `data`, `validity`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `address` | required | [Inline schema 459](#inline-schema-459) |
-| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `fieldAges` | required | [Inline schema 434](#inline-schema-434) |
-| `group` | required | `string`; `enum` `["new","near-graduation","graduated","unknown"]` |
-| `id` | required | `string` |
-| `listing` | required | [Inline schema 462](#inline-schema-462) |
-| `name` | required | [Inline schema 554](#inline-schema-554) |
-| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `rankingInputs` | required | [Inline schema 555](#inline-schema-555) |
-| `stage` | required | [Inline schema 554](#inline-schema-554) |
-| `streamCoverage` | required | [Inline schema 556](#inline-schema-556) |
-| `symbol` | required | [Inline schema 554](#inline-schema-554) |
+| `data` | required | [Inline schema 554](#inline-schema-554) |
+| `label` | required | `const` `"non-binding"` |
+| `state` | required | `string`; `enum` `["not-requested","unknown","unavailable","observed"]` |
+| `validity` | required | [Inline schema 352](#inline-schema-352) |
 
-Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `listing`, `commitment`, `stage`, `group`, `streamCoverage`, `fieldAges`, `projectionAge`.
+Required fields: `label`, `state`, `data`, `validity`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-485"></a>
 ### Inline schema 485
 
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `address` | required | [Inline schema 460](#inline-schema-460) |
+| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
+| `fieldAges` | required | [Inline schema 435](#inline-schema-435) |
+| `group` | required | `string`; `enum` `["new","near-graduation","graduated","unknown"]` |
+| `id` | required | `string` |
+| `listing` | required | [Inline schema 463](#inline-schema-463) |
+| `name` | required | [Inline schema 555](#inline-schema-555) |
+| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `rankingInputs` | required | [Inline schema 556](#inline-schema-556) |
+| `stage` | required | [Inline schema 555](#inline-schema-555) |
+| `streamCoverage` | required | [Inline schema 557](#inline-schema-557) |
+| `symbol` | required | [Inline schema 555](#inline-schema-555) |
+
+Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `listing`, `commitment`, `stage`, `group`, `streamCoverage`, `fieldAges`, `projectionAge`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-486"></a>
+### Inline schema 486
+
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 557](#inline-schema-557)
+- [Inline schema 558](#inline-schema-558)
 - `null`
 
-<a id="inline-schema-486"></a>
-### Inline schema 486
+<a id="inline-schema-487"></a>
+### Inline schema 487
 
 `object`
 
@@ -25776,8 +25789,8 @@ Required fields: `index`, `counts`, `extent`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-487"></a>
-### Inline schema 487
+<a id="inline-schema-488"></a>
+### Inline schema 488
 
 `object`
 
@@ -25791,8 +25804,8 @@ Required fields: `index`, `observedAt`, `ageSeconds`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-488"></a>
-### Inline schema 488
+<a id="inline-schema-489"></a>
+### Inline schema 489
 
 `object`
 
@@ -25806,14 +25819,14 @@ Required fields: `index`, `method`, `source`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-489"></a>
-### Inline schema 489
+<a id="inline-schema-490"></a>
+### Inline schema 490
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `metrics` | required | [Inline schema 558](#inline-schema-558) |
+| `metrics` | required | [Inline schema 559](#inline-schema-559) |
 | `split` | required | `string`; `enum` `["temporal","stratified"]` |
 | `threshold` | required | [Inline schema 74](#inline-schema-74) |
 | `thresholdStatus` | required | `string`; `enum` `["selected","disabled","unavailable"]` |
@@ -25822,31 +25835,24 @@ Required fields: `split`, `threshold`, `thresholdStatus`, `metrics`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-490"></a>
-### Inline schema 490
+<a id="inline-schema-491"></a>
+### Inline schema 491
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `abandoned` | required | [Inline schema 559](#inline-schema-559) |
+| `abandoned` | required | [Inline schema 560](#inline-schema-560) |
 | `createdAt` | required | `number` |
-| `graduated` | required | [Inline schema 559](#inline-schema-559) |
+| `graduated` | required | [Inline schema 560](#inline-schema-560) |
 | `lastObservedActivity` | required | [Inline schema 127](#inline-schema-127) |
-| `launch` | required | [Inline schema 560](#inline-schema-560) |
+| `launch` | required | [Inline schema 561](#inline-schema-561) |
 | `mint` | required | `string` |
 | `projectId` | required | `string` |
 
 Required fields: `projectId`, `mint`, `createdAt`, `launch`, `graduated`, `abandoned`, `lastObservedActivity`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-491"></a>
-### Inline schema 491
-
-`array`
-
-Array `items`: [Inline schema 561](#inline-schema-561).
 
 <a id="inline-schema-492"></a>
 ### Inline schema 492
@@ -25858,19 +25864,19 @@ Array `items`: [Inline schema 562](#inline-schema-562).
 <a id="inline-schema-493"></a>
 ### Inline schema 493
 
+`array`
+
+Array `items`: [Inline schema 563](#inline-schema-563).
+
+<a id="inline-schema-494"></a>
+### Inline schema 494
+
 No scalar constraints declared
 
 `anyOf`:
 
 - [ExactFraction](#schema-exactfraction)
 - `null`
-
-<a id="inline-schema-494"></a>
-### Inline schema 494
-
-`array`
-
-Array `items`: [Inline schema 563](#inline-schema-563).
 
 <a id="inline-schema-495"></a>
 ### Inline schema 495
@@ -25882,6 +25888,13 @@ Array `items`: [Inline schema 564](#inline-schema-564).
 <a id="inline-schema-496"></a>
 ### Inline schema 496
 
+`array`
+
+Array `items`: [Inline schema 565](#inline-schema-565).
+
+<a id="inline-schema-497"></a>
+### Inline schema 497
+
 `object`
 
 | Field | Required | Schema |
@@ -25892,21 +25905,6 @@ Required fields: `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-497"></a>
-### Inline schema 497
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `ecosystemBps` | required | `integer` |
-| `fixedSupply` | required | [LaunchpadAmount](#schema-launchpadamount) |
-| `team` | required | [Inline schema 565](#inline-schema-565) |
-
-Required fields: `fixedSupply`, `team`, `ecosystemBps`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-498"></a>
 ### Inline schema 498
 
@@ -25914,15 +25912,11 @@ Required fields: `fixedSupply`, `team`, `ecosystemBps`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actualStage` | required | [Inline schema 566](#inline-schema-566) |
-| `amountsSpent` | required | [Inline schema 567](#inline-schema-567) |
-| `confirmation` | required | [Inline schema 566](#inline-schema-566) |
-| `finality` | required | [Inline schema 566](#inline-schema-566) |
-| `permittedNextActions` | required | [Inline schema 568](#inline-schema-568) |
-| `stepId` | required | `string` |
-| `unusedReserves` | required | [Inline schema 567](#inline-schema-567) |
+| `ecosystemBps` | required | `integer` |
+| `fixedSupply` | required | [LaunchpadAmount](#schema-launchpadamount) |
+| `team` | required | [Inline schema 566](#inline-schema-566) |
 
-Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSpent`, `unusedReserves`, `permittedNextActions`.
+Required fields: `fixedSupply`, `team`, `ecosystemBps`.
 
 `additionalProperties`: `false`.
 
@@ -25933,11 +25927,15 @@ Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSp
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actualCost` | required | [Inline schema 567](#inline-schema-567) |
-| `potentialCost` | required | [Inline schema 567](#inline-schema-567) |
-| `recoverableReserve` | required | [Inline schema 567](#inline-schema-567) |
+| `actualStage` | required | [Inline schema 567](#inline-schema-567) |
+| `amountsSpent` | required | [Inline schema 568](#inline-schema-568) |
+| `confirmation` | required | [Inline schema 567](#inline-schema-567) |
+| `finality` | required | [Inline schema 567](#inline-schema-567) |
+| `permittedNextActions` | required | [Inline schema 569](#inline-schema-569) |
+| `stepId` | required | `string` |
+| `unusedReserves` | required | [Inline schema 568](#inline-schema-568) |
 
-Required fields: `actualCost`, `potentialCost`, `recoverableReserve`.
+Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSpent`, `unusedReserves`, `permittedNextActions`.
 
 `additionalProperties`: `false`.
 
@@ -25948,43 +25946,58 @@ Required fields: `actualCost`, `potentialCost`, `recoverableReserve`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `expiresAt` | required | `integer` |
-| `freshness` | required | [Inline schema 569](#inline-schema-569) |
+| `actualCost` | required | [Inline schema 568](#inline-schema-568) |
+| `potentialCost` | required | [Inline schema 568](#inline-schema-568) |
+| `recoverableReserve` | required | [Inline schema 568](#inline-schema-568) |
 
-Required fields: `expiresAt`, `freshness`.
+Required fields: `actualCost`, `potentialCost`, `recoverableReserve`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-501"></a>
 ### Inline schema 501
 
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `expiresAt` | required | `integer` |
+| `freshness` | required | [Inline schema 570](#inline-schema-570) |
+
+Required fields: `expiresAt`, `freshness`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-502"></a>
+### Inline schema 502
+
 `array`
 
 Array `items`: [LaunchpadAmount](#schema-launchpadamount).
 
-<a id="inline-schema-502"></a>
-### Inline schema 502
+<a id="inline-schema-503"></a>
+### Inline schema 503
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `bridge` | required | [Inline schema 570](#inline-schema-570) |
-| `creator` | required | [Inline schema 570](#inline-schema-570) |
-| `financing` | required | [Inline schema 570](#inline-schema-570) |
-| `gas` | required | [Inline schema 570](#inline-schema-570) |
-| `provider` | required | [Inline schema 570](#inline-schema-570) |
-| `restrictedSupport` | required | [Inline schema 570](#inline-schema-570) |
-| `service` | required | [Inline schema 570](#inline-schema-570) |
-| `spreadOrImpact` | required | [Inline schema 570](#inline-schema-570) |
-| `venueOrLp` | required | [Inline schema 570](#inline-schema-570) |
+| `bridge` | required | [Inline schema 571](#inline-schema-571) |
+| `creator` | required | [Inline schema 571](#inline-schema-571) |
+| `financing` | required | [Inline schema 571](#inline-schema-571) |
+| `gas` | required | [Inline schema 571](#inline-schema-571) |
+| `provider` | required | [Inline schema 571](#inline-schema-571) |
+| `restrictedSupport` | required | [Inline schema 571](#inline-schema-571) |
+| `service` | required | [Inline schema 571](#inline-schema-571) |
+| `spreadOrImpact` | required | [Inline schema 571](#inline-schema-571) |
+| `venueOrLp` | required | [Inline schema 571](#inline-schema-571) |
 
 Required fields: `service`, `creator`, `restrictedSupport`, `venueOrLp`, `provider`, `gas`, `bridge`, `spreadOrImpact`, `financing`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-503"></a>
-### Inline schema 503
+<a id="inline-schema-504"></a>
+### Inline schema 504
 
 `object`
 
@@ -25997,16 +26010,16 @@ Required fields: `service`, `creator`, `restrictedSupport`, `venueOrLp`, `provid
 | `seen` | required | [Inline schema 48](#inline-schema-48) |
 | `stored` | required | [Inline schema 48](#inline-schema-48) |
 | `unclassified` | required | [Inline schema 48](#inline-schema-48) |
-| `unclassifiedReasons` | required | [Inline schema 571](#inline-schema-571) |
+| `unclassifiedReasons` | required | [Inline schema 572](#inline-schema-572) |
 | `unverifiedMint` | required | [Inline schema 48](#inline-schema-48) |
-| `versions` | required | [Inline schema 571](#inline-schema-571) |
+| `versions` | required | [Inline schema 572](#inline-schema-572) |
 
 Required fields: `seen`, `indexed`, `failed`, `unclassified`, `unclassifiedReasons`, `deduped`, `stored`, `duplicates`, `unverifiedMint`, `versions`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-504"></a>
-### Inline schema 504
+<a id="inline-schema-505"></a>
+### Inline schema 505
 
 `object`
 
@@ -26021,8 +26034,8 @@ Required fields: `owner`, `identity`, `amount`, `share`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-505"></a>
-### Inline schema 505
+<a id="inline-schema-506"></a>
+### Inline schema 506
 
 `object`
 
@@ -26040,8 +26053,8 @@ Required fields: `address`, `label`, `kind`, `source`, `confidence`, `observedAt
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-506"></a>
-### Inline schema 506
+<a id="inline-schema-507"></a>
+### Inline schema 507
 
 `object`
 
@@ -26054,13 +26067,6 @@ Required fields: `address`, `label`, `kind`, `source`, `confidence`, `observedAt
 Required fields: `actorId`, `at`, `outcome`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-507"></a>
-### Inline schema 507
-
-`array`
-
-Array `items`: [Inline schema 572](#inline-schema-572).
 
 <a id="inline-schema-508"></a>
 ### Inline schema 508
@@ -26079,57 +26085,53 @@ Array `items`: [Inline schema 574](#inline-schema-574).
 <a id="inline-schema-510"></a>
 ### Inline schema 510
 
-No scalar constraints declared
+`array`
 
-`oneOf`:
-
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 575](#inline-schema-575)
+Array `items`: [Inline schema 575](#inline-schema-575).
 
 <a id="inline-schema-511"></a>
 ### Inline schema 511
 
-`array`
+No scalar constraints declared
 
-Array `items`: [Inline schema 576](#inline-schema-576).
+`oneOf`:
+
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 576](#inline-schema-576)
 
 <a id="inline-schema-512"></a>
 ### Inline schema 512
+
+`array`
+
+Array `items`: [Inline schema 577](#inline-schema-577).
+
+<a id="inline-schema-513"></a>
+### Inline schema 513
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 577](#inline-schema-577)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 578](#inline-schema-578)
 
-<a id="inline-schema-513"></a>
-### Inline schema 513
+<a id="inline-schema-514"></a>
+### Inline schema 514
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `positions` | required | [Inline schema 578](#inline-schema-578) |
-| `realizedPnl` | required | [Inline schema 514](#inline-schema-514) |
+| `positions` | required | [Inline schema 579](#inline-schema-579) |
+| `realizedPnl` | required | [Inline schema 515](#inline-schema-515) |
 | `scope` | required | `const` `"account-lifetime-through-end"` |
-| `unrealizedPnl` | required | [Inline schema 514](#inline-schema-514) |
-| `unvalued` | required | [Inline schema 579](#inline-schema-579) |
+| `unrealizedPnl` | required | [Inline schema 515](#inline-schema-515) |
+| `unvalued` | required | [Inline schema 580](#inline-schema-580) |
 
 Required fields: `scope`, `positions`, `realizedPnl`, `unrealizedPnl`, `unvalued`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-514"></a>
-### Inline schema 514
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 580](#inline-schema-580)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
 
 <a id="inline-schema-515"></a>
 ### Inline schema 515
@@ -26139,11 +26141,22 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 581](#inline-schema-581)
-- [Inline schema 582](#inline-schema-582)
-- [Inline schema 583](#inline-schema-583)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-516"></a>
 ### Inline schema 516
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 582](#inline-schema-582)
+- [Inline schema 583](#inline-schema-583)
+- [Inline schema 584](#inline-schema-584)
+
+<a id="inline-schema-517"></a>
+### Inline schema 517
 
 `object`
 
@@ -26156,17 +26169,6 @@ Required fields: `startsAtMs`, `endsAtMs`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-517"></a>
-### Inline schema 517
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 584](#inline-schema-584)
-- [Inline schema 585](#inline-schema-585)
-- [Inline schema 586](#inline-schema-586)
-
 <a id="inline-schema-518"></a>
 ### Inline schema 518
 
@@ -26174,9 +26176,9 @@ No scalar constraints declared
 
 `oneOf`:
 
+- [Inline schema 585](#inline-schema-585)
+- [Inline schema 586](#inline-schema-586)
 - [Inline schema 587](#inline-schema-587)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
 
 <a id="inline-schema-519"></a>
 ### Inline schema 519
@@ -26186,8 +26188,8 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 588](#inline-schema-588)
-- [Inline schema 585](#inline-schema-585)
-- [Inline schema 586](#inline-schema-586)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-520"></a>
 ### Inline schema 520
@@ -26196,9 +26198,9 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
 - [Inline schema 589](#inline-schema-589)
+- [Inline schema 586](#inline-schema-586)
+- [Inline schema 587](#inline-schema-587)
 
 <a id="inline-schema-521"></a>
 ### Inline schema 521
@@ -26207,8 +26209,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 590](#inline-schema-590)
 
 <a id="inline-schema-522"></a>
@@ -26218,8 +26220,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 591](#inline-schema-591)
 
 <a id="inline-schema-523"></a>
@@ -26229,26 +26231,20 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 592](#inline-schema-592)
 
 <a id="inline-schema-524"></a>
 ### Inline schema 524
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 593](#inline-schema-593) |
+`oneOf`:
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
-
-`additionalProperties`: `false`.
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 593](#inline-schema-593)
 
 <a id="inline-schema-525"></a>
 ### Inline schema 525
@@ -26270,16 +26266,33 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 <a id="inline-schema-526"></a>
 ### Inline schema 526
 
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 595](#inline-schema-595) |
+
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-527"></a>
+### Inline schema 527
+
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 595](#inline-schema-595)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 596](#inline-schema-596)
 
-<a id="inline-schema-527"></a>
-### Inline schema 527
+<a id="inline-schema-528"></a>
+### Inline schema 528
 
 `object`
 
@@ -26291,24 +26304,6 @@ No scalar constraints declared
 | `source` | required | `null` |
 | `state` | required | `string`; `enum` `["unknown","unavailable"]` |
 | `value` | required | `null` |
-
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
-
-`additionalProperties`: `false`.
-
-<a id="inline-schema-528"></a>
-### Inline schema 528
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | `null` |
-| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
-| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 596](#inline-schema-596) |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
 
@@ -26357,11 +26352,14 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confiden
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `chart` | required | [Inline schema 599](#inline-schema-599) |
-| `chartCoverage` | required | `string`; `enum` `["partial","unknown"]` |
-| `identity` | required | [Inline schema 600](#inline-schema-600) |
+| `confidence` | required | `null` |
+| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
+| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
+| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 599](#inline-schema-599) |
 
-Required fields: `identity`, `chart`, `chartCoverage`.
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -26372,18 +26370,11 @@ Required fields: `identity`, `chart`, `chartCoverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | `null` |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `string`; `enum` `["unknown","unavailable"]` |
-| `value` | required | `null` |
+| `chart` | required | [Inline schema 600](#inline-schema-600) |
+| `chartCoverage` | required | `string`; `enum` `["partial","unknown"]` |
+| `identity` | required | [Inline schema 601](#inline-schema-601) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `identity`, `chart`, `chartCoverage`.
 
 `additionalProperties`: `false`.
 
@@ -26394,16 +26385,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | `null` |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 426](#inline-schema-426) |
+| `state` | required | `string`; `enum` `["unknown","unavailable"]` |
+| `value` | required | `null` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -26416,48 +26407,48 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `fieldAges` | required | [Inline schema 126](#inline-schema-126) |
-| `holderCount` | required | [Inline schema 602](#inline-schema-602) |
-| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `snapshot` | required | [Inline schema 603](#inline-schema-603) |
-| `supplyCoverage` | required | [Inline schema 604](#inline-schema-604) |
-| `totalSupply` | required | [Inline schema 605](#inline-schema-605) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 427](#inline-schema-427) |
 
-Required fields: `snapshot`, `totalSupply`, `supplyCoverage`, `holderCount`, `projectionAge`, `fieldAges`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-535"></a>
 ### Inline schema 535
 
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 606](#inline-schema-606)
-
-<a id="inline-schema-536"></a>
-### Inline schema 536
-
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [PublicMarketListing](#schema-publicmarketlisting) |
+| `fieldAges` | required | [Inline schema 126](#inline-schema-126) |
+| `holderCount` | required | [Inline schema 603](#inline-schema-603) |
+| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `snapshot` | required | [Inline schema 604](#inline-schema-604) |
+| `supplyCoverage` | required | [Inline schema 605](#inline-schema-605) |
+| `totalSupply` | required | [Inline schema 606](#inline-schema-606) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `snapshot`, `totalSupply`, `supplyCoverage`, `holderCount`, `projectionAge`, `fieldAges`.
 
 `additionalProperties`: `false`.
+
+<a id="inline-schema-536"></a>
+### Inline schema 536
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 607](#inline-schema-607)
 
 <a id="inline-schema-537"></a>
 ### Inline schema 537
@@ -26466,17 +26457,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `asOf` | required | `number` |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `facts` | required | [Inline schema 607](#inline-schema-607) |
-| `interpretations` | required | [Inline schema 607](#inline-schema-607) |
-| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `quality` | required | [Inline schema 608](#inline-schema-608) |
-| `risks` | required | [Inline schema 607](#inline-schema-607) |
-| `sourceState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
-| `subject` | required | [Inline schema 58](#inline-schema-58) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [PublicMarketListing](#schema-publicmarketlisting) |
 
-Required fields: `subject`, `asOf`, `projectionAge`, `sourceState`, `coverage`, `quality`, `facts`, `interpretations`, `risks`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -26487,21 +26479,17 @@ Required fields: `subject`, `asOf`, `projectionAge`, `sourceState`, `coverage`, 
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `address` | required | [Inline schema 459](#inline-schema-459) |
-| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `fieldAges` | required | [Inline schema 434](#inline-schema-434) |
-| `group` | required | `string`; `enum` `["new","near-graduation","graduated","unknown"]` |
-| `id` | required | `string` |
-| `listing` | required | [Inline schema 462](#inline-schema-462) |
-| `match` | required | `string`; `enum` `["exact-address","prefix","approximate-prefix","browse"]` |
-| `name` | required | [Inline schema 554](#inline-schema-554) |
+| `asOf` | required | `number` |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `facts` | required | [Inline schema 608](#inline-schema-608) |
+| `interpretations` | required | [Inline schema 608](#inline-schema-608) |
 | `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
-| `rankingInputs` | required | [Inline schema 555](#inline-schema-555) |
-| `stage` | required | [Inline schema 554](#inline-schema-554) |
-| `streamCoverage` | required | [Inline schema 556](#inline-schema-556) |
-| `symbol` | required | [Inline schema 554](#inline-schema-554) |
+| `quality` | required | [Inline schema 609](#inline-schema-609) |
+| `risks` | required | [Inline schema 608](#inline-schema-608) |
+| `sourceState` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
+| `subject` | required | [Inline schema 58](#inline-schema-58) |
 
-Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `listing`, `commitment`, `stage`, `group`, `streamCoverage`, `fieldAges`, `projectionAge`, `match`.
+Required fields: `subject`, `asOf`, `projectionAge`, `sourceState`, `coverage`, `quality`, `facts`, `interpretations`, `risks`.
 
 `additionalProperties`: `false`.
 
@@ -26512,19 +26500,44 @@ Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `listing`, 
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | `null` |
-| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
-| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 609](#inline-schema-609) |
+| `address` | required | [Inline schema 460](#inline-schema-460) |
+| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
+| `fieldAges` | required | [Inline schema 435](#inline-schema-435) |
+| `group` | required | `string`; `enum` `["new","near-graduation","graduated","unknown"]` |
+| `id` | required | `string` |
+| `listing` | required | [Inline schema 463](#inline-schema-463) |
+| `match` | required | `string`; `enum` `["exact-address","prefix","approximate-prefix","browse"]` |
+| `name` | required | [Inline schema 555](#inline-schema-555) |
+| `projectionAge` | required | [MarketObservationAge](#schema-marketobservationage) |
+| `rankingInputs` | required | [Inline schema 556](#inline-schema-556) |
+| `stage` | required | [Inline schema 555](#inline-schema-555) |
+| `streamCoverage` | required | [Inline schema 557](#inline-schema-557) |
+| `symbol` | required | [Inline schema 555](#inline-schema-555) |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
+Required fields: `id`, `name`, `symbol`, `address`, `rankingInputs`, `listing`, `commitment`, `stage`, `group`, `streamCoverage`, `fieldAges`, `projectionAge`, `match`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-540"></a>
 ### Inline schema 540
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `confidence` | required | `null` |
+| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
+| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
+| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 610](#inline-schema-610) |
+
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-541"></a>
+### Inline schema 541
 
 `object`
 
@@ -26539,22 +26552,6 @@ Required fields: `id`, `openedAtMs`, `resetFrom`, `quoteAsset`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-541"></a>
-### Inline schema 541
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `accountId` | required | `string` |
-| `baseBalances` | required | [Inline schema 610](#inline-schema-610) |
-| `quoteAsset` | required | `const` `"paper-usd-cent"` |
-| `quoteUnits` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-
-Required fields: `accountId`, `quoteAsset`, `quoteUnits`, `baseBalances`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-542"></a>
 ### Inline schema 542
 
@@ -26562,12 +26559,12 @@ Required fields: `accountId`, `quoteAsset`, `quoteUnits`, `baseBalances`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["truncated","complete"]` |
-| `displayed` | required | `integer`; `maximum` `50`; `minimum` `0` |
-| `rows` | required | [Inline schema 611](#inline-schema-611) |
-| `totalInSnapshot` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
+| `accountId` | required | `string` |
+| `baseBalances` | required | [Inline schema 611](#inline-schema-611) |
+| `quoteAsset` | required | `const` `"paper-usd-cent"` |
+| `quoteUnits` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 
-Required fields: `totalInSnapshot`, `displayed`, `coverage`, `rows`.
+Required fields: `accountId`, `quoteAsset`, `quoteUnits`, `baseBalances`.
 
 `additionalProperties`: `false`.
 
@@ -26606,32 +26603,30 @@ Required fields: `totalInSnapshot`, `displayed`, `coverage`, `rows`.
 <a id="inline-schema-545"></a>
 ### Inline schema 545
 
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 614](#inline-schema-614)
-- [Inline schema 615](#inline-schema-615)
-- [Inline schema 616](#inline-schema-616)
-- [Inline schema 617](#inline-schema-617)
-
-<a id="inline-schema-546"></a>
-### Inline schema 546
-
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | `null` |
-| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
-| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 618](#inline-schema-618) |
+| `coverage` | required | `string`; `enum` `["truncated","complete"]` |
+| `displayed` | required | `integer`; `maximum` `50`; `minimum` `0` |
+| `rows` | required | [Inline schema 614](#inline-schema-614) |
+| `totalInSnapshot` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
+Required fields: `totalInSnapshot`, `displayed`, `coverage`, `rows`.
 
 `additionalProperties`: `false`.
+
+<a id="inline-schema-546"></a>
+### Inline schema 546
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 615](#inline-schema-615)
+- [Inline schema 616](#inline-schema-616)
+- [Inline schema 617](#inline-schema-617)
+- [Inline schema 618](#inline-schema-618)
 
 <a id="inline-schema-547"></a>
 ### Inline schema 547
@@ -26694,18 +26689,14 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confiden
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `confidence` | required | `null` |
+| `coverage` | required | `string`; `enum` `["observed","truncated"]` |
+| `observedAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
+| `source` | required | `string`; `enum` `["community.synthetic-query","community.synthetic-preferences","social.synthetic-profile","social.synthetic-preferences","community.synthetic-moderation","social.synthetic-moderation","community.synthetic-reputation","community.synthetic-subscription"]` |
 | `state` | required | `const` `"observed"` |
 | `value` | required | [Inline schema 622](#inline-schema-622) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -26716,12 +26707,12 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -26738,12 +26729,34 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 624](#inline-schema-624) |
+
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-553"></a>
+### Inline schema 553
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -26753,78 +26766,68 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-553"></a>
-### Inline schema 553
-
-No scalar constraints declared
-
-`anyOf`:
-
-- [Inline schema 624](#inline-schema-624)
-- `null`
-
 <a id="inline-schema-554"></a>
 ### Inline schema 554
 
 No scalar constraints declared
 
-`oneOf`:
+`anyOf`:
 
-- [Inline schema 532](#inline-schema-532)
 - [Inline schema 625](#inline-schema-625)
+- `null`
 
 <a id="inline-schema-555"></a>
 ### Inline schema 555
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 626](#inline-schema-626)
+
+<a id="inline-schema-556"></a>
+### Inline schema 556
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `graduationProgress` | required | [Inline schema 602](#inline-schema-602) |
-| `holders` | required | [Inline schema 602](#inline-schema-602) |
-| `recency` | required | [Inline schema 482](#inline-schema-482) |
-| `volume` | required | [Inline schema 482](#inline-schema-482) |
+| `graduationProgress` | required | [Inline schema 603](#inline-schema-603) |
+| `holders` | required | [Inline schema 603](#inline-schema-603) |
+| `recency` | required | [Inline schema 483](#inline-schema-483) |
+| `volume` | required | [Inline schema 483](#inline-schema-483) |
 
 Required fields: `recency`, `volume`, `holders`, `graduationProgress`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-556"></a>
-### Inline schema 556
+<a id="inline-schema-557"></a>
+### Inline schema 557
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 626](#inline-schema-626)
-
-<a id="inline-schema-557"></a>
-### Inline schema 557
-
-`array`
-
-Array `items`: [Inline schema 627](#inline-schema-627).
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 627](#inline-schema-627)
 
 <a id="inline-schema-558"></a>
 ### Inline schema 558
 
-No scalar constraints declared
+`array`
 
-`anyOf`:
-
-- [Inline schema 628](#inline-schema-628)
-- `null`
+Array `items`: [Inline schema 628](#inline-schema-628).
 
 <a id="inline-schema-559"></a>
 ### Inline schema 559
 
 No scalar constraints declared
 
-`oneOf`:
+`anyOf`:
 
-- [Inline schema 215](#inline-schema-215)
 - [Inline schema 629](#inline-schema-629)
+- `null`
 
 <a id="inline-schema-560"></a>
 ### Inline schema 560
@@ -26833,25 +26836,18 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
+- [Inline schema 216](#inline-schema-216)
 - [Inline schema 630](#inline-schema-630)
 
 <a id="inline-schema-561"></a>
 ### Inline schema 561
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `address` | required | `string` |
-| `amount` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `exclusion` | required | [Inline schema 631](#inline-schema-631) |
-| `owner` | required | [Inline schema 80](#inline-schema-80) |
-| `share` | required | [Inline schema 493](#inline-schema-493) |
+`oneOf`:
 
-Required fields: `address`, `owner`, `amount`, `share`, `exclusion`.
-
-`additionalProperties`: `false`.
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 631](#inline-schema-631)
 
 <a id="inline-schema-562"></a>
 ### Inline schema 562
@@ -26860,12 +26856,13 @@ Required fields: `address`, `owner`, `amount`, `share`, `exclusion`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `address` | required | `string` |
 | `amount` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `classification` | required | `string`; `enum` `["curve","pool","burn","team-vesting","known-program-account"]` |
-| `examined` | required | `integer`; `minimum` `0` |
-| `share` | required | [Inline schema 493](#inline-schema-493) |
+| `exclusion` | required | [Inline schema 632](#inline-schema-632) |
+| `owner` | required | [Inline schema 80](#inline-schema-80) |
+| `share` | required | [Inline schema 494](#inline-schema-494) |
 
-Required fields: `classification`, `examined`, `amount`, `share`.
+Required fields: `address`, `owner`, `amount`, `share`, `exclusion`.
 
 `additionalProperties`: `false`.
 
@@ -26876,13 +26873,12 @@ Required fields: `classification`, `examined`, `amount`, `share`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amount` | required | [Inline schema 632](#inline-schema-632) |
-| `id` | required | `string` |
-| `kind` | required | `string` |
-| `recordedAt` | required | `string` |
-| `synthetic` | optional | `const` `true` |
+| `amount` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
+| `classification` | required | `string`; `enum` `["curve","pool","burn","team-vesting","known-program-account"]` |
+| `examined` | required | `integer`; `minimum` `0` |
+| `share` | required | [Inline schema 494](#inline-schema-494) |
 
-Required fields: `id`, `kind`, `recordedAt`, `amount`.
+Required fields: `classification`, `examined`, `amount`, `share`.
 
 `additionalProperties`: `false`.
 
@@ -26893,18 +26889,35 @@ Required fields: `id`, `kind`, `recordedAt`, `amount`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `commitment` | required | `string` |
-| `facts` | required | [Inline schema 633](#inline-schema-633) |
+| `amount` | required | [Inline schema 633](#inline-schema-633) |
 | `id` | required | `string` |
-| `interpretation` | required | [Inline schema 634](#inline-schema-634) |
+| `kind` | required | `string` |
+| `recordedAt` | required | `string` |
+| `synthetic` | optional | `const` `true` |
+
+Required fields: `id`, `kind`, `recordedAt`, `amount`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-565"></a>
+### Inline schema 565
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `commitment` | required | `string` |
+| `facts` | required | [Inline schema 634](#inline-schema-634) |
+| `id` | required | `string` |
+| `interpretation` | required | [Inline schema 635](#inline-schema-635) |
 | `synthetic` | optional | `const` `true`; Canonical discovery producer labels the page and every detached row; legacy synthetic envelopes may omit this duplicate. |
 
 Required fields: `id`, `commitment`, `facts`, `interpretation`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-565"></a>
-### Inline schema 565
+<a id="inline-schema-566"></a>
+### Inline schema 566
 
 `object`
 
@@ -26919,17 +26932,6 @@ Required fields: `kind`, `allocationBps`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-566"></a>
-### Inline schema 566
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
-- [Inline schema 635](#inline-schema-635)
-
 <a id="inline-schema-567"></a>
 ### Inline schema 567
 
@@ -26937,8 +26939,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 636](#inline-schema-636)
 
 <a id="inline-schema-568"></a>
@@ -26948,8 +26950,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 637](#inline-schema-637)
 
 <a id="inline-schema-569"></a>
@@ -26959,8 +26961,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 638](#inline-schema-638)
 
 <a id="inline-schema-570"></a>
@@ -26970,8 +26972,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 639](#inline-schema-639)
 
 <a id="inline-schema-571"></a>
@@ -26979,13 +26981,24 @@ No scalar constraints declared
 
 No scalar constraints declared
 
-`anyOf`:
+`oneOf`:
 
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 640](#inline-schema-640)
-- `null`
 
 <a id="inline-schema-572"></a>
 ### Inline schema 572
+
+No scalar constraints declared
+
+`anyOf`:
+
+- [Inline schema 641](#inline-schema-641)
+- `null`
+
+<a id="inline-schema-573"></a>
+### Inline schema 573
 
 `object`
 
@@ -26999,8 +27012,8 @@ Required fields: `address`, `owner`, `amount`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-573"></a>
-### Inline schema 573
+<a id="inline-schema-574"></a>
+### Inline schema 574
 
 `object`
 
@@ -27021,8 +27034,8 @@ Required fields: `time`, `open`, `high`, `low`, `close`, `volumeBase`, `volumeQu
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-574"></a>
-### Inline schema 574
+<a id="inline-schema-575"></a>
+### Inline schema 575
 
 `object`
 
@@ -27037,30 +27050,30 @@ Required fields: `time`, `kind`, `label`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-575"></a>
-### Inline schema 575
+<a id="inline-schema-576"></a>
+### Inline schema 576
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 641](#inline-schema-641) |
+| `value` | required | [Inline schema 642](#inline-schema-642) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-576"></a>
-### Inline schema 576
+<a id="inline-schema-577"></a>
+### Inline schema 577
 
 `object`
 
@@ -27079,38 +27092,27 @@ Required fields: `from`, `to`, `status`, `coverage`, `source`, `observedAt`, `ev
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-577"></a>
-### Inline schema 577
+<a id="inline-schema-578"></a>
+### Inline schema 578
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 642](#inline-schema-642) |
+| `value` | required | [Inline schema 643](#inline-schema-643) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-578"></a>
-### Inline schema 578
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 643](#inline-schema-643)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
 
 <a id="inline-schema-579"></a>
 ### Inline schema 579
@@ -27120,11 +27122,22 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 644](#inline-schema-644)
-- [Inline schema 373](#inline-schema-373)
-- [Inline schema 339](#inline-schema-339)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
 
 <a id="inline-schema-580"></a>
 ### Inline schema 580
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 645](#inline-schema-645)
+- [Inline schema 374](#inline-schema-374)
+- [Inline schema 340](#inline-schema-340)
+
+<a id="inline-schema-581"></a>
+### Inline schema 581
 
 `object`
 
@@ -27137,8 +27150,8 @@ Required fields: `status`, `value`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-581"></a>
-### Inline schema 581
+<a id="inline-schema-582"></a>
+### Inline schema 582
 
 `object`
 
@@ -27152,8 +27165,8 @@ Required fields: `purpose`, `status`, `value`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-582"></a>
-### Inline schema 582
+<a id="inline-schema-583"></a>
+### Inline schema 583
 
 `object`
 
@@ -27166,8 +27179,8 @@ Required fields: `purpose`, `status`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-583"></a>
-### Inline schema 583
+<a id="inline-schema-584"></a>
+### Inline schema 584
 
 `object`
 
@@ -27181,8 +27194,8 @@ Required fields: `purpose`, `status`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-584"></a>
-### Inline schema 584
+<a id="inline-schema-585"></a>
+### Inline schema 585
 
 `object`
 
@@ -27197,8 +27210,8 @@ Required fields: `purpose`, `scope`, `status`, `value`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-585"></a>
-### Inline schema 585
+<a id="inline-schema-586"></a>
+### Inline schema 586
 
 `object`
 
@@ -27212,8 +27225,8 @@ Required fields: `purpose`, `scope`, `status`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-586"></a>
-### Inline schema 586
+<a id="inline-schema-587"></a>
+### Inline schema 587
 
 `object`
 
@@ -27228,20 +27241,6 @@ Required fields: `purpose`, `scope`, `status`, `reason`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-587"></a>
-### Inline schema 587
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 645](#inline-schema-645) |
-
-Required fields: `status`, `value`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-588"></a>
 ### Inline schema 588
 
@@ -27249,12 +27248,10 @@ Required fields: `status`, `value`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `purpose` | required | `const` `"reporting-only"` |
-| `scope` | required | `const` `"account-lifetime-through-end"` |
 | `status` | required | `const` `"observed"` |
 | `value` | required | [Inline schema 646](#inline-schema-646) |
 
-Required fields: `purpose`, `scope`, `status`, `value`.
+Required fields: `status`, `value`.
 
 `additionalProperties`: `false`.
 
@@ -27265,13 +27262,12 @@ Required fields: `purpose`, `scope`, `status`, `value`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
+| `purpose` | required | `const` `"reporting-only"` |
+| `scope` | required | `const` `"account-lifetime-through-end"` |
+| `status` | required | `const` `"observed"` |
 | `value` | required | [Inline schema 647](#inline-schema-647) |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+Required fields: `purpose`, `scope`, `status`, `value`.
 
 `additionalProperties`: `false`.
 
@@ -27333,14 +27329,13 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `chain` | required | `string` |
-| `id` | required | `string` |
-| `identity` | required | [Inline schema 66](#inline-schema-66) |
-| `path` | required | [Inline schema 651](#inline-schema-651) |
-| `supply` | required | [Inline schema 652](#inline-schema-652) |
-| `templateVersion` | required | `string` |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 651](#inline-schema-651) |
 
-Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
 
@@ -27351,10 +27346,14 @@ Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `state` | required | [Inline schema 653](#inline-schema-653) |
-| `step` | required | [Inline schema 654](#inline-schema-654) |
+| `chain` | required | `string` |
+| `id` | required | `string` |
+| `identity` | required | [Inline schema 66](#inline-schema-66) |
+| `path` | required | [Inline schema 652](#inline-schema-652) |
+| `supply` | required | [Inline schema 653](#inline-schema-653) |
+| `templateVersion` | required | `string` |
 
-Required fields: `state`, `step`.
+Required fields: `id`, `identity`, `chain`, `templateVersion`, `path`, `supply`.
 
 `additionalProperties`: `false`.
 
@@ -27365,22 +27364,29 @@ Required fields: `state`, `step`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 655](#inline-schema-655) |
+| `state` | required | [Inline schema 654](#inline-schema-654) |
+| `step` | required | [Inline schema 655](#inline-schema-655) |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+Required fields: `state`, `step`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-596"></a>
 ### Inline schema 596
 
-`array`
+`object`
 
-Array `items`: [Inline schema 656](#inline-schema-656).
+| Field | Required | Schema |
+| --- | --- | --- |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 656](#inline-schema-656) |
+
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-597"></a>
 ### Inline schema 597
@@ -27399,12 +27405,9 @@ Array `items`: [Inline schema 658](#inline-schema-658).
 <a id="inline-schema-599"></a>
 ### Inline schema 599
 
-No scalar constraints declared
+`array`
 
-`oneOf`:
-
-- [Inline schema 659](#inline-schema-659)
-- [Inline schema 660](#inline-schema-660)
+Array `items`: [Inline schema 659](#inline-schema-659).
 
 <a id="inline-schema-600"></a>
 ### Inline schema 600
@@ -27413,28 +27416,28 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 661](#inline-schema-661)
 - [Inline schema 660](#inline-schema-660)
+- [Inline schema 661](#inline-schema-661)
 
 <a id="inline-schema-601"></a>
 ### Inline schema 601
 
 No scalar constraints declared
 
-`anyOf`:
+`oneOf`:
 
 - [Inline schema 662](#inline-schema-662)
-- `null`
+- [Inline schema 661](#inline-schema-661)
 
 <a id="inline-schema-602"></a>
 ### Inline schema 602
 
 No scalar constraints declared
 
-`oneOf`:
+`anyOf`:
 
-- [Inline schema 532](#inline-schema-532)
 - [Inline schema 663](#inline-schema-663)
+- `null`
 
 <a id="inline-schema-603"></a>
 ### Inline schema 603
@@ -27443,7 +27446,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 664](#inline-schema-664)
 
 <a id="inline-schema-604"></a>
@@ -27453,7 +27456,7 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 665](#inline-schema-665)
 
 <a id="inline-schema-605"></a>
@@ -27463,68 +27466,71 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 666](#inline-schema-666)
 
 <a id="inline-schema-606"></a>
 ### Inline schema 606
 
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 667](#inline-schema-667)
+
+<a id="inline-schema-607"></a>
+### Inline schema 607
+
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 667](#inline-schema-667) |
+| `value` | required | [Inline schema 668](#inline-schema-668) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-607"></a>
-### Inline schema 607
+<a id="inline-schema-608"></a>
+### Inline schema 608
 
 `array`
 
-Array `items`: [Inline schema 668](#inline-schema-668).
+Array `items`: [Inline schema 669](#inline-schema-669).
 
-<a id="inline-schema-608"></a>
-### Inline schema 608
+<a id="inline-schema-609"></a>
+### Inline schema 609
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 385](#inline-schema-385)
+- [Inline schema 386](#inline-schema-386)
 - `null`
 
-<a id="inline-schema-609"></a>
-### Inline schema 609
+<a id="inline-schema-610"></a>
+### Inline schema 610
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `actions` | required | [Inline schema 669](#inline-schema-669) |
-| `appeals` | required | [Inline schema 670](#inline-schema-670) |
+| `actions` | required | [Inline schema 670](#inline-schema-670) |
+| `appeals` | required | [Inline schema 671](#inline-schema-671) |
 
 Required fields: `actions`, `appeals`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-610"></a>
-### Inline schema 610
-
-`array`
-
-Array `items`: [Inline schema 671](#inline-schema-671).
 
 <a id="inline-schema-611"></a>
 ### Inline schema 611
@@ -27545,25 +27551,14 @@ Array `items`: [Inline schema 673](#inline-schema-673).
 
 `array`
 
-Array `items`: [Inline schema 545](#inline-schema-545).
+Array `items`: [Inline schema 674](#inline-schema-674).
 
 <a id="inline-schema-614"></a>
 ### Inline schema 614
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `account` | required | [Inline schema 540](#inline-schema-540) |
-| `accountId` | required | `string` |
-| `atMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `id` | required | `string` |
-| `kind` | required | `const` `"founding-allocation"` |
-| `quoteUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
-
-Required fields: `id`, `accountId`, `atMs`, `kind`, `account`, `quoteUnits`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 546](#inline-schema-546).
 
 <a id="inline-schema-615"></a>
 ### Inline schema 615
@@ -27572,13 +27567,14 @@ Required fields: `id`, `accountId`, `atMs`, `kind`, `account`, `quoteUnits`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `account` | required | [Inline schema 541](#inline-schema-541) |
 | `accountId` | required | `string` |
 | `atMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `id` | required | `string` |
-| `kind` | required | `const` `"order-recorded"` |
-| `order` | required | [Inline schema 673](#inline-schema-673) |
+| `kind` | required | `const` `"founding-allocation"` |
+| `quoteUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
 
-Required fields: `id`, `accountId`, `atMs`, `kind`, `order`.
+Required fields: `id`, `accountId`, `atMs`, `kind`, `account`, `quoteUnits`.
 
 `additionalProperties`: `false`.
 
@@ -27591,7 +27587,24 @@ Required fields: `id`, `accountId`, `atMs`, `kind`, `order`.
 | --- | --- | --- |
 | `accountId` | required | `string` |
 | `atMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `fill` | required | [Inline schema 672](#inline-schema-672) |
+| `id` | required | `string` |
+| `kind` | required | `const` `"order-recorded"` |
+| `order` | required | [Inline schema 674](#inline-schema-674) |
+
+Required fields: `id`, `accountId`, `atMs`, `kind`, `order`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-617"></a>
+### Inline schema 617
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `accountId` | required | `string` |
+| `atMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
+| `fill` | required | [Inline schema 673](#inline-schema-673) |
 | `id` | required | `string` |
 | `kind` | required | `const` `"fill-recorded"` |
 
@@ -27599,8 +27612,8 @@ Required fields: `id`, `accountId`, `atMs`, `kind`, `fill`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-617"></a>
-### Inline schema 617
+<a id="inline-schema-618"></a>
+### Inline schema 618
 
 `object`
 
@@ -27616,8 +27629,8 @@ Required fields: `id`, `accountId`, `atMs`, `kind`, `nextAccountId`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-618"></a>
-### Inline schema 618
+<a id="inline-schema-619"></a>
+### Inline schema 619
 
 `object`
 
@@ -27630,14 +27643,14 @@ Required fields: `muted`, `blocked`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-619"></a>
-### Inline schema 619
+<a id="inline-schema-620"></a>
+### Inline schema 620
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `bio` | required | [Inline schema 674](#inline-schema-674) |
+| `bio` | required | [Inline schema 675](#inline-schema-675) |
 | `displayName` | required | `string` |
 | `handle` | required | `string` |
 
@@ -27645,8 +27658,8 @@ Required fields: `handle`, `displayName`, `bio`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-620"></a>
-### Inline schema 620
+<a id="inline-schema-621"></a>
+### Inline schema 621
 
 `object`
 
@@ -27660,8 +27673,8 @@ Required fields: `meaning`, `evidenceReference`, `participationReference`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-621"></a>
-### Inline schema 621
+<a id="inline-schema-622"></a>
+### Inline schema 622
 
 `object`
 
@@ -27674,46 +27687,27 @@ Required fields: `status`, `evidenceReference`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-622"></a>
-### Inline schema 622
+<a id="inline-schema-623"></a>
+### Inline schema 623
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `candles` | required | [Inline schema 675](#inline-schema-675) |
+| `candles` | required | [Inline schema 676](#inline-schema-676) |
 | `interval` | required | `string`; `enum` `["1m","5m","15m","1h","4h","1d"]` |
-| `markers` | required | [Inline schema 676](#inline-schema-676) |
+| `markers` | required | [Inline schema 677](#inline-schema-677) |
 
 Required fields: `interval`, `candles`, `markers`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-623"></a>
-### Inline schema 623
-
-`array`
-
-Array `items`: [Inline schema 677](#inline-schema-677).
-
 <a id="inline-schema-624"></a>
 ### Inline schema 624
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `expiry` | required | [Inline schema 678](#inline-schema-678) |
-| `fees` | required | [Inline schema 679](#inline-schema-679) |
-| `kind` | required | `const` `"route-quote-preview"` |
-| `quote` | required | [Inline schema 680](#inline-schema-680) |
-| `request` | required | [Inline schema 681](#inline-schema-681) |
-| `state` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
-
-Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expiry`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 678](#inline-schema-678).
 
 <a id="inline-schema-625"></a>
 ### Inline schema 625
@@ -27722,18 +27716,15 @@ Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expir
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `string` |
+| `expiry` | required | [Inline schema 679](#inline-schema-679) |
+| `fees` | required | [Inline schema 680](#inline-schema-680) |
+| `kind` | required | `const` `"route-quote-preview"` |
+| `quote` | required | [Inline schema 681](#inline-schema-681) |
+| `request` | required | [Inline schema 682](#inline-schema-682) |
+| `state` | required | `string`; `enum` `["observed","unknown","unavailable"]` |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `kind`, `request`, `state`, `coverage`, `quote`, `fees`, `expiry`.
 
 `additionalProperties`: `false`.
 
@@ -27744,16 +27735,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 682](#inline-schema-682) |
+| `value` | required | `string` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -27766,11 +27757,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["observed","partial"]` |
-| `id` | required | `string` |
-| `projects` | required | [Inline schema 683](#inline-schema-683) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 683](#inline-schema-683) |
 
-Required fields: `id`, `projects`, `coverage`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -27781,13 +27779,11 @@ Required fields: `id`, `projects`, `coverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `balancedAccuracy` | required | [Inline schema 684](#inline-schema-684) |
-| `matrix` | required | [Inline schema 685](#inline-schema-685) |
-| `precision` | required | [Inline schema 684](#inline-schema-684) |
-| `recall` | required | [Inline schema 684](#inline-schema-684) |
-| `specificity` | required | [Inline schema 684](#inline-schema-684) |
+| `coverage` | required | `string`; `enum` `["observed","partial"]` |
+| `id` | required | `string` |
+| `projects` | required | [Inline schema 684](#inline-schema-684) |
 
-Required fields: `matrix`, `precision`, `recall`, `specificity`, `balancedAccuracy`.
+Required fields: `id`, `projects`, `coverage`.
 
 `additionalProperties`: `false`.
 
@@ -27798,18 +27794,13 @@ Required fields: `matrix`, `precision`, `recall`, `specificity`, `balancedAccura
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `boolean` |
+| `balancedAccuracy` | required | [Inline schema 685](#inline-schema-685) |
+| `matrix` | required | [Inline schema 686](#inline-schema-686) |
+| `precision` | required | [Inline schema 685](#inline-schema-685) |
+| `recall` | required | [Inline schema 685](#inline-schema-685) |
+| `specificity` | required | [Inline schema 685](#inline-schema-685) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `matrix`, `precision`, `recall`, `specificity`, `balancedAccuracy`.
 
 `additionalProperties`: `false`.
 
@@ -27820,16 +27811,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 686](#inline-schema-686) |
+| `value` | required | `boolean` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -27838,12 +27829,24 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 <a id="inline-schema-631"></a>
 ### Inline schema 631
 
-No scalar constraints declared
+`object`
 
-`oneOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 687](#inline-schema-687) |
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 687](#inline-schema-687)
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-632"></a>
 ### Inline schema 632
@@ -27852,29 +27855,19 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
+- [Inline schema 216](#inline-schema-216)
 - [Inline schema 688](#inline-schema-688)
 
 <a id="inline-schema-633"></a>
 ### Inline schema 633
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `curveId` | required | [Inline schema 566](#inline-schema-566) |
-| `curveProgramId` | required | [Inline schema 566](#inline-schema-566) |
-| `lastObservedActivity` | required | [Inline schema 566](#inline-schema-566) |
-| `migrationTime` | required | [Inline schema 566](#inline-schema-566) |
-| `poolId` | required | [Inline schema 689](#inline-schema-689) |
-| `poolProgramId` | required | [Inline schema 566](#inline-schema-566) |
-| `stage` | required | [Inline schema 566](#inline-schema-566) |
-| `tokenId` | required | [Inline schema 689](#inline-schema-689) |
+`oneOf`:
 
-Required fields: `stage`, `tokenId`, `curveId`, `curveProgramId`, `poolId`, `poolProgramId`, `migrationTime`, `lastObservedActivity`.
-
-`additionalProperties`: `false`.
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 689](#inline-schema-689)
 
 <a id="inline-schema-634"></a>
 ### Inline schema 634
@@ -27883,9 +27876,16 @@ Required fields: `stage`, `tokenId`, `curveId`, `curveProgramId`, `poolId`, `poo
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `group` | required | `string` |
+| `curveId` | required | [Inline schema 567](#inline-schema-567) |
+| `curveProgramId` | required | [Inline schema 567](#inline-schema-567) |
+| `lastObservedActivity` | required | [Inline schema 567](#inline-schema-567) |
+| `migrationTime` | required | [Inline schema 567](#inline-schema-567) |
+| `poolId` | required | [Inline schema 690](#inline-schema-690) |
+| `poolProgramId` | required | [Inline schema 567](#inline-schema-567) |
+| `stage` | required | [Inline schema 567](#inline-schema-567) |
+| `tokenId` | required | [Inline schema 690](#inline-schema-690) |
 
-Required fields: `group`.
+Required fields: `stage`, `tokenId`, `curveId`, `curveProgramId`, `poolId`, `poolProgramId`, `migrationTime`, `lastObservedActivity`.
 
 `additionalProperties`: `false`.
 
@@ -27896,13 +27896,9 @@ Required fields: `group`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `string` |
+| `group` | required | `string` |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+Required fields: `group`.
 
 `additionalProperties`: `false`.
 
@@ -27917,7 +27913,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 501](#inline-schema-501) |
+| `value` | required | `string` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -27934,7 +27930,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 2](#inline-schema-2) |
+| `value` | required | [Inline schema 502](#inline-schema-502) |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -27951,7 +27947,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 690](#inline-schema-690) |
+| `value` | required | [Inline schema 2](#inline-schema-2) |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -27981,13 +27977,30 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 692](#inline-schema-692) |
+
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-641"></a>
+### Inline schema 641
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
 
 Required fields: none.
 
 `additionalProperties`: `integer`; `minimum` `0`.
 
-<a id="inline-schema-641"></a>
-### Inline schema 641
+<a id="inline-schema-642"></a>
+### Inline schema 642
 
 `object`
 
@@ -27999,32 +28012,18 @@ Required fields: none.
 | `pool` | required | [Inline schema 137](#inline-schema-137) |
 | `price` | required | [Inline schema 127](#inline-schema-127) |
 | `quoteSize` | required | `string`; Exact integer base units; asset identity is supplied by the enclosing response or request. Decimals are not reported by this wire field.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `side` | required | [Inline schema 692](#inline-schema-692) |
+| `side` | required | [Inline schema 693](#inline-schema-693) |
 
 Required fields: `id`, `blockTime`, `baseSize`, `quoteSize`, `price`, `side`, `pool`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-642"></a>
-### Inline schema 642
-
-`array`
-
-Array `items`: [Inline schema 693](#inline-schema-693).
-
 <a id="inline-schema-643"></a>
 ### Inline schema 643
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 694](#inline-schema-694) |
-
-Required fields: `status`, `value`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 694](#inline-schema-694).
 
 <a id="inline-schema-644"></a>
 ### Inline schema 644
@@ -28034,7 +28033,7 @@ Required fields: `status`, `value`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `status` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 2](#inline-schema-2) |
+| `value` | required | [Inline schema 695](#inline-schema-695) |
 
 Required fields: `status`, `value`.
 
@@ -28047,6 +28046,20 @@ Required fields: `status`, `value`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `status` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 2](#inline-schema-2) |
+
+Required fields: `status`, `value`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-646"></a>
+### Inline schema 646
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
 | `denominator` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
 | `numerator` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 
@@ -28054,26 +28067,12 @@ Required fields: `numerator`, `denominator`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-646"></a>
-### Inline schema 646
-
-`array`
-
-Array `items`: [Inline schema 695](#inline-schema-695).
-
 <a id="inline-schema-647"></a>
 ### Inline schema 647
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `items` | required | [Inline schema 696](#inline-schema-696) |
-| `nextCursor` | optional | `string` |
-
-Required fields: `items`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 696](#inline-schema-696).
 
 <a id="inline-schema-648"></a>
 ### Inline schema 648
@@ -28082,9 +28081,10 @@ Required fields: `items`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `facts` | required | [Inline schema 697](#inline-schema-697) |
+| `items` | required | [Inline schema 697](#inline-schema-697) |
+| `nextCursor` | optional | `string` |
 
-Required fields: `facts`.
+Required fields: `items`.
 
 `additionalProperties`: `false`.
 
@@ -28095,13 +28095,9 @@ Required fields: `facts`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `announcements` | required | [Inline schema 698](#inline-schema-698) |
-| `appeals` | required | [Inline schema 699](#inline-schema-699) |
-| `chat` | required | [Inline schema 700](#inline-schema-700) |
-| `feed` | required | [Inline schema 701](#inline-schema-701) |
-| `moderation` | required | [Inline schema 702](#inline-schema-702) |
+| `facts` | required | [Inline schema 698](#inline-schema-698) |
 
-Required fields: `announcements`, `chat`, `moderation`, `appeals`, `feed`.
+Required fields: `facts`.
 
 `additionalProperties`: `false`.
 
@@ -28112,7 +28108,24 @@ Required fields: `announcements`, `chat`, `moderation`, `appeals`, `feed`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 703](#inline-schema-703) |
+| `announcements` | required | [Inline schema 699](#inline-schema-699) |
+| `appeals` | required | [Inline schema 700](#inline-schema-700) |
+| `chat` | required | [Inline schema 701](#inline-schema-701) |
+| `feed` | required | [Inline schema 702](#inline-schema-702) |
+| `moderation` | required | [Inline schema 703](#inline-schema-703) |
+
+Required fields: `announcements`, `chat`, `moderation`, `appeals`, `feed`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-651"></a>
+### Inline schema 651
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `items` | required | [Inline schema 704](#inline-schema-704) |
 | `nextCursor` | optional | `string` |
 | `synthetic` | optional | `const` `true` |
 
@@ -28120,8 +28133,8 @@ Required fields: `items`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-651"></a>
-### Inline schema 651
+<a id="inline-schema-652"></a>
+### Inline schema 652
 
 `object`
 
@@ -28133,49 +28146,30 @@ Required fields: `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-652"></a>
-### Inline schema 652
+<a id="inline-schema-653"></a>
+### Inline schema 653
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `ecosystemBps` | required | [Inline schema 442](#inline-schema-442) |
-| `fixedSupply` | required | [Inline schema 446](#inline-schema-446) |
-| `team` | required | [Inline schema 704](#inline-schema-704) |
+| `ecosystemBps` | required | [Inline schema 443](#inline-schema-443) |
+| `fixedSupply` | required | [Inline schema 447](#inline-schema-447) |
+| `team` | required | [Inline schema 705](#inline-schema-705) |
 
 Required fields: `fixedSupply`, `team`, `ecosystemBps`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-653"></a>
-### Inline schema 653
+<a id="inline-schema-654"></a>
+### Inline schema 654
 
 No scalar constraints declared
 
 `oneOf`:
 
 - `string`; `enum` `["draft","validated","funding","published","curve-trading","graduation-pending","migrating","graduated","direct-pool-created","incomplete","abandoned","failed","awaiting-reconciliation"]`
-- [Inline schema 351](#inline-schema-351)
-
-<a id="inline-schema-654"></a>
-### Inline schema 654
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `actualStage` | required | [Inline schema 705](#inline-schema-705) |
-| `amountsSpent` | required | [Inline schema 440](#inline-schema-440) |
-| `confirmation` | required | [Inline schema 706](#inline-schema-706) |
-| `finality` | required | [Inline schema 707](#inline-schema-707) |
-| `permittedNextActions` | required | [Inline schema 708](#inline-schema-708) |
-| `stepId` | required | `string` |
-| `unusedReserves` | required | [Inline schema 440](#inline-schema-440) |
-
-Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSpent`, `unusedReserves`, `permittedNextActions`.
-
-`additionalProperties`: `false`.
+- [Inline schema 352](#inline-schema-352)
 
 <a id="inline-schema-655"></a>
 ### Inline schema 655
@@ -28184,9 +28178,15 @@ Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSp
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `items` | required | [Inline schema 709](#inline-schema-709) |
+| `actualStage` | required | [Inline schema 706](#inline-schema-706) |
+| `amountsSpent` | required | [Inline schema 441](#inline-schema-441) |
+| `confirmation` | required | [Inline schema 707](#inline-schema-707) |
+| `finality` | required | [Inline schema 708](#inline-schema-708) |
+| `permittedNextActions` | required | [Inline schema 709](#inline-schema-709) |
+| `stepId` | required | `string` |
+| `unusedReserves` | required | [Inline schema 441](#inline-schema-441) |
 
-Required fields: `items`.
+Required fields: `stepId`, `actualStage`, `confirmation`, `finality`, `amountsSpent`, `unusedReserves`, `permittedNextActions`.
 
 `additionalProperties`: `false`.
 
@@ -28197,15 +28197,9 @@ Required fields: `items`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `attribution` | required | [Inline schema 710](#inline-schema-710) |
-| `authorRole` | required | `const` `"creator"` |
-| `content` | required | [Inline schema 674](#inline-schema-674) |
-| `createdAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `id` | required | `string` |
-| `kind` | required | `const` `"announcement"` |
-| `projectId` | required | `string` |
+| `items` | required | [Inline schema 710](#inline-schema-710) |
 
-Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind`, `authorRole`.
+Required fields: `items`.
 
 `additionalProperties`: `false`.
 
@@ -28216,8 +28210,27 @@ Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `attribution` | required | [Inline schema 710](#inline-schema-710) |
-| `content` | required | [Inline schema 674](#inline-schema-674) |
+| `attribution` | required | [Inline schema 711](#inline-schema-711) |
+| `authorRole` | required | `const` `"creator"` |
+| `content` | required | [Inline schema 675](#inline-schema-675) |
+| `createdAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
+| `id` | required | `string` |
+| `kind` | required | `const` `"announcement"` |
+| `projectId` | required | `string` |
+
+Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind`, `authorRole`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-658"></a>
+### Inline schema 658
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `attribution` | required | [Inline schema 711](#inline-schema-711) |
+| `content` | required | [Inline schema 675](#inline-schema-675) |
 | `createdAt` | required | `string`; Exact Unix seconds, serialized as an integer string.; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `id` | required | `string` |
 | `kind` | required | `const` `"chat"` |
@@ -28227,36 +28240,15 @@ Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-658"></a>
-### Inline schema 658
+<a id="inline-schema-659"></a>
+### Inline schema 659
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 711](#inline-schema-711)
 - [Inline schema 712](#inline-schema-712)
-
-<a id="inline-schema-659"></a>
-### Inline schema 659
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [Inline schema 713](#inline-schema-713) |
-| `kind` | required | `const` `"fact"` |
-| `method` | required | `string` |
-| `modelCard` | required | `null` |
-| `observedAt` | required | [Inline schema 714](#inline-schema-714) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 715](#inline-schema-715) |
-
-Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
-
-`additionalProperties`: `false`.
+- [Inline schema 713](#inline-schema-713)
 
 <a id="inline-schema-660"></a>
 ### Inline schema 660
@@ -28265,15 +28257,15 @@ Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `meth
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | `null` |
-| `coverage` | required | [Inline schema 713](#inline-schema-713) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [Inline schema 714](#inline-schema-714) |
 | `kind` | required | `const` `"fact"` |
 | `method` | required | `string` |
 | `modelCard` | required | `null` |
-| `observedAt` | required | [Inline schema 714](#inline-schema-714) |
+| `observedAt` | required | [Inline schema 715](#inline-schema-715) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `string`; `enum` `["unknown","unavailable"]` |
-| `value` | required | `null` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 716](#inline-schema-716) |
 
 Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
 
@@ -28286,15 +28278,15 @@ Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `meth
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [Inline schema 713](#inline-schema-713) |
+| `confidence` | required | `null` |
+| `coverage` | required | [Inline schema 714](#inline-schema-714) |
 | `kind` | required | `const` `"fact"` |
 | `method` | required | `string` |
 | `modelCard` | required | `null` |
-| `observedAt` | required | [Inline schema 714](#inline-schema-714) |
+| `observedAt` | required | [Inline schema 715](#inline-schema-715) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 426](#inline-schema-426) |
+| `state` | required | `string`; `enum` `["unknown","unavailable"]` |
+| `value` | required | `null` |
 
 Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
 
@@ -28307,13 +28299,17 @@ Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `meth
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `calibrationReference` | required | `null` |
-| `caveats` | required | [Inline schema 2](#inline-schema-2) |
-| `detector` | required | `string` |
-| `heldOutValidated` | required | `const` `false` |
-| `labels` | required | [Inline schema 219](#inline-schema-219) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [Inline schema 714](#inline-schema-714) |
+| `kind` | required | `const` `"fact"` |
+| `method` | required | `string` |
+| `modelCard` | required | `null` |
+| `observedAt` | required | [Inline schema 715](#inline-schema-715) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 427](#inline-schema-427) |
 
-Required fields: `detector`, `labels`, `heldOutValidated`, `calibrationReference`, `caveats`.
+Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
 
 `additionalProperties`: `false`.
 
@@ -28324,18 +28320,13 @@ Required fields: `detector`, `labels`, `heldOutValidated`, `calibrationReference
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `integer`; `minimum` `0` |
+| `calibrationReference` | required | `null` |
+| `caveats` | required | [Inline schema 2](#inline-schema-2) |
+| `detector` | required | `string` |
+| `heldOutValidated` | required | `const` `false` |
+| `labels` | required | [Inline schema 220](#inline-schema-220) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `detector`, `labels`, `heldOutValidated`, `calibrationReference`, `caveats`.
 
 `additionalProperties`: `false`.
 
@@ -28346,16 +28337,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 716](#inline-schema-716) |
+| `value` | required | `integer`; `minimum` `0` |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -28368,16 +28359,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [ExactFraction](#schema-exactfraction) |
+| `value` | required | [Inline schema 717](#inline-schema-717) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -28390,16 +28381,16 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
+| `value` | required | [ExactFraction](#schema-exactfraction) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
@@ -28412,15 +28403,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accounts` | required | [Inline schema 717](#inline-schema-717) |
-| `observedRawBaseUnits` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
-| `observedShare` | required | [Inline schema 718](#inline-schema-718) |
-| `population` | required | `const` `"token-accounts"` |
-| `snapshotReference` | required | `string` |
-| `totalSupply` | required | [Inline schema 605](#inline-schema-605) |
-| `truncated` | required | `boolean` |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 
-Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `observedRawBaseUnits`, `totalSupply`, `observedShare`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -28431,19 +28425,31 @@ Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `ob
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `ageSeconds` | required | [Inline schema 74](#inline-schema-74) |
-| `observation` | required | [Inline schema 719](#inline-schema-719) |
+| `accounts` | required | [Inline schema 718](#inline-schema-718) |
+| `observedRawBaseUnits` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
+| `observedShare` | required | [Inline schema 719](#inline-schema-719) |
+| `population` | required | `const` `"token-accounts"` |
+| `snapshotReference` | required | `string` |
+| `totalSupply` | required | [Inline schema 606](#inline-schema-606) |
+| `truncated` | required | `boolean` |
 
-Required fields: `observation`, `ageSeconds`.
+Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `observedRawBaseUnits`, `totalSupply`, `observedShare`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-669"></a>
 ### Inline schema 669
 
-`array`
+`object`
 
-Array `items`: [Inline schema 720](#inline-schema-720).
+| Field | Required | Schema |
+| --- | --- | --- |
+| `ageSeconds` | required | [Inline schema 74](#inline-schema-74) |
+| `observation` | required | [Inline schema 720](#inline-schema-720) |
+
+Required fields: `observation`, `ageSeconds`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-670"></a>
 ### Inline schema 670
@@ -28455,17 +28461,9 @@ Array `items`: [Inline schema 721](#inline-schema-721).
 <a id="inline-schema-671"></a>
 ### Inline schema 671
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `baseAssetId` | required | `string` |
-| `baseDecimals` | required | [Inline schema 373](#inline-schema-373) |
-| `baseUnits` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-
-Required fields: `baseAssetId`, `baseUnits`, `baseDecimals`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 722](#inline-schema-722).
 
 <a id="inline-schema-672"></a>
 ### Inline schema 672
@@ -28474,18 +28472,11 @@ Required fields: `baseAssetId`, `baseUnits`, `baseDecimals`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accountId` | required | `string` |
 | `baseAssetId` | required | `string` |
-| `baseDecimals` | required | [Inline schema 373](#inline-schema-373) |
-| `baseUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
-| `filledAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
-| `id` | required | `string` |
-| `orderId` | required | `string` |
-| `quoteRequestId` | required | `string` |
-| `quoteUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
-| `side` | required | `string`; `enum` `["buy","sell"]` |
+| `baseDecimals` | required | [Inline schema 374](#inline-schema-374) |
+| `baseUnits` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 
-Required fields: `id`, `accountId`, `baseAssetId`, `baseDecimals`, `side`, `quoteRequestId`, `baseUnits`, `orderId`, `quoteUnits`, `filledAtMs`.
+Required fields: `baseAssetId`, `baseUnits`, `baseDecimals`.
 
 `additionalProperties`: `false`.
 
@@ -28498,7 +28489,29 @@ Required fields: `id`, `accountId`, `baseAssetId`, `baseDecimals`, `side`, `quot
 | --- | --- | --- |
 | `accountId` | required | `string` |
 | `baseAssetId` | required | `string` |
-| `baseDecimals` | required | [Inline schema 373](#inline-schema-373) |
+| `baseDecimals` | required | [Inline schema 374](#inline-schema-374) |
+| `baseUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
+| `filledAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
+| `id` | required | `string` |
+| `orderId` | required | `string` |
+| `quoteRequestId` | required | `string` |
+| `quoteUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
+| `side` | required | `string`; `enum` `["buy","sell"]` |
+
+Required fields: `id`, `accountId`, `baseAssetId`, `baseDecimals`, `side`, `quoteRequestId`, `baseUnits`, `orderId`, `quoteUnits`, `filledAtMs`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-674"></a>
+### Inline schema 674
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `accountId` | required | `string` |
+| `baseAssetId` | required | `string` |
+| `baseDecimals` | required | [Inline schema 374](#inline-schema-374) |
 | `baseUnits` | required | `string`; `pattern` `"^[1-9][0-9]*$"` |
 | `createdAtMs` | required | `integer`; `maximum` `9007199254740991`; `minimum` `0` |
 | `id` | required | `string` |
@@ -28509,19 +28522,12 @@ Required fields: `id`, `accountId`, `baseAssetId`, `baseDecimals`, `side`, `quot
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-674"></a>
-### Inline schema 674
-
-`array`
-
-Array `items`: [Inline schema 230](#inline-schema-230).
-
 <a id="inline-schema-675"></a>
 ### Inline schema 675
 
 `array`
 
-Array `items`: [Inline schema 722](#inline-schema-722).
+Array `items`: [Inline schema 231](#inline-schema-231).
 
 <a id="inline-schema-676"></a>
 ### Inline schema 676
@@ -28533,26 +28539,19 @@ Array `items`: [Inline schema 723](#inline-schema-723).
 <a id="inline-schema-677"></a>
 ### Inline schema 677
 
-No scalar constraints declared
+`array`
 
-`oneOf`:
-
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 724](#inline-schema-724)
+Array `items`: [Inline schema 724](#inline-schema-724).
 
 <a id="inline-schema-678"></a>
 ### Inline schema 678
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `expiresAt` | required | [Inline schema 482](#inline-schema-482) |
-| `lastValidBlockHeight` | required | [Inline schema 605](#inline-schema-605) |
+`oneOf`:
 
-Required fields: `expiresAt`, `lastValidBlockHeight`.
-
-`additionalProperties`: `false`.
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 725](#inline-schema-725)
 
 <a id="inline-schema-679"></a>
 ### Inline schema 679
@@ -28561,13 +28560,10 @@ Required fields: `expiresAt`, `lastValidBlockHeight`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `feeBps` | required | [Inline schema 602](#inline-schema-602) |
-| `feeMint` | required | [Inline schema 554](#inline-schema-554) |
-| `prioritizationFeeLamports` | required | [Inline schema 605](#inline-schema-605) |
-| `rentFeeLamports` | required | [Inline schema 605](#inline-schema-605) |
-| `signatureFeeLamports` | required | [Inline schema 605](#inline-schema-605) |
+| `expiresAt` | required | [Inline schema 483](#inline-schema-483) |
+| `lastValidBlockHeight` | required | [Inline schema 606](#inline-schema-606) |
 
-Required fields: `feeBps`, `feeMint`, `signatureFeeLamports`, `prioritizationFeeLamports`, `rentFeeLamports`.
+Required fields: `expiresAt`, `lastValidBlockHeight`.
 
 `additionalProperties`: `false`.
 
@@ -28578,22 +28574,39 @@ Required fields: `feeBps`, `feeMint`, `signatureFeeLamports`, `prioritizationFee
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `contextSlot` | required | [Inline schema 602](#inline-schema-602) |
-| `inAmount` | required | [Inline schema 605](#inline-schema-605) |
-| `otherAmountThreshold` | required | [Inline schema 605](#inline-schema-605) |
-| `outAmount` | required | [Inline schema 605](#inline-schema-605) |
-| `priceImpactPct` | required | [Inline schema 482](#inline-schema-482) |
-| `routePlan` | required | [Inline schema 725](#inline-schema-725) |
-| `slippageBps` | required | [Inline schema 602](#inline-schema-602) |
-| `swapUsdValue` | required | [Inline schema 482](#inline-schema-482) |
-| `timeTaken` | required | [Inline schema 482](#inline-schema-482) |
+| `feeBps` | required | [Inline schema 603](#inline-schema-603) |
+| `feeMint` | required | [Inline schema 555](#inline-schema-555) |
+| `prioritizationFeeLamports` | required | [Inline schema 606](#inline-schema-606) |
+| `rentFeeLamports` | required | [Inline schema 606](#inline-schema-606) |
+| `signatureFeeLamports` | required | [Inline schema 606](#inline-schema-606) |
 
-Required fields: `inAmount`, `outAmount`, `otherAmountThreshold`, `slippageBps`, `priceImpactPct`, `swapUsdValue`, `contextSlot`, `timeTaken`, `routePlan`.
+Required fields: `feeBps`, `feeMint`, `signatureFeeLamports`, `prioritizationFeeLamports`, `rentFeeLamports`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-681"></a>
 ### Inline schema 681
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `contextSlot` | required | [Inline schema 603](#inline-schema-603) |
+| `inAmount` | required | [Inline schema 606](#inline-schema-606) |
+| `otherAmountThreshold` | required | [Inline schema 606](#inline-schema-606) |
+| `outAmount` | required | [Inline schema 606](#inline-schema-606) |
+| `priceImpactPct` | required | [Inline schema 483](#inline-schema-483) |
+| `routePlan` | required | [Inline schema 726](#inline-schema-726) |
+| `slippageBps` | required | [Inline schema 603](#inline-schema-603) |
+| `swapUsdValue` | required | [Inline schema 483](#inline-schema-483) |
+| `timeTaken` | required | [Inline schema 483](#inline-schema-483) |
+
+Required fields: `inAmount`, `outAmount`, `otherAmountThreshold`, `slippageBps`, `priceImpactPct`, `swapUsdValue`, `contextSlot`, `timeTaken`, `routePlan`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-682"></a>
+### Inline schema 682
 
 `object`
 
@@ -28608,8 +28621,8 @@ Required fields: `inputMint`, `outputMint`, `amount`, `network`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-682"></a>
-### Inline schema 682
+<a id="inline-schema-683"></a>
+### Inline schema 683
 
 `object`
 
@@ -28618,7 +28631,7 @@ Required fields: `inputMint`, `outputMint`, `amount`, `network`.
 | `chain` | required | `string` |
 | `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
 | `coverage` | required | `const` `"partial"` |
-| `gaps` | required | [Inline schema 511](#inline-schema-511) |
+| `gaps` | required | [Inline schema 512](#inline-schema-512) |
 | `missingSlots` | required | `integer`; `minimum` `0` |
 | `window` | required | [WalletActivityInterval](#schema-walletactivityinterval) |
 
@@ -28626,29 +28639,29 @@ Required fields: `chain`, `commitment`, `window`, `coverage`, `missingSlots`, `g
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-683"></a>
-### Inline schema 683
+<a id="inline-schema-684"></a>
+### Inline schema 684
 
 `array`
 
-Array `items`: [Inline schema 726](#inline-schema-726).
+Array `items`: [Inline schema 727](#inline-schema-727).
 
-<a id="inline-schema-684"></a>
-### Inline schema 684
+<a id="inline-schema-685"></a>
+### Inline schema 685
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `interval` | required | [Inline schema 727](#inline-schema-727) |
+| `interval` | required | [Inline schema 728](#inline-schema-728) |
 | `value` | required | [Inline schema 74](#inline-schema-74) |
 
 Required fields: `value`, `interval`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-685"></a>
-### Inline schema 685
+<a id="inline-schema-686"></a>
+### Inline schema 686
 
 `object`
 
@@ -28663,8 +28676,8 @@ Required fields: `truePositives`, `falsePositives`, `trueNegatives`, `falseNegat
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-686"></a>
-### Inline schema 686
+<a id="inline-schema-687"></a>
+### Inline schema 687
 
 `object`
 
@@ -28677,19 +28690,19 @@ Required fields: `creatorAddress`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-687"></a>
-### Inline schema 687
+<a id="inline-schema-688"></a>
+### Inline schema 688
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -28699,8 +28712,8 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-688"></a>
-### Inline schema 688
+<a id="inline-schema-689"></a>
+### Inline schema 689
 
 `object`
 
@@ -28716,19 +28729,19 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-689"></a>
-### Inline schema 689
+<a id="inline-schema-690"></a>
+### Inline schema 690
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 728](#inline-schema-728)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 729](#inline-schema-729)
 
-<a id="inline-schema-690"></a>
-### Inline schema 690
+<a id="inline-schema-691"></a>
+### Inline schema 691
 
 `object`
 
@@ -28741,32 +28754,32 @@ Required fields: `quotedAt`, `lastValidBlockHeight`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-691"></a>
-### Inline schema 691
+<a id="inline-schema-692"></a>
+### Inline schema 692
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
 | `amount` | required | [LaunchpadAmount](#schema-launchpadamount) |
-| `exactUnits` | required | [Inline schema 729](#inline-schema-729) |
+| `exactUnits` | required | [Inline schema 730](#inline-schema-730) |
 
 Required fields: `amount`, `exactUnits`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-692"></a>
-### Inline schema 692
+<a id="inline-schema-693"></a>
+### Inline schema 693
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 215](#inline-schema-215)
-- [Inline schema 730](#inline-schema-730)
+- [Inline schema 216](#inline-schema-216)
+- [Inline schema 731](#inline-schema-731)
 
-<a id="inline-schema-693"></a>
-### Inline schema 693
+<a id="inline-schema-694"></a>
+### Inline schema 694
 
 `object`
 
@@ -28785,39 +28798,32 @@ Required fields: `ammKey`, `label`, `inputMint`, `outputMint`, `inAmount`, `outA
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-694"></a>
-### Inline schema 694
+<a id="inline-schema-695"></a>
+### Inline schema 695
 
 `array`
 
-Array `items`: [Inline schema 731](#inline-schema-731).
+Array `items`: [Inline schema 732](#inline-schema-732).
 
-<a id="inline-schema-695"></a>
-### Inline schema 695
+<a id="inline-schema-696"></a>
+### Inline schema 696
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `averageCost` | required | [Inline schema 732](#inline-schema-732) |
+| `averageCost` | required | [Inline schema 733](#inline-schema-733) |
 | `baseAssetId` | required | `string` |
-| `baseDecimals` | required | [Inline schema 373](#inline-schema-373) |
+| `baseDecimals` | required | [Inline schema 374](#inline-schema-374) |
 | `baseHeld` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
-| `costBasis` | required | [Inline schema 645](#inline-schema-645) |
+| `costBasis` | required | [Inline schema 646](#inline-schema-646) |
 | `quoteAsset` | required | `const` `"paper-usd-cent"` |
-| `realizedPnl` | required | [Inline schema 645](#inline-schema-645) |
-| `releasedCost` | required | [Inline schema 645](#inline-schema-645) |
+| `realizedPnl` | required | [Inline schema 646](#inline-schema-646) |
+| `releasedCost` | required | [Inline schema 646](#inline-schema-646) |
 
 Required fields: `baseAssetId`, `baseDecimals`, `quoteAsset`, `baseHeld`, `costBasis`, `averageCost`, `releasedCost`, `realizedPnl`.
 
 `additionalProperties`: `false`.
-
-<a id="inline-schema-696"></a>
-### Inline schema 696
-
-`array`
-
-Array `items`: [Inline schema 733](#inline-schema-733).
 
 <a id="inline-schema-697"></a>
 ### Inline schema 697
@@ -28871,11 +28877,18 @@ Array `items`: [Inline schema 740](#inline-schema-740).
 <a id="inline-schema-704"></a>
 ### Inline schema 704
 
+`array`
+
+Array `items`: [Inline schema 741](#inline-schema-741).
+
+<a id="inline-schema-705"></a>
+### Inline schema 705
+
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `allocationBps` | required | [Inline schema 442](#inline-schema-442) |
+| `allocationBps` | required | [Inline schema 443](#inline-schema-443) |
 | `cliffMonths` | optional | `integer` |
 | `kind` | required | `string`; `enum` `["none","linear"]` |
 | `linearMonths` | optional | `integer` |
@@ -28884,17 +28897,6 @@ Required fields: `kind`, `allocationBps`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-705"></a>
-### Inline schema 705
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 277](#inline-schema-277)
-- [Inline schema 278](#inline-schema-278)
-- [Inline schema 741](#inline-schema-741)
-
 <a id="inline-schema-706"></a>
 ### Inline schema 706
 
@@ -28902,8 +28904,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 742](#inline-schema-742)
 
 <a id="inline-schema-707"></a>
@@ -28913,8 +28915,8 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 743](#inline-schema-743)
 
 <a id="inline-schema-708"></a>
@@ -28924,29 +28926,40 @@ No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
 - [Inline schema 744](#inline-schema-744)
 
 <a id="inline-schema-709"></a>
 ### Inline schema 709
 
-`array`
+No scalar constraints declared
 
-Array `items`: [Inline schema 745](#inline-schema-745).
+`oneOf`:
+
+- [Inline schema 278](#inline-schema-278)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 745](#inline-schema-745)
 
 <a id="inline-schema-710"></a>
 ### Inline schema 710
+
+`array`
+
+Array `items`: [Inline schema 746](#inline-schema-746).
+
+<a id="inline-schema-711"></a>
+### Inline schema 711
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 746](#inline-schema-746)
 - [Inline schema 747](#inline-schema-747)
+- [Inline schema 748](#inline-schema-748)
 
-<a id="inline-schema-711"></a>
-### Inline schema 711
+<a id="inline-schema-712"></a>
+### Inline schema 712
 
 `object`
 
@@ -28962,8 +28975,8 @@ Required fields: `id`, `projectId`, `sequence`, `recordedAt`, `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-712"></a>
-### Inline schema 712
+<a id="inline-schema-713"></a>
+### Inline schema 713
 
 `object`
 
@@ -28980,22 +28993,22 @@ Required fields: `id`, `projectId`, `sequence`, `recordedAt`, `kind`, `refresh`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-713"></a>
-### Inline schema 713
+<a id="inline-schema-714"></a>
+### Inline schema 714
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `examined` | required | [Inline schema 714](#inline-schema-714) |
-| `total` | required | [Inline schema 714](#inline-schema-714) |
+| `examined` | required | [Inline schema 715](#inline-schema-715) |
+| `total` | required | [Inline schema 715](#inline-schema-715) |
 
 Required fields: `examined`, `total`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-714"></a>
-### Inline schema 714
+<a id="inline-schema-715"></a>
+### Inline schema 715
 
 No scalar constraints declared
 
@@ -29004,20 +29017,6 @@ No scalar constraints declared
 - `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"`
 - `null`
 
-<a id="inline-schema-715"></a>
-### Inline schema 715
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `candles` | required | [Inline schema 748](#inline-schema-748) |
-| `interval` | required | `string`; `enum` `["1m","5m","15m","1h","4h","1d"]` |
-
-Required fields: `interval`, `candles`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-716"></a>
 ### Inline schema 716
 
@@ -29025,7 +29024,21 @@ Required fields: `interval`, `candles`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `accounts` | required | [Inline schema 717](#inline-schema-717) |
+| `candles` | required | [Inline schema 749](#inline-schema-749) |
+| `interval` | required | `string`; `enum` `["1m","5m","15m","1h","4h","1d"]` |
+
+Required fields: `interval`, `candles`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-717"></a>
+### Inline schema 717
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `accounts` | required | [Inline schema 718](#inline-schema-718) |
 | `observedRawBaseUnits` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
 | `population` | required | `const` `"token-accounts"` |
 | `snapshotReference` | required | `string` |
@@ -29035,15 +29048,15 @@ Required fields: `snapshotReference`, `population`, `truncated`, `accounts`, `ob
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-717"></a>
-### Inline schema 717
+<a id="inline-schema-718"></a>
+### Inline schema 718
 
 `array`
 
-Array `items`: [Inline schema 749](#inline-schema-749).
+Array `items`: [Inline schema 750](#inline-schema-750).
 
-<a id="inline-schema-718"></a>
-### Inline schema 718
+<a id="inline-schema-719"></a>
+### Inline schema 719
 
 No scalar constraints declared
 
@@ -29052,16 +29065,6 @@ No scalar constraints declared
 - [ExactFraction](#schema-exactfraction)
 - `null`
 
-<a id="inline-schema-719"></a>
-### Inline schema 719
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 750](#inline-schema-750)
-
 <a id="inline-schema-720"></a>
 ### Inline schema 720
 
@@ -29069,8 +29072,8 @@ No scalar constraints declared
 
 `oneOf`:
 
+- [Inline schema 533](#inline-schema-533)
 - [Inline schema 751](#inline-schema-751)
-- [Inline schema 752](#inline-schema-752)
 
 <a id="inline-schema-721"></a>
 ### Inline schema 721
@@ -29079,11 +29082,21 @@ No scalar constraints declared
 
 `oneOf`:
 
+- [Inline schema 752](#inline-schema-752)
 - [Inline schema 753](#inline-schema-753)
-- [Inline schema 754](#inline-schema-754)
 
 <a id="inline-schema-722"></a>
 ### Inline schema 722
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 754](#inline-schema-754)
+- [Inline schema 755](#inline-schema-755)
+
+<a id="inline-schema-723"></a>
+### Inline schema 723
 
 `object`
 
@@ -29102,8 +29115,8 @@ Required fields: `time`, `open`, `high`, `low`, `close`, `trades`, `quoteMint`, 
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-723"></a>
-### Inline schema 723
+<a id="inline-schema-724"></a>
+### Inline schema 724
 
 `object`
 
@@ -29117,66 +29130,66 @@ Required fields: `time`, `kind`, `label`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-724"></a>
-### Inline schema 724
+<a id="inline-schema-725"></a>
+### Inline schema 725
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 755](#inline-schema-755) |
+| `value` | required | [Inline schema 756](#inline-schema-756) |
 
 Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-725"></a>
-### Inline schema 725
+<a id="inline-schema-726"></a>
+### Inline schema 726
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 756](#inline-schema-756)
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 757](#inline-schema-757)
 
-<a id="inline-schema-726"></a>
-### Inline schema 726
+<a id="inline-schema-727"></a>
+### Inline schema 727
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `address` | required | [Inline schema 600](#inline-schema-600) |
-| `listingStatus` | required | [Inline schema 757](#inline-schema-757) |
-| `name` | required | [Inline schema 758](#inline-schema-758) |
+| `address` | required | [Inline schema 601](#inline-schema-601) |
+| `listingStatus` | required | [Inline schema 758](#inline-schema-758) |
+| `name` | required | [Inline schema 759](#inline-schema-759) |
 | `projectId` | required | `string` |
 
 Required fields: `projectId`, `name`, `address`, `listingStatus`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-727"></a>
-### Inline schema 727
+<a id="inline-schema-728"></a>
+### Inline schema 728
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 759](#inline-schema-759)
+- [Inline schema 760](#inline-schema-760)
 - `null`
 
-<a id="inline-schema-728"></a>
-### Inline schema 728
+<a id="inline-schema-729"></a>
+### Inline schema 729
 
 `object`
 
@@ -29186,36 +29199,36 @@ No scalar constraints declared
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 426](#inline-schema-426) |
+| `value` | required | [Inline schema 427](#inline-schema-427) |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-729"></a>
-### Inline schema 729
+<a id="inline-schema-730"></a>
+### Inline schema 730
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 277](#inline-schema-277)
 - [Inline schema 278](#inline-schema-278)
-- [Inline schema 760](#inline-schema-760)
+- [Inline schema 279](#inline-schema-279)
+- [Inline schema 761](#inline-schema-761)
 
-<a id="inline-schema-730"></a>
-### Inline schema 730
+<a id="inline-schema-731"></a>
+### Inline schema 731
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 388](#inline-schema-388) |
+| `modelCard` | required | [Inline schema 389](#inline-schema-389) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -29225,8 +29238,8 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-731"></a>
-### Inline schema 731
+<a id="inline-schema-732"></a>
+### Inline schema 732
 
 `object`
 
@@ -29234,7 +29247,7 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 | --- | --- | --- |
 | `averageCost` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `baseAssetId` | required | `string` |
-| `baseDecimals` | required | [Inline schema 373](#inline-schema-373) |
+| `baseDecimals` | required | [Inline schema 374](#inline-schema-374) |
 | `baseHeld` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `costBasis` | required | `string`; `pattern` `"^(0\|[1-9][0-9]*)$"` |
 | `realizedPnl` | required | `string`; Exact integer base units, not a display amount or JSON number.; `pattern` `"^-?(0\|[1-9][0-9]*)$"` |
@@ -29243,32 +29256,15 @@ Required fields: `baseAssetId`, `baseDecimals`, `baseHeld`, `costBasis`, `averag
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-732"></a>
-### Inline schema 732
+<a id="inline-schema-733"></a>
+### Inline schema 733
 
 No scalar constraints declared
 
 `anyOf`:
 
-- [Inline schema 645](#inline-schema-645)
+- [Inline schema 646](#inline-schema-646)
 - `null`
-
-<a id="inline-schema-733"></a>
-### Inline schema 733
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `amount` | required | [Inline schema 442](#inline-schema-442) |
-| `id` | required | `string` |
-| `kind` | required | `const` `"claimReceipt"` |
-| `recordedAt` | required | `string` |
-| `synthetic` | optional | `const` `true` |
-
-Required fields: `id`, `kind`, `recordedAt`, `amount`.
-
-`additionalProperties`: `false`.
 
 <a id="inline-schema-734"></a>
 ### Inline schema 734
@@ -29277,9 +29273,9 @@ Required fields: `id`, `kind`, `recordedAt`, `amount`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amount` | required | [Inline schema 442](#inline-schema-442) |
+| `amount` | required | [Inline schema 443](#inline-schema-443) |
 | `id` | required | `string` |
-| `kind` | required | `string`; `enum` `["journalEntry","claimReceipt"]` |
+| `kind` | required | `const` `"claimReceipt"` |
 | `recordedAt` | required | `string` |
 | `synthetic` | optional | `const` `true` |
 
@@ -29294,9 +29290,26 @@ Required fields: `id`, `kind`, `recordedAt`, `amount`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `attribution` | required | [Inline schema 710](#inline-schema-710) |
+| `amount` | required | [Inline schema 443](#inline-schema-443) |
+| `id` | required | `string` |
+| `kind` | required | `string`; `enum` `["journalEntry","claimReceipt"]` |
+| `recordedAt` | required | `string` |
+| `synthetic` | optional | `const` `true` |
+
+Required fields: `id`, `kind`, `recordedAt`, `amount`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-736"></a>
+### Inline schema 736
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `attribution` | required | [Inline schema 711](#inline-schema-711) |
 | `authorRole` | required | `const` `"creator"` |
-| `content` | required | [Inline schema 674](#inline-schema-674) |
+| `content` | required | [Inline schema 675](#inline-schema-675) |
 | `createdAt` | required | `integer` |
 | `id` | required | `string` |
 | `kind` | required | `const` `"announcement"` |
@@ -29306,25 +29319,25 @@ Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-736"></a>
-### Inline schema 736
+<a id="inline-schema-737"></a>
+### Inline schema 737
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 761](#inline-schema-761)
 - [Inline schema 762](#inline-schema-762)
+- [Inline schema 763](#inline-schema-763)
 
-<a id="inline-schema-737"></a>
-### Inline schema 737
+<a id="inline-schema-738"></a>
+### Inline schema 738
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `attribution` | required | [Inline schema 710](#inline-schema-710) |
-| `content` | required | [Inline schema 674](#inline-schema-674) |
+| `attribution` | required | [Inline schema 711](#inline-schema-711) |
+| `content` | required | [Inline schema 675](#inline-schema-675) |
 | `createdAt` | required | `integer` |
 | `id` | required | `string` |
 | `kind` | required | `const` `"chat"` |
@@ -29334,16 +29347,6 @@ Required fields: `id`, `projectId`, `content`, `createdAt`, `attribution`, `kind
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-738"></a>
-### Inline schema 738
-
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 763](#inline-schema-763)
-- [Inline schema 764](#inline-schema-764)
-
 <a id="inline-schema-739"></a>
 ### Inline schema 739
 
@@ -29351,25 +29354,18 @@ No scalar constraints declared
 
 `oneOf`:
 
+- [Inline schema 764](#inline-schema-764)
 - [Inline schema 765](#inline-schema-765)
-- [Inline schema 766](#inline-schema-766)
 
 <a id="inline-schema-740"></a>
 ### Inline schema 740
 
-`object`
+No scalar constraints declared
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
-| `facts` | required | [Inline schema 767](#inline-schema-767) |
-| `id` | required | `string` |
-| `interpretation` | required | [Inline schema 768](#inline-schema-768) |
-| `synthetic` | optional | `const` `true` |
+`oneOf`:
 
-Required fields: `id`, `commitment`, `facts`, `interpretation`.
-
-`additionalProperties`: `false`.
+- [Inline schema 766](#inline-schema-766)
+- [Inline schema 767](#inline-schema-767)
 
 <a id="inline-schema-741"></a>
 ### Inline schema 741
@@ -29378,13 +29374,13 @@ Required fields: `id`, `commitment`, `facts`, `interpretation`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
-| `observedAt` | required | `string` |
-| `source` | required | `string` |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `string`; `enum` `["draft","validated","funding","published","curve-trading","graduation-pending","migrating","graduated","direct-pool-created"]` |
+| `commitment` | required | `string`; `enum` `["confirmed","finalized"]` |
+| `facts` | required | [Inline schema 768](#inline-schema-768) |
+| `id` | required | `string` |
+| `interpretation` | required | [Inline schema 769](#inline-schema-769) |
+| `synthetic` | optional | `const` `true` |
 
-Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
+Required fields: `id`, `commitment`, `facts`, `interpretation`.
 
 `additionalProperties`: `false`.
 
@@ -29399,7 +29395,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `string`; `enum` `["confirmed"]` |
+| `value` | required | `string`; `enum` `["draft","validated","funding","published","curve-trading","graduation-pending","migrating","graduated","direct-pool-created"]` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -29416,7 +29412,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `string`; `enum` `["finalized"]` |
+| `value` | required | `string`; `enum` `["confirmed"]` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -29433,7 +29429,7 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 | `observedAt` | required | `string` |
 | `source` | required | `string` |
 | `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 769](#inline-schema-769) |
+| `value` | required | `string`; `enum` `["finalized"]` |
 
 Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
@@ -29442,28 +29438,29 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 <a id="inline-schema-745"></a>
 ### Inline schema 745
 
-No scalar constraints declared
-
-`oneOf`:
-
-- [Inline schema 770](#inline-schema-770)
-- [Inline schema 771](#inline-schema-771)
-
-<a id="inline-schema-746"></a>
-### Inline schema 746
-
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `endorsement` | required | `const` `"not-implied"` |
-| `origin` | required | `const` `"bark"` |
-| `statement` | required | `string`; `enum` `["creator-statement","user-statement"]` |
-| `verification` | required | [Inline schema 772](#inline-schema-772) |
+| `coverage` | required | `string`; `enum` `["unknown","observed","partial","truncated"]` |
+| `observedAt` | required | `string` |
+| `source` | required | `string` |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 770](#inline-schema-770) |
 
-Required fields: `origin`, `verification`, `statement`, `endorsement`.
+Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
+
+<a id="inline-schema-746"></a>
+### Inline schema 746
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 771](#inline-schema-771)
+- [Inline schema 772](#inline-schema-772)
 
 <a id="inline-schema-747"></a>
 ### Inline schema 747
@@ -29473,24 +29470,40 @@ Required fields: `origin`, `verification`, `statement`, `endorsement`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `endorsement` | required | `const` `"not-implied"` |
-| `origin` | required | `const` `"x"` |
-| `post` | required | [Inline schema 773](#inline-schema-773) |
+| `origin` | required | `const` `"bark"` |
 | `statement` | required | `string`; `enum` `["creator-statement","user-statement"]` |
-| `verification` | required | [Inline schema 772](#inline-schema-772) |
+| `verification` | required | [Inline schema 773](#inline-schema-773) |
 
-Required fields: `origin`, `verification`, `statement`, `endorsement`, `post`.
+Required fields: `origin`, `verification`, `statement`, `endorsement`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-748"></a>
 ### Inline schema 748
 
-`array`
+`object`
 
-Array `items`: [Inline schema 774](#inline-schema-774).
+| Field | Required | Schema |
+| --- | --- | --- |
+| `endorsement` | required | `const` `"not-implied"` |
+| `origin` | required | `const` `"x"` |
+| `post` | required | [Inline schema 774](#inline-schema-774) |
+| `statement` | required | `string`; `enum` `["creator-statement","user-statement"]` |
+| `verification` | required | [Inline schema 773](#inline-schema-773) |
+
+Required fields: `origin`, `verification`, `statement`, `endorsement`, `post`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-749"></a>
 ### Inline schema 749
+
+`array`
+
+Array `items`: [Inline schema 775](#inline-schema-775).
+
+<a id="inline-schema-750"></a>
+### Inline schema 750
 
 `object`
 
@@ -29503,28 +29516,6 @@ Required fields: `address`, `rawBaseUnits`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-750"></a>
-### Inline schema 750
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 775](#inline-schema-775) |
-
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-751"></a>
 ### Inline schema 751
 
@@ -29532,10 +29523,18 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `action` | required | [Inline schema 776](#inline-schema-776) |
-| `state` | required | `const` `"active"` |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 776](#inline-schema-776) |
 
-Required fields: `state`, `action`.
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
 
 `additionalProperties`: `false`.
 
@@ -29546,11 +29545,10 @@ Required fields: `state`, `action`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `action` | required | [Inline schema 776](#inline-schema-776) |
-| `reversal` | required | [Inline schema 777](#inline-schema-777) |
-| `state` | required | `const` `"reversed"` |
+| `action` | required | [Inline schema 777](#inline-schema-777) |
+| `state` | required | `const` `"active"` |
 
-Required fields: `state`, `action`, `reversal`.
+Required fields: `state`, `action`.
 
 `additionalProperties`: `false`.
 
@@ -29561,10 +29559,11 @@ Required fields: `state`, `action`, `reversal`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `appeal` | required | [Inline schema 778](#inline-schema-778) |
-| `state` | required | `const` `"pending"` |
+| `action` | required | [Inline schema 777](#inline-schema-777) |
+| `reversal` | required | [Inline schema 778](#inline-schema-778) |
+| `state` | required | `const` `"reversed"` |
 
-Required fields: `state`, `appeal`.
+Required fields: `state`, `action`, `reversal`.
 
 `additionalProperties`: `false`.
 
@@ -29575,11 +29574,10 @@ Required fields: `state`, `appeal`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `appeal` | required | [Inline schema 778](#inline-schema-778) |
-| `decision` | required | [Inline schema 779](#inline-schema-779) |
-| `state` | required | `const` `"decided"` |
+| `appeal` | required | [Inline schema 779](#inline-schema-779) |
+| `state` | required | `const` `"pending"` |
 
-Required fields: `state`, `appeal`, `decision`.
+Required fields: `state`, `appeal`.
 
 `additionalProperties`: `false`.
 
@@ -29590,13 +29588,11 @@ Required fields: `state`, `appeal`, `decision`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `blockTime` | required | `number` |
-| `id` | required | `string` |
-| `pool` | required | [Inline schema 554](#inline-schema-554) |
-| `price` | required | [Inline schema 482](#inline-schema-482) |
-| `side` | required | [Inline schema 780](#inline-schema-780) |
+| `appeal` | required | [Inline schema 779](#inline-schema-779) |
+| `decision` | required | [Inline schema 780](#inline-schema-780) |
+| `state` | required | `const` `"decided"` |
 
-Required fields: `id`, `blockTime`, `price`, `side`, `pool`.
+Required fields: `state`, `appeal`, `decision`.
 
 `additionalProperties`: `false`.
 
@@ -29607,30 +29603,37 @@ Required fields: `id`, `blockTime`, `price`, `side`, `pool`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
-| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
-| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
-| `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
-| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | [Inline schema 781](#inline-schema-781) |
+| `blockTime` | required | `number` |
+| `id` | required | `string` |
+| `pool` | required | [Inline schema 555](#inline-schema-555) |
+| `price` | required | [Inline schema 483](#inline-schema-483) |
+| `side` | required | [Inline schema 781](#inline-schema-781) |
 
-Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+Required fields: `id`, `blockTime`, `price`, `side`, `pool`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-757"></a>
 ### Inline schema 757
 
-No scalar constraints declared
+`object`
 
-`oneOf`:
+| Field | Required | Schema |
+| --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
+| `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
+| `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
+| `method` | required | `string` |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
+| `observedAt` | required | [Inline schema 74](#inline-schema-74) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | [Inline schema 782](#inline-schema-782) |
 
-- [Inline schema 782](#inline-schema-782)
-- [Inline schema 660](#inline-schema-660)
+Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCard`, `state`, `value`, `confidence`.
+
+`additionalProperties`: `false`.
 
 <a id="inline-schema-758"></a>
 ### Inline schema 758
@@ -29640,10 +29643,20 @@ No scalar constraints declared
 `oneOf`:
 
 - [Inline schema 783](#inline-schema-783)
-- [Inline schema 660](#inline-schema-660)
+- [Inline schema 661](#inline-schema-661)
 
 <a id="inline-schema-759"></a>
 ### Inline schema 759
+
+No scalar constraints declared
+
+`oneOf`:
+
+- [Inline schema 784](#inline-schema-784)
+- [Inline schema 661](#inline-schema-661)
+
+<a id="inline-schema-760"></a>
+### Inline schema 760
 
 `object`
 
@@ -29656,8 +29669,8 @@ Required fields: `low`, `high`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-760"></a>
-### Inline schema 760
+<a id="inline-schema-761"></a>
+### Inline schema 761
 
 `object`
 
@@ -29673,20 +29686,6 @@ Required fields: `state`, `value`, `source`, `observedAt`, `coverage`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-761"></a>
-### Inline schema 761
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `appeal` | required | [Inline schema 784](#inline-schema-784) |
-| `state` | required | `const` `"pending"` |
-
-Required fields: `state`, `appeal`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-762"></a>
 ### Inline schema 762
 
@@ -29694,16 +29693,30 @@ Required fields: `state`, `appeal`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `appeal` | required | [Inline schema 784](#inline-schema-784) |
-| `decision` | required | [Inline schema 785](#inline-schema-785) |
+| `appeal` | required | [Inline schema 785](#inline-schema-785) |
+| `state` | required | `const` `"pending"` |
+
+Required fields: `state`, `appeal`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-763"></a>
+### Inline schema 763
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `appeal` | required | [Inline schema 785](#inline-schema-785) |
+| `decision` | required | [Inline schema 786](#inline-schema-786) |
 | `state` | required | `const` `"decided"` |
 
 Required fields: `state`, `appeal`, `decision`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-763"></a>
-### Inline schema 763
+<a id="inline-schema-764"></a>
+### Inline schema 764
 
 `object`
 
@@ -29719,8 +29732,8 @@ Required fields: `id`, `projectId`, `sequence`, `recordedAt`, `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-764"></a>
-### Inline schema 764
+<a id="inline-schema-765"></a>
+### Inline schema 765
 
 `object`
 
@@ -29737,20 +29750,6 @@ Required fields: `id`, `projectId`, `sequence`, `recordedAt`, `kind`, `refresh`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-765"></a>
-### Inline schema 765
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `action` | required | [Inline schema 786](#inline-schema-786) |
-| `state` | required | `const` `"active"` |
-
-Required fields: `state`, `action`.
-
-`additionalProperties`: `false`.
-
 <a id="inline-schema-766"></a>
 ### Inline schema 766
 
@@ -29758,11 +29757,10 @@ Required fields: `state`, `action`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `action` | required | [Inline schema 786](#inline-schema-786) |
-| `reversal` | required | [Inline schema 787](#inline-schema-787) |
-| `state` | required | `const` `"reversed"` |
+| `action` | required | [Inline schema 787](#inline-schema-787) |
+| `state` | required | `const` `"active"` |
 
-Required fields: `state`, `action`, `reversal`.
+Required fields: `state`, `action`.
 
 `additionalProperties`: `false`.
 
@@ -29773,21 +29771,36 @@ Required fields: `state`, `action`, `reversal`.
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `curveId` | required | [Inline schema 566](#inline-schema-566) |
-| `curveProgramId` | required | [Inline schema 566](#inline-schema-566) |
-| `lastObservedActivity` | required | [Inline schema 566](#inline-schema-566) |
-| `migrationTime` | required | [Inline schema 566](#inline-schema-566) |
-| `poolId` | required | [Inline schema 689](#inline-schema-689) |
-| `poolProgramId` | required | [Inline schema 566](#inline-schema-566) |
-| `stage` | required | [Inline schema 705](#inline-schema-705) |
-| `tokenId` | required | [Inline schema 689](#inline-schema-689) |
+| `action` | required | [Inline schema 787](#inline-schema-787) |
+| `reversal` | required | [Inline schema 788](#inline-schema-788) |
+| `state` | required | `const` `"reversed"` |
 
-Required fields: `stage`, `tokenId`, `curveId`, `curveProgramId`, `poolId`, `poolProgramId`, `migrationTime`, `lastObservedActivity`.
+Required fields: `state`, `action`, `reversal`.
 
 `additionalProperties`: `false`.
 
 <a id="inline-schema-768"></a>
 ### Inline schema 768
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `curveId` | required | [Inline schema 567](#inline-schema-567) |
+| `curveProgramId` | required | [Inline schema 567](#inline-schema-567) |
+| `lastObservedActivity` | required | [Inline schema 567](#inline-schema-567) |
+| `migrationTime` | required | [Inline schema 567](#inline-schema-567) |
+| `poolId` | required | [Inline schema 690](#inline-schema-690) |
+| `poolProgramId` | required | [Inline schema 567](#inline-schema-567) |
+| `stage` | required | [Inline schema 706](#inline-schema-706) |
+| `tokenId` | required | [Inline schema 690](#inline-schema-690) |
+
+Required fields: `stage`, `tokenId`, `curveId`, `curveProgramId`, `poolId`, `poolProgramId`, `migrationTime`, `lastObservedActivity`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-769"></a>
+### Inline schema 769
 
 `object`
 
@@ -29799,41 +29812,12 @@ Required fields: `group`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-769"></a>
-### Inline schema 769
+<a id="inline-schema-770"></a>
+### Inline schema 770
 
 `array`
 
 Array `items`: `string`; `enum` `["inspect-record","inspect-evidence","review-recovery","request-reconciliation"]`.
-
-<a id="inline-schema-770"></a>
-### Inline schema 770
-
-`object`
-
-| Field | Required | Schema |
-| --- | --- | --- |
-| `category` | required | `string`; `enum` `["trading","launch","claims","moderation","account"]` |
-| `compensations` | required | [Inline schema 788](#inline-schema-788) |
-| `corrections` | required | [Inline schema 789](#inline-schema-789) |
-| `financialImpact` | required | `string`; `enum` `["unknown","money-related","not-money-related"]` |
-| `flags` | required | [Inline schema 790](#inline-schema-790) |
-| `history` | required | [Inline schema 791](#inline-schema-791) |
-| `historyCoverage` | required | `string`; `enum` `["observed","truncated"]` |
-| `id` | required | `string` |
-| `intendedNotifications` | required | [Inline schema 792](#inline-schema-792) |
-| `openedAt` | required | `string` |
-| `paymentInstructions` | required | [Inline schema 793](#inline-schema-793) |
-| `reconciliations` | required | [Inline schema 794](#inline-schema-794) |
-| `references` | required | [Inline schema 795](#inline-schema-795) |
-| `status` | required | `string`; `enum` `["open","in-progress","waiting-on-user"]` |
-| `summary` | required | `string` |
-| `updatedAt` | required | `string` |
-| `version` | required | `integer` |
-
-Required fields: `id`, `category`, `summary`, `openedAt`, `updatedAt`, `financialImpact`, `references`, `reconciliations`, `corrections`, `compensations`, `paymentInstructions`, `flags`, `intendedNotifications`, `version`, `history`, `historyCoverage`, `status`.
-
-`additionalProperties`: `false`.
 
 <a id="inline-schema-771"></a>
 ### Inline schema 771
@@ -29843,19 +29827,48 @@ Required fields: `id`, `category`, `summary`, `openedAt`, `updatedAt`, `financia
 | Field | Required | Schema |
 | --- | --- | --- |
 | `category` | required | `string`; `enum` `["trading","launch","claims","moderation","account"]` |
-| `compensations` | required | [Inline schema 788](#inline-schema-788) |
-| `corrections` | required | [Inline schema 789](#inline-schema-789) |
+| `compensations` | required | [Inline schema 789](#inline-schema-789) |
+| `corrections` | required | [Inline schema 790](#inline-schema-790) |
 | `financialImpact` | required | `string`; `enum` `["unknown","money-related","not-money-related"]` |
-| `flags` | required | [Inline schema 790](#inline-schema-790) |
-| `history` | required | [Inline schema 791](#inline-schema-791) |
+| `flags` | required | [Inline schema 791](#inline-schema-791) |
+| `history` | required | [Inline schema 792](#inline-schema-792) |
 | `historyCoverage` | required | `string`; `enum` `["observed","truncated"]` |
 | `id` | required | `string` |
-| `intendedNotifications` | required | [Inline schema 792](#inline-schema-792) |
+| `intendedNotifications` | required | [Inline schema 793](#inline-schema-793) |
 | `openedAt` | required | `string` |
-| `paymentInstructions` | required | [Inline schema 793](#inline-schema-793) |
-| `reconciliations` | required | [Inline schema 794](#inline-schema-794) |
-| `references` | required | [Inline schema 795](#inline-schema-795) |
-| `resolution` | required | [Inline schema 796](#inline-schema-796) |
+| `paymentInstructions` | required | [Inline schema 794](#inline-schema-794) |
+| `reconciliations` | required | [Inline schema 795](#inline-schema-795) |
+| `references` | required | [Inline schema 796](#inline-schema-796) |
+| `status` | required | `string`; `enum` `["open","in-progress","waiting-on-user"]` |
+| `summary` | required | `string` |
+| `updatedAt` | required | `string` |
+| `version` | required | `integer` |
+
+Required fields: `id`, `category`, `summary`, `openedAt`, `updatedAt`, `financialImpact`, `references`, `reconciliations`, `corrections`, `compensations`, `paymentInstructions`, `flags`, `intendedNotifications`, `version`, `history`, `historyCoverage`, `status`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-772"></a>
+### Inline schema 772
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
+| `category` | required | `string`; `enum` `["trading","launch","claims","moderation","account"]` |
+| `compensations` | required | [Inline schema 789](#inline-schema-789) |
+| `corrections` | required | [Inline schema 790](#inline-schema-790) |
+| `financialImpact` | required | `string`; `enum` `["unknown","money-related","not-money-related"]` |
+| `flags` | required | [Inline schema 791](#inline-schema-791) |
+| `history` | required | [Inline schema 792](#inline-schema-792) |
+| `historyCoverage` | required | `string`; `enum` `["observed","truncated"]` |
+| `id` | required | `string` |
+| `intendedNotifications` | required | [Inline schema 793](#inline-schema-793) |
+| `openedAt` | required | `string` |
+| `paymentInstructions` | required | [Inline schema 794](#inline-schema-794) |
+| `reconciliations` | required | [Inline schema 795](#inline-schema-795) |
+| `references` | required | [Inline schema 796](#inline-schema-796) |
+| `resolution` | required | [Inline schema 797](#inline-schema-797) |
 | `status` | required | `const` `"resolved"` |
 | `summary` | required | `string` |
 | `updatedAt` | required | `string` |
@@ -29865,8 +29878,8 @@ Required fields: `id`, `category`, `summary`, `openedAt`, `updatedAt`, `financia
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-772"></a>
-### Inline schema 772
+<a id="inline-schema-773"></a>
+### Inline schema 773
 
 `object`
 
@@ -29878,8 +29891,8 @@ Required fields: `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-773"></a>
-### Inline schema 773
+<a id="inline-schema-774"></a>
+### Inline schema 774
 
 `object`
 
@@ -29892,8 +29905,8 @@ Required fields: `postId`, `claimedHandle`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-774"></a>
-### Inline schema 774
+<a id="inline-schema-775"></a>
+### Inline schema 775
 
 `object`
 
@@ -29909,19 +29922,19 @@ Required fields: `time`, `open`, `high`, `low`, `close`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-775"></a>
-### Inline schema 775
+<a id="inline-schema-776"></a>
+### Inline schema 776
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 797](#inline-schema-797)
 - [Inline schema 798](#inline-schema-798)
 - [Inline schema 799](#inline-schema-799)
+- [Inline schema 800](#inline-schema-800)
 
-<a id="inline-schema-776"></a>
-### Inline schema 776
+<a id="inline-schema-777"></a>
+### Inline schema 777
 
 `object`
 
@@ -29939,8 +29952,8 @@ Required fields: `id`, `action`, `targetClass`, `role`, `ground`, `reason`, `cre
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-777"></a>
-### Inline schema 777
+<a id="inline-schema-778"></a>
+### Inline schema 778
 
 `object`
 
@@ -29954,8 +29967,8 @@ Required fields: `role`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-778"></a>
-### Inline schema 778
+<a id="inline-schema-779"></a>
+### Inline schema 779
 
 `object`
 
@@ -29970,8 +29983,8 @@ Required fields: `id`, `actionId`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-779"></a>
-### Inline schema 779
+<a id="inline-schema-780"></a>
+### Inline schema 780
 
 `object`
 
@@ -29985,43 +29998,22 @@ Required fields: `outcome`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-780"></a>
-### Inline schema 780
+<a id="inline-schema-781"></a>
+### Inline schema 781
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 532](#inline-schema-532)
-- [Inline schema 800](#inline-schema-800)
-
-<a id="inline-schema-781"></a>
-### Inline schema 781
-
-`array`
-
-Array `items`: [Inline schema 801](#inline-schema-801).
+- [Inline schema 533](#inline-schema-533)
+- [Inline schema 801](#inline-schema-801)
 
 <a id="inline-schema-782"></a>
 ### Inline schema 782
 
-`object`
+`array`
 
-| Field | Required | Schema |
-| --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [Inline schema 713](#inline-schema-713) |
-| `kind` | required | `const` `"fact"` |
-| `method` | required | `string` |
-| `modelCard` | required | `null` |
-| `observedAt` | required | [Inline schema 714](#inline-schema-714) |
-| `source` | required | [Inline schema 80](#inline-schema-80) |
-| `state` | required | `const` `"observed"` |
-| `value` | required | `string`; `enum` `["listed","pending","refused","delisted"]` |
-
-Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
-
-`additionalProperties`: `false`.
+Array `items`: [Inline schema 802](#inline-schema-802).
 
 <a id="inline-schema-783"></a>
 ### Inline schema 783
@@ -30030,15 +30022,15 @@ Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `meth
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
-| `coverage` | required | [Inline schema 713](#inline-schema-713) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [Inline schema 714](#inline-schema-714) |
 | `kind` | required | `const` `"fact"` |
 | `method` | required | `string` |
 | `modelCard` | required | `null` |
-| `observedAt` | required | [Inline schema 714](#inline-schema-714) |
+| `observedAt` | required | [Inline schema 715](#inline-schema-715) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
-| `value` | required | `string` |
+| `value` | required | `string`; `enum` `["listed","pending","refused","delisted"]` |
 
 Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
 
@@ -30051,6 +30043,27 @@ Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `meth
 
 | Field | Required | Schema |
 | --- | --- | --- |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
+| `coverage` | required | [Inline schema 714](#inline-schema-714) |
+| `kind` | required | `const` `"fact"` |
+| `method` | required | `string` |
+| `modelCard` | required | `null` |
+| `observedAt` | required | [Inline schema 715](#inline-schema-715) |
+| `source` | required | [Inline schema 80](#inline-schema-80) |
+| `state` | required | `const` `"observed"` |
+| `value` | required | `string` |
+
+Required fields: `kind`, `source`, `observedAt`, `confidence`, `coverage`, `method`, `modelCard`, `state`, `value`.
+
+`additionalProperties`: `false`.
+
+<a id="inline-schema-785"></a>
+### Inline schema 785
+
+`object`
+
+| Field | Required | Schema |
+| --- | --- | --- |
 | `actionId` | required | `string` |
 | `createdAt` | required | `integer` |
 | `id` | required | `string` |
@@ -30060,8 +30073,8 @@ Required fields: `id`, `actionId`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-785"></a>
-### Inline schema 785
+<a id="inline-schema-786"></a>
+### Inline schema 786
 
 `object`
 
@@ -30075,8 +30088,8 @@ Required fields: `outcome`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-786"></a>
-### Inline schema 786
+<a id="inline-schema-787"></a>
+### Inline schema 787
 
 `object`
 
@@ -30094,8 +30107,8 @@ Required fields: `id`, `projectId`, `action`, `role`, `ground`, `reason`, `creat
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-787"></a>
-### Inline schema 787
+<a id="inline-schema-788"></a>
+### Inline schema 788
 
 `object`
 
@@ -30109,13 +30122,6 @@ Required fields: `role`, `reason`, `createdAt`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-788"></a>
-### Inline schema 788
-
-`array`
-
-Array `items`: [Inline schema 802](#inline-schema-802).
-
 <a id="inline-schema-789"></a>
 ### Inline schema 789
 
@@ -30128,14 +30134,14 @@ Array `items`: [Inline schema 803](#inline-schema-803).
 
 `array`
 
-Array `items`: `const` `"compliance-review-required"`.
+Array `items`: [Inline schema 804](#inline-schema-804).
 
 <a id="inline-schema-791"></a>
 ### Inline schema 791
 
 `array`
 
-Array `items`: [Inline schema 804](#inline-schema-804).
+Array `items`: `const` `"compliance-review-required"`.
 
 <a id="inline-schema-792"></a>
 ### Inline schema 792
@@ -30168,6 +30174,13 @@ Array `items`: [Inline schema 808](#inline-schema-808).
 <a id="inline-schema-796"></a>
 ### Inline schema 796
 
+`array`
+
+Array `items`: [Inline schema 809](#inline-schema-809).
+
+<a id="inline-schema-797"></a>
+### Inline schema 797
+
 `object`
 
 | Field | Required | Schema |
@@ -30178,34 +30191,34 @@ Required fields: `summary`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-797"></a>
-### Inline schema 797
+<a id="inline-schema-798"></a>
+### Inline schema 798
 
 `array`
 
-Array `items`: [Inline schema 809](#inline-schema-809).
+Array `items`: [Inline schema 810](#inline-schema-810).
 
-<a id="inline-schema-798"></a>
-### Inline schema 798
+<a id="inline-schema-799"></a>
+### Inline schema 799
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `curve` | required | [Inline schema 554](#inline-schema-554) |
-| `curveProgram` | required | [Inline schema 554](#inline-schema-554) |
-| `migrationTime` | required | [Inline schema 554](#inline-schema-554) |
-| `pool` | required | [Inline schema 554](#inline-schema-554) |
-| `poolProgram` | required | [Inline schema 554](#inline-schema-554) |
-| `stage` | required | [Inline schema 554](#inline-schema-554) |
-| `swapState` | required | [Inline schema 554](#inline-schema-554) |
+| `curve` | required | [Inline schema 555](#inline-schema-555) |
+| `curveProgram` | required | [Inline schema 555](#inline-schema-555) |
+| `migrationTime` | required | [Inline schema 555](#inline-schema-555) |
+| `pool` | required | [Inline schema 555](#inline-schema-555) |
+| `poolProgram` | required | [Inline schema 555](#inline-schema-555) |
+| `stage` | required | [Inline schema 555](#inline-schema-555) |
+| `swapState` | required | [Inline schema 555](#inline-schema-555) |
 
 Required fields: `curve`, `curveProgram`, `pool`, `poolProgram`, `stage`, `migrationTime`, `swapState`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-799"></a>
-### Inline schema 799
+<a id="inline-schema-800"></a>
+### Inline schema 800
 
 `object`
 
@@ -30227,19 +30240,19 @@ Required fields: `mint`, `trades`, `buys`, `sells`, `reportedAttributed`, `repor
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-800"></a>
-### Inline schema 800
+<a id="inline-schema-801"></a>
+### Inline schema 801
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `confidence` | required | [Inline schema 389](#inline-schema-389) |
+| `confidence` | required | [Inline schema 390](#inline-schema-390) |
 | `coverage` | required | [ResearchCoverage](#schema-researchcoverage) |
 | `freshness` | optional | [ResearchFreshness](#schema-researchfreshness) |
 | `kind` | required | `string`; `enum` `["fact","interpretation","risk"]` |
 | `method` | required | `string` |
-| `modelCard` | required | [Inline schema 601](#inline-schema-601) |
+| `modelCard` | required | [Inline schema 602](#inline-schema-602) |
 | `observedAt` | required | [Inline schema 74](#inline-schema-74) |
 | `source` | required | [Inline schema 80](#inline-schema-80) |
 | `state` | required | `const` `"observed"` |
@@ -30249,8 +30262,8 @@ Required fields: `kind`, `source`, `observedAt`, `method`, `coverage`, `modelCar
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-801"></a>
-### Inline schema 801
+<a id="inline-schema-802"></a>
+### Inline schema 802
 
 `object`
 
@@ -30269,22 +30282,22 @@ Required fields: `ammKey`, `label`, `inputMint`, `outputMint`, `inAmount`, `outA
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-802"></a>
-### Inline schema 802
+<a id="inline-schema-803"></a>
+### Inline schema 803
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amount` | required | [Inline schema 371](#inline-schema-371) |
+| `amount` | required | [Inline schema 372](#inline-schema-372) |
 | `state` | required | `const` `"recorded"` |
 
 Required fields: `state`, `amount`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-803"></a>
-### Inline schema 803
+<a id="inline-schema-804"></a>
+### Inline schema 804
 
 `object`
 
@@ -30296,8 +30309,8 @@ Required fields: `kind`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-804"></a>
-### Inline schema 804
+<a id="inline-schema-805"></a>
+### Inline schema 805
 
 `object`
 
@@ -30306,8 +30319,8 @@ Required fields: `kind`.
 | `at` | required | `string` |
 | `financialImpact` | optional | `string`; `enum` `["unknown","money-related","not-money-related"]` |
 | `id` | required | `string` |
-| `payment` | optional | [Inline schema 806](#inline-schema-806) |
-| `reconciliation` | optional | [Inline schema 807](#inline-schema-807) |
+| `payment` | optional | [Inline schema 807](#inline-schema-807) |
+| `reconciliation` | optional | [Inline schema 808](#inline-schema-808) |
 | `referenceKind` | optional | `string`; `enum` `["receipt","quote","consent","reconciliation","claim","moderation","appeal","project","account","evidence"]` |
 | `role` | required | `string`; `enum` `["requester","support-agent","reviewer","system"]` |
 | `status` | optional | `string`; `enum` `["open","in-progress","waiting-on-user","resolved"]` |
@@ -30318,8 +30331,8 @@ Required fields: `id`, `role`, `at`, `type`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-805"></a>
-### Inline schema 805
+<a id="inline-schema-806"></a>
+### Inline schema 806
 
 `object`
 
@@ -30332,33 +30345,33 @@ Required fields: `state`, `delivery`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-806"></a>
-### Inline schema 806
+<a id="inline-schema-807"></a>
+### Inline schema 807
 
 `object`
 
 | Field | Required | Schema |
 | --- | --- | --- |
-| `amount` | required | [Inline schema 371](#inline-schema-371) |
-| `settlement` | required | [Inline schema 440](#inline-schema-440) |
+| `amount` | required | [Inline schema 372](#inline-schema-372) |
+| `settlement` | required | [Inline schema 441](#inline-schema-441) |
 | `state` | required | `string`; `enum` `["proposed","approved","executed"]` |
 
 Required fields: `state`, `amount`, `settlement`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-807"></a>
-### Inline schema 807
+<a id="inline-schema-808"></a>
+### Inline schema 808
 
 No scalar constraints declared
 
 `oneOf`:
 
-- [Inline schema 772](#inline-schema-772)
-- [Inline schema 810](#inline-schema-810)
+- [Inline schema 773](#inline-schema-773)
+- [Inline schema 811](#inline-schema-811)
 
-<a id="inline-schema-808"></a>
-### Inline schema 808
+<a id="inline-schema-809"></a>
+### Inline schema 809
 
 `object`
 
@@ -30371,8 +30384,8 @@ Required fields: `kind`, `state`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-809"></a>
-### Inline schema 809
+<a id="inline-schema-810"></a>
+### Inline schema 810
 
 `object`
 
@@ -30386,8 +30399,8 @@ Required fields: `id`, `severity`, `weight`.
 
 `additionalProperties`: `false`.
 
-<a id="inline-schema-810"></a>
-### Inline schema 810
+<a id="inline-schema-811"></a>
+### Inline schema 811
 
 `object`
 
