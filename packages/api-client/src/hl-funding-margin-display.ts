@@ -13,6 +13,7 @@ type Gap<R extends string> = { readonly state: "unknown"; readonly reason: R };
 type Amount = { readonly state: "observed"; readonly amount: string };
 
 /** Preserve the sign and precision of the position's cumFunding.sinceOpen.
+ * Positive means paid, negative means received. `@bark/pnl` uses the opposite sign.
  * Use the account snapshot time. Payment timestamps can be hours older. */
 export type HlPositionFunding = {
   readonly network: "testnet";
@@ -44,8 +45,11 @@ export interface HlFundingMarginDisplay {
     | (Amount & { readonly basisPointsOfMark: string })
     | { readonly state: "reached" }
     | Gap<PositionProblem | HyperliquidMarginMarkProblem | "not-provided">;
-  /** Signed funding since open, in USDC. */
-  readonly funding: Amount | Gap<PositionProblem | FundingProblem | "snapshot-mismatch" | "invalid">;
+  /** Funding since open in USDC. Positive means paid, negative means received.
+   * `@bark/pnl` uses the opposite sign. */
+  readonly funding:
+    | (Amount & { readonly direction: "paid" | "received" | "none" })
+    | Gap<PositionProblem | FundingProblem | "snapshot-mismatch" | "invalid">;
 }
 
 const gap = <R extends string>(reason: R): Gap<R> => ({ state: "unknown", reason });
@@ -171,7 +175,8 @@ function fundingOf(
     if (typeof amount !== "string" || amount.length > 40 || !/^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(amount)) {
       return gap("invalid");
     }
-    return observed(amount);
+    const direction = !/[1-9]/.test(amount) ? "none" : amount.startsWith("-") ? "received" : "paid";
+    return { ...observed(amount), direction };
   } catch {
     // A failed funding read cannot suppress the position's risk information.
     return gap("failed");

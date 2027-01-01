@@ -14,6 +14,7 @@ const funding = {
 } as const;
 const unknown = (reason: string) => ({ state: "unknown", reason });
 const observed = (amount: string) => ({ state: "observed", amount });
+const receivedFunding = { ...observed(funding.amount), direction: "received" };
 type Current = Extract<HyperliquidMarginView, { state: "observed" }>;
 
 function client(position = {}, mark: string | null = "0.003754", receivedAtMs = NOW) {
@@ -58,13 +59,17 @@ test("one testnet position shows exact margin, distance and signed funding", asy
     network, user: user.toLowerCase(), dex: "main", coin, side: "short", marginMode: "isolated", venueTimeMs,
     margin: observed("9007199254740993.000010"),
     distance: { ...observed("0.000746"), basisPointsOfMark: "1987" },
-    funding: observed("-9007199254740993.00000100"),
+    funding: receivedFunding,
   });
   const long = await current({ szi: "1", marginUsed: "-0.010", liquidationPx: "1.00" }, "1.00001");
   const shown = hlFundingMarginDisplay({ ...input(long), funding: { ...funding, amount: "0.000" } });
   assert.deepEqual(shown.margin, observed("-0.010"));
   assert.deepEqual(shown.distance, { ...observed("0.00001"), basisPointsOfMark: "0" });
-  assert.deepEqual(shown.funding, observed("0.000"));
+  assert.deepEqual(shown.funding, { ...observed("0.000"), direction: "none" });
+  for (const [amount, direction] of [["12.500", "paid"], ["-0.0", "none"]] as const) {
+    const result = hlFundingMarginDisplay({ ...input(view), funding: { ...funding, amount } });
+    assert.deepEqual(result.funding, { ...observed(amount), direction });
+  }
 });
 
 test("price alignment retains all digits at opposite precision limits", async () => {
@@ -74,7 +79,7 @@ test("price alignment retains all digits at opposite precision limits", async ()
   assert.deepEqual(shown.distance, {
     ...observed("9".repeat(39) + "8." + "9".repeat(38)), basisPointsOfMark: "9999",
   });
-  assert.deepEqual(shown.funding, observed(tiny));
+  assert.deepEqual(shown.funding, { ...observed(tiny), direction: "paid" });
 });
 
 test("missing liquidation price leaves distance unknown independently of margin and funding", async () => {
@@ -83,7 +88,7 @@ test("missing liquidation price leaves distance unknown independently of margin 
     const shown = hlFundingMarginDisplay(input(view));
     assert.deepEqual(shown.distance, unknown("not-provided"));
     assert.deepEqual(shown.margin, unknown("missing"));
-    assert.deepEqual(shown.funding, observed(funding.amount));
+    assert.deepEqual(shown.funding, receivedFunding);
   }
 });
 
@@ -94,7 +99,7 @@ test("only current marks can show reached or a numeric distance", async () => {
     assert.equal(fresh.distance.state, mark === "0.003754" ? "observed" : "reached");
     const stale = hlFundingMarginDisplay({ ...input(view), nowMs: NOW + 1 });
     assert.deepEqual(stale.distance, unknown("stale"));
-    assert.deepEqual(stale.funding, observed(funding.amount));
+    assert.deepEqual(stale.funding, receivedFunding);
   }
   assert.deepEqual(hlFundingMarginDisplay(input(await current({}, null))).distance, unknown("missing"));
   const staleMark = await current({}, "0.00500", NOW - 10_001);
@@ -128,7 +133,7 @@ test("stale funding and mismatched account snapshots never supply an amount", as
     assert.deepEqual(shown.funding, unknown(reason));
     assert.equal(shown.distance.state, "observed");
   }
-  assert.deepEqual(hlFundingMarginDisplay(args).funding, observed(funding.amount));
+  assert.deepEqual(hlFundingMarginDisplay(args).funding, receivedFunding);
 });
 
 test("other coins, accounts and networks cannot supply funding", async () => {
@@ -157,7 +162,7 @@ test("malformed funding cannot turn into a decimal", async () => {
 test("aged, closed and unread positions cannot reuse a previous reading", async () => {
   const view = await current();
   const args = input(view);
-  assert.deepEqual(hlFundingMarginDisplay({ ...args, maxAgeMs: 250 }).funding, observed(funding.amount));
+  assert.deepEqual(hlFundingMarginDisplay({ ...args, maxAgeMs: 250 }).funding, receivedFunding);
   assert.deepEqual(hlFundingMarginDisplay({ ...args, maxAgeMs: 249 }), allUnknown("stale"));
   assert.deepEqual(hlFundingMarginDisplay({ ...args, nowMs: NaN }), allUnknown("clock-skew"));
   assert.deepEqual(hlFundingMarginDisplay({ ...args, nowMs: venueTimeMs - 2_001 }), allUnknown("clock-skew"));
