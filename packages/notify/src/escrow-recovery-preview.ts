@@ -67,7 +67,7 @@ export type EscrowRecoveryRefusal =
   | "unsupported-bridge"
   /** The readings do not settle where the funds are. */
   | "recovery-unknown"
-  /** A reading is too old, ahead of the clock, or from before the time limit. */
+  /** A reading is too old, too far ahead of the clock, or from before the time limit. */
   | "evidence-stale"
   /** Recent readings give the transfer another status, such as in transit, delivered or refunded. */
   | "not-expired"
