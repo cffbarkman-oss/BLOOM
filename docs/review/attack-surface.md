@@ -626,7 +626,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_WALLET_TRACKING` | `packages/wallet-tracking/src/store.ts:150`, `packages/wallet-tracking/src/store.ts:27` |
 | `CI` | `scripts/check-all.mjs:233` |
 | `E2E_RPC_URL` | `scripts/e2e.mjs:381` |
-| `GITHUB_ACTIONS` | `packages/frontier-gates/test/devnet-wallet-binding.synthetic.test.ts:544`, `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:614`, `scripts/unverified.mjs:134` |
+| `GITHUB_ACTIONS` | `packages/frontier-gates/test/devnet-wallet-binding.synthetic.test.ts:570`, `packages/frontier-gates/test/guards.test.ts:276`, `scripts/check-commit-scope.mjs:614`, `scripts/unverified.mjs:134` |
 | `GITHUB_EVENT_NAME` | `scripts/counts.mjs:76` |
 | `GITHUB_EVENT_PATH` | `scripts/openapi.mjs:218`, `scripts/openapi.mjs:219` |
 | `GITHUB_REF` | `scripts/counts.mjs:77` |
