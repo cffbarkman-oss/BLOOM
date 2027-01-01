@@ -83,6 +83,14 @@ test("freshness expires after 30 seconds and rejects clock rollback", () => {
   assert.deepEqual(quoted(input), edge);
 });
 
+test("bank lag at observation may reach 120 seconds", () => {
+  const input = request();
+  const clock = { ...input.clock, unixTimestamp: input.clock.unixTimestamp - 120n };
+  assert.equal(quoted({ ...input, clock, nowMs: NOW + 30_000 }).expectedQuoteOut, 47_690n);
+  unavailable({ ...input, clock: { ...clock, unixTimestamp: clock.unixTimestamp - 1n } }, "stale");
+  unavailable({ ...input, clock, observedAtMs: NOW + 1, nowMs: NOW + 1 }, "stale");
+});
+
 test("incomplete observations and foreign networks never quote", () => {
   const input = request();
   for (const change of [

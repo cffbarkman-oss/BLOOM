@@ -10,6 +10,7 @@ const U64 = (1n << 64n) - 1n;
 const U128 = (1n << 128n) - 1n;
 const BPS = 10_000n;
 const MAX_AGE_MS = 30_000; // Same inclusive default as createBagsMarketFeed.
+const MAX_BANK_LAG_MS = 120_000n;
 
 /** The verified successor, mint fee and Clock share one devnet bank. */
 export interface GraduatedSellRequest {
@@ -124,7 +125,8 @@ function poolDetails(source: DammV2QuotePool) {
 
 /**
  * Read-only estimate for one observation. The caller verifies pool identity and bank ordering.
- * The observation expires after 30 seconds. Only the bank clock selects the fee period.
+ * The observation expires after 30 seconds. At observation, bank lag may reach 120 seconds.
+ * Only the bank clock selects the fee period.
  * No transaction, wallet, network access or retained quote.
  */
 export function graduatedSellPreview(request: GraduatedSellRequest): GraduatedSellPreview {
@@ -139,6 +141,7 @@ export function graduatedSellPreview(request: GraduatedSellRequest): GraduatedSe
   if (!whole(slippageBps, 9_999)) return unavailable("invalid-slippage");
   const clock = fields(input.clock, "slot", "unixTimestamp");
   if (!clock || !uint(clock.slot, U64) || !uint(clock.unixTimestamp, U64 >> 1n)) return unavailable("invalid-request");
+  if (BigInt(observedAtMs) - clock.unixTimestamp * 1_000n > MAX_BANK_LAG_MS) return unavailable("stale");
 
   const source = fields(request, "pool")?.pool;
   if (source == null) return unavailable("missing-pool");
