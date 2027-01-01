@@ -238,6 +238,7 @@ function eventView() {
     conflictingRows: 0,
     lastAppendedAt: null as number | null,
     newestEventTime: null as number | null,
+    newestSlot: -1,
     /** How many leading `events` were seen to have a transaction position. Only a scan raises it. */
     positionsSeen: 0,
   };
@@ -501,6 +502,7 @@ export class FileEventStore {
       // comparable; leave it to the rebuild on the next discovery read.
       view.observations = undefined;
     }
+    if (isSlot(event.slot)) view.newestSlot = Math.max(view.newestSlot, event.slot);
     const previous = view.eventsById.get(id);
     const wasInvalid = previous !== undefined && view.invalid.has(previous);
     if (valid) view.invalid.delete(previous ?? event);
@@ -871,11 +873,43 @@ export class FileEventStore {
     this.rememberReplay(false);
   }
 
+  /**
+   * A replay puts the events of a slot that have a position first, and no stored position ever changes. So a fetched
+   * slot gets positions only if each event that the store then has of it stands where this batch, or the list that the batch
+   * took its positions from, says. Otherwise the new ones stay unknown. A fetcher cannot tell: it does not know what an
+   * earlier process stored. Nothing changes for an event that has its position, so that a contradiction is still recorded.
+   */
+  private comparablePositions(incoming: EventEnvelope[], lists: ReadonlyMap<number, ReadonlyMap<string, number>>): EventEnvelope[] {
+    const placed = (event: EventEnvelope | undefined) => event !== undefined && transactionPosition(event) !== "unknown-position";
+    const gains = incoming.filter((event) => event.slot <= this.view.newestSlot && placed(event) && !placed(this.view.eventsById.get(canonicalEventId(event))));
+    if (gains.length === 0) return incoming;
+    const slots = new Map(gains.map(({ slot }) => [slot, new Map<string, number | "unknown-position">()]));
+    for (const event of incoming) slots.get(event.slot)?.set(event.signature, transactionPosition(event));
+    const doubtful = new Set<number>();
+    for (const [slot, batch] of slots) if ([...batch.values()].includes("unknown-position")) doubtful.add(slot);
+    // All events, because a late one can stand anywhere. Most batches are newer than the store, and do not get this far.
+    for (const event of this.view.events) {
+      const batch = slots.get(event.slot);
+      if (batch === undefined) continue;
+      const stored = transactionPosition(event);
+      const now = batch.get(event.signature);
+      if (stored === "unknown-position" ? now === undefined : stored !== (now ?? lists.get(event.slot)?.get(event.signature))) doubtful.add(event.slot);
+    }
+    const unplaced = new Set(gains.filter(({ slot }) => doubtful.has(slot)));
+    return incoming.map((event) => {
+      if (!unplaced.has(event)) return event;
+      const copy = { ...event };
+      delete copy.transactionIndex;
+      return copy;
+    });
+  }
+
   /** Appends new occurrences and compatible enrichments. Duplicates count attempts, not rows.
    * Direct typed callers own envelope validity (as the bundled indexer does); malformed imports
    * are rejected before deduplication on load, and malformed typed appends mark history unknown.
-   * Conflicts are recorded separately and do not overwrite the prior observation. */
-  append(incoming: EventEnvelope[]): AppendResult {
+   * Conflicts are recorded separately and do not overwrite the prior observation.
+   * `lists` marks a fetched batch, and holds its evidence for positions (see comparablePositions). */
+  append(incoming: EventEnvelope[], lists?: ReadonlyMap<number, ReadonlyMap<string, number>>): AppendResult {
     if (this.stale && !this.writeUncertain) {
       this.refresh();
       if (this.stale) {
@@ -892,7 +926,7 @@ export class FileEventStore {
     const conflicts: HistoryGap[] = [];
     let duplicates = 0;
     let added = 0;
-    for (const event of incoming) {
+    for (const event of lists === undefined ? incoming : this.comparablePositions(incoming, lists)) {
       const id = canonicalEventId(event);
       const previous = staged.get(id) ?? this.view.eventsById.get(id);
       let next: EventEnvelope;

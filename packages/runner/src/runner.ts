@@ -34,6 +34,8 @@ export interface FetchHistoryGap {
 export type HistoryBatch = RpcTransaction[] & {
   readonly historyGaps?: readonly FetchHistoryGap[];
   readonly incompleteGaps?: readonly FetchHistoryGap[];
+  /** By slot, the one list that the transaction positions come from. The store compares it with what it has of the slot. */
+  readonly positionLists?: ReadonlyMap<number, ReadonlyMap<string, number>>;
   /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
   readonly waitingGaps?: readonly FetchHistoryGap[];
   /**
@@ -172,7 +174,7 @@ export function prepareRun(
             store.recordDecodeFailures(failures);
             failuresRecorded = true;
           }
-          const appended = store.append(events);
+          const appended = store.append(events, transactions.positionLists ?? new Map());
           stage("legacy-persisted", appended.added);
           log("info", "pipeline.end", { stage: "legacy-persisted", count: appended.added });
           return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };

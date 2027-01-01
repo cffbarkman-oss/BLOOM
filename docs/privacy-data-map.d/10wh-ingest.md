@@ -3,8 +3,11 @@
 In memory, the fetcher keeps its last signature listing (at most `limit + 1` rows of signature, slot, time and
 error), listed rows that wait for their turn (at most `maxUnresolved`, given up after 750 slots) and a count of the
 gap rows it recorded for transactions it never saw. It also keeps the signature, slot and position of
-delivered transactions. It keeps at most max(remember, maxUnresolved) of these, 5,000 by default. It keeps up to 5,000 slots,
-without a signature, that have a delivered transaction of unknown position. It keeps the rows
+delivered transactions. It keeps at most max(remember, maxUnresolved) of these, 5,000 by default. It keeps the listed row (signature,
+slot, time and error) of each transaction that a listing calls reverted and that was not read, only as long as it knows that
+transaction for another reason given here. It keeps up to 5,000 slots, without a signature, that have a delivered transaction
+whose position is unknown or forgotten. A batch carries the signature lists of its slots until it is written. They can also name transactions
+of other addresses in the same public block. The event store compares them with its own events and keeps none of them. It keeps the rows
 that a cancelled poll had listed (at most 2,001), until a later poll has delivered them, keeps them for a retry or reported
 them as lost. It keeps the signatures of the rows that the last look back reported as lost (at most 1,000). The event store
 keeps the names (source, signature and slot) of the fetch gaps in its journal and their number, so that each is written once
@@ -21,6 +24,6 @@ next process moves what is left there to the journal. Public health shows only s
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `79500fe16775d5ee-9dd40706c1b9d109-3a74afe5786c7b09-27c575c8bd580855` |
-| `runner-events` | `packages/runner/src/runner.ts` | `7f83722613d4ebbb-cc4310f7b6ab693b-1ff635521f720d7e-310d22669c2b5fa0` |
-| `runner-events` | `packages/runner/src/store.ts` | `9fd56b82f0fe6410-73a546bbd8df605d-94e16952f8130a52-b61571518bc02b9c` |
+| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `14cae2c378df4400-f85c8fc3822206f8-828e83e71bdd13ce-723b38d7ff63b85f` |
+| `runner-events` | `packages/runner/src/runner.ts` | `1def419a5bbaaa96-c5e4db193d75aca3-8fc2aa4ccefe2498-53d168e56118fcab` |
+| `runner-events` | `packages/runner/src/store.ts` | `b992450176567111-49bcc2099faa81d0-46577324f65d0861-8186b846195bb95c` |

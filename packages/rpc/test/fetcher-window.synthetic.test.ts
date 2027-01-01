@@ -477,6 +477,8 @@ test("unrecognized listing errors fall back to getTransaction and corrected list
   }
   for (const row of rows) row.err = null;
   const second = await poll();
-  assert.equal(second.batch.length, 0);
+  assert.deepEqual(second.batch.map((row) => [row.signature, row.meta?.err, row.meta?.logMessages]), [["s7", null, ["log"]], ["s8", null, ["log"]]],
+    "only what was delivered on the word of the listing is read now");
   assert.deepEqual(second.loss, []);
+  assert.equal((await poll()).batch.length, 0, "once");
 });

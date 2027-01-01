@@ -77,10 +77,19 @@ response is also retained when the block lookup is unavailable. If an available 
 that index, omits the signature or lists its signatures in a malformed way (a duplicate, or an entry that is no
 signature), every position of that slot in the poll is unknown rather than guessed. A poll never delivers a slot with
 only some of its positions, because a replay would put those first. The same holds across polls: after a success without
-a position, nothing that comes later for its slot claims one. The fetcher remembers the last 5,000 such slots, and treats
-every slot up to the newest forgotten one the same way. Stored positions stay, so a late trade that alone has none is
-replayed last, and the order of its mint is reported as uncertain. A new process starts without this memory. The indexer
-uses this metadata to order events, independently of delivery order; absent or invalid position
+a position, nothing that comes later for its slot claims one. A slot with a delivered transaction that the fetcher no longer
+remembers (5,000 by default) is treated the same way, because nothing could be compared with it. The fetcher remembers the
+last 5,000 such slots, and treats every slot up to the newest forgotten one like them. Stored positions stay. So a late trade
+that alone has none is replayed last, and the order of its mint counts as uncertain.
+
+**A new process starts without this memory, so the store checks again.** Each batch carries `positionLists`: by slot, the one
+list that its positions come from. Before `runOnce` and the scheduler write a batch, `FileEventStore` compares it with every
+event that it has of these slots. New positions count only if each of those events stands where the batch or that list
+says, and has a position then. Otherwise the new ones are stored without one, and what is stored stays as it is. So
+the trades of a slot without positions can get them later only all at once. A batch without `positionLists` can confirm a slot only by itself.
+Events that are passed to `append()` directly are not checked.
+
+The indexer uses these positions to order events, independently of the delivery order; absent or invalid position
 evidence is `unknown-position` and any fallback order is provisional.
 Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
 2,000ms, starting with the first optional request). Expiry aborts that work and leaves missing
@@ -159,7 +168,14 @@ is from before the first page.
 **Two rows of one transaction can disagree**, in one listing, in two of them, or while the transaction waits. If one
 calls it reverted and another does not, neither is believed, and the transaction is read like any other. What it says counts.
 If it cannot be read, it gets a gap after `maxReadAttempts`. Until then the later one of two different slots names it.
-Once a transaction was delivered as reverted, a later listing does not change that.
+
+**That also holds after the delivery.** The fetcher remembers which transactions it delivered as reverted without a read, for
+as long as it remembers the delivery. If any later list does not call such a row reverted, the row is read after all: at once
+when the page has room for it, otherwise in its turn with the rows of the extra list. A success is then delivered as a second
+transaction of the same signature, with its logs. A confirmed revert is not delivered again. A failed read is retried and ends
+in a gap like any other. At most 1,000 such rows wait. The slot of one more gets a loss row. A row that waits
+is in `waitingGaps`, which every later batch then carries with any options. A transaction that was read is not read again,
+whatever a later list says.
 
 **A listing longer than asked for is refused**, with catch-up on or off. No transaction is read from it, the poll
 fails with a loss row, and the next poll starts from the same place. The two extra lists follow the same rule: such
@@ -179,7 +195,7 @@ limit keeps all its rows, and gets one such row if it has none. The limit does n
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
 A sample that is due beyond that number waits for the next poll. Two requests come on top for each row left over from an
-earlier poll: failed reads, and at most five rows found by looking back. Spare copies and the one list that looks
+earlier poll: failed reads, and at most five rows that were found by looking back or that a later listing contradicts. Spare copies and the one list that looks
 back also come on top, but only with a provider that was fast until then. Nothing here needs a larger plan with a provider.
 
 **`catchUp: true`** also reads the rows that a page does not show (`BARK_RPC_CATCH_UP=1` for
