@@ -237,9 +237,9 @@ export function gateJobs(env = process.env) {
 }
 
 // Both drivers pass a fresh copy of the same options, so a pooled gate's process captures output exactly as a
-// 1-job run does. The TAP output of the full workspace now exceeds spawnSync's default 1 MiB buffer. Keep a
+// 1-job run does. The TAP output of the full workspace passed 8 MiB on 1 Jan 2027 (spawnSync ENOBUFS failed main). Keep a
 // bounded capture for failure diagnostics without truncating a passing test run or ending it before its summary.
-const gateSpawnOptions = () => ({ stdio: "pipe", encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+const gateSpawnOptions = () => ({ stdio: "pipe", encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 // The pooled spawner runs the very same spawnSync call (command, arguments, options) on a worker thread. The
 // worker inherits this process's environment and working directory, so each gate starts exactly as in a
