@@ -16,7 +16,7 @@ const bought = 9_007_199_254_740_993n;
 const held = "held" as const;
 const consent = { "one-use-consent": held, finalized: held, "no-hard-stop": held };
 
-async function recorded(target: "devnet" | "localnet" = "devnet") {
+async function recorded(target: "devnet" | "localnet" = "devnet", lamportsMaximum = 500_000_000n) {
   const localGenesis = "6".repeat(44);
   const saved: M2Recording[] = [];
   const run = await runM2Rehearsal({
@@ -34,7 +34,7 @@ async function recorded(target: "devnet" | "localnet" = "devnet") {
       }),
       buy: async () => ({
         conditions: consent, facts: { signature: signature("B"), tokensReceived: bought, tokensMinimum: bought - 1n,
-          lamportsSpent: 500_000_000n, lamportsMaximum: 500_000_000n, barkFeeLamports: 0n },
+          lamportsSpent: 500_000_000n, lamportsMaximum, barkFeeLamports: 0n },
       }),
       sell: async () => ({
         conditions: consent, facts: { signature: signature("C"), tokensSold: 1n, tokensDebited: 1n,
@@ -48,7 +48,8 @@ async function recorded(target: "devnet" | "localnet" = "devnet") {
     },
   });
   assert.equal(run.saved, true);
-  return { recording: structuredClone(run.recording), interrupted: saved.at(-2)! };
+  return { recording: structuredClone(run.recording), interrupted: saved.at(-2)!,
+    beforeBuy: saved[3], beforeRecovery: saved.at(-3)! };
 }
 
 function scenario(name: "preflight" | "receipt"): harness.DevnetRehearsalResult {
@@ -168,6 +169,48 @@ test("a failed D9 takes precedence over an unknown D0", async () => {
   }, "receipt failure");
   assert.equal(result.status, "failed");
   assert.equal(result.reason, "D9 all-matched: failed");
+});
+
+test("a failed D0 survives a stop before the buy", async () => {
+  const { beforeBuy } = await recorded();
+  const result = refuses(beforeBuy, data => {
+    Reflect.set(data.preflight.conditions, "balance-cap", "failed");
+    Reflect.deleteProperty(data, "receipt");
+  }, "preflight failure");
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "D0 balance-cap: failed");
+});
+
+for (const [run, claim] of [["beforeRecovery", null], ["beforeRecovery", "not-run"], ["recording", null]] as const) {
+  test(`D9 failure survives D10 ${claim} in ${run}`, async () => {
+    const result = refuses((await recorded())[run], data => {
+      Reflect.set(data.receipt.conditions, "all-matched", "failed");
+      Reflect.set(data, "claim", claim === null ? null : { status: claim });
+      if (run === "beforeRecovery") data.transactions.pop();
+    }, "receipt failure");
+    assert.equal(result.status, "failed");
+    assert.equal(result.reason, "D9 all-matched: failed");
+  });
+}
+
+test("D9 reports the failed condition after an unknown condition", async () => {
+  const { recording } = await recorded();
+  const result = refuses(recording, data => {
+    Reflect.set(data.receipt.conditions, "all-fetched", "unknown");
+    Reflect.set(data.receipt.conditions, "all-matched", "failed");
+  }, "mixed receipt conditions");
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "D9 all-matched: failed");
+});
+
+test("an unmatched D8 receipt outranks an unknown D5 receipt", async () => {
+  const { recording } = await recorded();
+  const result = refuses(recording, data => {
+    Reflect.set(data.transactions[0], "disposition", "unknown");
+    Reflect.set(data.transactions[3], "disposition", "unmatched");
+  }, "unmatched receipt");
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "D8 unmatched");
 });
 
 test("replay stays unsigned across a restart and a later partial read", async () => {
@@ -296,6 +339,14 @@ function shiftBalances(data: Proof, delta: bigint, from = 0) {
   if (from === 0) data.openingBalanceLamports = String(BigInt(data.openingBalanceLamports) + delta);
   data.closingBalanceLamports = String(BigInt(data.closingBalanceLamports) + delta);
 }
+
+test("D6 rejects a quote one lamport over budget", async () => {
+  const { recording } = await recorded("devnet", 500_000_001n);
+  const result = harness.assessM2Lifecycle(RUN, recording, evidence());
+  assert.equal(result.status, "failed");
+  assert.equal(result.reason, "D6 quote exceeds its budget");
+  assert.equal(result.allPassed, false);
+});
 
 test("wallet limits apply to gross commitments before credits", async () => {
   const { recording } = await recorded();

@@ -262,8 +262,7 @@ function checkBalances(report: M2RehearsalReport, evidence: M2LifecycleEvidence)
   for (const [i, step] of ORDER.entries()) {
     const row: M2Transaction = transactions[i];
     if (!exact(row, TRANSACTION)) return unknown(step + " incomplete receipt");
-    if (row.disposition !== "matched") return row.disposition === "unmatched"
-      ? failed(step + " unmatched") : unverified(step, row.disposition);
+    if (row.disposition !== "matched") return unverified(step, row.disposition);
     const venue = step === "post-graduation-trade" || step === "D11" ? successor : curve;
     if (row.step !== step || !bound(row, report.runId, planSha256, mint, venue) || row.err !== null ||
         !identifier(row.signature, 64) || row.signature !== signatures[i] ||
@@ -285,8 +284,11 @@ function checkBalances(report: M2RehearsalReport, evidence: M2LifecycleEvidence)
 
     if (step === "D5" && (row.debitLamports !== launch.lamportsSpent || row.budgetLamports !== launch.lamportsBudget))
       return failed("D5 launch amounts differ");
-    if (step === "D6" && (row.debitLamports !== buy.lamportsSpent || row.tokenUnits !== buy.tokensReceived))
-      return failed("D6 buy amounts differ");
+    if (step === "D6") {
+      if (units(buy.lamportsMaximum!) > budget) return failed("D6 quote exceeds its budget");
+      if (row.debitLamports !== buy.lamportsSpent || row.tokenUnits !== buy.tokensReceived)
+        return failed("D6 buy amounts differ");
+    }
     if (step === "D7" && (row.creditLamports !== sell.lamportsReceived || row.tokenUnits !== sell.tokensSold))
       return failed("D7 sell amounts differ");
     // The sell reduces the available quote.
@@ -316,6 +318,18 @@ function check(report: M2RehearsalReport, runId: string, evidence?: M2LifecycleE
     const status: unknown = evidence?.[stage]?.status;
     if (status === "failed") return unverified(label, status);
   }
+  // Check recorded failures before gaps left by a stopped run.
+  const results: DevnetRehearsalResult[] = [];
+  if (evidence?.preflight?.scenario === "preflight") results.push(evidence.preflight);
+  if (evidence?.receipt?.scenario === "receipt") results.push(evidence.receipt);
+  if (report.status === "all-steps-passed") results.push(...report.scenarioResults as readonly DevnetRehearsalResult[]);
+  const { verdicts } = assessDevnetRehearsal(runId, results);
+  const failure = verdicts.find(v => v.status === "failed");
+  if (failure) return failed(failure.step + " " + failure.reasons.find(reason => reason.endsWith(": failed")));
+  if (Array.isArray(evidence?.transactions)) {
+    const unmatched = evidence.transactions.find(row => row?.disposition === "unmatched");
+    if (unmatched) return failed((ORDER.find(step => step === unmatched.step) ?? "D9") + " unmatched");
+  }
   if (report.status !== "all-steps-passed") {
     const stop = report.stoppedAt!;
     return { status: stop.result === "failed" ? "failed" : "unknown", reason: stop.name + " " + stop.result };
@@ -330,10 +344,7 @@ function check(report: M2RehearsalReport, runId: string, evidence?: M2LifecycleE
     "postGraduationTrade", "claim"])) return unknown("Incomplete or unexpected lifecycle evidence");
   if (evidence.preflight.scenario !== "preflight" || evidence.receipt.scenario !== "receipt")
     return failed("D0 or D9 step mismatch");
-  // The legacy judge validates every scenario name and condition at runtime.
-  const scenarios = assessDevnetRehearsal(runId, [evidence.preflight,
-    ...report.scenarioResults as readonly DevnetRehearsalResult[], evidence.receipt]);
-  const verdict = scenarios.verdicts.find(v => v.status === "failed") ?? scenarios.verdicts.find(v => v.status !== "passed");
+  const verdict = verdicts.find(v => v.status !== "passed");
   if (verdict && verdict.status !== "passed") return { status: verdict.status, reason: verdict.step + " " + verdict.reasons[0] };
   if (evidence.planApproved !== true || evidence.barkFeeBps !== 0 || typeof evidence.planSha256 !== "string" ||
       !/^[0-9a-f]{64}$/.test(evidence.planSha256)) return failed("D0 plan or Bark fee mismatch");
