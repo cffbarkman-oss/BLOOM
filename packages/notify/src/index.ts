@@ -2,9 +2,9 @@ export * from "./types.js";
 export { parseNotificationConfig, parsePreference, nextNotificationTime } from "./preferences.js";
 export { NOTIFICATION_RULES, NotificationEngine, notificationCategoryAllows, notificationReleaseStatus } from "./engine.js";
 export {
-  NOTIFICATION_READ_COVERAGE, type LabelledNotification, type NotificationLoadReport, type NotificationReadCoverage,
-  type NotificationReadLabel, type NotificationReadView, type SavedNotice, type SavedNotificationEvent, type SavedNotifications,
-  type SavedNotificationsReading,
+  NOTIFICATION_READ_COVERAGE, notificationReadView, type LabelledNotification, type NotificationLoadReport,
+  type NotificationReadCoverage, type NotificationReadLabel, type NotificationReadView, type SavedNotice,
+  type SavedNotificationEvent, type SavedNotifications, type SavedNotificationsReading,
 } from "./preserve-read-notifications.js";
 export * from "./sources.js";
 export {
