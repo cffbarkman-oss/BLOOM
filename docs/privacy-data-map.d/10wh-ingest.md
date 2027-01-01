@@ -24,6 +24,6 @@ next process moves what is left there to the journal. Public health shows only s
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `14cae2c378df4400-f85c8fc3822206f8-828e83e71bdd13ce-723b38d7ff63b85f` |
+| `stream, indexer` | `packages/rpc/src/fetcher.ts` | `7535da49f8f369a8-96344b99006b0037-01a579cd02b381c9-62fe4ab09692130d` |
 | `runner-events` | `packages/runner/src/runner.ts` | `1def419a5bbaaa96-c5e4db193d75aca3-8fc2aa4ccefe2498-53d168e56118fcab` |
-| `runner-events` | `packages/runner/src/store.ts` | `b992450176567111-49bcc2099faa81d0-46577324f65d0861-8186b846195bb95c` |
+| `runner-events` | `packages/runner/src/store.ts` | `aae92bde5b80186a-9dc1fb303899d5f8-ffe256da9fc8116e-43cc4540502abeb7` |

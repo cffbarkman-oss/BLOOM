@@ -876,24 +876,35 @@ export class FileEventStore {
   /**
    * A replay puts the events of a slot that have a position first, and no stored position ever changes. So a fetched
    * slot gets positions only if each event that the store then has of it stands where this batch, or the list that the batch
-   * took its positions from, says. Otherwise the new ones stay unknown. A fetcher cannot tell: it does not know what an
-   * earlier process stored. Nothing changes for an event that has its position, so that a contradiction is still recorded.
+   * took its positions from, says. Each event counts by itself: the batch can lack one of several trades of a transaction,
+   * or contradict it, and that one then stays without a position. Otherwise the new ones stay unknown. A fetcher cannot
+   * tell: it does not know what an earlier process stored. Nothing changes for an event that has its position, so that a contradiction is still recorded.
    */
   private comparablePositions(incoming: EventEnvelope[], lists: ReadonlyMap<number, ReadonlyMap<string, number>>): EventEnvelope[] {
     const placed = (event: EventEnvelope | undefined) => event !== undefined && transactionPosition(event) !== "unknown-position";
     const gains = incoming.filter((event) => event.slot <= this.view.newestSlot && placed(event) && !placed(this.view.eventsById.get(canonicalEventId(event))));
     if (gains.length === 0) return incoming;
     const slots = new Map(gains.map(({ slot }) => [slot, new Map<string, number | "unknown-position">()]));
-    for (const event of incoming) slots.get(event.slot)?.set(event.signature, transactionPosition(event));
     const doubtful = new Set<number>();
-    for (const [slot, batch] of slots) if ([...batch.values()].includes("unknown-position")) doubtful.add(slot);
+    /** What append() will make of each event of these slots. */
+    const after = new Map<string, EventEnvelope>();
+    for (const event of incoming) {
+      const batch = slots.get(event.slot);
+      if (batch === undefined) continue;
+      batch.set(event.signature, transactionPosition(event));
+      if (!placed(event)) doubtful.add(event.slot);
+      const id = canonicalEventId(event);
+      const previous = after.get(id) ?? this.view.eventsById.get(id);
+      // A contradiction leaves the previous one as it is.
+      after.set(id, previous === undefined ? event : mergeReplayOccurrence(previous, event).event);
+    }
     // All events, because a late one can stand anywhere. Most batches are newer than the store, and do not get this far.
     for (const event of this.view.events) {
       const batch = slots.get(event.slot);
       if (batch === undefined) continue;
       const stored = transactionPosition(event);
-      const now = batch.get(event.signature);
-      if (stored === "unknown-position" ? now === undefined : stored !== (now ?? lists.get(event.slot)?.get(event.signature))) doubtful.add(event.slot);
+      const now = batch.get(event.signature) ?? lists.get(event.slot)?.get(event.signature);
+      if (stored === "unknown-position" ? !placed(after.get(canonicalEventId(event))) : stored !== now) doubtful.add(event.slot);
     }
     const unplaced = new Set(gains.filter(({ slot }) => doubtful.has(slot)));
     return incoming.map((event) => {

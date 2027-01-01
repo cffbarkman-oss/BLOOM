@@ -119,15 +119,16 @@ const served = `
   const signatures = Array.from({ length: 250 }, (_, at) => "s" + at);
   const slotOf = (signature) => 1000 + Math.floor(Number(signature.slice(1)) / 50);
   let shown = 50;
+  const errOf = (signature) => signature === "s242" ? "AccountInUse" : null;
   const record = (signature) => ({
-    transaction: { signatures: [signature], message: { accountKeys: ["fixture-address"] } }, meta: { err: null, logMessages: ["log"] },
+    transaction: { signatures: [signature], message: { accountKeys: ["fixture-address"] } }, meta: { err: errOf(signature), logMessages: ["log"] },
   });
   const answers = {
     getSignaturesForAddress(_address, { limit, before, until }) {
       const end = before === undefined ? shown : signatures.indexOf(before);
       const start = Math.max(until === undefined ? 0 : signatures.indexOf(until) + 1, end - limit);
       return signatures.slice(start, end).reverse()
-        .map((signature) => ({ signature, slot: slotOf(signature), blockTime: 1, err: signature === "s242" ? "AccountInUse" : null }));
+        .map((signature) => ({ signature, slot: slotOf(signature), blockTime: 1, err: errOf(signature) }));
     },
     getTransaction: (signature) => ({ slot: slotOf(signature), blockTime: 1, ...record(signature) }),
     getBlock(slot, { transactionDetails }) {
@@ -787,6 +788,57 @@ test("trades that a whole block brings later keep their positions, because it co
   }
 });
 
+for (const [name, target, shownBefore] of [["in the same poll", "t25", false], ["in an earlier poll", "t05", true]] as const) {
+  test("a trade that a listing called reverted " + name + " is stored if its whole block shows a success, and a real revert is not", async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-block-evidence-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const own = Array.from({ length: 40 }, (_, at) => "t" + String(at).padStart(2, "0"));
+    for (const truth of [null, "AccountInUse"]) {
+      const file = join(dir, String(truth) + ".jsonl");
+      const record = (signature: string) => ({
+        transaction: { signatures: [signature], message: { accountKeys: ["fixture-address"] } },
+        meta: { err: signature === target ? truth : null, logMessages: ["log"], innerInstructions: [] },
+      });
+      let shown = 10;
+      let blocks = 0;
+      const reads: string[] = [];
+      const fetcher = createRpcFetcher({
+        url: "https://rpc.invalid", address: "fixture-address", limit: 10, catchUp: true,
+        fetchImpl: async (_url, init) => {
+          const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { limit: number; before?: string; transactionDetails?: string }] };
+          const full = params[1].transactionDetails === "full";
+          blocks += Number(full);
+          if (method === "getTransaction") reads.push(params[0]);
+          const end = params[1].before === undefined ? shown : own.indexOf(params[1].before);
+          const result = method === "getSignaturesForAddress"
+            ? own.slice(Math.max(0, end - params[1].limit), end).reverse().map((signature) => listedRow(signature, 9, signature === target ? "AccountInUse" : null))
+            : method === "getTransaction" ? { slot: 9, blockTime: 1, ...record(params[0]) }
+              : full ? { blockTime: 1, transactions: own.map(record) } : { signatures: own };
+          const text = JSON.stringify({ jsonrpc: "2.0", id: 1, result });
+          return { ok: true, status: 200, text: async () => text, body: new Response(text).body };
+        },
+      });
+      const poll = async () => runOnce(new FileEventStore(file), await fetcher.fetchBatch(), "pumpfun", buyOf, quiet);
+      assert.equal((await poll()).stats.stored, shownBefore ? 9 : 10);
+      assert.equal(blocks, 0);
+      shown = 40;
+      await poll();
+      assert.equal(blocks, 1);
+      const expected = own.filter((signature) => truth === null || signature !== target);
+      const store = new FileEventStore(file);
+      assert.deepEqual(store.tradesFor("A").map(({ price }) => price), expected.map((signature) => own.indexOf(signature)), String(truth));
+      assert.deepEqual(store.all().map((event) => event.transactionIndex).sort((a, b) => a! - b!), expected.map((signature) => own.indexOf(signature)));
+      const { unknownIntervals, unknownExtent, conflicts, orderingUncertain } = store.historyStatus();
+      assert.deepEqual([unknownIntervals, unknownExtent, conflicts, orderingUncertain], [[], false, 0, false]);
+      assert.equal(fetcher.status().unresolved, 0);
+      assert.equal(reads.includes(target), false, "the block has it all");
+      const events = store.size();
+      await poll();
+      assert.equal(new FileEventStore(file).size(), events, "and nothing comes twice");
+    }
+  });
+}
+
 for (const order of [[null, "AccountInUse"], ["AccountInUse", null]] as const) {
   test("a trade that was first listed as reverted is stored once a second listing says both, " + order.map(String).join(" then "), async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "bark-fetch-contradicted-synthetic-"));
@@ -851,6 +903,50 @@ for (const catchUp of [false, true]) {
       assert.equal(store.orderingUncertainFor("A"), positions.includes(undefined), name);
       assert.equal(store.historyStatus().conflicts, 0, name);
     }
+  });
+
+  test("after a restart, a transaction with several trades gives a position to all of them or to none in its slot, catchUp " + catchUp, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-siblings-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const world = (list: readonly string[] | null) => ({ rows: [listedRow("t4", 10), listedRow("t3", 9), listedRow("t1", 9)], lists: { 9: list, 10: ["t4"] } });
+    const buy = (price: number, baseSize = 1n) => ({ mint: "A", price, baseSize, quoteSize: 1n, trader: "T", side: "buy" as const });
+    // The first transaction makes the trades 1 and 2, the other ones one trade each.
+    for (const { name, first, again, positions, conflicts } of [
+      { name: "all are there again", first: [buy(1), buy(2)], again: [buy(1), buy(2)], positions: [0, 0, 1], conflicts: 0 },
+      { name: "the second one is missing", first: [buy(1), buy(2)], again: [buy(1)], positions: [undefined, undefined, undefined], conflicts: 0 },
+      { name: "the second one is contradicted", first: [buy(1), buy(2)], again: [buy(1), buy(2, 7n)], positions: [undefined, undefined, undefined], conflicts: 1 },
+      { name: "the first one is contradicted", first: [buy(1), buy(2)], again: [buy(1, 7n), buy(2)], positions: [undefined, undefined, undefined], conflicts: 1 },
+      { name: "the second one is new", first: [buy(1)], again: [buy(1), buy(2)], positions: [0, 0, 1], conflicts: 0 },
+    ] as Array<{ name: string; first: Array<ReturnType<typeof buy>>; again: Array<ReturnType<typeof buy>>; positions: Array<number | undefined>; conflicts: number }>) {
+      const file = join(dir, name + ".jsonl");
+      const run = async (list: readonly string[] | null, trades: Array<ReturnType<typeof buy>>) =>
+        runOnce(new FileEventStore(file), await slotFetcher(world(list), catchUp).fetchBatch(), "pumpfun", (tx) => tx.signature === "t1" ? trades : buyOf(tx), quiet);
+      await run(null, first);
+      assert.equal(new FileEventStore(file).orderingUncertainFor("A"), true);
+      await run(["t1", "t3"], again);
+      const store = new FileEventStore(file);
+      assert.deepEqual(store.tradesFor("A").map(({ price }) => price), [1, 2, 3, 4], name);
+      const stored = new Map(store.all().map((event) => [event.signature + ":" + event.index, event.transactionIndex]));
+      assert.deepEqual(["t1:0", "t1:1", "t3:0", "t4:0"].map((id) => stored.get(id)), [...positions, 0], name);
+      assert.equal(store.orderingUncertainFor("A"), positions.includes(undefined), name);
+      assert.equal(store.historyStatus().conflicts, conflicts, name);
+      if (conflicts > 0) {
+        const [row] = journalOf(file) as Array<{ signature?: string; slot: number | null; reason?: string; conflictFields?: string[] }>;
+        assert.deepEqual([row!.signature, row!.slot, row!.reason, row!.conflictFields], ["t1", 9, "conflicting-occurrence", ["/payload/baseSize"]], name);
+      }
+    }
+  });
+
+  if (!catchUp) test("a batch from elsewhere that knows only some positions of a stored slot adds none", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-partial-positions-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    const row = (signature: string, transactionIndex?: number) => ({ ...transaction("s9"), signature, ...transactionIndex === undefined ? {} : { transactionIndex } });
+    runOnce(new FileEventStore(file), [row("t1")], "pumpfun", buyOf, quiet);
+    runOnce(new FileEventStore(file), [row("t1", 1), row("t2"), row("t3", 3)], "pumpfun", buyOf, quiet);
+    const store = new FileEventStore(file);
+    assert.deepEqual(store.tradesFor("A").map(({ price }) => price), [1, 2, 3]);
+    assert.deepEqual(store.all().map((event) => event.transactionIndex), [undefined, undefined, undefined]);
   });
 
   test("a late trade claims no position that was given out over five thousand deliveries ago, catchUp " + catchUp, async (t) => {

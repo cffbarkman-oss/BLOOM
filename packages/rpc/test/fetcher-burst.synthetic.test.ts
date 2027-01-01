@@ -1781,6 +1781,31 @@ for (const catchUp of [false, true]) {
     });
   }
 
+  if (catchUp) test("a row that waits as reverted since a look back comes once if the block of its slot arrives when its turn does", async (t) => {
+    let target: Row | undefined;
+    let rest: Row[] = [];
+    const says = (row: Row) => row === target ? { ...row, err: REVERTED } : row;
+    const { chain, poll, fetcher, episode } = spareEpisodes(t, (world) => {
+      // Only the long list has the first row of a slot that goes on later.
+      world.grow(60, 60);
+      rest = world.rows.splice(-59);
+      target = world.rows.at(-1)!;
+      return listedAs(world.rows.map(says));
+    }, says);
+    chain.grow(30);
+    await poll();
+    await episode();
+    assert.equal(fetcher.status().unresolved, 1);
+    chain.rows.push(...rest);
+    const { batch, calls } = await poll();
+    assert.ok(fullReads(calls) > 0);
+    const { signature } = target!;
+    assert.equal(calls.filter((call) => call.target === signature && call.params[1].encoding === "json").length, 1);
+    assert.deepEqual(names(batch).sort(), names([target!, ...rest]).sort(), "each once");
+    assert.deepEqual(batch.find((row) => row.signature === signature)!.meta!.logMessages, chain.record(target!).meta.logMessages);
+    assert.equal(fetcher.status().unresolved, 0);
+  });
+
   test("when more slots come too late than there is room for, the last row says that the extent is unknown, catchUp " + catchUp, async (t) => {
     const late = (count: number) => Array.from({ length: 950 }, (_, at) => ({ signature: "late" + count + "-" + at, slot: 1_010 + 2 * at + count % 2, err: null }));
     const { chain, poll, loss, episode } = spareEpisodes(t, (world, count) => listedAs([...world.rows, ...late(count)]));
@@ -2069,6 +2094,151 @@ for (const catchUp of [false, true]) {
   });
 }
 
+/** What a block shows of a row that the listing calls reverted, and that reads alone as the chain has it: a success. */
+const SHOWN: ReadonlyArray<readonly [string, (meta: Record<string, unknown>) => unknown, boolean, number?]> = [
+  ["a whole success", (meta) => meta, true],
+  ["a success that was listed one slot too late", (meta) => meta, false, 1],
+  ["a success without logs", (meta) => ({ ...meta, logMessages: null }), false],
+  ["a success that cannot be parsed", ({ loadedAddresses: _gone, ...meta }) => meta, false],
+  ["an error that Solana does not write", (meta) => ({ ...meta, err: { InstructionError: [0, "ErrorOfTomorrow"] } }), false],
+];
+for (const before of [false, true]) {
+  for (const [name, show, enough, late = 0] of SHOWN) {
+    for (const trouble of ["nothing", "a failed poll", "a cancelled poll"]) {
+      test("a block with " + name + " overrules the listing that called a row reverted " + (before ? "in an earlier poll" : "just now") + ", despite " + trouble, async (t) => {
+        for (const available of [true, false]) {
+          const target = before ? "s28" : "s55";
+          let held: (() => void) | undefined;
+          let failing = false;
+          let full = true;
+          const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+            if (call.method === "getSignaturesForAddress") {
+              return reply(json(world.list(call).map((row) => ({
+                ...row, ...row.signature === target ? { err: REVERTED, slot: row.slot + late } : {}, blockTime: row.slot + 5,
+              }))));
+            }
+            if (call.full) {
+              if (!full) return reply("no", 400);
+              const block = world.block(Number(call.target));
+              return streamed(json({ ...block, transactions: block.transactions.map((row) => row.transaction.signatures[0] !== target ? row
+                // Without its loaded addresses, a success with a lookup table is not in order.
+                : { ...row, meta: show(row.meta as Record<string, unknown>) }) }));
+            }
+            if (call.method !== "getTransaction" || call.params[1].encoding === "base64") return undefined;
+            if (held !== undefined) {
+              held();
+              return untilAborted(signals.at(-1)!);
+            }
+            if (failing) return reply("no", 503);
+            return call.target === target && !available ? reply(json(null)) : undefined;
+          });
+          // The last slot of the first page goes on after it, so its block is read for the other rows.
+          chain.grow(20);
+          chain.grow(50, 50);
+          const rest = chain.rows.splice(30);
+          const first = await poll();
+          assert.deepEqual(first.batch.filter((row) => row.signature === target).map((row) => row.meta), before ? [{ err: REVERTED, logMessages: null }] : []);
+          chain.rows.push(...rest);
+          // It has to be read alone, and is not in the block. So there is a read that can fail.
+          chain.grow(1);
+          const got: RpcTransactionLike[] = [];
+          const expired: string[] = [];
+          const loss: unknown[] = [];
+          const take = ({ batch, calls }: Awaited<ReturnType<typeof poll>>, leftOver: number) => {
+            assert.ok(calls.length <= FULL_PAGE_COST + 2 * leftOver, calls.length + " requests");
+            got.push(...batch);
+            expired.push(...names(namedGaps(batch).filter((entry) => entry.reason === "fetch-expired")));
+            loss.push(...lossOf(batch));
+          };
+          if (trouble === "a failed poll") {
+            failing = true;
+            const failed = await poll();
+            assert.ok(failed.error !== undefined);
+            assert.equal(fullReads(failed.calls), 1);
+            assert.ok([...waitingOf(failed.batch)!, ...namedGaps(failed.batch).map(({ slot }) => slot)].includes(chain.rows[30]!.slot));
+            failing = false;
+          } else if (trouble === "a cancelled poll") {
+            const reading = new Promise<void>((resolve) => { held = resolve; });
+            const { outstanding } = await cutOffAt(fetcher, reading);
+            held = undefined;
+            assert.ok((await outstanding!()).waitingGaps.some(({ slot }) => slot === chain.rows[30]!.slot));
+          }
+          // From then on only what the fetcher remembers speaks against the listings.
+          full = trouble === "nothing";
+          for (let round = 0; round < 12; round += 1) take(await poll(), fetcher.status().unresolved);
+          const label = JSON.stringify({ available });
+          assert.equal(fetcher.status().unresolved, 0, label);
+          const settled = available || (enough && trouble === "nothing");
+          const own = got.filter((row) => row.signature === target);
+          assert.deepEqual(own.map((row) => [row.meta!.err, row.meta!.logMessages, row.slot]),
+            settled ? [[null, chain.record(chain.rows[Number(target.slice(1))]!).meta.logMessages, chain.rows[30]!.slot]] : [], label);
+          assert.deepEqual(expired, settled ? [] : [target], label);
+          assert.deepEqual(loss, [], label);
+          assert.deepEqual(names(got).concat(expired).sort(), names(chain.rows.slice(30)).concat(before ? [target] : []).sort(), label + ": the others, each once");
+        }
+      });
+    }
+  }
+}
+
+test("a row that waits since a failed poll had it in hand, and is listed as reverted once more, comes once if a block has it too", async (t) => {
+  let failing = false;
+  const { chain, poll, fetcher } = setup(t, (call, world) => {
+    // It ignores until, so the second listing shows the row again.
+    if (call.method === "getSignaturesForAddress") {
+      const { until: _until, ...options } = call.params[1];
+      return reply(json(world.list({ ...call, params: [call.params[0], options] }).map((row) => ({ ...row, err: row.signature === "s29" ? REVERTED : null, blockTime: row.slot + 5 }))));
+    }
+    return failing && call.method === "getTransaction" ? reply("no", 503) : undefined;
+  });
+  chain.grow(20);
+  chain.grow(90, 90);
+  const rest = chain.rows.splice(30);
+  assert.equal((await poll()).batch.find((row) => row.signature === "s29")!.meta!.logMessages, null);
+  chain.rows.push(...rest);
+  chain.grow(1);
+  failing = true;
+  const failed = await poll();
+  assert.ok(failed.error !== undefined);
+  assert.equal(fullReads(failed.calls), 1);
+  failing = false;
+  chain.grow(30);
+  const got: RpcTransactionLike[] = [];
+  for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+    assert.ok(round < 8, "it settles");
+    const { batch, calls, error } = await poll();
+    assert.equal(error, undefined);
+    if (round === 0) assert.ok(fullReads(calls) > 0);
+    assert.deepEqual(lossOf(batch), []);
+    got.push(...batch);
+  }
+  assert.deepEqual(names(got).sort(), names(chain.rows.slice(29)).sort());
+  assert.equal(got.find((row) => row.signature === "s29")!.meta!.err, null);
+});
+
+test("a block that confirms a revert, or that has no metadata of it, changes nothing", async (t) => {
+  for (const meta of ["as it is", "none"]) {
+    const reverted = ["s28", "s55"];
+    const { chain, poll, fetcher } = setup(t, (call, world) => {
+      if (!call.full || meta === "as it is") return undefined;
+      const block = world.block(Number(call.target));
+      return streamed(json({ ...block, transactions: block.transactions.map((row) => reverted.includes(row.transaction.signatures[0]!) ? { ...row, meta: null } : row) }));
+    });
+    chain.grow(20);
+    chain.grow(50, 50, (at) => reverted.includes("s" + (20 + at)) ? REVERTED : null);
+    const rest = chain.rows.splice(30);
+    const first = await poll();
+    chain.rows.push(...rest);
+    const { batch, calls } = await poll();
+    assert.equal(fullReads(calls), 1);
+    assert.deepEqual(names(batch).sort(), names(rest).sort(), meta);
+    assert.deepEqual([...first.batch, ...batch].filter((row) => row.meta!.err !== null).map((row) => [row.signature, row.meta]),
+      reverted.map((signature) => [signature, { err: REVERTED, logMessages: null }]), meta);
+    assert.equal(calls.some((call) => call.method === "getTransaction" && reverted.includes(call.target)), false);
+    assert.deepEqual([fetcher.status().unresolved, lossOf(batch), (await poll()).calls.length], [0, [], 1], meta);
+  }
+});
+
 test("rows that a page contradicts while others wait are read later, within the requests of a page", async (t) => {
   let said: unknown = REVERTED;
   const own = (signature: string) => Number(signature.slice(1)) >= 65;
@@ -2157,7 +2327,7 @@ test("contradicted rows that find no room to wait are told as lost, each once", 
 });
 
 test("random histories with cancelled polls, nodes that are behind and contradictory rows: after every poll each listed row is on some record", async (t) => {
-  const met = { cancelled: 0, behind: 0, contradicted: 0, changed: 0, readAgain: 0, rejected: 0, unordered: 0, waiting: 0 };
+  const met = { cancelled: 0, behind: 0, contradicted: 0, changed: 0, readAgain: 0, rejected: 0, unordered: 0, waiting: 0, blocks: 0, overruled: 0 };
   for (let seed = 1; seed <= 60; seed += 1) {
     let state = seed * 7_919;
     const random = () => (state = (state * 1_103_515_245 + 12_345) & 0x7fff_ffff) / 0x8000_0000;
@@ -2187,7 +2357,8 @@ test("random histories with cancelled polls, nodes that are behind and contradic
           rows.splice(at + Number(!alone && random() < 0.5), Number(alone), { ...rows[at]!, err: rows[at]!.err === null ? REVERTED : null });
           met[alone ? "changed" : "contradicted"] += 1;
         }
-        const answer = rows.slice(0, limit);
+        // Some lists never say otherwise about a row. Then only a block can, and this fetcher must believe it.
+        const answer = rows.slice(0, limit).map((row) => seed % 3 === 0 && Number(row.signature.slice(1)) % 9 === 0 ? { ...row, err: REVERTED } : row);
         for (const row of answer) {
           listed.add(row.signature);
           if (row.err === null) called.add(row.signature);
@@ -2207,8 +2378,10 @@ test("random histories with cancelled polls, nodes that are behind and contradic
     const delivered = new Map<string, RpcTransactionLike>();
     const expired = new Set<string>();
     const lostSlots = new Set<number>();
-    /** Delivered on the word of a listing, although another one called it successful. */
-    const mistaken = (row: Row) => row.err === null && called.has(row.signature) && delivered.get(row.signature)?.meta?.logMessages === null;
+    /** Delivered as reverted on the word of a listing, although it succeeded. */
+    const wrong = (row: Row) => row.err === null && delivered.get(row.signature)?.meta?.logMessages === null;
+    /** And another list, or a block, called it successful. */
+    const mistaken = (row: Row) => wrong(row) && called.has(row.signature);
     let unknownExtent = false;
     let pendingNames = new Set<string>();
     let ask: RpcFetchBatch["outstanding"];
@@ -2220,12 +2393,13 @@ test("random histories with cancelled polls, nodes that are behind and contradic
     for (let round = 0; round < 25; round += 1) {
       const label = "seed " + seed + " round " + round;
       faults = round > 0 && round < 18;
-      if (faults && random() < 0.7) chain.grow(1 + Math.floor(random() * 30), 1 + Math.floor(random() * 5), () => random() < 0.2 ? REVERTED : null);
+      // A third of the slots are full enough that their blocks are read.
+      if (faults && random() < 0.7) chain.grow(1 + Math.floor(random() * 60), 1 + Math.floor(random() * (seed % 3 === 0 ? 40 : 5)), () => random() < 0.2 ? REVERTED : null);
       behind = faults && random() < 0.25 ? 1 + Math.floor(random() * 25) : 0;
       met.behind += Number(behind > 0);
       caller = new AbortController();
       sentUntilStop = faults && random() < 0.2 ? Math.floor(random() * 12) : Infinity;
-      const again = [...delivered.values()].filter(({ signature, meta }) => called.has(signature) && meta?.logMessages === null).length;
+      const again = chain.rows.filter(wrong).length;
       const { batch, error, calls } = await poll(caller.signal);
       assert.ok(calls.length <= FULL_PAGE_COST + 2 * (pendingNames.size + Math.min(5, again)), label + ": " + calls.length + " requests");
       if (caller.signal.aborted) {
@@ -2245,10 +2419,19 @@ test("random histories with cancelled polls, nodes that are behind and contradic
       open?.historyGaps.forEach(({ slot }) => lose(slot));
       const waits = new Set(open?.waitingGaps.map(({ slot }) => slot));
       met.waiting += Number(waits.size > 0);
+      // What came without a read of its own came from a whole block, which then called each success in it successful.
+      const single = new Set(calls.filter((call) => call.method === "getTransaction").map((call) => call.target));
+      const whole = new Set(batch.filter((row) => row.meta?.logMessages != null && !single.has(row.signature)).map((row) => row.slot));
+      met.blocks += whole.size;
+      for (const row of chain.rows) {
+        if (!whole.has(row.slot) || row.err !== null || !listed.has(row.signature) || called.has(row.signature)) continue;
+        met.overruled += 1;
+        called.add(row.signature);
+      }
       for (const transaction of batch) {
         const row = chain.rows[Number(transaction.signature.slice(1))]!;
-        // A second time only with news: what a listing called reverted did not revert.
-        assert.ok(!delivered.has(row.signature) || (mistaken(row) && transaction.meta?.err === null), label + ": " + row.signature + " twice");
+        // A second time only with news: what a listing called reverted did not revert. A cancelled poll may have learned it.
+        assert.ok(!delivered.has(row.signature) || (wrong(row) && transaction.meta?.err === null), label + ": " + row.signature + " twice");
         if (transaction.meta?.err === null) assert.deepEqual(transaction.meta.logMessages, chain.record(row).meta.logMessages, label + ": " + row.signature);
         met.readAgain += Number(delivered.delete(row.signature));
         delivered.set(row.signature, transaction);

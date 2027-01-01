@@ -691,7 +691,7 @@ function metadataBudget(timeoutMs: number, parent?: AbortSignal) {
  *
  * The most requests of one poll: the listing, two per row of a full page (the transaction and its
  * position) and one version sample in `versionSampleEvery` rows of a page. Rows left over from earlier
- * polls come on top with two each: failed reads, and at most five a poll that a look back found or a listing
+ * polls come on top with two each: failed reads, and at most five a poll that a look back found or a later list or block
  * contradicted. So do spare copies and the list that looks back, which only a provider that was fast until then gets.
  */
 export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
@@ -760,7 +760,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
     }
   };
   let currentPageSigs = new Set<string>();
-  /** Unread rows that a look back found, oldest first, or that a listing contradicted. They wait here for their turn, five a poll. */
+  /** Unread rows that a look back found, oldest first, or that a later list or block contradicted. They wait here for their turn, five a poll. */
   const older = new Map<string, SignatureInfo>();
   const lost: RpcLossGap[] = [];
   /** Rows that the last look back reported as lost. They stay unread, so the next one shows them again. */
@@ -1048,7 +1048,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   };
 
   /**
-   * A listing contradicts the one on whose word this row was delivered as reverted. So it is unread again, and waits
+   * A listing, or a block, contradicts the one on whose word this row was delivered as reverted. So it is unread again, and waits
    * with the rows of a look back. Without room there it is told as lost.
    */
   const readAgain = (row: SignatureInfo): void => {
@@ -1166,6 +1166,19 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
   };
 
   /**
+   * A whole block also shows rows of its slot that so far only listings called reverted, now or before they were
+   * delivered. It is one more list of these. Returns those that it does not call reverted: they have to be read after all.
+   */
+  const contradictedBy = (block: BlockRead, slot: number, listings: Map<string, SignatureInfo>): string[] => {
+    const own: SignatureInfo[] = [];
+    for (const [signature, { record: { meta } }] of block.transactions) {
+      if (unverified.has(signature) && isReadRecord(meta) && Object.hasOwn(meta, "err")) own.push({ signature, slot, blockTime: null, err: meta.err });
+    }
+    note(own, listings);
+    return own.map(({ signature }) => signature).filter((signature) => !isReverted(listings.get(signature)!));
+  };
+
+  /**
    * More new rows than the page shows, or rows left over from such a poll.
    *
    * List what lies between the page and the last one, then choose what to read within the requests
@@ -1230,7 +1243,9 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       rows.delete(entry.signature);
       burst.taken.push(entry);
     };
-    for (const entry of [...rows.values()]) if (isReverted(entry)) take(entry, revertedTransaction(entry));
+    // These cost no read, but a block can still say otherwise. So their turn comes after the blocks.
+    const believed = new Map([...rows].filter(([, entry]) => isReverted(entry)));
+    for (const signature of believed.keys()) rows.delete(signature);
 
     if (!wholeBlocks.active()) {
       const blocks = planBlocks(groupBySlot(rows.values()), requestsPerPoll - requests);
@@ -1251,8 +1266,20 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
           if (block !== undefined) {
             if (!agrees(known.get(group.slot)!, (signature) => block.transactions.get(signature)?.index)) burst.doubtful.add(group.slot);
             const received: Array<{ transaction: RpcTransactionLike; index: number }> = [];
-            for (const entry of group.rows) {
-              const transaction = fromBlock(entry, block);
+            const contradicted = contradictedBy(block, group.slot, listings).flatMap((signature): PendingRead[] => {
+              // Its turn has come in this poll anyway, so it is read alone.
+              if (stage.has(signature)) return [];
+              const held = believed.get(signature);
+              // One that was delivered before waits again by now, or is told as lost. It need not wait if the block has it all.
+              if (held === undefined) return older.has(signature) ? [{ ...older.get(signature)!, attempts: 0 }] : [];
+              believed.delete(signature);
+              rows.set(signature, withListings(held, listings));
+              return [rows.get(signature)!];
+            });
+            // If a listing says a later slot than this one, only the transaction can tell.
+            for (const entry of group.rows.concat(contradicted.filter(({ slot }) => slot === group.slot))) {
+              // A row can come up twice here: as one that waits since a failed poll, and as one that is contradicted again.
+              const transaction = inHand.has(entry.signature) ? undefined : fromBlock(entry, block);
               if (transaction === undefined) continue;
               const { index } = block.transactions.get(entry.signature)!;
               // If a transaction says another position than its block, the whole block is doubtful.
@@ -1276,6 +1303,7 @@ export function createRpcFetcher(givenOptions: RpcFetcherOptions): RpcFetcher {
       if (worthIt) wholeBlocks.worked();
       else if (blocks.length > 0) wholeBlocks.fail();
     }
+    for (const entry of believed.values()) take(entry, revertedTransaction(entry));
     for (const entry of planSingles(groupBySlot(rows.values()), requestsPerPoll - requests)) {
       stage.set(entry.signature, entry);
       rows.delete(entry.signature);

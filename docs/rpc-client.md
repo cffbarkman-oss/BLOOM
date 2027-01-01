@@ -85,7 +85,9 @@ that alone has none is replayed last, and the order of its mint counts as uncert
 **A new process starts without this memory, so the store checks again.** Each batch carries `positionLists`: by slot, the one
 list that its positions come from. Before `runOnce` and the scheduler write a batch, `FileEventStore` compares it with every
 event that it has of these slots. New positions count only if each of those events stands where the batch or that list
-says, and has a position then. Otherwise the new ones are stored without one, and what is stored stays as it is. So
+says, and has a position then. Each event counts by itself: if the batch lacks or contradicts one of several trades of a
+transaction, no trade of that slot gets a position. The contradiction is recorded as a conflict, as always.
+Otherwise the new ones are stored without one, and what is stored stays as it is. So
 the trades of a slot without positions can get them later only all at once. A batch without `positionLists` can confirm a slot only by itself.
 Events that are passed to `append()` directly are not checked.
 
@@ -171,7 +173,9 @@ If it cannot be read, it gets a gap after `maxReadAttempts`. Until then the late
 
 **That also holds after the delivery.** The fetcher remembers which transactions it delivered as reverted without a read, for
 as long as it remembers the delivery. If any later list does not call such a row reverted, the row is read after all: at once
-when the page has room for it, otherwise in its turn with the rows of the extra list. A success is then delivered as a second
+when the page has room for it, otherwise in its turn with the rows of the extra list. A whole block counts as such a list for
+every row of its slot that it shows with another outcome, also for rows that were listed as reverted in the same poll. If it
+shows the success with its logs and time, that is delivered without another read. A success is then delivered as a second
 transaction of the same signature, with its logs. A confirmed revert is not delivered again. A failed read is retried and ends
 in a gap like any other. At most 1,000 such rows wait. The slot of one more gets a loss row. A row that waits
 is in `waitingGaps`, which every later batch then carries with any options. A transaction that was read is not read again,
@@ -195,7 +199,7 @@ limit keeps all its rows, and gets one such row if it has none. The limit does n
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
 A sample that is due beyond that number waits for the next poll. Two requests come on top for each row left over from an
-earlier poll: failed reads, and at most five rows that were found by looking back or that a later listing contradicts. Spare copies and the one list that looks
+earlier poll: failed reads, and at most five rows that were found by looking back or that a later list or block contradicts. Spare copies and the one list that looks
 back also come on top, but only with a provider that was fast until then. Nothing here needs a larger plan with a provider.
 
 **`catchUp: true`** also reads the rows that a page does not show (`BARK_RPC_CATCH_UP=1` for
