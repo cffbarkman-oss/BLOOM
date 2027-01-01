@@ -1356,6 +1356,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orderentry/src/marketplace-order-session.ts](../../packages/orderentry/src/marketplace-order-session.ts) | `BigInt`, `JSON.stringify` |
+| [packages/orderentry/src/marketplace-sell-review.ts](../../packages/orderentry/src/marketplace-sell-review.ts) | `BigInt` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
