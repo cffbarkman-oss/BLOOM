@@ -113732,6 +113732,15 @@
                 "type": "null"
               }
             ]
+          },
+          "read": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unread",
+              "unknown"
+            ],
+            "description": "Unknown means the notice may already have been read before a service restart. It is never unread."
           }
         },
         "required": [
@@ -113742,7 +113751,8 @@
           "body",
           "href",
           "createdAt",
-          "acknowledgedAt"
+          "acknowledgedAt",
+          "read"
         ],
         "additionalProperties": false
       },
@@ -113751,6 +113761,28 @@
         "properties": {
           "synthetic": {
             "const": true
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "stale",
+              "unknown"
+            ],
+            "description": "How much of this user's read history the service knows. Unless it is complete, notices may be missing and an empty inbox does not mean nothing new."
+          },
+          "unread": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unread notices in the whole inbox, the same on every page. Null means not known, never zero."
           },
           "items": {
             "type": "array",
@@ -113764,6 +113796,8 @@
         },
         "required": [
           "synthetic",
+          "coverage",
+          "unread",
           "items"
         ],
         "additionalProperties": false
