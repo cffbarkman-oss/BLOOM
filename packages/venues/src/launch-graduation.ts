@@ -11,7 +11,16 @@ import type { RaydiumLaunchPool } from "./raydium-launchlab.js";
  * Two honesty constraints: progress is clamped to 10,000 bps because a pool can overshoot its target
  * before the admin migrates it, and crossing the target is reported as eligible for migration, not as
  * migrated - the program decides that.
+ *
+ * The pool's own status says whether funding ended, and the amount cannot overrule it. A curve ends by
+ * selling out, and rounding can leave the raise short of the target: the devnet pool BgBwvnTu... sold out and
+ * migrated with 1,999,999 of 2,000,000 lamports. By the amount alone it would read as imminent for ever.
  */
+
+/** PoolState.status: 0 Fund, 1 Migrate (funding ended, waiting), 2 migrated. */
+const STATUS_FUNDING = 0;
+const STATUS_MIGRATE = 1;
+const STATUS_MIGRATED = 2;
 
 export interface LaunchProgress {
   realQuote: bigint;
@@ -19,19 +28,30 @@ export interface LaunchProgress {
   progressBps: number;
   /** Parts per million: basis points round early pools to zero, which a sniper cannot rank. */
   progressPpm: number;
-  /** True when the target has been met or exceeded; migration is then the program's decision. */
+  /** True when funding has ended by the pool's status, or when the raise has met the target. */
   eligible: boolean;
+  /** True when the pool's status says it has already migrated. */
+  migrated: boolean;
 }
 
-export function launchProgress(pool: Pick<RaydiumLaunchPool, "realQuote" | "totalQuoteFundRaising">): LaunchProgress {
-  if (pool.totalQuoteFundRaising <= 0n) throw new Error("fund-raising target is zero: progress is undefined");
-  const rawBps = Number((pool.realQuote * 10_000n) / pool.totalQuoteFundRaising);
+/**
+ * The amounts stay as measured: a pool that ended one unit short is eligible and still reads 999,999 ppm.
+ * A status outside 0, 1 and 2 is refused, because the amount alone cannot say whether that pool is open.
+ */
+export function launchProgress(pool: Pick<RaydiumLaunchPool, "status" | "realQuote" | "totalQuoteFundRaising">): LaunchProgress {
+  const { status, realQuote, totalQuoteFundRaising: targetQuote } = pool;
+  if (status !== STATUS_FUNDING && status !== STATUS_MIGRATE && status !== STATUS_MIGRATED) {
+    throw new Error("pool status " + String(status) + " is not 0, 1 or 2: graduation is unknown");
+  }
+  if (targetQuote <= 0n) throw new Error("fund-raising target is zero: progress is undefined");
+  const rawBps = Number((realQuote * 10_000n) / targetQuote);
   return {
-    realQuote: pool.realQuote,
-    targetQuote: pool.totalQuoteFundRaising,
+    realQuote,
+    targetQuote,
     progressBps: Math.min(10_000, Math.max(0, rawBps)),
-    progressPpm: Math.min(1_000_000, Math.max(0, Number((pool.realQuote * 1_000_000n) / pool.totalQuoteFundRaising))),
-    eligible: pool.realQuote >= pool.totalQuoteFundRaising,
+    progressPpm: Math.min(1_000_000, Math.max(0, Number((realQuote * 1_000_000n) / targetQuote))),
+    eligible: status !== STATUS_FUNDING || realQuote >= targetQuote,
+    migrated: status === STATUS_MIGRATED,
   };
 }
 
@@ -39,7 +59,7 @@ export function launchProgress(pool: Pick<RaydiumLaunchPool, "realQuote" | "tota
  * Funding progress as a percentage with three decimals. The caller adds the percent sign.
  *
  * The digits past the third decimal are cut, never rounded: a pool one lamport short of an 85 SOL target
- * is at 999,999 ppm, and rounding would print that as 100.000% while the pool is not eligible. Cut,
+ * is at 999,999 ppm, and rounding would print that as 100.000% while its target is not yet met. Cut,
  * 100.000% appears only at 1,000,000 ppm, which launchProgress reports only when the target is met. The
  * alert and the terminal both print this function's text, so they cannot disagree.
  */
@@ -84,6 +104,11 @@ export function graduationSignal(previous: GraduationState | null, current: Grad
   if (current === "open") return { fire: false, state: current, text: null, reason: translate("alert.graduation.below-band", {}, locale) };
   if (previous === current) return { fire: false, state: current, text: null, reason: translate("alert.graduation.unchanged", {}, locale) };
   if (previous === "eligible" && current === "imminent") return { fire: false, state: current, text: null, reason: translate("alert.graduation.regressed", {}, locale) };
-  if (current === "eligible") return { fire: true, state: current, text, reason: translate("alert.graduation.target-met", {}, locale) };
+  if (current === "eligible") {
+    // The full sentence claims a met target and no migration yet, so it is used only when both are true.
+    const waiting = progress.realQuote >= progress.targetQuote && !progress.migrated;
+    const reason = waiting ? translate("alert.graduation.target-met", {}, locale) : translate("alert.graduation.eligible", {}, locale);
+    return { fire: true, state: current, text, reason };
+  }
   return { fire: true, state: current, text, reason: translate("alert.graduation.entered-band", {}, locale) };
 }
