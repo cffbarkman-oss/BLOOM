@@ -114,6 +114,8 @@ export class KeyStore {
     // Read the caller's record once. verify() relies on each index entry holding the record with that
     // same hash, so the copy that is checked must also be the copy that is indexed.
     const kept = { ...record };
+    // A spread skips a class getter and a hidden field. The scopes may be either.
+    if (!Object.hasOwn(kept, "scopes")) kept.scopes = record?.scopes;
     if (Array.isArray(kept.scopes)) kept.scopes = [...kept.scopes];
     if (!wellFormedKey(kept)) throw new Error("invalid key metadata");
     this.byHash.set(kept.hash, kept);

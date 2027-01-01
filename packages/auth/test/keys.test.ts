@@ -302,6 +302,39 @@ test("add reads each field once and keeps the record it checked", () => {
   assert.equal(store.size(), 1);
 });
 
+test("add takes scopes from a class getter or a hidden field, reads them once and keeps its own copy", () => {
+  const { scopes: _, ...rest } = syntheticRecord(1, { expiresAt: NOW + 10 });
+  for (const kind of ["class getter", "hidden field", "hidden getter"]) {
+    for (const granted of [["read"], ["read", "trade"], []] as Scope[][]) {
+      const callers = [...granted];
+      let scopeReads = 0;
+      // Only the first read shows the real scopes. A second read would grant admin.
+      const read = (): Scope[] => { scopeReads += 1; return scopeReads === 1 ? callers : ["admin"]; };
+      class Row { get scopes(): Scope[] { return read(); } }
+      const record = Object.assign(kind === "class getter" ? new Row() : {}, rest) as ApiKey;
+      if (kind === "hidden field") Object.defineProperty(record, "scopes", { value: callers });
+      if (kind === "hidden getter") Object.defineProperty(record, "scopes", { get: read });
+      assert.equal(Object.keys(record).includes("scopes"), false);
+
+      const store = new KeyStore([record]);
+      assert.equal(scopeReads, kind === "hidden field" ? 0 : 1, kind);
+      callers.push("admin");
+      const wanted = { ...rest, scopes: granted };
+      assert.deepEqual(store.verify(syntheticKey(1), { now: NOW }), { ok: true, key: wanted }, kind);
+      for (const requiredScope of ["read", "trade", "admin"] as const) {
+        assert.deepEqual(store.verify(syntheticKey(1), { now: NOW, requiredScope }),
+          granted.includes(requiredScope) ? { ok: true, key: wanted } : { ok: false, reason: "insufficient-scope" }, kind);
+      }
+      assert.deepEqual(store.verify(syntheticKey(1), { now: NOW + 10 }), { ok: false, reason: "expired" }, kind);
+    }
+  }
+  // Scopes found this way are checked like any others.
+  for (const bad of ["read", null, undefined, ["root"], new Array(1)]) {
+    const record = Object.defineProperty({ ...rest }, "scopes", { value: bad }) as unknown as ApiKey;
+    assert.throws(() => new KeyStore([record]), /invalid key metadata/);
+  }
+});
+
 test("an open order stream with 10,000 keys reads one record per check and ends with its key", { timeout: 60_000 }, async t => {
   // The server depends on this package, so its build is loaded at run time and not as a dependency.
   const { createServer } = await import(new URL("../../../server/dist/src/index.js", import.meta.url).href) as {
