@@ -5,6 +5,7 @@
  * from the launch configuration, so a displayed fee change or reserve release cannot disagree with
  * what was signed. The terminal, the token page and the embeddable widget all read this contract.
  * Markers of the viewer's own trades and of a verified graduation come from observed chain events.
+ * The Hyperliquid views are apart from this. They shape candles, marks and books that the venue reports.
  *
  * The chart modules below derive views from those candles (bar identity, percent scale, studies,
  * synthetic views, comparisons) or carry user state drawn over them (annotations, drawings). Each
@@ -29,6 +30,7 @@ export * from "./compare-summary.js";
 export * from "./annotations.js";
 export * from "./drawings.js";
 export * from "./live-market-chart-session.js";
+export * from "./hyperliquid-perp-view.js";
 
 /**
  * Renders candles to an SVG string (see svg.ts). This is the only renderer the package exposes, and it

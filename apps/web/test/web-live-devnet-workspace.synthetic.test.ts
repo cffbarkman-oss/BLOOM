@@ -401,6 +401,8 @@ class Devnet {
   rows: Json[] = [row(MOTH, "MOTH", "Moth Lamp"), row(FERN, "FERN", "Fern Bell")];
   onGenesis: () => Promise<string> = async () => this.genesis;
   onBalances: () => Promise<void> = async () => {};
+  /** Runs before every answer of devnet or the builder. `sent` is the content of the call. */
+  onCall: (name: string, sent: string) => Promise<void> = async () => {};
   /** Whether the balance feed can list the token accounts. */
   lists = true;
   /** The calls that the builder answers with, and that the test run and the landing carry out. */
@@ -446,6 +448,7 @@ class Devnet {
   readonly rpc: NonNullable<ConstructorParameters<typeof LiveBalanceFeed>[0]>["fetchImpl"] = async (_url, init) => {
     const {id, method, params} = JSON.parse(init.body) as {id: number; method: string; params: unknown[]};
     this.balanceReads++;
+    await this.onCall(method, init.body);
     if (method === "getBalance") await this.onBalances();
     if (method === "getTokenAccountsByOwner" && !this.lists) return {ok: false, status: 503, text: async () => ""};
     const context = {slot: 1_000 + this.sent.length};
@@ -490,12 +493,13 @@ class Devnet {
     market: liveReads("https://bark.test", this.fetch),
     balances: new LiveBalanceFeed({env: {BARK_RPC_URL: "https://api.devnet.solana.com"}, fetchImpl: this.rpc!, now: () => this.now, minIntervalMs: 0, backoffMs: 0, maxAttempts: 1}),
     wallets: [this.wallet], venues: [venue], clock: () => this.now,
-    builder: {build: async request => { this.built.push(request); return this.onBuild(request); }},
+    builder: {build: async request => { this.built.push(request); await this.onCall("build", request.wallet); return this.onBuild(request); }},
     transport: {
-      getGenesisHash: async () => { this.genesisReads++; return this.onGenesis(); },
+      getGenesisHash: async () => { this.genesisReads++; await this.onCall("network check", ""); return this.onGenesis(); },
       simulate: async (transaction, accounts) => {
         assert.ok(transaction.subarray(1, 65).every(byte => byte === 0));
         this.counted.push(accounts);
+        await this.onCall("simulate", accounts.join());
         const after = this.effect(this.built.at(-1)!), sum = (at: (address: string) => bigint) => accounts.reduce((total, address) => total + at(address), 0n);
         return this.onSimulate(sum(address => this.lamports(address)), sum(after));
       },
@@ -555,6 +559,12 @@ async function connect(net: Devnet, balance = "2 devnet SOL") {
   press(CONNECT);
   await until("the wallet's balances", () => facts("Your wallet").SOL === balance);
   assert.equal(net.wallet.listeners.size, 1);
+}
+/** Reads the balances again and waits until that reading ends. Until then the button has another name. */
+async function refreshNow() {
+  press("Refresh balances");
+  await turns(1);
+  await until("the end of the reading", () => offers("Refresh balances"));
 }
 async function quote(amount = "0.5", label = BUY) {
   type(label, amount);
@@ -854,7 +864,7 @@ test("a page without a web origin keeps its preview and refuses live reads", asy
   await until("This page cannot ask the live source. No fixture data is shown instead.");
 });
 
-type Step = "ticket" | "building" | "checked" | "signing";
+type Step = "ticket" | "network" | "building" | "checked" | "signing";
 /** Every way to leave a trade, and whether a step still offers it. */
 const changes: Record<string, {readonly run: (net: Devnet, render: (ports: LiveDevnetPorts) => void) => void; readonly locked?: true}> = {
   "the wallet switches to another account": {run: net => net.wallet.change(onDevnet(net.wallet.bob))},
@@ -872,9 +882,14 @@ const changes: Record<string, {readonly run: (net: Devnet, render: (ports: LiveD
   "the host points to another network": {run: (net, render) => render({...net.ports})},
 };
 for (const [name, {run, locked}] of Object.entries(changes)) test(`${name}: the pending review ends at every step, and late answers count for nothing`, async t => {
-  for (const step of ["ticket", "building", "checked", "signing"] as const satisfies readonly Step[]) await t.test(step, async t => {
+  for (const step of ["ticket", "network", "building", "checked", "signing"] as const satisfies readonly Step[]) await t.test(step, async t => {
     const net = new Devnet(), late = gate<void>();
     const render = await (step === "checked" || step === "signing" ? toCheck : toReview)(t, net);
+    if (step === "network") {
+      net.onGenesis = async () => { await late.wait; return net.genesis; };
+      press(PREPARE);
+      await until("the network check", () => net.genesisReads === 1);
+    }
     if (step === "building") {
       net.onBuild = async request => { await late.wait; return compile(request.wallet, callsFor(request)); };
       press(PREPARE);
@@ -886,14 +901,16 @@ for (const [name, {run, locked}] of Object.entries(changes)) test(`${name}: the 
       await until("the wallet's turn", () => net.wallet.asked.length === 1);
     }
     const asked = net.wallet.asked.length, network = net.genesisReads;
-    if (locked && (step === "building" || step === "signing")) {
+    if (locked && (step === "network" || step === "building" || step === "signing")) {
       // The controls are locked for this moment, so the open trade cannot change under the user.
       assert.ok(control("Side", "SELECT").disabled && control(BUY, "INPUT").hasAttribute("readonly"));
       late.open();
-      return until(step === "building" ? MATCHES : "The trade succeeded and is final.");
+      return until(step === "signing" ? "The trade succeeded and is final." : MATCHES);
     }
     run(net, render);
     await until("the end of the review", () => !ticketOpen());
+    // A route change shows the new page first. It closes the session right after.
+    if (step === "network") await turns();
     late.open();
     // The page looks at a late signature only to tell the user that it was dropped.
     if (step === "signing") await until("a look at the late signature", () => net.genesisReads > network);
@@ -901,6 +918,7 @@ for (const [name, {run, locked}] of Object.entries(changes)) test(`${name}: the 
     assert.ok(!ticketOpen());
     assert.ok(!says(MATCHES) && !says("Last trade"));
     assert.equal(net.wallet.asked.length, asked, "the wallet was asked again");
+    if (step === "network") assert.deepEqual(net.built, [], "a trade that ended was built");
     assertNothingSent(net);
     if (name === "the connection drops") {
       assert.ok(says("The connection changed. " + DROPPED) || step === "signing");
@@ -1038,6 +1056,149 @@ test("another network ends the trade before the check, before the wallet and bef
     assert.equal(await refusal(SIGN), unread);
     assert.deepEqual(net.wallet.asked, []);
     assertNothingSent(net);
+  });
+});
+
+test("the check takes four round trips, and the address goes out only after a network check", async t => {
+  const net = new Devnet(), {address} = net.wallet.alice, trips: Record<number, string[]> = {};
+  t.mock.timers.enable({apis: ["setTimeout", "setInterval"]});
+  await turns(1); // Node prints its warning about mock timers now, before the test collects errors.
+  await toReview(t, net);
+  // Every call now takes 50 ms on a clock that only this test moves.
+  let ms = 0;
+  net.onCall = (name, sent) => {
+    (trips[ms] ??= []).push(name + (sent.includes(address) ? " with the address" : ""));
+    return new Promise(resolve => { setTimeout(resolve, 50); });
+  };
+  press(PREPARE);
+  await turns();
+  for (; !says(MATCHES) && ms < 1_000; await turns()) { ms += 10; t.mock.timers.tick(10); }
+  assert.ok(ms < 240, `the check took ${ms} ms: ${JSON.stringify(trips)}`);
+  assert.equal(problem(), null);
+  for (const names of Object.values(trips)) names.sort();
+  assert.deepEqual(trips, {0: ["getGenesisHash", "network check"],
+    50: ["build with the address", "getBalance with the address", "getTokenAccountsByOwner with the address", "getTokenAccountsByOwner with the address"],
+    100: ["getMultipleAccounts with the address"], 150: ["simulate with the address"]});
+  assert.equal(ms, 200);
+  assert.deepEqual([net.built.length, net.built[0]!.barkFeeBps, net.wallet.asked.length], [1, 0, 0]);
+  assertNothingSent(net);
+});
+
+test("nothing is built before devnet and a fresh ticket are confirmed, though the balances are already loading", async t => {
+  const cases: readonly (readonly [string, (net: Devnet) => string | Promise<string>, string])[] = [
+    ["mainnet", () => MAINNET_GENESIS, "The connection does not lead to Solana devnet, so your wallet was disconnected from this page."],
+    ["no hash", () => undefined as never, "The connection does not lead to Solana devnet, so your wallet was disconnected from this page."],
+    ["an error", () => Promise.reject(Error("internal endpoint detail")), "The network could not be checked. Bark sent nothing."],
+    ["a quote that expired meanwhile", net => { net.now += 30_000; return DEVNET_GENESIS; }, "The quote expired at 2026-12-30T09:00:30Z. A new quote is needed."],
+  ];
+  for (const [name, answer, reason] of cases) await t.test(name, async t => {
+    const net = new Devnet(), network = gate<string>();
+    await toReview(t, net);
+    const before = net.balanceReads;
+    net.onGenesis = () => network.wait;
+    press(PREPARE);
+    await turns();
+    assert.ok(net.balanceReads > before, "the balances wait for the network check");
+    assert.deepEqual([net.built.length, says("Checking the transaction"), says(MATCHES)], [0, true, false]);
+    network.open(answer(net));
+    await until(reason);
+    await turns();
+    assert.deepEqual([net.built.length, net.counted.length, net.wallet.asked.length], [0, 0, 0]);
+    assert.ok(!says(MATCHES) && !offers(SIGN) && !says("internal"));
+    assertNothingSent(net);
+  });
+});
+
+test("bytes built while the balances loaded are dropped unread when the balances or the quote fail", async t => {
+  const failed = "Your balances could not be read just now, so the trade cannot be checked.";
+  /** A check whose balances are held back. The builder's turn comes without them. */
+  const loading = async (t: TestContext) => {
+    const net = new Devnet(), balances = gate<void>();
+    await toReview(t, net);
+    net.onCall = async name => { if (name === "getGenesisHash") await balances.wait; };
+    // These bytes pay 13,000 lamports. A later honest answer pays 15,000.
+    net.onBuild = async request => compile(request.wallet, [limit(200_000n), price(40_000n), ...callsFor(request).slice(2)]);
+    return {net, balances};
+  };
+  const start = async (net: Devnet) => {
+    press(PREPARE);
+    await turns();
+    assert.equal(net.built.length, 1, "the builder waits for the balances");
+    assertUnseen(net);
+  };
+  const assertUnseen = (net: Devnet) => {
+    assert.deepEqual([net.counted.length, net.wallet.asked.length], [0, 0], "the bytes went on");
+    assert.ok(!says("You spend exactly") && !says("13000 lamports") && !says(MATCHES) && !offers(SIGN), screen());
+    assertNothingSent(net);
+  };
+  await t.test("the balances fail", async t => {
+    const {net, balances} = await loading(t);
+    await start(net);
+    balances.open(Promise.reject(Error("internal")));
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), failed);
+    assert.ok(says("These balances may have changed since they were read."));
+    await turns();
+    assertUnseen(net);
+    // The next check asks for new bytes and shows only those.
+    net.onCall = async () => {};
+    net.onBuild = async request => compile(request.wallet, callsFor(request));
+    press(PREPARE);
+    await until(MATCHES);
+    assert.equal(net.built.length, 2);
+    assert.match(facts("Check and sign")["Most SOL this can take"]!, /Network fee 15000 lamports/);
+  });
+  await t.test("the quote expires", async t => {
+    const {net, balances} = await loading(t);
+    await start(net);
+    net.now += 30_000;
+    balances.open();
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), "The quote expired at 2026-12-30T09:00:30Z. A new quote is needed.");
+    await turns();
+    assertUnseen(net);
+    assert.ok(button(PREPARE).disabled);
+  });
+  const answers: readonly (readonly [string, Devnet["onBuild"]])[] = [["answers", async request => compile(request.wallet, callsFor(request))], ["fails too", () => Promise.reject(Error("internal"))]];
+  for (const [ends, answer] of answers) await t.test("the balances fail before the builder " + ends, async t => {
+    const {net, balances} = await loading(t), builder = gate<void>();
+    net.onBuild = async request => { await builder.wait; return answer(request); };
+    await start(net);
+    balances.open(Promise.reject(Error("internal")));
+    // The reason shows before the builder answers, and that late answer changes nothing.
+    for (const step of [() => {}, () => { builder.open(); }]) {
+      step();
+      await turns();
+      assert.equal(problem(), failed);
+      assertUnseen(net);
+    }
+  });
+  await t.test("the builder fails while the balances still load", async t => {
+    const {net, balances} = await loading(t), reason = "The transaction could not be built. Get a new quote and try again.";
+    net.onBuild = () => Promise.reject(Error("internal"));
+    await start(net);
+    for (const step of [() => {}, () => { balances.open(); }]) {
+      step();
+      await turns();
+      assert.equal(problem(), reason);
+      assertUnseen(net);
+    }
+    assert.equal(facts("Your wallet").SOL, "2 devnet SOL");
+  });
+  await t.test("a newer balance reading fails while the builder still works", async t => {
+    const {net, balances} = await loading(t), builder = gate<void>();
+    net.onBuild = async request => { await builder.wait; return compile(request.wallet, callsFor(request)); };
+    balances.open();
+    await start(net);
+    net.onCall = () => Promise.reject(Error("internal"));
+    await refreshNow();
+    await until("These balances may have changed since they were read.");
+    assert.equal(problem(), null);
+    net.onCall = async () => {};
+    builder.open();
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), failed);
+    assertUnseen(net);
   });
 });
 
@@ -1474,11 +1635,11 @@ test("balances of another address, network or a synthetic source are never shown
   await until("the live tokens", () => offers("Select MOTH"));
   await connect(net);
   for (change of [{address: net.wallet.bob.address}, {chain: "solana-localnet"}, {genesisHash: MAINNET_GENESIS}, {synthetic: true}]) {
-    press("Refresh balances");
+    await refreshNow();
     await until("The balance reading is for another wallet or network, so it is not shown.");
     assert.ok(!says("2 devnet SOL"), JSON.stringify(change));
     change = {};
-    press("Refresh balances");
+    await refreshNow();
     await until("2 devnet SOL");
   }
   // A reading grows old, and it says so.
@@ -1867,6 +2028,17 @@ test("a feed that turns stale stops an open trade at every step before sending",
     const net = await start(t, toReview);
     await turnStale(net);
     assert.ok(button(PREPARE).disabled && button("Cannot mark as reviewed").disabled);
+    assert.deepEqual([net.built, net.wallet.asked], [[], []]);
+  });
+  await t.test("during the network check", async t => {
+    const net = await start(t, toReview), late = gate<void>();
+    net.onGenesis = async () => { await late.wait; return net.genesis; };
+    press(PREPARE);
+    await until("the network check", () => net.genesisReads === 1);
+    await turnStale(net);
+    late.open();
+    await until("a reason", () => problem() !== null);
+    assert.equal(problem(), STALE + NO_TRADE);
     assert.deepEqual([net.built, net.wallet.asked], [[], []]);
   });
   await t.test("during the check", async t => {

@@ -306,7 +306,7 @@ export function createServer(options: ServerOptions): Server {
   const observability = options.observability ?? observabilityMetrics;
   // Exact opt-in, read at construction. Nothing exposes the scrape by default.
   const metricsEnabled = process.env.BARK_METRICS_ENABLED === "1";
-  const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
+  const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute, now);
   const r1 = createR1Handler(options.keys, options.r1, limiter.consumeRoute);
   const r2 = createR2Handler(options.keys, options.r2, limiter.consumeRoute);
   // Listing removals must be read from the same authoritative workspace by
