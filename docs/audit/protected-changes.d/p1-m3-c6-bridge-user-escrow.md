@@ -34,9 +34,14 @@ No transaction, lock, custody, release or provider request occurs here.
   The clock alone cannot prove an unfilled order.
 - `debridge-dln-quote.ts` supplies the shared data checks.
   `debridge-dln-status.ts` shares its full order decoder with the record.
+  The host independently verifies the maker nonce alongside the order ID.
+  Each reading must match the nonce and original net give amount.
   Only the destination wallet can cancel an open DLN order.
   The original source wallet receives the gross input and fixed native fee separately.
-  A submitted cancellation stays pending. A confirmed unspent claim permits only claiming.
+  Only `SentOrderCancel` with a confirmed unspent claim offers `claim`.
+  Without that proof, `SentOrderCancel` stays `submitted` with no action.
+  An outstanding claim contradicts an open, filled or refunded order.
+  Such conflicts yield `unknown` with no action.
 - For either provider, `refunded` requires an exact final source credit.
   A provider status alone cannot prove receipt.
   An unknown status never advances to a refund.

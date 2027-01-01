@@ -89,7 +89,7 @@ function expectedOrder(input: DeBridgeDlnStatusRequest, cluster: string, lookup:
   return { orderId, route, escrow, pin, give, take, taker };
 }
 
-type Expected = ReturnType<typeof expectedOrder>;
+type Expected = ReturnType<typeof expectedOrder> & { makerOrderNonce?: number };
 
 function checkOffer(value: unknown, chain: number, token: string, amount: bigint): void {
   const offer = fields(value, ["chainId", "tokenAddress", "amount"]);
@@ -104,6 +104,7 @@ function checkOrder(value: unknown, expected: Expected, lookup: Lookup): void {
   ]);
   const { makerOrderNonce, allowedTakerDst } = order;
   check(typeof makerOrderNonce === "number" && Number.isSafeInteger(makerOrderNonce) && makerOrderNonce >= 0);
+  if (Object.hasOwn(expected, "makerOrderNonce")) check(makerOrderNonce === expected.makerOrderNonce);
   check(!("externalCall" in order) || order.externalCall === null || order.externalCall === "0x");
   const unrestricted = !("allowedTakerDst" in order) || allowedTakerDst === null || allowedTakerDst === "0x";
   check((unrestricted ? null : address(allowedTakerDst)) === taker);
@@ -159,7 +160,7 @@ function observe(value: unknown, expected: Expected, evidence: DeBridgeDlnStatus
 }
 
 // The offline escrow reader checks the same full order without making a request.
-export { expectedOrder, observe };
+export { claimReady, expectedOrder, observe };
 
 /** Read the full order. The compact status endpoint omits recovery rights. */
 export async function readDeBridgeDlnStatus(

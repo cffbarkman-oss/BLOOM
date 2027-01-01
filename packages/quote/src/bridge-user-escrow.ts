@@ -1,6 +1,6 @@
 import type { BridgeMayanQuote, BridgeMayanTrade, BridgeQuoteNetwork } from "./bridge-quote-select.js";
 import { address, check, fields, units, type DeBridgeDlnQuote } from "./debridge-dln-quote.js";
-import { expectedOrder, observe, type DeBridgeDlnStatusEvidence } from "./debridge-dln-status.js";
+import { claimReady, expectedOrder, observe, type DeBridgeDlnStatusEvidence } from "./debridge-dln-status.js";
 
 /** Host records for one test order. Use the original wallets, never the active wallet by default.
  * Pin the order ID independently of any provider tracking ID. Times use whole Unix seconds. */
@@ -10,18 +10,21 @@ type Identity = Readonly<{
 }>;
 export type BridgeEscrowInput = Identity & Readonly<{ quotedAt: number } & (
   | { provider: "mayan-swift"; quote: BridgeMayanQuote }
-  | { provider: "debridge-dln"; quote: DeBridgeDlnQuote }
+  /** Verify the maker nonce independently alongside the creation ID. */
+  | { provider: "debridge-dln"; quote: DeBridgeDlnQuote; makerOrderNonce: number }
 )>;
 
 export type BridgeEscrowTerms = Identity & Readonly<{
   quotedAt: number;
-  provider: BridgeEscrowInput["provider"];
   recoverableBy: "user"; method: "deadline-refund" | "destination-cancel";
   escrow: string | null; allowedTaker: string | null; deadline: bigint | null;
   sourceToken: string; amount: bigint; destinationToken: string; minReceive: bigint;
   refundUnits: bigint; nativeRefundUnits: bigint | null;
   signable: false; barkFeeBps: 0;
-}>;
+} & (
+  | { provider: "mayan-swift" }
+  | { provider: "debridge-dln"; makerOrderNonce: number; giveUnits: bigint }
+)>;
 
 export interface BridgeEscrowEvidence extends Partial<DeBridgeDlnStatusEvidence> {
   /** Supply checkBridgeTrade from venues for Swift routes involving Solana.
@@ -122,17 +125,19 @@ function swiftTerms(raw: unknown, user: Identity, quotedAt: number, checkTrade: 
   check(typeof cancelFee === "bigint" && cancelFee >= 0n && typeof refundFee === "bigint" && refundFee >= 0n);
   const refundUnits = amount - cancelFee - refundFee;
   check(refundUnits > 0n);
-  return { method: "deadline-refund" as const, escrow: null, allowedTaker: null, deadline, sourceToken, amount, destinationToken,
+  return { provider: "mayan-swift" as const, method: "deadline-refund" as const, escrow: null, allowedTaker: null,
+    deadline, sourceToken, amount, destinationToken,
     minReceive, refundUnits, nativeRefundUnits: null };
 }
 
-function dlnTerms(order: ReturnType<typeof expectedOrder>, user: Identity) {
+function dlnTerms(order: DlnBinding["expected"], user: Identity) {
   const { route, escrow, pin, take } = order;
   check("eip155:" + route.srcChainId === user.sourceNetwork && "eip155:" + route.dstChainId === user.destinationNetwork);
   check(route.srcChainOrderAuthorityAddress === user.owner && route.dstChainTokenOutRecipient === user.recipient);
   check(user.recoveryAuthority === user.recipient);
   const amount = units(route.srcChainTokenInAmount);
-  return { method: "destination-cancel" as const, escrow, allowedTaker: order.taker, deadline: null, sourceToken: route.srcChainTokenIn,
+  return { provider: "debridge-dln" as const, makerOrderNonce: order.makerOrderNonce, giveUnits: order.give,
+    method: "destination-cancel" as const, escrow, allowedTaker: order.taker, deadline: null, sourceToken: route.srcChainTokenIn,
     amount, destinationToken: route.dstChainTokenOut, minReceive: take, refundUnits: amount, nativeRefundUnits: pin.fixedNativeFee };
 }
 
@@ -184,11 +189,12 @@ export function recordBridgeUserEscrow(
   input: BridgeEscrowInput, evidence: BridgeEscrowEvidence, now: number, reading: BridgeEscrowReading | null,
 ): BridgeEscrowRecord | null {
   try {
-    const { provider, quote, orderId, sourceNetwork, destinationNetwork, owner, recipient,
-      recoveryAuthority, refundRecipient, quotedAt } = fields(input, [
+    const data = fields(input, [
       "provider", "quote", "orderId", "sourceNetwork", "destinationNetwork", "owner", "recipient",
-      "recoveryAuthority", "refundRecipient", "quotedAt",
+      "recoveryAuthority", "refundRecipient", "quotedAt", "makerOrderNonce",
     ]);
+    const { provider, quote, orderId, sourceNetwork, destinationNetwork, owner, recipient,
+      recoveryAuthority, refundRecipient, quotedAt, makerOrderNonce } = data;
     check(second(now) && second(quotedAt) && quotedAt <= now);
     check(provider === "mayan-swift" || provider === "debridge-dln");
     check(network(sourceNetwork) && network(destinationNetwork));
@@ -201,13 +207,14 @@ export function recordBridgeUserEscrow(
     check(typeof review === "function");
     let dln: DlnBinding | null = null;
     if (provider === "debridge-dln") {
+      check(typeof makerOrderNonce === "number" && Number.isSafeInteger(makerOrderNonce) && makerOrderNonce >= 0);
       check(typeof account === "function" && (claim === undefined || typeof claim === "function"));
       const expected = expectedOrder({ orderId, quote: quote as DeBridgeDlnQuote }, "devnet", account);
       check(expected.orderId === orderId);
-      dln = { expected, evidence: { account, claim } };
-    }
+      dln = { expected: { ...expected, makerOrderNonce }, evidence: { account, claim } };
+    } else check(!("makerOrderNonce" in data));
     const terms: BridgeEscrowTerms = Object.freeze({
-      ...user, provider, quotedAt, recoverableBy: "user", signable: false, barkFeeBps: 0,
+      ...user, quotedAt, recoverableBy: "user", signable: false, barkFeeBps: 0,
       ...(dln ? dlnTerms(dln.expected, user) : swiftTerms(quote, user, quotedAt, checkBridgeTrade)),
     });
     check(review(terms) === "user-recoverable");
@@ -222,7 +229,10 @@ export function recordBridgeUserEscrow(
   }
 }
 
-type DlnBinding = { expected: ReturnType<typeof expectedOrder>; evidence: DeBridgeDlnStatusEvidence };
+type DlnBinding = {
+  expected: ReturnType<typeof expectedOrder> & { makerOrderNonce: number };
+  evidence: DeBridgeDlnStatusEvidence;
+};
 
 function applyReading(
   terms: BridgeEscrowTerms, dln: DlnBinding | null, previous: unknown, reading: unknown, now: number,
@@ -240,6 +250,9 @@ function applyReading(
     if (dln) {
       check(chainTime === null);
       const result = observe(status, dln.expected, dln.evidence);
+      if (result.status === "open" || result.status === "fulfilled" || result.providerStatus === "ClaimedOrderCancel") {
+        check(!claimReady(dln.expected, dln.evidence));
+      }
       // A submitted cancellation may still be in flight.
       if (result.status === "open" || result.status === "fulfilled") {
         check(prior.state !== "submitted" && prior.action !== "claim");
@@ -254,7 +267,6 @@ function applyReading(
         state = "filled";
       } else {
         state = result.providerStatus === "ClaimedOrderCancel" ? "refunded" : "submitted";
-        check(prior.action !== "claim" || state === "refunded");
       }
     } else {
       check(deadline !== null && typeof chainTime === "bigint" && chainTime >= (prior.chainTime ?? 0n));

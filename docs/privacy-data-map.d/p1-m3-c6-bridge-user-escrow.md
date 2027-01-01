@@ -3,7 +3,8 @@
 `packages/quote/src/bridge-user-escrow.ts` checks one order in memory.
 The order ID links both wallets and networks.
 They include token addresses, amounts, refund rights and any deadline.
-DLN also names the escrow and any restricted taker.
+DLN includes the maker nonce and net give amount.
+It also names the escrow and any restricted taker.
 The result includes the observation times, state and possible recovery action.
 
 The host supplies the original quote and its latest record.

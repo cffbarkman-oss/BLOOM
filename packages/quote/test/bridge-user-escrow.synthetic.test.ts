@@ -42,7 +42,7 @@ const dlnQuote = {
     srcChainTokenRefund: String(amount), srcChainNativeRefund: String(native) },
 } satisfies DeBridgeDlnQuote;
 const dln = {
-  ...common, provider: "debridge-dln", orderId, recoveryAuthority: recipient, quote: dlnQuote,
+  ...common, provider: "debridge-dln", orderId, makerOrderNonce: 14, recoveryAuthority: recipient, quote: dlnQuote,
 } satisfies BridgeEscrowInput;
 
 function account(chain: number, address: string): DeBridgeDlnAccount {
@@ -170,6 +170,7 @@ test("DLN binds the destination cancellation to the full source return", async (
   const record = open(dln);
   assert.deepEqual(record.quoted.terms, {
     quotedAt: start, provider: "debridge-dln", orderId, owner, recipient, recoveryAuthority: recipient, refundRecipient: owner,
+    makerOrderNonce: 14, giveUnits: 9_003_596_375_039_097n,
     recoverableBy: "user", method: "destination-cancel", escrow, allowedTaker: null, deadline: null, amount, sourceNetwork,
     destinationNetwork, sourceToken: token, destinationToken: output, minReceive: 9_003_596_375_039_084n,
     refundUnits: amount, nativeRefundUnits: native, signable: false, barkFeeBps: 0,
@@ -183,18 +184,67 @@ test("DLN binds the destination cancellation to the full source return", async (
   }
 });
 
+test("DLN pins the maker nonce before the first reading", () => {
+  for (const makerOrderNonce of [undefined, null, "14", -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    refused({ ...dln, makerOrderNonce });
+  }
+  refused({ ...swift, makerOrderNonce: 14 });
+  for (const stage of ["Created", "Fulfilled"]) {
+    const record = open(dln);
+    if (stage === "Fulfilled") {
+      expect(record.observe(reading(record, body("Created"), start + 20), start + 20), "refundable", "cancel");
+    }
+    const changed = body(stage);
+    changed.orderStruct.makerOrderNonce++;
+    expect(record.observe(reading(record, changed), start + 21), "unknown");
+  }
+});
+
+test("DLN rejects a repriced give offer after creation", () => {
+  const record = open(dln);
+  const previous = record.observe(reading(record, body("Created"), start + 20), start + 20);
+  expect(previous, "refundable", "cancel");
+  const fee = amount * 3n / 10_000n;
+  const quote = { ...dlnQuote, protocolFee: String(fee), solverMargin: String(9n + BigInt(dlnQuote.protocolFee) - fee) };
+  const proof: BridgeEscrowEvidence = { ...evidence, account(chain, address) {
+    const entry = account(chain, address);
+    return typeof entry === "object" && entry.kind === "dln-source" ? { ...entry, protocolFeeBps: "3" } : entry;
+  } };
+  const repriced = { ...dln, quote };
+  const current = open(repriced, proof);
+  const changed = body("Fulfilled");
+  changed.orderStruct.giveOffer.amount = String(amount - fee);
+  expect(record.observe(reading(record, changed), start + 21), "unknown");
+  const event = reading(current, changed);
+  expect(current.observe(event, start + 21), "filled");
+  const next = recordBridgeUserEscrow(repriced, { ...proof, previous }, start + 21, event);
+  assert.ok(next);
+  expect(next, "unknown");
+});
+
 test("DLN cancellation cannot reopen or imply receipt", () => {
   for (const stage of ["SentOrderCancel", "OrderCancelled"]) {
     const pending = open(dln);
     expect(pending.observe(reading(pending, body(stage)), start + 21), "submitted");
     expect(pending.observe(reading(pending, body("Created"), start + 22), start + 22), "unknown");
   }
-  const record = open(dln, { ...evidence, claim });
+  let unspent = true;
+  const record = open(dln, { ...evidence, claim: () => unspent ? claim() : "unknown" });
   expect(record.observe(reading(record, body("SentOrderCancel")), start + 21), "refundable", "claim");
-  const returned = reading(record, body("ClaimedOrderCancel"), start + 22, { refund: credit(dln) });
-  expect(record.observe(returned, start + 22), "refunded");
+  unspent = false;
+  expect(record.observe(reading(record, body("SentOrderCancel"), start + 22), start + 22), "submitted");
+  const returned = reading(record, body("ClaimedOrderCancel"), start + 23, { refund: credit(dln) });
+  expect(record.observe(returned, start + 23), "refunded");
   const diverted = open(dln, { ...evidence, claim: () => ({ ...claim(), beneficiary: bark }) });
   expect(diverted.observe(reading(diverted, body("SentOrderCancel")), start + 21), "unknown");
+});
+
+test("an outstanding DLN claim contradicts open, filled and refunded orders", () => {
+  for (const stage of ["Created", "Fulfilled", "SentUnlock", "ClaimedUnlock", "ClaimedOrderCancel"]) {
+    const record = open(dln, { ...evidence, claim });
+    const refund = stage === "ClaimedOrderCancel" ? credit(dln) : null;
+    expect(record.observe(reading(record, body(stage), start + 21, { refund }), start + 21), "unknown");
+  }
 });
 
 test("neither provider accepts Bark, programs or missing authority", () => {
@@ -220,6 +270,20 @@ test("neither provider accepts Bark, programs or missing authority", () => {
     { dstChainOrderAuthorityAddress: bark }, { srcAllowedCancelBeneficiary: stranger }, { escrow: bark },
   ]) refused({ ...dln, quote: { ...dlnQuote, recovery: { ...dlnQuote.recovery, ...changes } } });
   refused({ ...dln, quote: { ...dlnQuote, barkFeeBps: 1 } });
+});
+
+test("both wallets and networks must match the selected quote", () => {
+  const mine = wallet("79");
+  const host: BridgeEscrowEvidence = { ...evidence, review: () => "user-recoverable",
+    account: (chain, address) => address === mine ? "user" : account(chain, address) };
+  for (const order of [swift, dln]) {
+    const source = order === swift ? { recoveryAuthority: mine } : {};
+    const target = order === dln ? { recoveryAuthority: mine } : {};
+    refused({ ...order, owner: mine, refundRecipient: mine, ...source }, host);
+    refused({ ...order, recipient: mine, ...target }, host);
+    refused({ ...order, sourceNetwork: "eip155:421614" }, host);
+    refused({ ...order, destinationNetwork: "eip155:421614" }, host);
+  }
 });
 
 test("a changed account or full order never confers recovery", () => {
