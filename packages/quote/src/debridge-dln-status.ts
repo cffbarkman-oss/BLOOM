@@ -123,8 +123,9 @@ function checkOrder(value: unknown, expected: Expected, lookup: Lookup): void {
 }
 
 function claimReady(expected: Expected, evidence: DeBridgeDlnStatusEvidence): boolean {
-  if (evidence.claim === undefined) return false;
-  const proof = evidence.claim(expected.orderId);
+  const { claim: readClaim } = evidence;
+  if (readClaim === undefined) return false;
+  const proof = Reflect.apply(readClaim, evidence, [expected.orderId]);
   if (proof === "unknown") return false;
   const claim = fields(proof, ["status", "orderId", "srcChainId", "escrow", "beneficiary"]);
   check(claim.status === "confirmed-unclaimed" && id(claim.orderId) === expected.orderId);
@@ -156,6 +157,9 @@ function observe(value: unknown, expected: Expected, evidence: DeBridgeDlnStatus
       throw new TypeError("Unknown DLN status");
   }
 }
+
+// The offline escrow reader checks the same full order without making a request.
+export { expectedOrder, observe };
 
 /** Read the full order. The compact status endpoint omits recovery rights. */
 export async function readDeBridgeDlnStatus(

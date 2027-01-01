@@ -96,7 +96,7 @@ function fields(value: unknown, keys: readonly string[]): Record<string, unknown
   for (const key of Reflect.ownKeys(value)) {
     check(typeof key === "string" && keys.includes(key));
     const property = Object.getOwnPropertyDescriptor(value, key);
-    check(property?.enumerable && "value" in property);
+    check(property?.enumerable && Object.hasOwn(property, "value"));
     copy[key] = property.value;
   }
   return copy;
@@ -354,7 +354,7 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   });
 }
 
-// Internal to the two DLN clients and the bridge selector. No package entry point exposes these helpers.
+// Shared by the DLN clients, bridge selector and escrow reader. Internal to this package.
 export { address, check, fields, prepare, requestFields, sourcePin, TIMEOUT_MS, units, type Lookup };
 type Unavailable = Extract<DeBridgeDlnResult, { status: "unavailable" }>;
 
