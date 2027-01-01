@@ -3,8 +3,8 @@
  *   const timeline = bridgeTransferTimeline(transfer, observations); // @bark/lifecycle
  *   escrowRecoveryNotice({ provider, transferId, nowMs }, { timeline, control, escrowReview });
  *
- * `bridgeRecoveryNotice` judges the evidence and writes the details, so the two notices always agree.
- * This notice puts the answer first and adds three rules:
+ * `bridgeRecoveryNotice` judges the evidence and writes the details. This notice puts the answer first. It
+ * never claims more than that one does, and it adds three rules:
  *
  * - Recoverable needs proof. Open escrow counts as recoverable only with the host's finding that the user can
  *   recover it. Without that finding, the answer is "unknown". See BRIDGE1, 24 Dec 2026.
@@ -48,7 +48,7 @@ export interface EscrowRecoveryReading extends BridgeRecoveryReading {
 }
 
 export interface EscrowRecoveryNotice {
-  /** The code to switch on. "recoverable" alone means that the funds can still come back. */
+  /** The code to switch on. It is "recoverable" only with proof, and "unknown" in every doubt. */
   readonly recovery: BridgeRecovery;
   /** Why the evidence was not used. Null when it was judged. With a problem, the recovery is "unknown". */
   readonly problem: BridgeRecoveryNoticeProblem | null;
