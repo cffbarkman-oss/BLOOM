@@ -81,27 +81,93 @@ export interface CreatorRankingResult {
   readonly rows: readonly CreatorRankingRow[];
 }
 
+export interface CreatorRankingOptions {
+  /** Off unless exactly true. It never changes the scoring rule: it only lets
+   * an oversized cohort or a missing holder count give a labelled partial
+   * result, where the default gives none. */
+  readonly partial?: boolean;
+}
+/** One creator in a partial result. Synthetic and observed are lane labels; the
+ * row's own state is its status:
+ * - ranked: the same rank that complete counts would give;
+ * - provisional: missing data can still move this rank;
+ * - unknown: a holder count is missing, so there is no growth and no rank. */
+export type CreatorRankingPartialRow = {
+  readonly synthetic: true;
+  readonly observed: true;
+  readonly creatorPublicId: string;
+  /** Launches read for this creator. More can exist if the input was truncated. */
+  readonly projectsLaunched: number;
+  /** Unknown if the input was truncated: an unread launch can be restricted. */
+  readonly moderationStatus: "no-active-restriction" | "unknown";
+} & ({
+  readonly status: "ranked" | "provisional";
+  readonly rank: number;
+  /** Change over the launches read. */
+  readonly holderGrowth: number;
+} | {
+  readonly status: "unknown";
+  readonly rank: null;
+  readonly holderGrowth: null;
+});
+export interface CreatorRankingPartialResult {
+  readonly synthetic: true;
+  readonly observed: true;
+  readonly status: "partial";
+  readonly startsAtMs: number;
+  readonly endsAtMs: number;
+  /** Launches read, in the host's order, including those of hidden creators. */
+  readonly projectsRead: number;
+  /** True if the host supplied more launches than were read. */
+  readonly truncated: boolean;
+  /** Most launches first. Unknown rows come last among equal launch counts. */
+  readonly rows: readonly CreatorRankingPartialRow[];
+}
+
 const MAX_PROJECTS = 5_000;
+/** The widest accepted record, a project, has this many fields. */
+const MAX_FIELDS = 11;
 const MAX_GROWTH = BigInt(Number.MAX_SAFE_INTEGER);
 const publicIdentity = /^creator:public:[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$(?![\s\S])/;
 const referenceId = /^[a-zA-Z0-9][a-zA-Z0-9:._-]{0,127}$(?![\s\S])/;
 const canonicalToken = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}:[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$(?![\s\S])/;
+/** Copies a plain record's own data fields, reading each one once, so a check and
+ * a later use cannot see two values. Anything else becomes undefined, and an
+ * accessor is never invoked. */
+function ownData(value: unknown, depth: number): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const keys = Reflect.ownKeys(value);
+  if (keys.length > MAX_FIELDS || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) return undefined;
+  const copy = Object.create(null) as Record<PropertyKey, unknown>;
+  for (const key of keys) {
+    const field = Object.getOwnPropertyDescriptor(value, key);
+    if (!field?.enumerable || !Object.hasOwn(field, "value")) return undefined;
+    copy[key] = depth > 0 ? ownData(field.value, depth - 1) : field.value;
+  }
+  return copy;
+}
+/** Expects a copy made by ownData. */
 function shape(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
   return value !== null && typeof value === "object" &&
-    [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
-    Reflect.ownKeys(value).length === keys.length && keys.every(key => {
-      const field = Object.getOwnPropertyDescriptor(value, key);
-      return field?.enumerable === true && "value" in field;
-    });
+    Reflect.ownKeys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
-function denseProjects(value: unknown): value is readonly unknown[] {
-  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
-      value.length > MAX_PROJECTS || Reflect.ownKeys(value).length !== value.length + 1) return false;
-  for (let i = 0; i < value.length; i++) {
+/** Copies at most MAX_PROJECTS launches by index, never through the array's own
+ * iterator. An oversized array is refused unless a partial result is allowed. */
+function readProjects(value: unknown, partial: boolean): { projects: unknown[]; truncated: boolean } | null {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return null;
+  const length: unknown = value.length;
+  if (!natural(length)) return null;
+  const truncated = length > MAX_PROJECTS;
+  // Listing the keys of an oversized array would cost as much as reading it all.
+  if (truncated ? !partial : Reflect.ownKeys(value).length !== length + 1) return null;
+  const projects: unknown[] = [];
+  // "Truncated" needs proof: the first launch past the limit must exist.
+  for (let i = 0; i < Math.min(length, MAX_PROJECTS + 1); i++) {
     const field = Object.getOwnPropertyDescriptor(value, String(i));
-    if (!field?.enumerable || !("value" in field)) return false;
+    if (!field?.enumerable || !Object.hasOwn(field, "value")) return null;
+    if (i < MAX_PROJECTS) projects.push(ownData(field.value, 2));
   }
-  return true;
+  return { projects, truncated };
 }
 function natural(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && !Object.is(value, -0) && value >= 0;
@@ -116,11 +182,17 @@ function reference(value: unknown): value is Record<string, unknown> & CreatorRa
   return shape(value, ["synthetic", "observed", "source", "id", "observedAtMs"]) && labelled(value) &&
     matches(value.source, referenceId) && matches(value.id, referenceId) && natural(value.observedAtMs);
 }
-function holder(value: unknown, at: number): value is Record<string, unknown> & CreatorHolderObservation {
+/** Only a partial result accepts a cut-off count, and then only as unknown. */
+function holder(value: unknown, at: number, partial: boolean): value is Record<string, unknown> & CreatorHolderObservation {
   return shape(value, ["synthetic", "observed", "status", "coverage", "method", "count", "evidence"]) &&
-    labelled(value) && value.status === "observed" && value.coverage === "complete" &&
+    labelled(value) && value.status === "observed" && (value.coverage === "complete" ||
+      (partial && (value.coverage === "partial" || value.coverage === "truncated"))) &&
     value.method === "distinct-nonzero-token-owners" && natural(value.count) &&
     reference(value.evidence) && value.evidence.observedAtMs === at;
+}
+function missing(value: unknown): value is Record<string, unknown> & CreatorRankingMissingObservation {
+  return shape(value, ["synthetic", "status"]) && value.synthetic === true &&
+    (value.status === "unknown" || value.status === "unavailable");
 }
 function moderation(value: unknown, at: number): value is Record<string, unknown> & CreatorRankingModerationObservation {
   return shape(value, ["synthetic", "observed", "status", "value", "evidence"]) && labelled(value) &&
@@ -133,7 +205,8 @@ function unavailable(): CreatorRankingResult {
 interface CreatorTotals {
   readonly creatorPublicId: string;
   projectsLaunched: number;
-  holderGrowth: bigint;
+  /** Null once any of this creator's holder counts is missing. */
+  holderGrowth: bigint | null;
   restricted: boolean;
 }
 
@@ -152,17 +225,19 @@ function remember(
   return true;
 }
 
-function compute(snapshot: unknown): CreatorRankingResult {
+function compute(input: unknown, partial: boolean): CreatorRankingResult | CreatorRankingPartialResult {
+  const snapshot = ownData(input, 0);
   if (!shape(snapshot, ["synthetic", "observed", "coverage", "startsAtMs", "endsAtMs", "projects"]) ||
       !labelled(snapshot) || snapshot.coverage !== "complete" ||
-      !natural(snapshot.startsAtMs) || !natural(snapshot.endsAtMs) || snapshot.endsAtMs <= snapshot.startsAtMs ||
-      !denseProjects(snapshot.projects)) return unavailable();
+      !natural(snapshot.startsAtMs) || !natural(snapshot.endsAtMs) || snapshot.endsAtMs <= snapshot.startsAtMs) return unavailable();
+  const read = readProjects(snapshot.projects, partial);
+  if (read === null) return unavailable();
   const startsAtMs = snapshot.startsAtMs, endsAtMs = snapshot.endsAtMs;
   const projects = new Set<string>(), tokens = new Set<string>();
   const creators = new Map<string, CreatorTotals>();
   const seen = new Map<string, string>();
   let holderSource: string | undefined;
-  for (const p of snapshot.projects) {
+  for (const p of read.projects) {
     if (!shape(p, ["synthetic", "observed", "visibility", "projectId", "creatorPublicId", "canonicalTokenId",
       "launchedAtMs", "launchEvidence", "holdersStart", "holdersEnd", "moderation"]) ||
         !labelled(p) || p.visibility !== "public" ||
@@ -171,24 +246,31 @@ function compute(snapshot: unknown): CreatorRankingResult {
         !natural(p.launchedAtMs) || p.launchedAtMs > endsAtMs ||
         !reference(p.launchEvidence) || p.launchEvidence.observedAtMs < p.launchedAtMs ||
         p.launchEvidence.observedAtMs > endsAtMs ||
-        !holder(p.holdersStart, Math.max(startsAtMs, p.launchedAtMs)) || !holder(p.holdersEnd, endsAtMs) ||
-        p.holdersStart.evidence.source !== p.holdersEnd.evidence.source ||
-        (holderSource !== undefined && p.holdersStart.evidence.source !== holderSource) ||
-        (p.launchedAtMs === endsAtMs && p.holdersStart.count !== p.holdersEnd.count) ||
         !moderation(p.moderation, endsAtMs) ||
         !remember(seen, p.launchEvidence, p.projectId, "launch", p.launchedAtMs) ||
-        !remember(seen, p.holdersStart.evidence, p.projectId, "holders", p.holdersStart.count) ||
-        !remember(seen, p.holdersEnd.evidence, p.projectId, "holders", p.holdersEnd.count) ||
         !remember(seen, p.moderation.evidence, p.projectId, "moderation", p.moderation.value)) return unavailable();
     // Keep one consistent count method/source for all comparisons. A new
     // project needs its own launch-time observation; no inferred zero holders.
-    holderSource = p.holdersStart.evidence.source;
+    let growth = 0n, counted = true;
+    for (const side of ["holdersStart", "holdersEnd"] as const) {
+      const fact = p[side], at = side === "holdersEnd" ? endsAtMs : Math.max(startsAtMs, p.launchedAtMs);
+      if (partial && missing(fact)) { counted = false; continue; }
+      if (!holder(fact, at, partial)) return unavailable();
+      const complete = fact.coverage === "complete";
+      if (fact.evidence.source !== (holderSource ??= fact.evidence.source) ||
+          !remember(seen, fact.evidence, p.projectId, "holders", complete ? fact.count : fact.coverage + ":" + fact.count))
+        return unavailable();
+      counted &&= complete;
+      growth += side === "holdersEnd" ? BigInt(fact.count) : -BigInt(fact.count);
+    }
+    if (counted && p.launchedAtMs === endsAtMs && growth !== 0n) return unavailable();
     projects.add(p.projectId); tokens.add(p.canonicalTokenId);
     const totals = creators.get(p.creatorPublicId) ?? {
       creatorPublicId: p.creatorPublicId, projectsLaunched: 0, holderGrowth: 0n, restricted: false,
     };
     totals.projectsLaunched++;
-    totals.holderGrowth += BigInt(p.holdersEnd.count) - BigInt(p.holdersStart.count);
+    // A sum with one unknown part is unknown, never the sum of the other parts.
+    totals.holderGrowth = counted && totals.holderGrowth !== null ? totals.holderGrowth + growth : null;
     totals.restricted ||= p.moderation.value === "active-restriction";
     creators.set(p.creatorPublicId, totals);
   }
@@ -196,30 +278,62 @@ function compute(snapshot: unknown): CreatorRankingResult {
   // Any active public restriction excludes that whole creator, rather than
   // silently deleting only its restricted project from a favorable count.
   const eligible = [...creators.values()].filter(c => !c.restricted);
-  if (eligible.some(c => c.holderGrowth < -MAX_GROWTH || c.holderGrowth > MAX_GROWTH)) return unavailable();
+  if (eligible.some(c => c.holderGrowth !== null &&
+      (c.holderGrowth < -MAX_GROWTH || c.holderGrowth > MAX_GROWTH))) return unavailable();
+  // Launches decide first, so an unknown growth still counts as ahead of every
+  // creator with fewer launches. Among equal launches it goes last.
   eligible.sort((a, b) => b.projectsLaunched - a.projectsLaunched ||
     (a.holderGrowth === b.holderGrowth
       ? (a.creatorPublicId < b.creatorPublicId ? -1 : a.creatorPublicId > b.creatorPublicId ? 1 : 0)
-      : a.holderGrowth > b.holderGrowth ? -1 : 1));
+      : b.holderGrowth === null || (a.holderGrowth !== null && a.holderGrowth > b.holderGrowth) ? -1 : 1));
   let rank = 0;
-  const rows: CreatorRankingRow[] = eligible.map((c, i) => {
+  const rows = eligible.map((c, i) => {
     const previous = eligible[i - 1];
     if (!previous || previous.projectsLaunched !== c.projectsLaunched || previous.holderGrowth !== c.holderGrowth) rank = i + 1;
-    return { synthetic: true, observed: true, rank, creatorPublicId: c.creatorPublicId, projectsLaunched: c.projectsLaunched,
-      holderGrowth: Number(c.holderGrowth), moderationStatus: "no-active-restriction" };
+    const row = { synthetic: true, observed: true, rank, creatorPublicId: c.creatorPublicId,
+      projectsLaunched: c.projectsLaunched } as const;
+    const moderationStatus = "no-active-restriction" as const;
+    return c.holderGrowth === null ? { ...row, rank: null, holderGrowth: null, moderationStatus }
+      : { ...row, holderGrowth: Number(c.holderGrowth), moderationStatus };
   });
-  return { synthetic: true, observed: true, status: "ranked", startsAtMs, endsAtMs, rows };
+  // A missing count of a hidden creator moves no row, so that ranking is whole.
+  const known = rows.filter(row => row.holderGrowth !== null);
+  const { truncated } = read;
+  if (!truncated && known.length === rows.length)
+    return { synthetic: true, observed: true, status: "ranked", startsAtMs, endsAtMs, rows: known };
+
+  const open = new Set(rows.filter(row => row.holderGrowth === null).map(row => row.projectsLaunched));
+  return { synthetic: true, observed: true, status: "partial", startsAtMs, endsAtMs,
+    projectsRead: read.projects.length, truncated,
+    rows: rows.map(row => {
+      const moderationStatus = truncated ? "unknown" : row.moderationStatus;
+      if (row.holderGrowth === null) return { ...row, status: "unknown", moderationStatus };
+      const status = truncated || open.has(row.projectsLaunched) ? "provisional" : "ranked";
+      return { ...row, status, moderationStatus };
+    }) };
 }
 
 /** Read-only local synthetic projection, never approval for publication or
  * investment advice. Do not derive a complete cohort from the truncated
  * largest-token-account projection, private creator drafts or fee records.
  * TODO(frontier: F14) Approved publication/identity scope, ranking semantics
- * and qualified public observation feeds are required before non-test use. */
-export function creatorRankings(snapshot: CreatorRankingSnapshot | null): CreatorRankingResult {
+ * and qualified public observation feeds are required before non-test use.
+ *
+ * With `partial: true`, a cohort over the limit is ranked on its first 5,000
+ * launches, and a missing holder count makes its creator's row unknown instead
+ * of refusing the cohort. Both give status "partial". All other faults, and a
+ * cohort its host calls incomplete, stay unavailable. Inputs that rank without
+ * the option give the same result with it. */
+export function creatorRankings(snapshot: CreatorRankingSnapshot | null): CreatorRankingResult;
+export function creatorRankings(
+  snapshot: CreatorRankingSnapshot | null, options: CreatorRankingOptions,
+): CreatorRankingResult | CreatorRankingPartialResult;
+export function creatorRankings(
+  snapshot: CreatorRankingSnapshot | null, options?: CreatorRankingOptions,
+): CreatorRankingResult | CreatorRankingPartialResult {
   requireReconCompliance("publication");
   try {
-    return compute(snapshot);
+    return compute(snapshot, options?.partial === true);
   } catch {
     // Bad snapshot (including a hostile object facade) is not an observed
     // cohort. Do not expose raw source/evidence identifiers in an error.
