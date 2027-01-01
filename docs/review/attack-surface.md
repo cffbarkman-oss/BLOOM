@@ -1166,6 +1166,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api/src/views/r2/conditional.ts](../../packages/api/src/views/r2/conditional.ts) | `BigInt` |
 | [packages/api/src/views/r2/market.ts](../../packages/api/src/views/r2/market.ts) | `text` |
 | [packages/api/src/views/r2/social.ts](../../packages/api/src/views/r2/social.ts) | `BigInt` |
+| [packages/api/src/wire-marketplace-sell.ts](../../packages/api/src/wire-marketplace-sell.ts) | `BigInt`, `text` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `Buffer.from`, `JSON.stringify`, `parseAlphaInviteCode`, `parseSecret`, `validateEvent` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
@@ -1701,6 +1702,7 @@ API wire and schema files:
 - [packages/api/src/wire-legacy.ts](../../packages/api/src/wire-legacy.ts)
 - [packages/api/src/wire-listing.ts](../../packages/api/src/wire-listing.ts)
 - [packages/api/src/wire-market.ts](../../packages/api/src/wire-market.ts)
+- [packages/api/src/wire-marketplace-sell.ts](../../packages/api/src/wire-marketplace-sell.ts)
 - [packages/api/src/wire-moderation.ts](../../packages/api/src/wire-moderation.ts)
 - [packages/api/src/wire-notify.ts](../../packages/api/src/wire-notify.ts)
 - [packages/api/src/wire-paper-records.ts](../../packages/api/src/wire-paper-records.ts)
