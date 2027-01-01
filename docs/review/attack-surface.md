@@ -606,7 +606,7 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `BARK_LOG_WALLET_SALT` | `packages/telemetry/src/logger.ts:66`, `packages/telemetry/test/observability.synthetic.test.ts:184`, `packages/telemetry/test/observability.synthetic.test.ts:186`, `packages/telemetry/test/observability.synthetic.test.ts:192`, `packages/telemetry/test/observability.synthetic.test.ts:193` |
 | `BARK_LONG_DURABILITY` | `scripts/frontier/store-durability.synthetic.test.mjs:9` |
 | `BARK_LONG_PROPERTIES` | `packages/frontier-curve/test/engine.synthetic.test.ts:15`, `scripts/frontier-curve-contract.synthetic.mjs:39` |
-| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:199`, `packages/cli/test/lazy-commands.test.ts:43`, `packages/cli/test/lazy-commands.test.ts:48`, `packages/cli/test/lazy-commands.test.ts:71`, `packages/cli/test/lazy-commands.test.ts:72`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/metadata-authority-read.ts:260`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/fetcher-rpc.mjs:28`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/frontier/devnet-launchlab-venue-preflight.mjs:810`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:19`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
+| `BARK_MAINNET_READ` | `.github/workflows/ci-optional.yml (environment declaration)`, `packages/cli/src/main.ts:199`, `packages/cli/test/lazy-commands.test.ts:43`, `packages/cli/test/lazy-commands.test.ts:48`, `packages/cli/test/lazy-commands.test.ts:71`, `packages/cli/test/lazy-commands.test.ts:72`, `packages/cli/test/marketplace-sell-preview-cmd.synthetic.test.ts:134`, `packages/cli/test/marketplace-sell-preview-cmd.synthetic.test.ts:135`, `packages/cli/test/marketplace-sell-preview-cmd.synthetic.test.ts:136`, `packages/eval/test/sampler-provider.test.ts:118`, `packages/eval/test/sampler-provider.test.ts:119`, `packages/market-intel/src/metadata-authority-read.ts:260`, `packages/market-intel/src/mint-facts-read.ts:303`, `scripts/capture-tx.mjs:22`, `scripts/ci-optional.mjs:17`, `scripts/fetcher-rpc.mjs:28`, `scripts/frontier/devnet-e2e-rehearsal.mjs:993`, `scripts/frontier/devnet-launchlab-venue-preflight.mjs:810`, `scripts/program-drift.mjs:392`, `scripts/sample-launchlab.mjs:19`, `scripts/sample-launchpads.mjs:18`, `scripts/sample-pump-launches.mjs:19`, `scripts/score-authorities.mjs:19`, `scripts/score-combined.mjs:17`, `scripts/score-holders.mjs:18`, `scripts/score-owner-count.mjs:17`, `scripts/score-signals.mjs:21` |
 | `BARK_METRICS_ENABLED` | `packages/integration/test/openapi-contract.synthetic.test.ts:1149`, `packages/integration/test/openapi-contract.synthetic.test.ts:1150`, `packages/integration/test/openapi-contract.synthetic.test.ts:1173`, `packages/integration/test/openapi-contract.synthetic.test.ts:1174`, `packages/integration/test/openapi-contract.synthetic.test.ts:371`, `packages/integration/test/openapi-contract.synthetic.test.ts:372`, `packages/integration/test/openapi-contract.synthetic.test.ts:376`, `packages/integration/test/openapi-contract.synthetic.test.ts:377`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:69`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:70`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:73`, `packages/integration/test/scope-rate-contract.synthetic.test.ts:74`, `packages/server/src/server.ts:308`, `packages/server/test/observability.synthetic.test.ts:40`, `packages/server/test/observability.synthetic.test.ts:41`, `packages/server/test/observability.synthetic.test.ts:42`, `packages/server/test/observability.synthetic.test.ts:48`, `packages/server/test/observability.synthetic.test.ts:49`, `packages/server/test/server.test.ts:27`, `packages/server/test/server.test.ts:28`, `packages/server/test/server.test.ts:31`, `packages/server/test/server.test.ts:32` |
 | `BARK_PERF_ENFORCE` | `scripts/perf-budgets.mjs:171` |
 | `BARK_PERF_RUN` | `.github/workflows/ci.yml (environment declaration)`, `scripts/perf-budgets.mjs:172` |
@@ -1168,6 +1168,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/api/src/views/r2/conditional.ts](../../packages/api/src/views/r2/conditional.ts) | `BigInt` |
 | [packages/api/src/views/r2/market.ts](../../packages/api/src/views/r2/market.ts) | `text` |
 | [packages/api/src/views/r2/social.ts](../../packages/api/src/views/r2/social.ts) | `BigInt` |
+| [packages/api/src/wire-marketplace-sell.ts](../../packages/api/src/wire-marketplace-sell.ts) | `BigInt`, `text` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `Buffer.from`, `JSON.stringify`, `parseAlphaInviteCode`, `parseSecret`, `validateEvent` |
 | [packages/auth/src/binding-store-file.ts](../../packages/auth/src/binding-store-file.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/auth/src/keys.ts](../../packages/auth/src/keys.ts) | `Buffer.from`, `parseAuthorization` |
@@ -1177,6 +1178,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
 | [packages/bags/src/bags-graduated-market-data.ts](../../packages/bags/src/bags-graduated-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
+| [packages/bags/src/graduated-sell-preview.ts](../../packages/bags/src/graduated-sell-preview.ts) | `BigInt` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDammV2QuotePool`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
@@ -1213,6 +1215,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/lag.ts](../../packages/cli/src/lag.ts) | `.json`, `JSON.stringify`, `parseHealth`, `parseLagSeries` |
 | [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `parseArgs` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `BigInt`, `JSON.stringify`, `URL` |
+| [packages/cli/src/marketplace-sell-preview-cmd.ts](../../packages/cli/src/marketplace-sell-preview-cmd.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `parseArgs` |
 | [packages/cli/src/operator-cmd.ts](../../packages/cli/src/operator-cmd.ts) | `JSON.stringify` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `.decode`, `Buffer.alloc`, `Buffer.from`, `JSON.parse`, `TextDecoder` |
 | [packages/cli/src/operator-status.ts](../../packages/cli/src/operator-status.ts) | `.decode`, `Buffer.alloc`, `JSON.parse`, `TextDecoder` |
@@ -1359,6 +1362,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orderentry/src/marketplace-order-session.ts](../../packages/orderentry/src/marketplace-order-session.ts) | `BigInt`, `JSON.stringify` |
+| [packages/orderentry/src/marketplace-sell-review.ts](../../packages/orderentry/src/marketplace-sell-review.ts) | `BigInt` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
@@ -1702,6 +1706,7 @@ API wire and schema files:
 - [packages/api/src/wire-legacy.ts](../../packages/api/src/wire-legacy.ts)
 - [packages/api/src/wire-listing.ts](../../packages/api/src/wire-listing.ts)
 - [packages/api/src/wire-market.ts](../../packages/api/src/wire-market.ts)
+- [packages/api/src/wire-marketplace-sell.ts](../../packages/api/src/wire-marketplace-sell.ts)
 - [packages/api/src/wire-moderation.ts](../../packages/api/src/wire-moderation.ts)
 - [packages/api/src/wire-notify.ts](../../packages/api/src/wire-notify.ts)
 - [packages/api/src/wire-paper-records.ts](../../packages/api/src/wire-paper-records.ts)

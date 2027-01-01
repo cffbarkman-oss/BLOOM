@@ -14,6 +14,7 @@
     { "path": "../compliance" },
     { "path": "../notify" },
     { "path": "../projection" },
-    { "path": "../solana" }
+    { "path": "../solana" },
+    { "path": "../stream" }
   ]
 }
