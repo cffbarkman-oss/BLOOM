@@ -15,7 +15,8 @@
  * | awaiting-source, delivering | unknown                                             |
  * | unknown                     | unknown                                             |
  *
- * - These are the words of `bridgeStatusEmbedView` in @bark/embed, so a search result and its page agree.
+ * - These are the words of `bridgeStatusEmbedView` in @bark/embed. A result and its page agree, unless their age
+ *   limits differ.
  * - Old, partial, undated or contradictory evidence gives `unknown`. So does a provider that Bark does not know.
  * - `SearchIndex` checks who asks, and the privacy record of that user. Without permission nothing is read.
  * - Of another user's record only the owner is read. It changes no result, count or label.
