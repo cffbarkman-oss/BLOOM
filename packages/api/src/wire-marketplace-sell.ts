@@ -46,7 +46,6 @@ export interface MarketplaceSellPreviewSource {
 }
 
 const states = ["observed", "partial", "stale", "unknown", "unavailable"] as const;
-export type MarketplaceSellState = typeof states[number];
 
 export interface MarketplaceSellPreviewDto {
   readonly network: "devnet" | "localnet";
@@ -54,7 +53,7 @@ export interface MarketplaceSellPreviewDto {
   readonly requestId: string;
   readonly tokenMint: string;
   readonly quoteMint: string;
-  readonly state: MarketplaceSellState;
+  readonly state: typeof states[number];
   readonly amounts: {
     /** In base units of `tokenMint`. */
     readonly amount: string | null;
