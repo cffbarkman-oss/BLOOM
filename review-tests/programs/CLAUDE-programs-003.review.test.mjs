@@ -22,7 +22,8 @@ const { verifyPrefixes } = await import("../../packages/frontier-liquidity/dist/
 const key = name => encodeBase58(createHash("sha256").update("claude-review/" + name).digest());
 const loader = "BPFLoaderUpgradeab1e11111111111111111111111";
 const token = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
-const [program, state, lp, asset, fees, intake, vault] = ["program", "state", "lp", "asset", "fees", "intake", "vault"].map(key);
+const [program, state, lp, asset, fees, intake, source, vault] =
+  ["program", "state", "lp", "asset", "fees", "intake", "source", "vault"].map(key);
 const pda = (id, ...seeds) => findProgramAddress(seeds, new PublicKey(id));
 const custody = pda(program, decodeBase58(state));
 const receiver = pda(program, Buffer.from("intake"), decodeBase58(state)).address.toString();
@@ -30,10 +31,12 @@ const programData = pda(loader, decodeBase58(program)).address.toString();
 const elf = Buffer.from("synthetic review payload");
 const label = { synthetic: true, profile: "test", cluster: "localnet" };
 const binding = { ...label, genesis: key("genesis"), program, binaryHash: createHash("sha256").update(elf).digest("hex"),
-  state, principalMint: lp, feeMint: asset, fees, intake, principal: 100n, accrued: 10n, initialFeeBalance: 15n };
+  state, principalMint: lp, feeMint: asset, fees, intake, source, principal: 100n, accrued: 10n, initialFeeBalance: 15n };
 
-function mint() {
+// Each supply also covers the unsolicited units below, which an outsider held before.
+function mint(supply) {
   const data = Buffer.alloc(82);
+  data.writeBigUInt64LE(supply, 36);
   data[45] = 1;
   return data;
 }
@@ -47,20 +50,25 @@ function tokenAccount(mintAddress, owner, units) {
 }
 // One coherent bank read of the sealed fixture after `claimed` fee units were paid out.
 function bank({ position = 100n, reserve = 15n, received = 0n, claimed = 0n, current = vault, retiredUnits = 0n } = {}) {
-  const s = Buffer.alloc(224);
+  const s = Buffer.alloc(288); // The controller State in programs/bark-liquidity-controller/token.localnet.h.
   s.writeBigUInt64LE(1n, 0);
   s.writeBigUInt64LE(10n - claimed, 8);
   s.writeBigUInt64LE(100n, 16);
   [current, lp, fees, asset, intake, receiver].forEach((k, i) => s.set(decodeBase58(k), 24 + 32 * i));
   s[216] = custody.bump;
   s[217] = s[218] = s[219] = 1;
+  s.set(decodeBase58(source), 220);
+  s.writeBigUInt64LE(11n, 256);             // timed units: 11% of the principal
+  s.writeBigUInt64LE(90_000n, 264);         // cliff, in seconds
+  s.writeBigUInt64LE(1_700_000_000n, 272);  // migration time, set by the funding deposit
+  s.writeBigUInt64LE(10n, 280);             // the fee allowance sealed at admission
   const pd = Buffer.concat([Buffer.alloc(45), elf]);
   pd.writeUInt32LE(3);
   const owner = custody.address.toString();
   const row = (address, accountOwner, data, executable = false) => ({ address, owner: accountOwner, executable, data });
   return [row(state, program, s),
     row(program, loader, Buffer.concat([Buffer.from([2, 0, 0, 0]), decodeBase58(programData)]), true),
-    row(programData, loader, pd), row(lp, token, mint()), row(asset, token, mint()),
+    row(programData, loader, pd), row(lp, token, mint(105n)), row(asset, token, mint(22n)),
     row(current, token, tokenAccount(lp, owner, position)), row(fees, token, tokenAccount(asset, owner, reserve - claimed)),
     row(intake, token, tokenAccount(asset, receiver, received + claimed)),
     ...(current === vault ? [] : [row(vault, token, tokenAccount(lp, owner, retiredUnits))])];
