@@ -389,12 +389,19 @@ interface PoolAccounts {
   authBump: number;
 }
 
-/** One copy of the pool bytes, from the array's own memory: a subclass with its own length or iterator changes nothing. */
+/**
+ * One copy of the pool bytes, from the array's own memory: a subclass with its own length or iterator changes nothing.
+ * Copying throws a TypeError when the buffer is detached. That is refused here too.
+ */
 function poolBytes(data: unknown): Uint8Array {
   if (!ArrayBuffer.isView(data) || !(data instanceof Uint8Array)) {
     throw refusal("invalid-pool", "poolData must be the PoolState account bytes");
   }
-  return new Uint8Array(data);
+  try {
+    return new Uint8Array(data);
+  } catch {
+    throw refusal("invalid-pool", "poolData could not be copied: its buffer may be detached");
+  }
 }
 
 function poolAccounts(data: Uint8Array): PoolAccounts {

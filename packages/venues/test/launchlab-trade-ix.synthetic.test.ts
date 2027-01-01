@@ -531,6 +531,30 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
     }
   });
 
+  test("pool bytes whose buffer was transferred away are refused as an invalid pool", () => {
+    const capture = captureOf(named.buy.transactionSha256);
+    // Handing a buffer to a worker detaches it here: the array keeps its type but has no bytes left.
+    const detach = (bytes: Uint8Array<ArrayBuffer>): void => { structuredClone(bytes.buffer, { transfer: [bytes.buffer] }); };
+    const wholeBuffer = (): Uint8Array<ArrayBuffer> => Uint8Array.from(poolBytes(capture));
+    const insideLargerBuffer = (): Uint8Array<ArrayBuffer> => {
+      const view = new Uint8Array(500).subarray(40, 469);
+      view.set(poolBytes(capture));
+      return view;
+    };
+    for (const builder of builders) {
+      for (const read of [wholeBuffer, insideLargerBuffer]) {
+        const request = requestFor(capture, { poolData: read() });
+        assert.equal(builder(request).accounts.length, 18, "the same array builds while it has its bytes");
+        detach(request.poolData as Uint8Array<ArrayBuffer>);
+        refuses(() => builder(request), "invalid-pool");
+      }
+    }
+    const { instruction, terms, poolData } = wholeTrade("buy_exact_in");
+    assert.equal(isConfirmedLaunchLabTrade(instruction, terms, poolData), true);
+    detach(poolData as Uint8Array<ArrayBuffer>);
+    assert.equal(isConfirmedLaunchLabTrade(instruction, terms, poolData), false);
+  });
+
   test("data bytes follow the IDL argument layout for any u64 pair", () => {
     const capture = captureOf(named.buy.transactionSha256);
     const values = [1n, 2n, 255n, 256n, 65_535n, 2n ** 32n - 1n, 2n ** 32n, 2n ** 53n + 1n, 2n ** 63n, U64_MAX - 1n, U64_MAX];
@@ -631,15 +655,19 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
     }
   });
 
-  test("the payer's own associated accounts build, for any payer", () => {
+  test("the payer's own associated accounts build for any payer, and for nobody else", () => {
+    const walletOf = (i: number): string => new PublicKey(createHash("sha256").update("wallet " + i).digest()).toBase58();
     for (let i = 0; i < 12; i += 1) {
       const capture = bytesCapture.transactions[i % bytesCapture.transactions.length];
-      const payer = new PublicKey(createHash("sha256").update("wallet " + i).digest()).toBase58();
+      const payer = walletOf(i);
+      const request = requestFor(capture, { payer, ...accountsOf(payer, capture) });
       for (const builder of builders) {
-        const ix = builder(requestFor(capture, { payer, ...accountsOf(payer, capture) }));
+        const ix = builder(request);
         assert.equal(ix.accounts[at("payer")].pubkey, payer);
         assert.ok(isAssociated(ix.accounts[at("user_base_token")].pubkey, payer, addressAt(capture, 9)));
         assert.ok(isAssociated(ix.accounts[at("user_quote_token")].pubkey, payer, addressAt(capture, 10)));
+        // Only the payer changes. The accounts that just built are now someone else's.
+        refuses(() => builder({ ...request, payer: walletOf(i + 1) }), "user-account-mismatch");
       }
     }
   });
