@@ -51,7 +51,8 @@ interface Ended {
   readonly refused?: number | undefined; readonly retryAfterSeconds?: number | undefined;
 }
 
-const pause = (ms: number, signal: AbortSignal): Promise<void> => new Promise((done) => {
+/** Waits, or returns early when `signal` aborts. */
+export const pause = (ms: number, signal: AbortSignal): Promise<void> => new Promise((done) => {
   if (signal.aborted) { done(); return; }
   const end = (): void => { clearTimeout(timer); signal.removeEventListener("abort", end); done(); };
   const timer = setTimeout(end, ms);

@@ -310,6 +310,7 @@ export async function sampleFor(options: SampleOptions): Promise<SampleRun> {
 export {
   resampleCoverageRefusal,
   summarizeResampleCoverage,
+  type ObservedRange,
   type ResampleCoverageRefusal,
   type ResampleCoverageRefusalReason,
   type ResampleCoverageSummary,
@@ -336,3 +337,36 @@ export {
   type HyperliquidFundingSpan,
   type HyperliquidFundingTrends,
 } from "./hl-funding-trends.js";
+
+export {
+  createHyperliquidCandleHistory,
+  HYPERLIQUID_CANDLE_INTERVALS,
+  HYPERLIQUID_CANDLE_MAX_BARS,
+  type HyperliquidCandleConnection,
+  type HyperliquidCandleHistory,
+  type HyperliquidCandleInterval,
+  type HyperliquidCandleOptions,
+  type HyperliquidCandleProblem,
+  type HyperliquidCandleReader,
+  type HyperliquidCandleReading,
+  type HyperliquidCandleRequest,
+  type HyperliquidCandleSlot,
+  type HyperliquidCandleStatus,
+  type HyperliquidCandleSubscription,
+  type HyperliquidCandleView,
+} from "./hl-live-candle-history.js";
+
+export {
+  TOKEN_VOLUME_WINDOWS,
+  tokenVolumeWindows,
+  type TokenVolumeEvidence,
+  type TokenVolumeFigures,
+  type TokenVolumeInput,
+  type TokenVolumeRollback,
+  type TokenVolumeStatus,
+  type TokenVolumeTrade,
+  type TokenVolumeUpdate,
+  type TokenVolumeView,
+  type TokenVolumeWindow,
+  type TokenVolumeWindowName,
+} from "./token-volume-windows.js";

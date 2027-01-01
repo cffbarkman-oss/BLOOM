@@ -29,6 +29,14 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
  * arrive in strictly increasing time order; an older or same-time reading is rejected and changes
  * nothing. A reading in another unit is rejected rather than compared.
  *
+ * Readings from a chain. Several trades can share one second, and a trade price is a ratio. So a reading may
+ * also carry a price denominator and its chain position. The position then decides the order, not
+ * the time. Inside one slot the order of two transactions is often unknown. A reading changes the phase
+ * only if it provably comes after the reading that set it. So once a rule is seeded, transactions of one
+ * trade each and of unknown position give the same phase and the same number of alerts in any order.
+ *
+ * `memory()` returns what the rules must remember across a restart, and the `memory` option puts it back.
+ *
  * As in the other alert rules, checkAlert supplies the source match, the channel check, the throttle and
  * first-touch, per rule id. A crossing held back by the throttle or first-touch keeps the rule armed,
  * so it fires on a later valid reading that is still past the threshold once the throttle allows; a
@@ -60,6 +68,17 @@ export interface PriceCrossRule extends AlertRule {
   unit: string;
 }
 
+/** Where in the chain a reading was observed. The fields are those of the event envelope of @bark/stream. */
+export interface PriceReadingPosition {
+  slot: number;
+  /** Position of the transaction in its block. Absent means unknown. */
+  transactionIndex?: number;
+  signature: string;
+  /** The program whose events `index` counts inside the transaction. */
+  source: string;
+  index: number;
+}
+
 export interface PriceReading {
   mint: string;
   /** Unix seconds, matching the alerts package convention. Nonnegative safe integer, refused past the year 9999. */
@@ -70,10 +89,22 @@ export interface PriceReading {
    * one. A stale reading may carry the old price for the report, or null; it is never used.
    */
   price: bigint | null;
+  /** The price is `price / priceDenominator`, compared exactly. Positive; absent means 1. */
+  priceDenominator?: bigint;
+  /** Orders readings of one token more finely than `at`. Give it on every reading of a token or on none. */
+  position?: PriceReadingPosition;
   /** The unit of price. Nonempty. */
   unit: string;
   /** Where the reading came from, carried into the evidence and reports. Nonempty. */
   source: string;
+}
+
+/** One earlier price in the evidence. */
+export interface PriceCrossObserved {
+  price: string;
+  /** Present when the price is not a whole number of units: the exact price is `price / priceDenominator`. */
+  priceDenominator?: string;
+  observedAt: number;
 }
 
 export interface PriceCrossEvidence {
@@ -83,6 +114,8 @@ export interface PriceCrossEvidence {
   unit: string;
   /** Exact integers as decimal strings, so the record survives JSON. */
   price: string;
+  /** As in PriceCrossObserved. */
+  priceDenominator?: string;
   threshold: string;
   direction: PriceCrossDirection;
   bandBps: number;
@@ -92,9 +125,12 @@ export interface PriceCrossEvidence {
    */
   rearmLevel: string;
   /** The valid reading that seeded or re-armed the rule, so the crossing is measured from it. */
-  armedBy: { price: string; observedAt: number };
-  /** The last valid reading before this one; readings in between were stale or unavailable. */
-  previous: { price: string; observedAt: number };
+  armedBy: PriceCrossObserved;
+  /**
+   * The last valid reading before this one; readings in between were stale or unavailable. If its order in
+   * the chain is unproven, this repeats `armedBy`.
+   */
+  previous: PriceCrossObserved;
 }
 
 export interface PriceCrossDelivery extends Delivery {
@@ -108,7 +144,8 @@ export interface PriceCrossDelivery extends Delivery {
  * - held: a crossing was seen while armed but the throttle or first-touch held it back; still armed.
  * - seeded: the first valid reading set the phase; never fires.
  * - rearmed: the price went strictly beyond the re-arm level; the rule is armed again.
- * - waiting: a valid reading that neither crossed (armed) nor left the band (disarmed).
+ * - waiting: a valid reading that neither crossed (armed) nor left the band (disarmed), or that is not proven
+ *   to come after the reading that set the phase.
  * - stale, unavailable: the reading was not used; the phase is unchanged.
  * - out-of-order: the reading is not newer than the last one this rule accepted; nothing changed.
  * - unit-mismatch: the reading is in another unit; nothing changed.
@@ -128,7 +165,7 @@ export interface PriceCrossRuleResult {
 
 export interface PriceCrossOutcome {
   key: string;
-  /** A repeated reading key: evaluated zero times. */
+  /** A repeated reading key: evaluated zero times. Never set for a reading with a position. */
   duplicate: boolean;
   deliveries: PriceCrossDelivery[];
   /** One result per rule, in rule order. Empty for a duplicate. */
@@ -144,21 +181,55 @@ export interface PriceCrossAlerts {
   phase(ruleId: string): PriceCrossPhase;
   /** Reading-key dedupe memory, as in the engine. */
   seen(): SeenStats;
+  /** What every rule must remember across a restart, in rule order. It survives JSON. */
+  memory(): PriceCrossMemory[];
+}
+
+/** An exact price that a rule remembers, with the place it came from. */
+export interface PriceCrossRemembered {
+  price: string;
+  priceDenominator: string;
+  observedAt: number;
+  position: PriceReadingPosition | null;
+}
+
+/** What one rule remembers. Null means that there is none yet. */
+export interface PriceCrossMemory {
+  ruleId: string;
+  /** The line this belongs to. A rule whose line has changed since then starts again, unseeded. */
+  line: string;
+  phase: PriceCrossPhase;
+  lastAt: number | null;
+  lastPosition: PriceReadingPosition | null;
+  /** The position of the reading that set the phase. */
+  turnedAt: PriceReadingPosition | null;
+  armedBy: PriceCrossRemembered | null;
+  lastValid: PriceCrossRemembered | null;
+  lastFiredAt: number | null;
+  touched: boolean;
 }
 
 export interface PriceCrossAlertOptions {
   rules: PriceCrossRule[];
+  /** From `memory()` of an earlier run. Malformed memory throws. What belongs to no rule here is left out. */
+  memory?: readonly PriceCrossMemory[];
 }
 
 interface HeldReading {
   price: bigint;
+  denominator: bigint;
   observedAt: number;
+  position: PriceReadingPosition | null;
 }
 
 interface RuleMemory {
   phase: PriceCrossPhase;
   /** Time of the latest reading this rule accepted, of any kind. */
   lastAt?: number;
+  /** Its position, if it had one. */
+  lastPosition?: PriceReadingPosition | null;
+  /** The position of the reading that set the phase, if it had one. */
+  turnedAt?: PriceReadingPosition | null;
   /** The valid reading that seeded or re-armed the rule. */
   armedBy?: HeldReading;
   /** The latest valid reading. */
@@ -197,23 +268,128 @@ function checkReading(reading: PriceReading, key: string): void {
   if (!readingKinds.includes(reading.state)) throw new TypeError("reading state must be valid, stale or unavailable");
   if (!nonempty(reading.unit)) throw new TypeError("reading unit must be nonempty");
   if (!nonempty(reading.source)) throw new TypeError("reading source must be nonempty");
-  const { price } = reading;
+  const { price, priceDenominator, position } = reading;
   if (price !== null && (typeof price !== "bigint" || price < 0n)) throw new RangeError("price must be a nonnegative bigint or null");
   if (reading.state === "valid" && price === null) throw new TypeError("a valid reading needs a price");
   if (reading.state === "unavailable" && price !== null) throw new TypeError("an unavailable reading carries no price");
+  if (priceDenominator !== undefined && (price === null || typeof priceDenominator !== "bigint" || priceDenominator < 1n)) {
+    throw new RangeError("a price denominator must be a positive bigint beside a price");
+  }
+  if (position !== undefined && !isPosition(position)) throw new TypeError("reading position is malformed");
+}
+
+function isOrdinal(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isPosition(value: unknown): value is PriceReadingPosition {
+  if (typeof value !== "object" || value === null) return false;
+  const { slot, transactionIndex, signature, source, index } = value as Record<keyof PriceReadingPosition, unknown>;
+  return isOrdinal(slot) && isOrdinal(index) && (transactionIndex === undefined || isOrdinal(transactionIndex))
+    && nonempty(signature) && nonempty(source);
+}
+
+function copyPosition({ slot, transactionIndex, signature, source, index }: PriceReadingPosition): PriceReadingPosition {
+  return { slot, ...(transactionIndex === undefined ? {} : { transactionIndex }), signature, source, index };
+}
+
+/** How `a` lies in the chain relative to `b`. Unproven: in one slot, and the block position of one is unknown. */
+function chainOrder(a: PriceReadingPosition, b: PriceReadingPosition): "before" | "same" | "after" | "unproven" {
+  const by = (x: number, y: number) => x < y ? "before" : x > y ? "after" : "same";
+  if (a.slot !== b.slot) return by(a.slot, b.slot);
+  // Each program counts its own events, so two programs in one transaction have no common order.
+  if (a.signature === b.signature) return a.source === b.source ? by(a.index, b.index) : "unproven";
+  const { transactionIndex: x } = a, { transactionIndex: y } = b;
+  return x === undefined || y === undefined || x === y ? "unproven" : by(x, y);
+}
+
+/** Readings without a position are already ordered by time here. */
+function provenAfter(a: PriceReadingPosition | null, b: PriceReadingPosition | null | undefined): boolean {
+  return a === null || b === null || b === undefined || chainOrder(a, b) === "after";
+}
+
+/** The reading's price in lowest terms, so equal prices look equal in the evidence. */
+function heldReading(reading: PriceReading, price: bigint): HeldReading {
+  const denominator = reading.priceDenominator ?? 1n;
+  let divisor = price, rest = denominator;
+  while (rest !== 0n) [divisor, rest] = [rest, divisor % rest];
+  return { price: price / divisor, denominator: denominator / divisor, observedAt: reading.at,
+    position: reading.position === undefined ? null : copyPosition(reading.position) };
 }
 
 /** At or past the line, in the rule's direction. */
-function crossed(rule: PriceCrossRule, price: bigint): boolean {
-  return rule.direction === "above" ? price >= rule.threshold : price <= rule.threshold;
+function crossed(rule: PriceCrossRule, { price, denominator }: HeldReading): boolean {
+  const line = rule.threshold * denominator;
+  return rule.direction === "above" ? price >= line : price <= line;
 }
 
 /** Strictly beyond the far edge of the band, so the rule may arm again. Exact integer comparison. */
-function beyondBand(rule: PriceCrossRule, price: bigint): boolean {
-  const band = BigInt(rule.bandBps);
+function beyondBand(rule: PriceCrossRule, { price, denominator }: HeldReading): boolean {
+  const band = BigInt(rule.bandBps), line = rule.threshold * denominator;
   return rule.direction === "above"
-    ? price * BPS < rule.threshold * (BPS - band)
-    : price * BPS > rule.threshold * (BPS + band);
+    ? price * BPS < line * (BPS - band)
+    : price * BPS > line * (BPS + band);
+}
+
+function observed({ price, denominator, observedAt }: HeldReading): PriceCrossObserved {
+  return { price: price.toString(), ...(denominator === 1n ? {} : { priceDenominator: denominator.toString() }), observedAt };
+}
+
+/** For a message: exact, or cut after six decimals and then marked as such. The evidence has the exact ratio. */
+function shown({ price, priceDenominator }: Pick<PriceCrossObserved, "price" | "priceDenominator">): string {
+  if (priceDenominator === undefined) return price;
+  const denominator = BigInt(priceDenominator), scaled = BigInt(price) * 1_000_000n;
+  const digits = (scaled / denominator).toString().padStart(7, "0");
+  const text = (digits.slice(0, -6) + "." + digits.slice(-6)).replace(/\.?0+$/u, "");
+  return scaled % denominator === 0n ? text : "about " + text;
+}
+
+// ---------------------------------------------------------------- memory across a restart
+
+const digitsPattern = /^(0|[1-9][0-9]{0,199})$/u;
+
+function lineOf(rule: PriceCrossRule): string {
+  const { source, direction, threshold, bandBps, unit } = rule;
+  return JSON.stringify([source.kind === "token" ? source.mint : null, direction, threshold.toString(), bandBps, unit]);
+}
+
+function remember(held: HeldReading | undefined): PriceCrossRemembered | null {
+  return held === undefined ? null : { price: held.price.toString(), priceDenominator: held.denominator.toString(),
+    observedAt: held.observedAt, position: held.position === null ? null : copyPosition(held.position) };
+}
+
+function malformedMemory(): never {
+  throw new TypeError("price-cross memory is malformed; the alerts cannot tell what they already sent");
+}
+
+function isTime(value: unknown): value is number {
+  return isOrdinal(value) && value <= MAX_READING_TIME;
+}
+
+function restoredPosition(value: unknown): PriceReadingPosition | null {
+  return value === null ? null : isPosition(value) ? copyPosition(value) : malformedMemory();
+}
+
+function restoredReading(value: PriceCrossRemembered | null): HeldReading | undefined {
+  if (value === null) return undefined;
+  if (typeof value !== "object") return malformedMemory();
+  const { price, priceDenominator, observedAt, position } = value;
+  if (typeof price !== "string" || !digitsPattern.test(price) || typeof priceDenominator !== "string" ||
+      !digitsPattern.test(priceDenominator) || priceDenominator === "0" || !isTime(observedAt)) return malformedMemory();
+  return { price: BigInt(price), denominator: BigInt(priceDenominator), observedAt, position: restoredPosition(position) };
+}
+
+/** Undefined for a rule whose line has changed. */
+function restoredRule(rule: PriceCrossRule, value: PriceCrossMemory): RuleMemory | undefined {
+  const { line, phase, lastAt, lastPosition, turnedAt, armedBy, lastValid, lastFiredAt, touched } = value;
+  if (typeof line !== "string" || typeof touched !== "boolean" || (lastAt !== null && !isTime(lastAt)) ||
+      (lastFiredAt !== null && !isTime(lastFiredAt)) || !["unseeded", "armed", "disarmed"].includes(phase)) return malformedMemory();
+  const own: RuleMemory = { phase, touched, lastPosition: restoredPosition(lastPosition), turnedAt: restoredPosition(turnedAt),
+    armedBy: restoredReading(armedBy), lastValid: restoredReading(lastValid),
+    ...(lastAt === null ? {} : { lastAt }), ...(lastFiredAt === null ? {} : { lastFiredAt }) };
+  const seeded = phase !== "unseeded";
+  if ((own.armedBy !== undefined) !== seeded || (own.lastValid !== undefined) !== seeded || (seeded && lastAt === null)) return malformedMemory();
+  return line === lineOf(rule) ? own : undefined;
 }
 
 /** threshold * (10000 -/+ bandBps) / 10000 as an exact decimal string. */
@@ -227,9 +403,9 @@ export function priceCrossRearmLevel(rule: Pick<PriceCrossRule, "threshold" | "d
 
 function message(mint: string, evidence: PriceCrossEvidence): string {
   const rearmSide = evidence.direction === "above" ? "under" : "over";
-  return mint + " price " + evidence.price + " " + evidence.unit + " is now " + (evidence.direction === "above" ? "at or above" : "at or below")
+  return mint + " price " + shown(evidence) + " " + evidence.unit + " is now " + (evidence.direction === "above" ? "at or above" : "at or below")
     + " the " + evidence.threshold + " line (" + evidence.source + ", observed " + new Date(evidence.observedAt * 1000).toISOString()
-    + "; previous valid reading " + evidence.previous.price + " at " + new Date(evidence.previous.observedAt * 1000).toISOString()
+    + "; previous valid reading " + shown(evidence.previous) + " at " + new Date(evidence.previous.observedAt * 1000).toISOString()
     + "). This alert re-arms after the price goes " + rearmSide + " " + evidence.rearmLevel + "."
     + " A price alert is an observation, not a trade signal or protection against loss.";
 }
@@ -251,9 +427,25 @@ export function createPriceCrossAlerts(
     if (memory[rule.id] !== undefined) throw new Error("duplicate alert rule id");
     memory[rule.id] = { phase: "unseeded", touched: false };
   }
+  if (options.memory !== undefined) {
+    const restored: Record<string, true> = Object.create(null);
+    for (const entry of options.memory) {
+      if (typeof entry !== "object" || entry === null || typeof entry.ruleId !== "string" || restored[entry.ruleId]) malformedMemory();
+      restored[entry.ruleId] = true;
+      const rule = rules.find(candidate => candidate.id === entry.ruleId);
+      if (rule !== undefined) memory[rule.id] = restoredRule(rule, entry) ?? memory[rule.id]!;
+    }
+  }
 
   return {
     seen: () => seenReadings.stats(),
+    memory: () => rules.map(rule => {
+      const own = memory[rule.id]!; // Created for every validated rule above.
+      return { ruleId: rule.id, line: lineOf(rule), phase: own.phase, lastAt: own.lastAt ?? null,
+        lastPosition: own.lastPosition ? copyPosition(own.lastPosition) : null,
+        turnedAt: own.turnedAt ? copyPosition(own.turnedAt) : null,
+        armedBy: remember(own.armedBy), lastValid: remember(own.lastValid), lastFiredAt: own.lastFiredAt ?? null, touched: own.touched };
+    }),
     phase(ruleId: string): PriceCrossPhase {
       const own = memory[ruleId];
       if (own === undefined) throw new Error("unknown alert rule id");
@@ -261,8 +453,11 @@ export function createPriceCrossAlerts(
     },
     observe(reading: PriceReading, key: string): PriceCrossOutcome {
       checkReading(reading, key);
-      if (seenReadings.has(key)) return { key, duplicate: true, deliveries: [], results: [], suppressed: [] };
-      seenReadings.add(key);
+      // A repeat of a reading with a position is known by that position, so its key takes no memory.
+      if (reading.position === undefined) {
+        if (seenReadings.has(key)) return { key, duplicate: true, deliveries: [], results: [], suppressed: [] };
+        seenReadings.add(key);
+      }
 
       const deliveries: PriceCrossDelivery[] = [];
       const results: PriceCrossRuleResult[] = [];
@@ -280,25 +475,37 @@ export function createPriceCrossAlerts(
           report("unit-mismatch", "price unit " + reading.unit + " does not match the rule's " + rule.unit + "; not compared");
           continue;
         }
-        if (own.lastAt !== undefined && reading.at <= own.lastAt) {
+        const position = reading.position === undefined ? null : copyPosition(reading.position);
+        if (position !== null && own.lastPosition) {
+          const order = chainOrder(position, own.lastPosition);
+          if (order === "before" || order === "same") {
+            report("out-of-order", "reading in slot " + String(position.slot) + " does not come after the last accepted one in slot "
+              + String(own.lastPosition.slot));
+            continue;
+          }
+        } else if (own.lastAt !== undefined && reading.at <= own.lastAt) {
           report("out-of-order", "reading at " + String(reading.at) + " is not newer than the last accepted one at " + String(own.lastAt));
           continue;
         }
         own.lastAt = reading.at;
+        own.lastPosition = position;
 
         if (reading.state !== "valid") {
-          const carried = reading.price === null ? "" : " (carried price " + reading.price.toString() + " ignored)";
+          const carried = reading.price === null ? "" : " (carried price " + shown(observed(heldReading(reading, reading.price))) + " ignored)";
           report(reading.state, "price " + reading.state + " from " + reading.source + carried + "; never triggers or re-arms");
           continue;
         }
         const price = reading.price!; // checkReading: a valid reading has a price.
-        const current: HeldReading = { price, observedAt: reading.at };
+        const current = heldReading(reading, price);
         const previous = own.lastValid;
         own.lastValid = current;
+        const proven = provenAfter(position, own.turnedAt);
+        const unproven = "; not proven to come after the reading in slot " + String(own.turnedAt?.slot) + " that set the phase";
 
         if (own.phase === "unseeded") {
           own.armedBy = current;
-          if (crossed(rule, price)) {
+          own.turnedAt = position;
+          if (crossed(rule, current)) {
             own.phase = "disarmed";
             report("seeded", "baseline seeded at or past the line; waits for the price to leave the band before it can fire");
           } else {
@@ -309,9 +516,12 @@ export function createPriceCrossAlerts(
         }
 
         if (own.phase === "disarmed") {
-          if (beyondBand(rule, price)) {
+          if (beyondBand(rule, current) && !proven) {
+            report("waiting", "disarmed; price is beyond the band" + unproven);
+          } else if (beyondBand(rule, current)) {
             own.phase = "armed";
             own.armedBy = current;
+            own.turnedAt = position;
             report("rearmed", "price left the band beyond " + priceCrossRearmLevel(rule) + "; armed");
           } else {
             report("waiting", "disarmed; price has not left the band beyond " + priceCrossRearmLevel(rule));
@@ -320,27 +530,31 @@ export function createPriceCrossAlerts(
         }
 
         // Armed. Leaving the band again changes nothing; only a crossing matters.
-        if (!crossed(rule, price)) { report("waiting", "armed; price has not reached the line"); continue; }
+        if (!crossed(rule, current)) { report("waiting", "armed; price has not reached the line"); continue; }
+        if (!proven) { report("waiting", "armed; price is at or past the line" + unproven); continue; }
         const verdict = checkAlert(rule, event, own.lastFiredAt, () => own.touched);
         if (!verdict.fire) { report("held", verdict.reason + "; still armed"); continue; }
         own.phase = "disarmed";
+        own.turnedAt = position;
         own.lastFiredAt = reading.at;
         if (rule.firstTouchOnly === true) own.touched = true;
 
         const armedBy = own.armedBy!; // Set by the seed or the re-arm that armed the rule.
-        const before = previous!; // An armed rule has seen at least its seeding reading.
+        // An armed rule has seen at least its seeding reading.
+        const before = provenAfter(position, previous!.position) ? previous! : armedBy;
         const evidence: PriceCrossEvidence = {
           state: "observed",
           source: reading.source,
           observedAt: reading.at,
           unit: rule.unit,
-          price: price.toString(),
+          price: current.price.toString(),
+          ...(current.denominator === 1n ? {} : { priceDenominator: current.denominator.toString() }),
           threshold: rule.threshold.toString(),
           direction: rule.direction,
           bandBps: rule.bandBps,
           rearmLevel: priceCrossRearmLevel(rule),
-          armedBy: { price: armedBy.price.toString(), observedAt: armedBy.observedAt },
-          previous: { price: before.price.toString(), observedAt: before.observedAt },
+          armedBy: observed(armedBy),
+          previous: observed(before),
         };
         deliveries.push({
           kind: "price-cross",

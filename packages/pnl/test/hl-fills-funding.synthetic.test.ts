@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as entry from "../src/index.js";
 // Through the package entry, the way a consumer gets it.
 import {
   PnlError, hyperliquidAccountHistory, hyperliquidPositionsView,
@@ -133,8 +134,11 @@ test("shows fills, funding, an open order and the exact result of a coin", async
 });
 
 test("the positions view is also exported by the package", () => {
-  assert.deepEqual(hyperliquidPositionsView({ account: { time: NOW, assetPositions: [] }, marks: [] }),
-    { venueTimeMs: NOW, positions: [] });
+  const account = { time: NOW, assetPositions: [] };
+  assert.deepEqual(hyperliquidPositionsView({ account, marks: [], nowMs: NOW }),
+    { scope: "main-dex", venueTimeMs: NOW, status: "observed", positions: [] });
+  // The reader without an age check stays inside the package.
+  assert.equal("readHyperliquidPositions" in entry, false);
 });
 
 test("sends only read requests for the public address, and names the testnet each time", async () => {

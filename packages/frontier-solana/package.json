@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./devnet-receipt-replay": {
+      "types": "./dist/src/devnet-receipt-replay.d.ts",
+      "default": "./dist/src/devnet-receipt-replay.js"
     }
   },
   "files": [
