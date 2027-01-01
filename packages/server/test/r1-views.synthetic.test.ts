@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import fs, { mkdtempSync, rmSync } from "node:fs";
 import { request as rawRequest, type IncomingMessage, type ServerResponse } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -68,7 +69,7 @@ function fixture(t: TestContext, config: Setup = {}) {
   const dir = mkdtempSync(join(tmpdir(), "bark-r1-views-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const server = createServer({
-    store: new FileEventStore(join(dir, "events.synthetic.jsonl")), now: () => clock.read(), keys,
+    store: new FileEventStore(join(dir, "events.synthetic.jsonl")), now: () => clock.read(), keys, logger: { log() {} },
     ...(config.configured === false ? {} : { r1: { synthetic: true as const, identity, ports, peripheral } }),
   });
 
@@ -501,6 +502,21 @@ test("an R1 identity provider that fails after the body reads nothing and hides 
     assert.ok(!JSON.stringify(result.body).includes("synthetic-hidden"));
     assert.equal(answers, 2);
     assert.deepEqual(reads(h), noReads);
+  }
+});
+
+test("the R1 fixture writes no request log to standard error", { timeout: 60_000 }, async t => {
+  // The unit test gate captures a limited amount of output, and the default logger writes two records per request.
+  const written = t.mock.method(fs, "writeSync");
+  syncBuiltinESMExports();
+  try {
+    const h = fixture(t);
+    assert.equal((await h.get(route("studio"))).status, 200);
+    assert.equal((await h.hold(route("studio"), () => {})).status, 200);
+    assert.equal(written.mock.calls.filter(call => call.arguments[0] === 2).length, 0);
+  } finally {
+    written.mock.restore();
+    syncBuiltinESMExports();
   }
 });
 
