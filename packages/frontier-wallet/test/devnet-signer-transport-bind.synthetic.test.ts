@@ -311,12 +311,12 @@ test("caller changes during the genesis read never reach the binding or the sess
   assert.ok(verify(null, original, verifier, await session.sign(bytes.subarray(65), key)));
 });
 
-test("the devnet profile binds the pinned wallet and the localnet profile opens no session", () => {
+test("neither the devnet profile without a bound wallet nor the localnet profile opens a session to bind", () => {
   const url = new URL("../src/devnet-signer-transport-bind.js", import.meta.url).href;
   const script = `
     import assert from "node:assert/strict";
-    const [url, fixture, mainnet] = process.argv.slice(1);
-    const { bindDevnetSignerTransport, createDevnetSignerSession } = await import(url);
+    const [url, fixture] = process.argv.slice(1);
+    const { createDevnetSignerSession } = await import(url);
     const { publicBytes } = await import(new URL("./proof.js", url));
     const { devnetGenesis } = await import(new URL("./transaction.js", url));
     const { transferCandidate } = await import(new URL("../test/scenario.synthetic.js", url));
@@ -328,23 +328,13 @@ test("the devnet profile binds the pinned wallet and the localnet profile opens 
       return { unsigned, session: createDevnetSignerSession(
         { chain: "solana:devnet", message, recentHashHex, networkFeeLamports: 5_000n }, endpoint(devnetGenesis)) };
     };
-    if (process.argv[4] === "localnet") {
-      assert.throws(() => open(pinned), { name: "OwnerDecisionPending" });
-    } else {
-      assert.throws(() => open(fixture), { message: "Devnet preview refused" });
-      const { unsigned, session } = open(pinned);
-      const binding = await bindDevnetSignerTransport(unsigned, session, endpoint(devnetGenesis));
-      assert.equal(binding.status, "bound");
-      assert.equal(binding.payer, pinned);
-      assert.equal(binding.recentHashHex, recentHashHex);
-      assert.ok(unsigned.equals(binding.unsignedTransaction()));
-      assert.deepEqual(await bindDevnetSignerTransport(unsigned, session, endpoint(mainnet)),
-        { status: "refused", reason: "cluster" });
-    }
-    console.log("checked " + process.argv[4]);
+    // The old pinned wallet and the fixture are refused alike. Only a wallet from openDevnetWallet can pay on devnet.
+    for (const payer of [pinned, fixture]) assert.throws(() => open(payer), process.argv[3] === "localnet"
+      ? { name: "OwnerDecisionPending" } : { message: "Devnet wallet binding required" });
+    console.log("checked " + process.argv[3]);
   `;
   const run = (name: string) => spawnSync(process.execPath,
-    ["--input-type=module", "-e", script, url, fixtureKey().key.publicKey, mainnetGenesis, name],
+    ["--input-type=module", "-e", script, url, fixtureKey().key.publicKey, name],
     { encoding: "utf8", timeout: 60_000, env: { BARK_FRONTIER_PROFILE: name } });
   for (const name of ["devnet", "localnet"]) {
     const child = run(name);

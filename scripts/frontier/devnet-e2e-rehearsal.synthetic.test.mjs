@@ -10,18 +10,21 @@
  * folder outside every repository. Nothing is signed or sent, and no key file is read: no test sets
  * BARK_DEVNET_KEYPAIR, so the pinned signer refuses before it opens anything.
  *
+ * The last section (disposable wallet, 1 Jan 2027) is the exception, and it was written with the code it tests. Its
+ * child processes set BARK_DEVNET_KEYPAIR to a text file. They sign offline with a public test key; the devnet is a fake.
+ *
  * Steps the scaffold only describes (L3, D5-D11) end blocked today; those tests assert the fail-closed
  * refusal. Records that a step "passed" when it cannot pass today are seeded test fixtures, labelled as
  * such, used only to reach later guards. Same-model AI tests; not an independent or human audit.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Devnet mode needs the devnet frontier profile. @bark/frontier-gates/profile reads it once, when the
 // script first imports it (lazily), so it is fixed here before the script is loaded.
@@ -43,7 +46,7 @@ const DEVNET_RPC = "https://api.devnet.solana.com";
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 const TESTNET_GENESIS = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
-const READ_ONLY = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo"];
+const READ_ONLY = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo", "getSignaturesForAddress", "getTransaction"];
 // Spec section 5, S2: System, SPL Token, Token-2022, Associated Token and Compute Budget, plus the venue's two.
 const STANDARD_PROGRAMS = [
   "11111111111111111111111111111111", "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -771,8 +774,12 @@ test("send path: no combination of inputs clears the send blockers today", () =>
       assert.ok(blockers.length >= 2);
       for (const pattern of STANDING) assert.ok(blockers.some(text => pattern.test(text)), String(pattern));
     }
-  // With every other precondition met, exactly the two standing blockers remain.
-  assert.equal(sendBlockers({ plan: { ...plan, approved: true }, send: true, keypairSet: true, phaseLPassed: true }).length, 2);
+  // With every other precondition met, exactly the two standing blockers remain for a plan with a wallet.
+  const ready = wallet => sendBlockers({ plan: { ...plan, wallet, approved: true }, send: true, keypairSet: true, phaseLPassed: true });
+  assert.equal(ready({ address: account(5) }).length, 2);
+  // An approved v1 plan or unbound draft stays blocked.
+  for (const wallet of [undefined, { address: null }])
+    assert.deepEqual(ready(wallet).slice(2), ["the plan names no disposable wallet: a v1 plan or an unbound draft can never lead to a send"]);
   const missing = sendBlockers({ plan: { ...plan, approved: false }, send: true, keypairSet: false, phaseLPassed: false }).join("\n");
   assert.match(missing, /plan digest is not the one Charlie approved/);
   assert.match(missing, /BARK_DEVNET_KEYPAIR is not set/);
@@ -1709,4 +1716,314 @@ test("Section 5: a hard stop before the run starts writes nothing and runs no cl
   assert.match(early, /exits `3`/);
   assert.match(early, /every plan-check refusal/);
   for (const stop of ["S1", "S9", "S10"]) assert.match(early, new RegExp("\\b" + stop + "\\b"), stop);
+});
+
+// =====================================================================================
+// The disposable wallet of a v2 plan (queue item p0-m2-c6-fresh-wallet-binding). Written in the session that
+// wrote the code under test, so these are no independent check. The limits below come from the owner's text.
+// =====================================================================================
+
+const rules = await import("@bark/frontier-gates/devnet-wallet-binding");
+// The address of a public test key with a fixed seed. Nobody funds it.
+const WALLET_SEED = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, 9)]);
+const WALLET = b58encode(Buffer.from(createPublicKey(createPrivateKey({ format: "der", type: "pkcs8", key: WALLET_SEED }))
+  .export({ format: "jwk" }).x, "base64url"));
+const TERMS = { genesisHash: DEVNET_GENESIS, singleUse: true, fundingLamports: 2_000_000_000, transactionCapLamports: 500_000_000,
+  cumulativeCapLamports: 1_200_000_000, floorLamports: 500_000_000, priorityPlusTipCapLamports: 1_000_000, maxTransactions: 12 };
+/** The v1 fixture as a v2 plan: its own wallet and limits, and a tip per transaction. */
+function planV2(address = WALLET, change = () => {}) {
+  const { floorLamports, runTotalLamports, steps, ...rest } = planJson();
+  for (const step of Object.values(steps)) for (const row of step.transactions) row.tipLamports = 0;
+  const json = { ...rest, schema: "bark.devnet-e2e-plan.v2", wallet: { address, ...TERMS }, steps };
+  change(json);
+  return json;
+}
+const PLAN_V2_TOTAL = LAUNCH_WORST + 200_000_000n + 5_000n + 10_000n + 2_039_280n + 15_000n + DRILL_WORST;
+const planBytes = json => Buffer.from(JSON.stringify(json, null, 2) + "\n");
+const loadV2 = json => loadPlan(undefined, rules, planBytes(json));
+
+test("v2 plan: it binds its wallet and limits to the digest of its exact bytes, and it is not approved", () => {
+  const plan = loadV2(planV2());
+  assert.deepEqual([plan.wallet.address, plan.floor, plan.runTotal, plan.approved], [WALLET, SOL / 2n, 6n * SOL / 5n, false]);
+  assert.equal(plan.sha256, digest(planBytes(planV2())));
+  assert.notEqual(loadV2(planV2(account(9))).sha256, plan.sha256);
+  assert.match(stops(() => loadV2(planV2(APPROVED_ADDRESS)), "W2", "boundary").message, /old pinned wallet is not a disposable wallet/);
+  // Neither format takes members of the other one, and a v2 plan needs the built rules.
+  for (const change of [json => { json.floorLamports = 500_000_000; }, json => { json.runTotalLamports = 1; }, json => { delete json.wallet; },
+    json => { delete json.steps.buy.transactions[0].tipLamports; }]) stops(() => loadV2(planV2(WALLET, change)), "S6", "process");
+  stops(() => loadPlan(undefined, undefined, planBytes(planV2())), "S6", "process");
+  refusesPlan(json => { json.wallet = { address: WALLET, ...TERMS }; }, "S6", "process");
+  refusesPlan(json => { json.steps.buy.transactions[0].tipLamports = 0; }, "S6", "process");
+  stops(() => loadPlan(undefined, rules, Buffer.from(JSON.stringify(planV2()))), "S6", "process");
+});
+
+test("v2 plan: every owner limit holds for the whole plan, to the lamport", () => {
+  // The buy takes what the case needs: each row costs exactly its amount plus 5,000 lamports of network fee.
+  const buys = (costs, extra = 0) => planV2(WALLET, json => {
+    for (const step of Object.values(json.steps)) Object.assign(step, { budgetLamports: 1, transactions: [] });
+    const row = amount => ({ ...tx(amount - 5_000, 5_000, 0), tipLamports: 0 });
+    Object.assign(json.steps, { launch: { budgetLamports: 5_000, transactions: [row(5_000)] }, sell: { budgetLamports: 5_000, transactions: [row(5_000)] },
+      "recovery-drill": { budgetLamports: 5_000, transactions: [row(5_000)] },
+      buy: { budgetLamports: 1_200_000_000 - 15_000, transactions: [...costs.map(row), ...Array.from({ length: extra }, () => row(5_000))] } });
+  });
+  const refuses = (json, text) => assert.match(stops(() => loadV2(json), "S6", "process").message, text);
+  const rest = 200_000_000 - 15_000;
+  loadV2(buys([500_000_000, 500_000_000, rest]));
+  refuses(buys([500_000_001]), /is above 0\.500000000 SOL for one transaction/);
+  refuses(buys([500_000_000, 500_000_000, rest + 1]), /budget/);
+  loadV2(buys([5_000], 8)); // 12 transactions with the other three steps
+  refuses(buys([5_000], 9), /no transaction left/);
+  const fee = (priority, tip) => planV2(WALLET, json => Object.assign(json.steps.buy.transactions[0], { priorityFeeLamports: priority, tipLamports: tip }));
+  loadV2(fee(600_000, 400_000));
+  refuses(fee(600_000, 400_001), /priority fee plus tip is above the plan's limit/);
+  // A tighter plan is held to its own limits.
+  refuses(planV2(WALLET, json => { json.wallet.transactionCapLamports = Number(LAUNCH_WORST) - 1; }), /One transaction would exceed/);
+  refuses(planV2(WALLET, json => { json.wallet.floorLamports = Number(2n * SOL - PLAN_V2_TOTAL) + 1; }), /below the plan's floor/);
+  loadV2(planV2(WALLET, json => { json.wallet.floorLamports = Number(2n * SOL - PLAN_V2_TOTAL); }));
+  refuses(planV2(WALLET, json => { json.wallet.maxTransactions = 13; }), /breaks an owner limit: maxTransactions/);
+});
+
+test("draft tool: it prints a canonical v2 plan and its digest offline, and it approves nothing", async () => {
+  const s = scenario("draft-tool");
+  const draft = (...extra) => run(["--draft-wallet-plan", "--plan", s.planPath, ...extra]);
+  const bound = await draft("--wallet", WALLET);
+  assert.equal(bound.code, 0, bound.err);
+  assert.deepEqual(JSON.parse(bound.out), planV2());
+  assert.equal(bound.err, "sha256 " + digest(Buffer.from(bound.out + "\n")) + " (not approved)");
+  const unbound = await draft();
+  assert.deepEqual(JSON.parse(unbound.out), planV2(null));
+  assert.match(unbound.err, / \(not approved\); unbound draft: it names no wallet and cannot sign$/);
+  // A v2 draft is an input too: its tighter limits stay and only the wallet changes.
+  writeFileSync(s.planPath, planBytes(planV2(null, json => { json.wallet.maxTransactions = 6; })));
+  assert.deepEqual(JSON.parse((await draft("--wallet", WALLET)).out), planV2(WALLET, json => { json.wallet.maxTransactions = 6; }));
+  for (const [args, code, text] of [[["--wallet", APPROVED_ADDRESS], 3, /old pinned wallet/], [["--wallet", "x"], 3, /malformed wallet address/],
+    [["--wallet"], 1, /incomplete option/], [["--target", "devnet"], 1, /no --target/]]) {
+    const result = await draft(...args);
+    assert.deepEqual([result.code, result.out], [code, ""]);
+    assert.match(result.err, text);
+  }
+  const stray = await run(s.args("--preflight", "--wallet", WALLET));
+  assert.equal(stray.code, 1, "no option names the wallet of a run");
+  for (const result of [bound, unbound, stray]) assert.deepEqual(result.calls, []);
+  assert.deepEqual(files(s.evidence), []);
+});
+
+test("the committed LaunchLab draft is a v1 plan that still loads, and its v2 form fits the wallet limits", async () => {
+  const path = join(repo, "docs", "frontier", "devnet-plan.launchlab.draft.json");
+  assert.equal(loadPlan(path, rules).wallet, undefined);
+  const result = await run(["--draft-wallet-plan", "--plan", path]);
+  assert.equal(result.code, 0, result.err);
+  const plan = loadPlan(undefined, rules, Buffer.from(result.out + "\n"));
+  assert.equal(plan.wallet.address, null);
+  assert.ok(sendBlockers({ plan, send: true, keypairSet: true, phaseLPassed: true }).some(text => /names no disposable wallet/.test(text)));
+});
+
+test("offline plan: a v2 plan shows its own wallet and its own limits only", async () => {
+  const s = scenario("offline-v2", { raw: planBytes(planV2()) });
+  const { code, out } = await run(["--plan", s.planPath]);
+  assert.equal(code, 0);
+  assert.match(out, new RegExp("^Disposable wallet \\(from the plan\\): " + WALLET + "$", "m"));
+  assert.match(out, /one funding of exactly 2\.000000000 SOL, no top-up; all spending together <= 1\.200000000 SOL/);
+  assert.doesNotMatch(out, /Approved wallet \(pinned\)|Owner limits: start 5 SOL/);
+});
+
+test("D0 with a v2 plan: a draft, an unapproved plan, too much balance and another cluster never reach the key", async () => {
+  for (const [name, json, devnet, code, text] of [
+    ["draft", planV2(null), {}, 2, /names no wallet/], ["unapproved", planV2(), { balance: 2n * SOL }, 2, /digest of the plan is not the one Charlie approved/],
+    ["too-much", planV2(), { balance: 2n * SOL + 1n }, 3, /^STOP S7 \[process\]: The balance is above the one funding of 2 SOL/],
+    ["mainnet", planV2(), { genesis: MAINNET_GENESIS }, 3, /^STOP S1 /]]) {
+    const s = scenario("v2-" + name, { raw: planBytes(json) });
+    const result = await run(s.args("--preflight"), { devnet: fakeDevnet(devnet), environment: { keypair: join(s.base, "absent.json") } });
+    assert.equal(result.code, code, result.err);
+    assert.match(result.err, text);
+    assert.ok(result.calls.every(call => !["getSignaturesForAddress", "getTransaction"].includes(call.method)));
+    assertNotPassed(summaryOf(s), code);
+    assert.equal(summaryOf(s).cumulativeSpendLamports, "unknown", "no budget was read, so its spending is unknown");
+  }
+});
+
+// What an approved plan would do. None is approved, so these cases run a copy of the built files with a stand-in
+// approval in it, in processes whose CLI, home directory and devnet are fakes. The committed script stays as it is.
+const PRELOAD = `
+  import childProcess from "node:child_process";
+  import { createHash } from "node:crypto";
+  import fs from "node:fs";
+  import { syncBuiltinESMExports } from "node:module";
+  import os from "node:os";
+  const at = name => new URL("./" + name, import.meta.url);
+  const { appendFileSync, existsSync, lstatSync, readFileSync, realpathSync } = fs;
+  const { spawnSync } = childProcess, { userInfo } = os;
+  const world = () => JSON.parse(readFileSync(at("world.json"), "utf8"));
+  const cli = path => String(path).startsWith("/opt/bark/") || path === "/opt/bark";
+  const program = path => /[/]bin[/]solana(-keygen)?$/.test(path);
+  fs.existsSync = path => cli(path) || existsSync(path);
+  fs.realpathSync = (path, ...rest) => cli(path) ? path : realpathSync(path, ...rest);
+  fs.lstatSync = (path, ...rest) => cli(path)
+    ? { uid: 0, mode: 0o755, isFile: () => program(path), isDirectory: () => !program(path) } : lstatSync(path, ...rest);
+  childProcess.spawnSync = (name, ...rest) => {
+    if (!cli(name)) return spawnSync(name, ...rest);
+    appendFileSync(at("calls.log"), "key\\n");
+    return { status: 0, stdout: world().key + "\\n" };
+  };
+  os.userInfo = () => ({ ...userInfo(), homedir: world().home });
+  syncBuiltinESMExports();
+  globalThis.fetch = async (url, init) => {
+    const { method, params } = JSON.parse(init.body), { genesis, history, bytes, owner, listed, found } = world();
+    if (url !== ${JSON.stringify(DEVNET_RPC)}) throw new Error("another endpoint");
+    appendFileSync(at("calls.log"), method + "\\n");
+    const row = history.find(one => one.signature === params[0]);
+    const slotted = value => ({ context: { slot: 4242 }, value });
+    const result = {
+      getGenesisHash: () => genesis, getSlot: () => 4242,
+      getBalance: () => slotted(history.reduce((sum, one) => sum + one.change, 0)),
+      getAccountInfo: () => slotted({ owner, executable: true, lamports: 1, data: [Buffer.from(bytes + params[0]).toString("base64"), "base64"] }),
+      getSignaturesForAddress: () => listed ?? history.map(({ signature }) => ({ signature })),
+      // The wallet is the second account: another one comes first, as in a transfer that funds it.
+      getTransaction: () => found === undefined ? { transaction: { message: { accountKeys: ["other"] } },
+        meta: { preBalances: [0, 5e9], postBalances: [0, 5e9 + row.change], loadedAddresses: { writable: [world().wallet], readonly: [] } } } : found,
+    }[method]();
+    return { status: 200, ok: true, json: async () => ({ jsonrpc: "2.0", id: 1, result }) };
+  };`;
+function approvedTree(name, json = planV2()) {
+  const base = folder(name), tree = join(base, "tree"), keys = join(base, "keys"), home = join(base, "home"), keypair = join(keys, "wallet.json");
+  for (const path of [tree, keys, home]) mkdirSync(path, { mode: 0o700 });
+  for (const name of ["frontier-gates", "frontier-wallet", "solana"]) for (const path of ["package.json", "dist/src"])
+    cpSync(join(repo, "packages", name, path), join(tree, "packages", name, path), { recursive: true });
+  for (const path of ["docs/frontier/denied-public-keys.json", "docs/frontier/decisions.json", "docs/frontier/assumptions.json",
+    "docs/frontier/owner/decisions.json", "scripts/program-drift.mjs"]) cpSync(join(repo, path), join(tree, path));
+  mkdirSync(join(tree, "node_modules/@bark"), { recursive: true });
+  for (const name of ["frontier-gates", "frontier-wallet", "solana"]) symlinkSync(join(tree, "packages", name), join(tree, "node_modules/@bark", name));
+  const script = join(tree, "scripts/frontier/devnet-e2e-rehearsal.mjs"), plan = join(base, "plan.json");
+  mkdirSync(join(tree, "scripts/frontier"), { recursive: true });
+  const line = "export const APPROVED_PLAN_SHA256 = null;";
+  assert.equal(SOURCE.split(line).length, 2);
+  writeFileSync(script, SOURCE.replace(line, "export const APPROVED_PLAN_SHA256 = \"" + digest(planBytes(json)) + "\";"));
+  writeFileSync(plan, planBytes(json));
+  writeFileSync(keypair, "synthetic text, not a key", { mode: 0o600 });
+  writeFileSync(join(base, "preload.mjs"), PRELOAD);
+  writeFileSync(join(base, "calls.log"), "");
+  const world = { genesis: DEVNET_GENESIS, history: [], key: WALLET, wallet: WALLET, home, owner: LOADER, bytes: "synthetic executable bytes for " };
+  const start = (args, input) => {
+    writeFileSync(join(base, "world.json"), JSON.stringify(world));
+    return spawnSync(process.execPath, ["--import", pathToFileURL(join(base, "preload.mjs")).href, ...args], { cwd: tree, encoding: "utf8",
+      input, timeout: 60_000, env: { BARK_FRONTIER_PROFILE: "devnet", BARK_DEVNET_KEYPAIR: keypair, PATH: emptyBin } });
+  };
+  let runs = 0;
+  return {
+    base, tree, keypair, world, plan, start, budget: join(home, ".bark-devnet-wallets", WALLET),
+    calls: () => readFileSync(join(base, "calls.log"), "utf8").split("\n"),
+    /** D0 under a run id that was never used before, in a process of its own. */
+    preflight() {
+      const runId = "devnet-e2e-20261212T10" + String(++runs).padStart(2, "0") + "Z", evidence = join(base, "evidence", runId);
+      const result = start([script, "--target", "devnet", "--plan", plan, "--run-id", runId, "--evidence-dir", evidence, "--preflight"]);
+      const d0 = existsSync(join(evidence, "D0-preflight.devnet.json")) ? record(evidence, "D0-preflight.devnet.json") : undefined;
+      return { code: result.status, err: result.stderr, d0, summary: record(evidence, "summary.devnet.json") };
+    },
+  };
+}
+
+// Signs one synthetic transfer with the public test key, through the real session and the devnet profile.
+const SIGN = `
+  import assert from "node:assert/strict";
+  import { createPrivateKey, sign } from "node:crypto";
+  import { readFileSync, writeFileSync } from "node:fs";
+  import { openDevnetWallet } from "@bark/frontier-gates/keys";
+  import { createDevnetSignerSession, bindDevnetSignerTransport } from "@bark/frontier-wallet/devnet-signer";
+  import { decodeBase58, encodeBase58 } from "@bark/solana";
+  const [plan, keypair, seed, old, amount, outcome, out] = process.argv.slice(2);
+  const rpc = async (method, params = []) => (await (await fetch("https://api.devnet.solana.com", { body: JSON.stringify({ method, params }) })).json()).result;
+  const readWallet = async () => {
+    const history = [];
+    for (const { signature } of await rpc("getSignaturesForAddress")) {
+      const { meta } = await rpc("getTransaction", [signature]);
+      history.push({ signature, change: BigInt(meta.postBalances[1] - meta.preBalances[1]) });
+    }
+    return { balance: BigInt((await rpc("getBalance")).value), history };
+  };
+  const cluster = { getGenesisHash: () => rpc("getGenesisHash"), isBlockhashValid: async () => true, observeFee: async () => 5_000n };
+  const wallet = await openDevnetWallet(readFileSync(plan), keypair, { getGenesisHash: cluster.getGenesisHash, readWallet });
+  if (outcome !== "sign") { wallet.settle(outcome); process.exit(0); }
+  const recentHashHex = "ab".repeat(32), lamports = Buffer.alloc(8);
+  lamports.writeBigUInt64LE(BigInt(amount));
+  const transfer = payer => Buffer.concat([Buffer.from([1, 0, 1, 3]), decodeBase58(payer), Buffer.alloc(32, 3), Buffer.alloc(32),
+    Buffer.from(recentHashHex, "hex"), Buffer.from([1, 2, 2, 0, 1, 12, 2, 0, 0, 0]), lamports]);
+  const session = message => createDevnetSignerSession({ chain: "solana:devnet", message, recentHashHex, networkFeeLamports: 5_000n }, cluster, wallet);
+  assert.throws(() => session(transfer(old)), { message: "Devnet preview refused" });
+  const message = transfer(wallet.address), one = session(message);
+  assert.equal((await bindDevnetSignerTransport(Buffer.concat([Buffer.from([1]), Buffer.alloc(64), message]), one, cluster)).payer, wallet.address);
+  const key = createPrivateKey({ format: "der", type: "pkcs8", key: Buffer.from(seed, "hex") });
+  const signature = await one.sign(message, { kind: "devnet-test", publicKey: wallet.address, sign: bytes => sign(null, bytes, key) });
+  writeFileSync(out, encodeBase58(signature));`;
+
+test("an approved plan: D0 records the fresh wallet, accepts its one funding, and no new run id resets its spending", () => {
+  const at = approvedTree("approved"), { history } = at.world, out = join(at.base, "signature");
+  writeFileSync(join(at.tree, "sign.mjs"), SIGN);
+  const session = (outcome, amount = 0) => {
+    const result = at.start([join(at.tree, "sign.mjs"), at.plan, at.keypair, WALLET_SEED.toString("hex"), APPROVED_ADDRESS, String(amount), outcome, out]);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  const land = change => history.push({ signature: readFileSync(out, "utf8"), change });
+
+  let run = at.preflight();
+  assert.equal(run.code, 2, run.err);
+  assert.match(run.err, /recorded as fresh and not funded: send exactly 2 SOL once, then start a new run id/);
+  assert.equal(run.d0.status, "blocked");
+  assert.deepEqual(files(at.budget), ["000.json"]);
+
+  history.push({ signature: b58encode(Buffer.alloc(64, 1)), change: 2_000_000_000 });
+  run = at.preflight();
+  assert.equal(run.d0?.status, "passed", run.err);
+  assert.deepEqual([run.d0.address, run.d0.openingBalanceLamports], [WALLET, "2000000000"]);
+  assert.deepEqual(run.d0.walletBudget, { funded: true, spent: "0", transactions: 0, pending: false });
+
+  session("sign", 499_995_000);
+  run = at.preflight();
+  assert.equal(run.code, 3);
+  assert.match(run.err, /^STOP S5 \[evidence\]: Outcome unknown\. Don't retry\./);
+  assert.equal(run.summary.cumulativeSpendLamports, "500000000", "an unknown outcome counts in full");
+
+  land(-5_000); // It failed on chain and took only its fee. The budget still counts all of it.
+  session("landed-failed");
+  run = at.preflight();
+  assert.equal(run.d0?.status, "passed", run.err);
+  assert.deepEqual(run.d0.walletBudget, { funded: true, spent: "500000000", transactions: 1, pending: false });
+  assert.equal(run.summary.cumulativeSpendLamports, "500000000");
+
+  session("sign", 100_000_000);
+  land(-100_005_000);
+  session("executed");
+  run = at.preflight();
+  assert.equal(run.code, 3);
+  assert.match(run.err, /^STOP S6 \[process\]: Plan: The wallet would exceed its cumulative spending limit/);
+  assert.equal(run.summary.cumulativeSpendLamports, "600005000");
+});
+
+test("an approved plan: a used wallet, unreadable history, another key and an exposed key file are refused", () => {
+  const at = approvedTree("approved-refused"), fund = { signature: b58encode(Buffer.alloc(64, 1)), change: 2_000_000_000 };
+  const row = (...balances) => ({ transaction: { message: { accountKeys: [WALLET] } },
+    meta: { preBalances: balances.slice(0, 1), postBalances: balances.slice(1) } });
+  const unavailable = /^STOP W2 \[boundary\]: W2 failed: The finalized wallet history is unavailable/;
+  for (const [name, change, text] of [
+    ["funded before it was recorded", { history: [fund] }, /^STOP W2 \[boundary\]: W2 failed: The wallet has finalized history but no budget/],
+    ["a list that may be cut off", { listed: Array(1000).fill(fund), found: row(0, 0) }, unavailable], ["no list", { listed: "none" }, unavailable],
+    ["no transaction", { history: [fund], found: null }, unavailable],
+    ["no balances", { history: [fund], found: row() }, unavailable], ["a balance in text form", { history: [fund], found: row("0", "2000000000") }, unavailable],
+    ["another account's row", { history: [fund], found: { transaction: { message: { accountKeys: ["other"] } }, meta: { preBalances: [0], postBalances: [2e9] } } }, unavailable],
+    ["another key", { key: account(9) }, /^STOP W2 \[boundary\]: W2 failed: the key file was refused or is not the plan's wallet/],
+    ["mainnet", { genesis: MAINNET_GENESIS }, /^STOP S1 /]]) {
+    const before = { ...at.world };
+    Object.assign(at.world, change);
+    const run = at.preflight();
+    for (const key of Object.keys(change)) { delete at.world[key]; if (key in before) at.world[key] = before[key]; }
+    assert.equal(run.code, 3, name + ": " + run.err);
+    assert.match(run.err, text, name);
+    assert.deepEqual([run.d0, files(at.budget)], [undefined, []], name);
+    assert.equal(run.summary.cumulativeSpendLamports, "unknown", name);
+  }
+  chmodSync(at.keypair, 0o644);
+  const keyUses = at.calls().filter(call => call === "key").length;
+  assert.match(at.preflight().err, /the key file was refused/);
+  assert.equal(at.calls().filter(call => call === "key").length, keyUses, "an exposed key file is never handed to the CLI");
+  chmodSync(at.keypair, 0o600);
+  assert.match(at.preflight().err, /recorded as fresh/);
 });

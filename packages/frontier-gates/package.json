@@ -24,6 +24,10 @@
       "types": "./dist/src/cluster.d.ts",
       "default": "./dist/src/cluster.js"
     },
+    "./devnet-wallet-binding": {
+      "types": "./dist/src/devnet-wallet-binding.d.ts",
+      "default": "./dist/src/devnet-wallet-binding.js"
+    },
     "./keys": {
       "types": "./dist/src/keys.d.ts",
       "default": "./dist/src/keys.js"

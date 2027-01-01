@@ -5,6 +5,10 @@ wallet `FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv` (owner decision 6 Dec 2026
 8 Dec 2026 R8 and 10 Dec 2026 Money 6 A). A key file with any other address is refused. It is a
 devnet address; nothing here is cleared for real funds.
 
+That wallet signs off-chain messages and serves the read-only steps of a v1 plan. It can no longer sign
+a devnet transaction. The M2 rehearsal signs only with the disposable wallet of an approved
+v2 plan, described [below](#the-disposable-wallet-of-the-m2-rehearsal).
+
 The signer runs `solana-keygen` and `solana` from one fixed directory, `/opt/bark/solana/bin`, and
 never looks them up on `PATH`. Before a binary is handed the open key file it must be a regular file
 reached through no symlink, and it and every directory above it must be owned by root or by the user
@@ -29,3 +33,98 @@ The address and the directory are constants in reviewed source. Changing either 
 change to `packages/frontier-gates/`. Tests use stand-in binaries through `loadPathSignerForTest`,
 which works in the `test` profile only and takes the directory as an argument; no environment
 variable can redirect the devnet signer.
+
+## The disposable wallet of the M2 rehearsal
+
+`openDevnetWallet` in the same file opens a fresh wallet. It serves one rehearsal and is then retired.
+Its address comes from the plan. The plan counts only when its SHA-256 equals `APPROVED_PLAN_SHA256`, a
+constant in `scripts/frontier/devnet-e2e-rehearsal.mjs`. That value is `null` today, so no wallet can be opened. No
+option, environment variable or argument can name another wallet. `BARK_DEVNET_KEYPAIR` only says
+where the key file is, and that file must hold the key of the planned address.
+
+### Procedure
+
+Keep this order. A wallet funded before step 5 is refused for good.
+
+1. Charlie authorizes the rehearsal. Nobody makes a key before that.
+2. Make a fresh key outside every repository, as the user who runs the rehearsal. `--silent` keeps the
+   recovery words off the screen. Read the public address, and do not fund it.
+
+   ```sh
+   install -d -m 0700 ~/bark-devnet-wallet
+   /opt/bark/solana/bin/solana-keygen new --silent --no-bip39-passphrase --outfile ~/bark-devnet-wallet/wallet.json
+   chmod 600 ~/bark-devnet-wallet/wallet.json
+   /opt/bark/solana/bin/solana-keygen pubkey ~/bark-devnet-wallet/wallet.json
+   ```
+
+3. Put the address in a plan. The tool works offline, makes no key and records no approval. It prints the
+   plan on standard output and its digest on standard error. It reads a v1 or a v2 plan. Without `--wallet`
+   it prints an unbound draft. A draft can be reviewed but can never sign.
+
+   ```sh
+   node scripts/frontier/devnet-e2e-rehearsal.mjs --draft-wallet-plan \
+     --plan docs/frontier/devnet-plan.launchlab.draft.json --wallet ADDRESS > plan.json
+   sha256sum plan.json
+   ```
+
+4. Charlie reviews the plan and approves its digest. A reviewed pull request records it in
+   `APPROVED_PLAN_SHA256`. Any later change to the file gives another digest and needs another approval.
+5. Run D0 before the funding, with `--target devnet --plan plan.json --preflight`. It reads the finalized
+   history and records the wallet as fresh. It then ends blocked with "the wallet is recorded as fresh
+   and not funded". This step writes the first budget record, in dry-run mode too.
+6. Charlie sends exactly 2 devnet SOL in one transaction and waits for its finalization. The script has no
+   airdrop call.
+7. Run D0 again with a new run id. It passes only if the history shows that one funding.
+8. Each transaction is reserved, signed and then settled with the verdict of `recoveryVerdict`. While a verdict is
+   missing, the wallet stops with "Outcome unknown. Don't retry."
+9. Retire the wallet after the run. A second funding is refused, and so is another plan for the same wallet.
+
+### Plan format `bark.devnet-e2e-plan.v2`
+
+A v2 plan is a v1 plan with a `wallet` member in place of `floorLamports` and `runTotalLamports`. Each
+transaction also states `tipLamports`. The file must be exactly the two-space JSON that the tool prints,
+with one final newline. The digest covers every byte of it.
+
+| Member of `wallet` | Allowed value |
+| --- | --- |
+| `address` | the fresh wallet, or `null` in an unbound draft |
+| `genesisHash` | the devnet genesis hash |
+| `singleUse` | `true`: one plan per wallet, whatever the run id |
+| `fundingLamports` | exactly 2,000,000,000 (2 SOL), once |
+| `transactionCapLamports` | at most 500,000,000 (0.5 SOL) |
+| `cumulativeCapLamports` | at most 1,200,000,000 (1.2 SOL) for all transactions together |
+| `floorLamports` | at least 500,000,000 (0.5 SOL) |
+| `priorityPlusTipCapLamports` | at most 1,000,000 (0.001 SOL) per transaction |
+| `maxTransactions` | at most 12 |
+
+The members keep this order. None may be missing or added. A plan may be tighter than these limits and
+never looser. A debit is the amount, network fee, priority fee, tip and rent together. Proceeds are never
+subtracted. Failed transactions, unknown outcomes and reservations that were never sent count in full.
+
+### Budget records
+
+The budget is a directory named after the wallet, under `.bark-devnet-wallets` in the home directory of the
+account's passwd entry. Every process, run id and plan for that wallet therefore meets the same budget. Each step is
+one numbered file: `opened`, `funded`, then `reserved`, `signed` and `settled` for each transaction. A record
+is created exclusively and synced to disk before the key is used, so of two processes only one can win. Each
+file ends with a digest that also covers all files before it. They hold public facts only, and no key or path.
+
+The wallet is refused when a record is missing, changed, out of order or writable by others. The finalized
+history must fit as well: it has to add up to the balance, hold one funding of 2 SOL, and explain every other change
+by a recorded reservation. Even a top-up of one lamport by somebody else therefore ends the wallet.
+
+### Key file
+
+All checks above still apply. In addition the key file must be a regular file of this user with mode 600, in a
+directory of this user with mode 700, and nobody else may be able to replace it. The old pinned wallet and the
+addresses in [denied-public-keys.json](denied-public-keys.json) are refused before the key file is opened.
+
+### What this does not do
+
+- Nothing here sends a transaction. The rehearsal still lacks its transaction signer and its message builder.
+- The budget is made of ordinary files. Someone with this account could remove the newest records of a
+  transaction that never landed, and that stays unnoticed. Never edit, copy back or delete these files.
+- Use one host and one account. A second host has no budget for the wallet, so it refuses a wallet with history.
+- The checks trust the answers of the one fixed devnet endpoint. Missing or unreadable answers are refused.
+- v1 plans stay readable for offline replay and the read-only steps. They never lead to a send.
+- An outside audit has not seen this. It is for devnet only and not cleared for real funds.
