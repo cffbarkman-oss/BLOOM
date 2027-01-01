@@ -539,6 +539,7 @@ test("one unreadable fill refuses the whole page", async () => {
     "null", "[]", text.replace('"time":', '"when":'), text.replace('"oid":42', '"oid":"42"'),
     text.replace('"oid":42', '"oid":42.000000000000001'), text.replace('"oid":42', '"oid":18446744073709551616'),
     text.replace('"oid":42', '"oid":43,"oid":42'), text.replace('"tid":1005', '"tid":null'),
+    text.replace('"oid":42', '"oid":0'), text.replace('"tid":1005', '"tid":0.0'), text.replace('"tid":1005', '"tid":-0'),
     text.replace('"ETH"', '""'), text.replace('"B"', '"buy"'), text.replace('"0.25"', '"-0.25"'),
     text.replace('"0.25"', "0.25"), text.replace('"2000.5"', '"2e3"'), text.replace("{", '{"cloid":"0x1",'),
     JSON.stringify(fill(-1)), text, JSON.stringify(fill(0)),
@@ -551,6 +552,21 @@ test("one unreadable fill refuses the whole page", async () => {
   // An account that trades with itself has two fills with one trade ID.
   const selfTrade = await readPage(source(`[${text},${text.replace('"oid":42', '"oid":43').replace('"B"', '"A"')}]`));
   assert.equal(selfTrade.fills.length, 2);
+});
+
+test("a spot dust conversion counts as an unmatched fill", async () => {
+  // The venue makes these rows itself. Each one has trade ID 0.
+  const dust = (at: number, oid: number) => fill(at, oid, {
+    coin: "PURR/USDC", px: "4.5347", sz: "0.9972", side: "A", tid: 0, dir: "Spot Dust Conversion",
+  });
+  const { venue } = fillVenue([fill(5), dust(10, 67_697_800_536), dust(10, 67_697_800_537)]);
+  const read = await readPage(venue, { knownOrders: [42] });
+  assert.deepEqual([read.status, read.covered, read.unmatchedFills],
+    ["complete", { fromMs: start, toMs: start + 500_000 }, 2]);
+  assert.deepEqual(read.fills.map(({ orderId, tradeId, known }) => [orderId, tradeId, known]),
+    [[42n, 1_005n, true], [67_697_800_536n, 0n, false], [67_697_800_537n, 0n, false]]);
+  const repeated = await readFills(fillVenue([dust(10, 43), dust(10, 43)]).venue);
+  assert.equal("reason" in repeated && repeated.reason, "invalid-response");
 });
 
 test("fill IDs keep every uint64 digit", async () => {

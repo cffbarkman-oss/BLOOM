@@ -84,6 +84,7 @@ export interface HyperliquidTestnetFill {
   readonly coin: string;
   readonly orderId: bigint;
   readonly clientOrderId: string | null;
+  /** 0 for every spot dust conversion, which the venue makes itself. */
   readonly tradeId: bigint;
   readonly side: "buy" | "sell";
   readonly price: string;
@@ -168,7 +169,8 @@ function parseReply(text: string): unknown {
     }
     if ((key !== "oid" && key !== "tid") || typeof value !== "number") return value;
     const digits = context?.source;
-    return digits && /^[1-9][0-9]{0,19}$/.test(digits) ? BigInt(digits) : null;
+    const pattern = key === "tid" ? /^(?:0|[1-9][0-9]{0,19})$/ : /^[1-9][0-9]{0,19}$/;
+    return digits && pattern.test(digits) ? BigInt(digits) : null;
   }
   const body: unknown = JSON.parse(text, revive);
   // Each colon outside JSON strings introduces one member. Duplicates disappear

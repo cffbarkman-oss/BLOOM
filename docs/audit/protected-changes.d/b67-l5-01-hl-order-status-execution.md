@@ -29,6 +29,9 @@ It answers an older interval with an empty list, which looks like no trading.
 So the reader claims only the interval that its page proves.
 It leaves out the newest ten seconds, because new fills are listed late.
 
+The venue converts small spot balances itself. It lists each conversion with trade ID 0.
+Such a row is valid and counts as unmatched. On 1 January 2027, 3 of 59 testnet accounts had seven of them.
+
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
-| whole:packages/embedded/ | a7a52bd3753dd8b1b64e3cb9359bd8d2165d5e2c0b2e4943adb2fc24d1ee285b | self | Show the executed part of a Hyperliquid testnet order, or that it is unknown. Add lookup by client order ID. Add a fill read that names its covered interval. Read only. | frontier review: pending |
+| whole:packages/embedded/ | f7546cd0d83d22ad5659d11177310fb4e1d37027d5a6d404213ba8c536312ecd | self | Show the executed part of a Hyperliquid testnet order, or that it is unknown. Add lookup by client order ID. Add a fill read that names its covered interval. Read only. | frontier review: pending |
