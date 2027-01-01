@@ -361,7 +361,9 @@ test("a reason that is no code is never passed on", async () => {
 
 // ---- Requests that no bridge should see ----
 
-test("a wrong request or setting reaches no bridge", async () => {
+test("a wrong request or setting reaches no bridge", async (t) => {
+  // A busy machine could use up the 1 ms that Mayan gets from the smallest budget below.
+  frozenTime(t);
   const getter = Object.defineProperty({ ...REQUEST }, "amount", { enumerable: true, get: () => AMOUNT });
   const requests: unknown[] = [
     null, undefined, [], "request", Object.create(REQUEST), getter, { ...REQUEST, refundTo: BARK },
