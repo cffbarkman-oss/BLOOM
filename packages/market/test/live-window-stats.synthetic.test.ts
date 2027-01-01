@@ -54,6 +54,11 @@ const inPool = (...trades: readonly Trade[]): LiveObservation =>
   ({ commitment: "finalized", programId: POOL, events: trades.map(trade => event(trade, "pumpswap")) });
 const newFeed = (options: Partial<ConstructorParameters<typeof LiveProjectionFeed>[0]> = {}) =>
   new LiveProjectionFeed({ network: "devnet", now: () => slotTime(300) * 1000, ...options });
+/** A clock that moves on with each reading. It skips whole seconds, because a replayed trade has one. */
+const ticking = (): (() => number) => {
+  let now = slotTime(300) * 1000;
+  return () => ++now % 1000 === 0 ? ++now : now;
+};
 const feedOf = (...trades: readonly Trade[]): LiveProjectionFeed => {
   const live = newFeed();
   live.observe(seen("finalized", ...trades));
@@ -166,9 +171,11 @@ test("a cut history never reads as falling activity", () => {
 });
 
 test("a cut that lies before a window leaves the window exact", () => {
-  // The feed keeps 199 trades of the current window, but only one of the two before it.
-  const live = feedOf({ tx: "gone", slot: 150 }, { tx: "kept", slot: 151 },
-    ...Array.from({ length: 199 }, (_, at): Trade => ({ tx: "busy " + at, slot: 200 + at % 100 })));
+  // The feed keeps 199 trades of the current window, but only one of the two before it. They come one by one: of trades that come
+  // together, each could be the first after a return.
+  const live = newFeed({ now: ticking() });
+  for (const trade of [{ tx: "gone", slot: 150 }, { tx: "kept", slot: 151 },
+    ...Array.from({ length: 199 }, (_, at): Trade => ({ tx: "busy " + at, slot: 200 + at % 100 }))]) live.observe(seen("finalized", trade));
   const { current, previous, ranking } = stats(live);
   assert.deepEqual([current.missing, current.trades], [[], exact(199)]);
   assert.deepEqual([previous.missing, previous.trades], [["cut"], atLeast(1)]);
@@ -185,20 +192,46 @@ test("a token that was pushed out and came back has a cut history", () => {
   assert.deepEqual([stats(live).current.missing, stats(live).current.trades], [["cut"], atLeast(1)]);
 });
 
-test("an old trade that comes after the return of a token does not hide what was cut", () => {
-  let now = slotTime(300) * 1000;
-  const live = newFeed({ limits: { maxTokens: 2 }, now: () => now++ });
-  live.observe(seen("finalized", { tx: "gone", slot: 210 }));
-  live.observe(seen("finalized", { tx: "2", slot: 220, mint: OTHER }, { tx: "3", slot: 230, mint: address("mint c") }));
-  live.observe(seen("finalized", { tx: "back", slot: 240 }));
+/** The feed holds two tokens. It lets MINT go with its trade of slot 210, and takes it back with the one of slot 240. */
+function returned(how: "observe" | "replay", now: () => number, comesBack: Commitment = "finalized"): LiveProjectionFeed {
+  const live = newFeed({ limits: { maxTokens: 2 }, now });
+  live[how](seen("finalized", { tx: "gone", slot: 210 }));
+  live[how](seen("finalized", { tx: "2", slot: 220, mint: OTHER }, { tx: "3", slot: 230, mint: address("mint c") }));
+  assert.ok(!live.read().projects.has(ID), "the feed let it go");
+  live[how](seen(comesBack, { tx: "back", slot: 240 }));
   // The source of the pool is behind. Its trade is now the oldest one. The trade of slot 210 is still missing there.
-  live.observe(inPool({ tx: "slow", slot: 150 }));
-  assert.deepEqual([stats(live).current.missing, stats(live).current.trades], [["cut"], atLeast(1)]);
-  assert.deepEqual([stats(live).previous.missing, stats(live).previous.trades], [["cut"], atLeast(1)]);
+  live[how](inPool({ tx: "slow", slot: 150 }));
+  return live;
+}
+
+test("an old trade that comes after the return of a token does not hide what was cut", () => {
+  const stopped = slotTime(300) * 1000 + 1;
+  // The last two do not show which trade came first: both have one time, or each has its block time.
+  for (const live of [returned("observe", ticking()), returned("observe", () => stopped), returned("replay", ticking())]) {
+    assert.deepEqual([stats(live).current.missing, stats(live).current.trades], [["cut"], atLeast(1)]);
+    assert.deepEqual([stats(live).previous.missing, stats(live).previous.trades], [["cut"], atLeast(1)]);
+  }
+  const later = (live: LiveProjectionFeed, windowSeconds: number) => {
+    const { current } = stats(live, { asOf: slotTime(400), windowSeconds, read: { from: block(50), to: block(400) } });
+    return [current.missing, current.trades];
+  };
   // Later, the window lies after all of it.
+  const live = returned("observe", ticking());
   live.observe(seen("finalized", { tx: "new", slot: 380 }));
-  const later = stats(live, { asOf: slotTime(400), windowSeconds: 50, read: { from: block(50), to: block(400) } });
-  assert.deepEqual([later.current.missing, later.current.trades], [[], exact(1)]);
+  assert.deepEqual(later(live, 50), [[], exact(1)]);
+  // After a replay, the first live trade could also be the one that brought the token back. What follows it is whole.
+  const replayed = returned("replay", ticking());
+  replayed.observe(seen("finalized", { tx: "new", slot: 380 }));
+  replayed.observe(seen("finalized", { tx: "newer", slot: 390 }));
+  assert.deepEqual([later(replayed, 50), later(replayed, 15)], [[["cut"], atLeast(2)], [[], exact(1)]]);
+});
+
+test("a token that only a confirmed trade brought back has a cut history", () => {
+  // Finality has reached slot 235. The trade of slot 240 is not final yet. Without it, the feed would refuse the one of slot 150.
+  const live = returned("observe", ticking(), "confirmed");
+  const { current, previous } = stats(live, { asOf: slotTime(235), windowSeconds: 35, read: { from: block(50), to: block(235) } });
+  assert.deepEqual([current.missing, current.trades], [["cut"], atLeast(null)], "the trade of slot 210 is not a quiet window");
+  assert.deepEqual([previous.missing, previous.trades], [["cut"], atLeast(null)]);
 });
 
 // ---- Gaps ----
@@ -525,7 +558,8 @@ test("a cut or an unread event of no known slot can be anywhere", () => {
     // Only the label that says "nothing was cut" counts as one.
     [{ evidenceReferences: [], tradeHistory: { ...project.finalized.tradeHistory, coverage: "unknown" } }, "cut"],
   ] as const) {
-    const changed = Object.freeze({ ...project, finalized: { ...project.finalized, ...change } }) as unknown as LiveProject;
+    const changed = Object.freeze({ ...project, confirmed: { ...project.confirmed, evidenceReferences: [] },
+      finalized: { ...project.finalized, ...change } }) as unknown as LiveProject;
     const token = stats({ ...model, projects: new Map([[ID, changed]]) });
     assert.deepEqual([token.current.missing, token.previous.missing], [[reason], [reason]]);
   }
@@ -564,26 +598,34 @@ test("an exact figure is always the truth, and a lower bound never exceeds it", 
   const minted = [MINT, OTHER, address("mint c")], wallets = ["alice", "bob", "carol"].map(address);
   // Each second has two slots here. The windows hold slots 20 to 39 and 40 to 59.
   const timeOf = (slot: number): number => 1_800_000_000 + Math.floor(slot / 2);
-  const tally = { exact: 0, unknown: 0, changes: 0 };
+  const tally = { exact: 0, unknown: 0, changes: 0, exactAfterCut: 0 };
   const drawnTrade = fc.record({ slot: fc.integer({ min: 0, max: 70 }), mint: fc.integer({ min: 0, max: 2 }), wallet: fc.integer({ min: 0, max: 2 }),
-    quote: fc.bigInt(1n, 9n), base: fc.bigInt(1n, 9n), sells: fc.boolean() });
+    quote: fc.bigInt(1n, 9n), base: fc.bigInt(1n, 9n), sells: fc.boolean(), pooled: fc.boolean() });
+  // With fewer tokens than mints, the feed lets tokens go and takes them back. The clock moves on, stops now and then, or stands still.
+  const drawnFeed = fc.record({ maxTradesPerToken: fc.integer({ min: 2, max: 40 }), maxTokens: fc.integer({ min: 1, max: 3 }),
+    arrival: fc.constantFrom("ticking", "some ties", "one time", "replay"), disorder: fc.constantFrom(1, 20, 1_000) });
   fc.assert(fc.property(
     fc.array(drawnTrade, { minLength: 1, maxLength: 40 }), fc.array(fc.integer({ min: 0, max: 70 }), { maxLength: 3 }),
-    fc.integer({ min: 0, max: 24 }), fc.integer({ min: 54, max: 70 }), fc.integer({ min: 2, max: 40 }), fc.infiniteStream(fc.nat()),
-    (drawn, lost, from, to, maxTradesPerToken, shuffle) => {
+    fc.integer({ min: 0, max: 24 }), fc.integer({ min: 54, max: 70 }), drawnFeed, fc.infiniteStream(fc.nat()),
+    (drawn, lost, from, to, { arrival, disorder, ...limits }, shuffle) => {
       const truth = drawn.map((trade, at) => ({ ...trade, at, time: timeOf(trade.slot) }));
       // The feed reports neither where it starts nor where it stops. It reports only what it loses in between.
       const delivered = truth.filter(({ slot }) => slot >= from && slot <= to && !lost.includes(slot))
-        .map(trade => ({ trade, key: shuffle.next().value as number })).sort((a, b) => a.key - b.key).map(({ trade }) => trade);
-      const live = newFeed({ limits: { maxTradesPerToken } });
+        .map(trade => ({ trade, key: trade.slot + (shuffle.next().value as number) % disorder })).sort((a, b) => a.key - b.key).map(({ trade }) => trade);
+      const tick = ticking();
+      let now = tick();
+      const live = newFeed({ limits, now: () => {
+        if (arrival === "ticking" || (arrival === "some ties" && (shuffle.next().value as number) % 2 === 0)) now = tick();
+        return now;
+      } });
       for (const slot of lost) lose(live, slot, slot);
-      for (const { slot, mint, wallet, quote, base, sells, at } of delivered) {
+      for (const { slot, mint, wallet, quote, base, sells, pooled, at } of delivered) {
         const { payload, ...rest } = event({ tx: "random " + at, slot, position: at, mint: minted[mint]!,
-          payload: { quoteSize: quote, baseSize: base, trader: wallets[wallet]!, side: sells ? "sell" : "buy" } }, "pumpfun");
-        live.observe({ commitment: "finalized", programId: PUMP, events: [{ ...rest, payload, blockTime: timeOf(slot) }] });
+          payload: { quoteSize: quote, baseSize: base, trader: wallets[wallet]!, side: sells ? "sell" : "buy" } }, pooled ? "pumpswap" : "pumpfun");
+        live[arrival === "replay" ? "replay" : "observe"]({ commitment: "finalized", programId: pooled ? POOL : PUMP, events: [{ ...rest, payload, blockTime: timeOf(slot) }] });
       }
       const span = { from: { slot: from, blockTime: timeOf(from) }, to: { slot: to, blockTime: timeOf(to) } };
-      const { tokens } = liveWindowStats(live.read(), { asOf: timeOf(60), windowSeconds: 10, read: span, firstSeenAt: () => null });
+      const model = live.read(), { tokens } = liveWindowStats(model, { asOf: timeOf(60), windowSeconds: 10, read: span, firstSeenAt: () => null });
       for (const token of tokens) for (const window of [token.current, token.previous]) {
         const real = truth.filter(({ mint, time }) => idOf(minted[mint]!) === token.id && time >= window.from && time < window.to)
           .sort((a, b) => a.slot - b.slot || a.at - b.at);
@@ -594,6 +636,7 @@ test("an exact figure is always the truth, and a lower bound never exceeds it", 
           if (figure.status === "exact") assert.equal(figure.value, expected[at]);
           else assert.ok(figure.atLeast === null || (figure.atLeast > 0 && figure.atLeast <= expected[at]!), "a lower bound");
           tally[figure.status]++;
+          if (figure.status === "exact" && model.projects.get(token.id)!.finalized.tradeHistory.coverage === "truncated") tally.exactAfterCut++;
         }
         assert.equal(window.missing.length === 0, window.trades.status === "exact");
         if (window.priceChange.status !== "exact") continue;
@@ -601,6 +644,6 @@ test("an exact figure is always the truth, and a lower bound never exceeds it", 
         assert.equal(BigInt(numerator) * first.quote * last.base, BigInt(denominator) * (last.quote * first.base - first.quote * last.base));
         tally.changes++;
       }
-    }), { numRuns: 1_000, seed: 6_812 });
-  assert.ok(tally.exact > 1_000 && tally.unknown > 1_000 && tally.changes > 100, "the draw covers all three: " + JSON.stringify(tally));
+    }), { numRuns: 2_000, seed: 6_812 });
+  assert.ok(tally.exact > 1_000 && tally.unknown > 1_000 && tally.changes > 100 && tally.exactAfterCut > 100, "the draw covers all four: " + JSON.stringify(tally));
 });

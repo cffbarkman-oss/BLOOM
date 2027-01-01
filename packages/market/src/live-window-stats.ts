@@ -153,12 +153,14 @@ function finalTrades(id: ProjectId, project: LiveProject, model: Pick<LiveReadMo
   if (chain !== model.chain || chain + ":" + address !== id) return inconsistent();
   // Only a readable trade brings the label that says if older ones were cut.
   const isUncut = tradeHistory.status === "observed" && tradeHistory.coverage === "partial";
-  // The feed can also let a whole token go. When it is back, a slow source can still bring a trade from before. So the oldest
-  // trade proves nothing. The first to arrive does: nothing that went is newer. Replayed trades do not say when they arrived,
-  // so for them only a fix in the feed can close this.
-  const arrived = evidenceReferences.reduce<LiveProject["finalized"]["evidenceReferences"][number] | null>(
-    (one, other) => one !== null && one.observedAt <= other.observedAt ? one : other, null);
-  return { id, asset: { chain, address }, trades, unreadable: unavailableEvents.map(event => event.slot), cutThrough: isUncut ? -1 : arrived?.slot ?? Infinity };
+  // The feed can also let a whole token go. When it is back, a slow source can still bring an older trade, so the oldest one
+  // proves nothing. The first to arrive does: nothing that went is newer. If several may have been first, the newest of them counts.
+  // Trades of one delivery share their time, and a replayed one has its block time, which is a whole second. Only a fix in the feed
+  // can close two rare cases: the first was a confirmed trade that is gone again, or a late one was seen before the token went.
+  const shown = [...evidenceReferences, ...project.confirmed.evidenceReferences], isReplayed = (at: string): boolean => at.endsWith(".000Z");
+  const firstLive = shown.map(one => one.observedAt).filter(at => !isReplayed(at)).sort()[0];
+  const newestFirst = shown.reduce((newest, { slot, observedAt: at }) => isReplayed(at) || at === firstLive ? Math.max(newest, slot) : newest, -1);
+  return { id, asset: { chain, address }, trades, unreadable: unavailableEvents.map(event => event.slot), cutThrough: isUncut ? -1 : evidenceReferences.length === 0 ? Infinity : newestFirst };
 }
 
 function edgeAt(time: number, blocks: readonly LiveBlock[]): Edge {
