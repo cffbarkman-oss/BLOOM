@@ -199,6 +199,39 @@ test("unknown dispatch stays blocked across restarts until read-only confirmatio
   assert.deepEqual(read.calls, ["status create", "status curve-trade", "status graduate", "post-graduation-trade", "read claim"]);
 });
 
+test("a failed fee check still requires read-only finality confirmation", async () => {
+  const sim = rehearsal();
+  const withFee = (answer: M2CycleReceipt, finalized: "unknown" | "held"): M2CycleReceipt => ({
+    ...answer, conditions: { ...answer.conditions, finalized }, facts: { ...answer.facts, barkFeeLamports: 1n },
+  });
+  const first = await sim.run({}, { dispatch: async (input, signal) => {
+    const answer = await sim.ports.dispatch(input, signal);
+    return input.step === "curve-trade" ? withFee(answer, "unknown") : answer;
+  } });
+  assert.deepEqual(sim.calls, ["create", "curve-trade"]);
+  assert.equal(first.stop, "unknown");
+  const report = replayM2Rehearsal(sim.durable());
+  assert.match(report.text, /Outcome unknown\. Don't retry\./);
+  assert.deepEqual(report.stoppedAt?.reasons, ["finalized: unknown", "zero-bark-fee: failed"]);
+  const bundle = createM2RehearsalBundle(first.recording, START / 1000)!;
+  assert.equal(bundle.grade.coverage[1]!.extent, "partial");
+  assert.deepEqual(bundle.entries.map(e => e.state), ["observed", "observed", "unavailable", "unavailable", "unavailable"]);
+
+  for (const finalized of ["unknown", "held"] as const) {
+    sim.calls.length = 0;
+    const resumed = await sim.run({ resume: sim.durable() }, { status: async (input, signal) => {
+      const answer = await sim.ports.status(input, signal);
+      return input.step === "curve-trade" ? withFee(answer, finalized) : answer;
+    } });
+    assert.deepEqual(sim.calls, ["status create", "status curve-trade"]);
+    assert.equal(resumed.stop, finalized === "unknown" ? "reconciliation-unknown" : "failed");
+    const replay = replayM2Rehearsal(sim.durable());
+    assert.equal(replay.stoppedAt?.conditions.finalized, finalized);
+    assert.equal(replay.stoppedAt?.result, "failed");
+    assert.equal(replay.text.includes("Outcome unknown. Don't retry."), finalized === "unknown");
+  }
+});
+
 test("localnet cannot supply devnet evidence or cross a validator reset", async () => {
   const sim = rehearsal();
   const local = { target: "localnet", localGenesis: LOCAL } as const;
@@ -286,11 +319,13 @@ test("one unit breaks quote, deposit, fee and cumulative caps", async () => {
     const failed = replayM2Rehearsal(stored(recording)).stoppedAt!;
     assert.equal(failed.conditions[condition], "failed", condition);
     assert.equal(failed.result, "failed");
-    if (at > 0) {
-      const bundle = createM2RehearsalBundle(recording, START / 1000)!;
-      assert.equal(bundle.entries[at]!.state, "unknown");
-      assert.notEqual(bundle.grade.coverage[at]!.extent, "complete");
-    }
+    const bundle = createM2RehearsalBundle(recording, START / 1000);
+    assert.ok(bundle);
+    assert.equal(bundle.entries[at]!.state, "observed");
+    assert.deepEqual(bundle.entries[at]!.value, {
+      result: "failed", reasons: failed.reasons, cluster: failed.cluster, facts: failed.facts,
+    });
+    assert.equal(bundle.grade.coverage[at]!.extent, "complete");
     const again = rehearsal(sim.durable());
     assert.equal((await again.run({ resume: sim.durable() })).stop, "failed");
     assert.ok(again.calls.every(c => c.startsWith("status ")));
@@ -310,7 +345,9 @@ test("missing and malformed observations never turn into zero claims", async () 
     assert.equal(report.status, "stopped");
     assert.equal(report.stoppedAt?.facts.claimableLamports, amount === 1n ? "1" : null);
     assert.doesNotMatch(report.text, /Nothing to claim/);
-    assert.equal(createM2RehearsalBundle(recording, START / 1000)!.entries[4]!.state, "unknown");
+    const entry = createM2RehearsalBundle(recording, START / 1000)!.entries[4]!;
+    assert.equal(entry.state, amount === 1n ? "observed" : "unknown");
+    if (amount !== 1n) assert.equal(entry.value, null);
   }
   for (const condition of ["receipts-matched", "nothing-signed", "no-hard-stop"]) {
     const sim = rehearsal();

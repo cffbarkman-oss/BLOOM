@@ -354,6 +354,11 @@ function checkedRecording(copy: Fields): M2CycleRecording {
   return checked;
 }
 
+// A measured failure does not establish transaction finality.
+function outcomeUnknown(step: M2CycleStep): boolean {
+  return step.result === "unknown" || step.observedAt !== null && step.conditions.finalized === "unknown";
+}
+
 function report(recording: M2CycleRecording): M2CycleReport {
   const { label, runId, target, mode, steps, plan } = recording;
   const stoppedAt = mode === "dry-run" ? null : steps.find(s => s.result === "unknown" || s.result === "failed")
@@ -362,7 +367,7 @@ function report(recording: M2CycleRecording): M2CycleReport {
   const text = [
     "M2 full launch cycle " + runId, label, mode, plan?.graduation?.disclosure ?? "Graduation unsupported without an approved scaled curve.",
     ...steps.map(s => s.name + " " + s.result + (s.reasons.length ? " (" + s.reasons.join(", ") + ")" : "")),
-    ...(stoppedAt?.result === "unknown" ? ["Outcome unknown. Don't retry."] : []),
+    ...(stoppedAt && outcomeUnknown(stoppedAt) ? ["Outcome unknown. Don't retry."] : []),
     ...(steps.at(-1)?.result === "passed" ? ["Nothing to claim. No claim transaction was sent."] : []),
     "Sign-off pending with Charlie.",
   ].join("\n");
@@ -437,7 +442,7 @@ async function fullCycle(options: Fields): Promise<M2CycleRun> {
       continue;
     }
     if (old.result === "not-run") break;
-    if (old.result === "failed") return result("failed");
+    if (old.result === "failed" && !outcomeUnknown(old)) return result("failed");
     const claim = old.name === "claim";
     if (claim && old.result === "passed") return finished();
     const input = inputOf(run, done);
@@ -462,7 +467,7 @@ async function fullCycle(options: Fields): Promise<M2CycleRun> {
     if (!observedAt) return result("clock-unusable");
     const resolved = Object.freeze({ ...refreshed, observedAt });
     if (!await save(resolved)) return result("recorder-unavailable");
-    if (resolved.result !== "passed") return result("failed");
+    if (resolved.result !== "passed") return result(outcomeUnknown(resolved) ? "reconciliation-unknown" : "failed");
     done.push(resolved);
   }
 
@@ -486,7 +491,7 @@ async function fullCycle(options: Fields): Promise<M2CycleRun> {
     const call = got.call === "received" && !answer?.whole ? "malformed" : got.call;
     const step = settle(run, done, call, clock() ?? started, answer);
     if (!await save(step)) return result("recorder-unavailable");
-    if (step.result !== "passed") return result(step.result === "failed" ? "failed" : "unknown");
+    if (step.result !== "passed") return result(outcomeUnknown(step) ? "unknown" : "failed");
     done.push(step);
   }
   return finished();
