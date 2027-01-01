@@ -1867,7 +1867,8 @@ const PRELOAD = `
   const { appendFileSync, existsSync, lstatSync, readFileSync, realpathSync } = fs;
   const { spawnSync } = childProcess, { userInfo } = os;
   const world = () => JSON.parse(readFileSync(at("world.json"), "utf8"));
-  const cli = path => String(path).startsWith("/opt/bark/") || path === "/opt/bark";
+  // The key check walks up through /opt, which is world-writable on some hosts, so that folder is a stand-in too.
+  const cli = path => String(path).startsWith("/opt/bark/") || path === "/opt/bark" || path === "/opt";
   const program = path => /[/]bin[/]solana(-keygen)?$/.test(path);
   fs.existsSync = path => cli(path) || existsSync(path);
   fs.realpathSync = (path, ...rest) => cli(path) ? path : realpathSync(path, ...rest);
@@ -1899,6 +1900,8 @@ const PRELOAD = `
   };`;
 function approvedTree(name, json = planV2()) {
   const base = folder(name), tree = join(base, "tree"), keys = join(base, "keys"), home = join(base, "home"), keypair = join(keys, "wallet.json");
+  // Under umask 002 both were group-writable, and the key check refuses a key file below such a folder.
+  for (const path of [root, base]) chmodSync(path, 0o700);
   for (const path of [tree, keys, home]) mkdirSync(path, { mode: 0o700 });
   for (const name of ["frontier-gates", "frontier-wallet", "solana"]) for (const path of ["package.json", "dist/src"])
     cpSync(join(repo, "packages", name, path), join(tree, "packages", name, path), { recursive: true });
@@ -1976,6 +1979,8 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
     assert.equal(result.status, 0, result.stderr);
   };
   const land = change => history.push({ signature: readFileSync(out, "utf8"), change });
+  // Only the stand-in has no inode number.
+  assert.equal(at.start(["-p", "require('node:fs').lstatSync('/opt').ino"]).stdout, "undefined\n", "the host's own /opt must not decide the result");
 
   let run = at.preflight();
   assert.equal(run.code, 2, run.err);
