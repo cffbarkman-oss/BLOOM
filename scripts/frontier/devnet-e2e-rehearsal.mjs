@@ -1133,13 +1133,16 @@ function walletLines({ address, limits }) {
 
 /**
  * Makes a v2 plan from a v1 or v2 plan. Prints it on stdout and its digest on stderr. Offline. It creates no key
- * and approves nothing: only APPROVED_PLAN_SHA256 does. A v1 plan has no tip, so its tips are 0.
+ * and approves nothing: only APPROVED_PLAN_SHA256 does. A v1 plan has no tip, so its tips are 0. Its run total
+ * becomes the cumulative cap, lowered to the owner limit if it is higher.
  */
 function draftWalletPlan(plan, address, rules) {
   if (!rules) throw new Blocked("toolchain", "the workspace is not built: run npm ci && npm run build");
   const { schema, floorLamports, runTotalLamports, wallet, steps, ...shared } = plan.json;
   for (const step of Object.values(steps)) step.transactions = step.transactions.map(row => ({ ...row, tipLamports: row.tipLamports ?? 0 }));
-  const draft = { schema: rules.WALLET_PLAN_SCHEMA, wallet: { ...rules.WALLET_TERMS, ...wallet, address }, ...shared, steps };
+  const cap = runTotalLamports === undefined ? {}
+    : { cumulativeCapLamports: Math.min(runTotalLamports, rules.WALLET_TERMS.cumulativeCapLamports) };
+  const draft = { schema: rules.WALLET_PLAN_SCHEMA, wallet: { ...rules.WALLET_TERMS, ...cap, ...wallet, address }, ...shared, steps };
   const text = JSON.stringify(draft, null, 2);
   const { sha256: digest, approved } = loadPlan(undefined, rules, Buffer.from(text + "\n"));
   console.log(text);

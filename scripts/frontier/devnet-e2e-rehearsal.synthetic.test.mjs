@@ -1793,9 +1793,15 @@ test("draft tool: it prints a canonical v2 plan and its digest offline, and it a
   const unbound = await draft();
   assert.deepEqual(JSON.parse(unbound.out), planV2(null));
   assert.match(unbound.err, / \(not approved\); unbound draft: it names no wallet and cannot sign$/);
+  // A v1 run total becomes the cumulative cap. The fixture's 1.5 SOL above was lowered to 1.2 SOL; a tighter one stays.
+  for (const [runTotal, cap] of [[1_200_000_001, 1_200_000_000], [1_200_000_000, 1_200_000_000], [1_199_999_999, 1_199_999_999]]) {
+    writeFileSync(s.planPath, planBytes({ ...planJson(), runTotalLamports: runTotal }));
+    assert.deepEqual(JSON.parse((await draft("--wallet", WALLET)).out), planV2(WALLET, json => { json.wallet.cumulativeCapLamports = cap; }));
+  }
   // A v2 draft is an input too: its tighter limits stay and only the wallet changes.
-  writeFileSync(s.planPath, planBytes(planV2(null, json => { json.wallet.maxTransactions = 6; })));
-  assert.deepEqual(JSON.parse((await draft("--wallet", WALLET)).out), planV2(WALLET, json => { json.wallet.maxTransactions = 6; }));
+  const tighter = json => Object.assign(json.wallet, { cumulativeCapLamports: 1_100_000_000, maxTransactions: 6 });
+  writeFileSync(s.planPath, planBytes(planV2(null, tighter)));
+  assert.deepEqual(JSON.parse((await draft("--wallet", WALLET)).out), planV2(WALLET, tighter));
   for (const [args, code, text] of [[["--wallet", APPROVED_ADDRESS], 3, /old pinned wallet/], [["--wallet", "x"], 3, /malformed wallet address/],
     [["--wallet"], 1, /incomplete option/], [["--target", "devnet"], 1, /no --target/]]) {
     const result = await draft(...args);
@@ -1810,11 +1816,18 @@ test("draft tool: it prints a canonical v2 plan and its digest offline, and it a
 
 test("the committed LaunchLab draft is a v1 plan that still loads, and its v2 form fits the wallet limits", async () => {
   const path = join(repo, "docs", "frontier", "devnet-plan.launchlab.draft.json");
-  assert.equal(loadPlan(path, rules).wallet, undefined);
+  const source = loadPlan(path, rules);
+  assert.deepEqual([source.wallet, source.runTotal], [undefined, 165_000_000n]);
   const result = await run(["--draft-wallet-plan", "--plan", path]);
   assert.equal(result.code, 0, result.err);
   const plan = loadPlan(undefined, rules, Buffer.from(result.out + "\n"));
   assert.equal(plan.wallet.address, null);
+  // The run total of the v1 plan stays the cap of all spending, and the wallet budget enforces it to the lamport.
+  assert.deepEqual([plan.runTotal, plan.wallet.limits.cumulative], [165_000_000n, 165_000_000n]);
+  const debit = amount => rules.admitDebit(plan.wallet.limits, { balance: 2n * SOL, spent: 0n, transactions: 0n },
+    { amount, networkFee: 5_000n, priorityFee: 0n, tip: 0n, rent: 0n });
+  assert.equal(debit(164_995_000n).spent, 165_000_000n);
+  assert.throws(() => debit(164_995_001n), /would exceed its cumulative spending limit/);
   assert.ok(sendBlockers({ plan, send: true, keypairSet: true, phaseLPassed: true }).some(text => /names no disposable wallet/.test(text)));
 });
 

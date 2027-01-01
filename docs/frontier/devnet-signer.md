@@ -59,7 +59,9 @@ Keep this order. A wallet funded before step 5 is refused for good.
 
 3. Put the address in a plan. The tool works offline, makes no key and records no approval. It prints the
    plan on standard output and its digest on standard error. It reads a v1 or a v2 plan. Without `--wallet`
-   it prints an unbound draft. A draft can be reviewed but can never sign.
+   it prints an unbound draft. A draft can be reviewed but can never sign. The run total of a v1 plan becomes
+   `cumulativeCapLamports`, lowered to 1.2 SOL if it is higher. The v1 floor is at least 2 SOL. A wallet
+   funded with 2 SOL could then spend nothing, so the draft states the 0.5 SOL floor instead.
 
    ```sh
    node scripts/frontier/devnet-e2e-rehearsal.mjs --draft-wallet-plan \
