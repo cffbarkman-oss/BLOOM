@@ -378,7 +378,7 @@ test("a failed check before signing ends the order without the wallet", async ()
     [{ claim: () => false }, "approval-used"], [{ claim: () => undefined }, "approval-used"], [{ claim: boom }, "check-unavailable"],
     [{ height: () => undefined }, "check-unavailable"], [{ height: () => 100 }, "check-unavailable"], [{ height: () => -1n }, "check-unavailable"],
     [{ height: boom }, "check-unavailable"],
-    [{ release: () => ({ ok: false, reason: "expired" }) }, "transaction-refused"], [{ release: boom }, "check-unavailable"],
+    [{ release: () => ({ ok: false, reason: "expired" }) }, "check-unavailable"], [{ release: boom }, "check-unavailable"],
     [{ release: () => ({ ok: true, transaction: transaction({ mark: 8 }) }) }, "transaction-refused"],
     [{ release: bytes => ({ ok: true, transaction: bytes.slice(0, -1) }) }, "transaction-refused"],
     [{ release: () => ({ ok: true, transaction: [1, 2, 3] }) }, "check-unavailable"],
@@ -394,6 +394,32 @@ test("a failed check before signing ends the order without the wallet", async ()
     assert.equal(ended.message.includes("api-key"), false);
     assert.deepEqual(await session.reconcile(), ended);
     assert.deepEqual([count("wallet"), count("send"), count("confirm")], [0, 0, 0], reason);
+  }
+});
+
+test("only a real refusal is shown as a refused transaction", async () => {
+  // The answers of `gateTradeSimulation` and its release. The clock may move while either one runs.
+  const unavailable = (reason: string) => ({ ok: false, status: "unavailable", reason });
+  const refused = (reason: string) => ({ ok: false, status: "refused", reason });
+  const cases: ["check" | "release", object, number, string][] = [
+    ["check", unavailable("port-failed"), START + 1, "check-unavailable"], ["check", unavailable("stale-state"), START + 1, "check-unavailable"],
+    ["check", unavailable("clock-unusable"), Number.NaN, "check-unavailable"], ["check", unavailable("timed-out"), END, "expired"],
+    ["check", refused("expired"), END, "expired"], ["check", refused("expired"), END - 1, "check-unavailable"],
+    ["release", { ok: false, reason: "expired" }, END, "expired"], ["release", { ok: false, reason: "expired" }, END - 1, "check-unavailable"],
+    ["release", { ok: false, reason: "clock-unusable" }, START - 1, "check-unavailable"],
+    // A refused transaction keeps its label, also when the quote has expired by then.
+    ["check", refused("unapproved-debit"), START + 1, "transaction-refused"], ["check", refused("unapproved-debit"), END, "transaction-refused"],
+    ["release", { ok: false, reason: "other-transaction" }, END, "transaction-refused"],
+  ];
+  for (const [port, answer, now, reason] of cases) {
+    const target = host();
+    target.calls[port] = () => { target.calls.now = () => now; return answer; };
+    const session = target.open();
+    const ended = await session.submit(session.confirmation);
+    const label = [port, JSON.stringify(answer), now].join(" ");
+    assert.deepEqual([ended.status, ended.reason, ended.signature], [reason === "expired" ? "expired" : "rejected", reason, null], label);
+    assert.deepEqual(session.view(), ended, label);
+    assert.deepEqual([target.count("wallet"), target.count("send")], [0, 0], label);
   }
 });
 

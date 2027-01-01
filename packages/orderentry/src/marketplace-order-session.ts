@@ -36,6 +36,8 @@ export type MarketplaceOrderConfirmation = Terms & {
 export type MarketplaceOrderAttempt = Omit<Terms, "state" | "totalLamports" | "lastValidBlockHeight"> & {
   readonly id: string; readonly owner: string; readonly slippageBps: number; readonly signature: string | null;
 };
+/** Why a check or its release said no. Without a `status` or `reason`, it counts as a refusal of the transaction. */
+type CheckRefusal = { readonly ok: false; readonly status?: "refused" | "unavailable"; readonly reason?: string };
 export interface MarketplaceOrderPorts {
   readonly wallet: {
     /** "declined" only when the wallet reports clearly that it has not signed anything. */
@@ -57,9 +59,9 @@ export interface MarketplaceOrderPorts {
     signed(attempt: MarketplaceOrderAttempt): Promise<void>;
   };
   /** `gateTradeSimulation` (@bark/simulate), with the programs, fees and pools of the route filled in. */
-  check(request: { readonly trade: Terms; readonly wallet: string; readonly transaction: Uint8Array }): 
-    Promise<{ readonly ok: false } | { readonly ok: true; release(use: { readonly transaction: Uint8Array; readonly wallet: string;
-      readonly genesisHash: string }): { readonly ok: false } | { readonly ok: true; readonly transaction: Uint8Array } }>;
+  check(request: { readonly trade: Terms; readonly wallet: string; readonly transaction: Uint8Array }):
+    Promise<CheckRefusal | { readonly ok: true; release(use: { readonly transaction: Uint8Array; readonly wallet: string;
+      readonly genesisHash: string }): CheckRefusal | { readonly ok: true; readonly transaction: Uint8Array } }>;
   now(): number; // Unix seconds.
 }
 
@@ -211,6 +213,9 @@ export function openMarketplaceOrder(input: MarketplaceOrderInput, ports: Market
     if (!Number.isSafeInteger(now) || now < terms.quotedAt) return "check-unavailable";
     return now >= terms.expiresAt ? "expired" : null;
   };
+  /** A check that did not run, or whose answer is too old, says nothing about the transaction. */
+  const refused = ({ status, reason }: CheckRefusal): Step =>
+    status === "unavailable" || reason === "expired" || reason === "clock-unusable" ? late() ?? "check-unavailable" : "transaction-refused";
   const view = (): MarketplaceOrderView => {
     const ended = order.view().status === "ready" ? late() : null;
     return ended === null ? order.view() : close(ended);
@@ -225,11 +230,12 @@ export function openMarketplaceOrder(input: MarketplaceOrderInput, ports: Market
     try {
       if (await transport.getGenesisHash() !== DEVNET_GENESIS) return close("wrong-network");
       const checked = await ports.check({ trade: terms, wallet: owner, transaction: unsigned.slice() });
-      if (checked.ok !== true) return close("transaction-refused");
+      if (checked.ok !== true) return close(refused(checked));
       if (await attempts.claim(attempt) !== true) return close("approval-used");
       const height = await transport.getBlockHeight();
       const released = checked.release({ transaction: unsigned.slice(), wallet: owner, genesisHash: DEVNET_GENESIS });
-      if (released.ok !== true || !sameFrom(0, copyBytes(released.transaction), unsigned)) return close("transaction-refused");
+      if (released.ok !== true) return close(refused(released));
+      if (!sameFrom(0, copyBytes(released.transaction), unsigned)) return close("transaction-refused");
       const ended = late();
       if (ended !== null) return close(ended);
       entry.beginSigning(height, quoted); // Checks the block height. No await may follow before the wallet.
