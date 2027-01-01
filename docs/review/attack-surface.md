@@ -690,6 +690,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
+| [packages/market/src/watchlist.ts](../../packages/market/src/watchlist.ts) | `fsyncSync(entry)`, `openSync(path, flags: "r")`, `openSync(staged, flags: "wx")`, `renameSync(staged, target)`, `rmSync(staged)` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(file)`, `ftruncateSync(file)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: "a")` |
 | [packages/projection/src/pipeline-store.ts](../../packages/projection/src/pipeline-store.ts) | `fsyncSync(fd)`, `mkdirSync(path)`, `openSync(path, flags: "r")`, `openSync(temporary, flags: "wx")`, `renameSync(temporary, this.path)`, `unlinkSync(temporary)`, `writeFileSync(fd)` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `appendFileSync(fd)`, `mkdirSync(dirname(path))`, `openSync(path, flags: "a+")`, `openSync(this.path, flags: "r")`, `renameSync(temp, path)`, `rmSync(path)`, `rmSync(temp)`, `writeFileSync(temp)` |
