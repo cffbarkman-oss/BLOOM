@@ -74,7 +74,7 @@ test("a preview made by order entry is recorded unchanged, on paper only", async
   ) as typeof import("../../orderentry/src/hyperliquid-order-preview.js");
   const preview = previewHyperliquidOrder({
     network: "testnet", market: { coin: "ETH", sizeDecimals: 4 }, side: "buy", size: "0.50", limitPrice: "3000.5",
-    mark: { state: "observed", coin: "ETH", price: "3001.27", receivedAtMs: NOW - 1_000 },
+    mark: { state: "observed", network: "testnet", coin: "ETH", price: "3001.27", receivedAtMs: NOW - 1_000 },
     feeRates: { status: "observed", takerRate: "0.00045", makerRate: "0.00015", referralDiscount: "0.0" },
   }, NOW);
   const { records, id } = setup();
