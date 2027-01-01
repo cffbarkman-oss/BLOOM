@@ -42,7 +42,15 @@ export type MarketSellBalance = Missing | {
   readonly network: "devnet";
   readonly tokenMint: string;
   readonly available: bigint;
+  /** Unix second of this observation. */
+  readonly observedAt: number;
 };
+
+/** Host limits in whole seconds. Each defaults to 30. */
+export interface MarketSellLimits {
+  readonly maxQuoteLifetimeSeconds?: number;
+  readonly maxBalanceAgeSeconds?: number;
+}
 
 /** Marketplace consumers read integer base units as decimal text. */
 interface SellTerms extends Omit<MarketSellRequest, "amount" | "barkFeeBps"> {
@@ -83,6 +91,8 @@ export type MarketSellReview = Refused | {
 };
 
 const refused = (reason: MarketSellRefusal): Refused => ({ ok: false, reason });
+const DEFAULT_MAX_QUOTE_LIFETIME_SECONDS = 30;
+const DEFAULT_MAX_BALANCE_AGE_SECONDS = 30;
 const U64_MAX = (1n << 64n) - 1n;
 const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
@@ -144,9 +154,15 @@ function feeProblem(value: unknown): MarketSellRefusal | null {
 /**
  * Display the frozen preview. Pass that same object back to prepareTicket.
  * Each review has its own identity, even with identical prices.
+ * Supply nondecreasing Unix seconds. Expiry permanently closes this review.
  * A ticket records the terms only. It grants no consent.
  */
-export function previewMarketSell(request: MarketSellRequest, quote: MarketSellQuote, now: number): MarketSellReview {
+export function previewMarketSell(
+  request: MarketSellRequest,
+  quote: MarketSellQuote,
+  now: number,
+  limits: MarketSellLimits = {},
+): MarketSellReview {
   if (!second(now)) return refused("invalid-clock");
   const intent = snapshot(request, ["network", "side", "requestId", "tokenMint", "quoteMint", "amount", "barkFeeBps"]);
   if (!intent || !identifier(intent.requestId)) return refused("invalid-request");
@@ -171,9 +187,18 @@ export function previewMarketSell(request: MarketSellRequest, quote: MarketSellQ
       observation.outputMint !== quoteMint || observation.inAmount !== amount) return refused("quote-mismatch");
   const quoteFee = feeProblem(observation.barkFeeBps);
   if (quoteFee) return refused(quoteFee);
+
+  const policy = snapshot(limits, ["maxQuoteLifetimeSeconds", "maxBalanceAgeSeconds"]);
+  if (!policy) return refused("invalid-request");
+  const maxQuoteLifetime = Object.hasOwn(policy, "maxQuoteLifetimeSeconds")
+    ? policy.maxQuoteLifetimeSeconds : DEFAULT_MAX_QUOTE_LIFETIME_SECONDS;
+  const maxBalanceAge = Object.hasOwn(policy, "maxBalanceAgeSeconds")
+    ? policy.maxBalanceAgeSeconds : DEFAULT_MAX_BALANCE_AGE_SECONDS;
   if (!identifier(quoteId) || !second(quotedAt) || !second(expiresAt) ||
-      quotedAt > now || expiresAt <= quotedAt) return refused("quote-unknown");
+      quotedAt > now || expiresAt <= quotedAt ||
+      !second(maxQuoteLifetime) || expiresAt - quotedAt > maxQuoteLifetime) return refused("quote-unknown");
   if (now >= expiresAt) return refused("quote-expired");
+  if (!second(maxBalanceAge)) return refused("balance-unknown");
   if (!units(expectedOutput) || !units(worstOutput) || worstOutput > expectedOutput) return refused("invalid-output");
 
   const terms: SellTerms = {
@@ -183,22 +208,35 @@ export function previewMarketSell(request: MarketSellRequest, quote: MarketSellQ
       expectedOutput: String(expectedOutput), worstOutput: String(worstOutput),
     }),
   };
-  return reviewTerms(terms, amount, now);
+  return reviewTerms(terms, amount, now, maxBalanceAge);
 }
 
-/** Retain only validated terms and the preview time. */
-function reviewTerms(terms: SellTerms, amount: bigint, previewedAt: number): MarketSellReview {
+function reviewTerms(terms: SellTerms, amount: bigint, previewedAt: number, maxBalanceAge: number): MarketSellReview {
   const preview = Object.freeze({ ...terms, previewedAt });
+  let latest = previewedAt;
+
+  // Clock rollback cannot revive expired terms or refresh stale balances.
+  function checkClock(current: number): Refused | null {
+    if (second(current) && current > latest) latest = current;
+    if (latest >= terms.quote.expiresAt) return refused("quote-expired");
+    return current === latest ? null : refused("invalid-clock");
+  }
+
   return Object.freeze({
     ok: true,
     preview,
     prepareTicket(shown: MarketSellPreview, balance: MarketSellBalance, current: number) {
+      const clockFailure = checkClock(current);
+      if (clockFailure) return clockFailure;
       if (shown !== preview) return refused("preview-mismatch");
-      if (!second(current) || current < previewedAt) return refused("invalid-clock");
-      if (current >= terms.quote.expiresAt) return refused("quote-expired");
-      const reading = snapshot(balance, ["state", "network", "tokenMint", "available"]);
+      const reading = snapshot(balance, ["state", "network", "tokenMint", "available", "observedAt"]);
+      // Proxy traps can re-enter this review while snapshotting the balance.
+      const advanced = checkClock(current);
+      if (advanced) return advanced;
       if (reading?.state === "unavailable") return refused("balance-unavailable");
-      if (reading?.state !== "observed" || !units(reading.available, 0n)) return refused("balance-unknown");
+      if (reading?.state !== "observed" || !units(reading.available, 0n) ||
+          !second(reading.observedAt) || reading.observedAt > current ||
+          current - reading.observedAt > maxBalanceAge) return refused("balance-unknown");
       if (reading.network !== "devnet" || reading.tokenMint !== terms.tokenMint) return refused("balance-mismatch");
       if (amount > reading.available) return refused("insufficient-balance");
       return { ok: true as const, ticket: Object.freeze({ ...terms, preview, unsigned: true }) };
