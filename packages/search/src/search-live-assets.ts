@@ -12,9 +12,12 @@
  * - Every result says how old it is. A trading state that is not fresh reads as
  *   `unknown`; the last observed value stays visible next to it.
  * - A result is not a safety, authenticity or ownership verdict.
+ *
+ * Liquidity and risk are kept here too. Buyers filter by them in
+ * `SearchIndex.searchLiveMarket`.
  */
 import { marketAge, type LaunchOrigin, type MarketAge } from "@bark/market";
-import { isObservationTime } from "@bark/projection";
+import { isObservationTime, type VenueDefinition } from "@bark/projection";
 import { isMintAddress, type AssetQuery } from "./paste-resolve.js";
 import { MAX_ID_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH, confusableSkeleton, foldTitle, tokenize, wellFormed } from "./tokenizer.js";
 import type { SearchDocument, SearchHit, SearchState, SearchVisibility } from "./types.js";
@@ -31,6 +34,11 @@ export const LIVE_ASSET_CHAINS = ["solana-devnet", "solana-localnet"] as const;
  * the same symbol must not swap places when a poll arrives. */
 export const LIVE_ASSET_ORDER = Object.freeze(["exactMint", "textMatch", "barkLaunched", "id"] as const);
 
+/** Risk levels, lowest first: the `RiskLevel` values of @bark/market-intel. */
+export const LIVE_RISK_LEVELS = ["low", "medium", "high", "critical"] as const;
+/** The most base units a token account can hold (u64). */
+export const MAX_LIVE_UNITS = 18_446_744_073_709_551_615n;
+
 const TRADING_VALUES = ["open", "paused", "closed"] as const;
 const VISIBILITIES: readonly unknown[] = ["public", "followers", "friends", "private", "unknown"] satisfies SearchVisibility[];
 const STATES: readonly unknown[] = ["visible", "hidden", "removed", "unknown"] satisfies SearchState[];
@@ -44,6 +52,40 @@ export type LiveTradingValue = typeof TRADING_VALUES[number];
 /** `unknown`: nobody looked. `unavailable`: the read failed. Neither means closed. */
 export type LiveTradingObservation =
   | { readonly state: "observed"; readonly value: LiveTradingValue; readonly venue: string; readonly observedAt: string }
+  | { readonly state: "unknown" }
+  | { readonly state: "unavailable" };
+
+export type LiveRiskLevel = typeof LIVE_RISK_LEVELS[number];
+
+/** What one market of the asset holds of the asset it trades against, for
+ * example wrapped SOL. The amount is exact, in base units. It says nothing about
+ * other markets of the same asset. */
+export type LiveLiquidityObservation =
+  | {
+    readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint; readonly observedAt: string;
+    /** `curve`: a bonding curve, which sells its own tokens, also before anything
+     * is raised. `pool`: a pool, which fills nothing when it is empty. Absent means unknown. */
+    readonly role?: VenueDefinition["role"];
+  }
+  | { readonly state: "unknown" }
+  | { readonly state: "unavailable" };
+
+/** How many of the checks behind a risk level had evidence. */
+export interface LiveRiskCoverage {
+  readonly observed: number;
+  readonly total: number;
+}
+
+/** One risk assessment. `level` and `coverage` take those of a `RiskExplanation`
+ * from @bark/market-intel as they are. */
+export type LiveRiskObservation =
+  | {
+    readonly state: "observed"; readonly level: LiveRiskLevel | "unknown"; readonly coverage: LiveRiskCoverage;
+    /** The level includes a transfer check of the mint. Without that check
+     * nobody knows if the token can be sold at all. */
+    readonly transfersChecked: boolean;
+    readonly observedAt: string;
+  }
   | { readonly state: "unknown" }
   | { readonly state: "unavailable" };
 
@@ -70,6 +112,10 @@ export interface LiveAssetObservation {
   readonly visibility: SearchVisibility;
   readonly state: SearchState;
   readonly trading: LiveTradingObservation;
+  /** Absent means unknown. */
+  readonly liquidity?: LiveLiquidityObservation;
+  /** Absent means unknown. */
+  readonly risk?: LiveRiskObservation;
 }
 
 /** `withheld`: text was observed but is not shown. It is too long, malformed,
@@ -98,6 +144,24 @@ export interface LiveAsset {
   readonly trading:
     | { readonly state: "observed"; readonly value: LiveTradingValue; readonly venue: string; readonly observedAt: number }
     | { readonly state: "unknown" | "unavailable" };
+  readonly liquidity:
+    | {
+      readonly state: "observed"; readonly venue: string; readonly quoteMint: string; readonly quoteUnits: bigint;
+      readonly role: VenueDefinition["role"] | null; readonly observedAt: number;
+    }
+    | { readonly state: "unknown" | "unavailable" };
+  readonly risk:
+    | {
+      readonly state: "observed"; readonly level: LiveRiskLevel; readonly coverage: LiveRiskCoverage;
+      readonly transfersChecked: boolean; readonly observedAt: number;
+    }
+    | { readonly state: "unknown" | "unavailable" };
+}
+
+/** An asset that a viewer may see, with how it matched. */
+export interface LiveAssetMatch {
+  readonly asset: LiveAsset;
+  readonly components: SearchHit["components"];
 }
 
 /** Host-only policy, as `SearchAudience`: the CURRENT access of this viewer.
@@ -202,6 +266,48 @@ function trading(raw: LiveTradingObservation): LiveAsset["trading"] {
   return Object.freeze({ state, value, venue, observedAt: seconds(observedAt) });
 }
 
+function liquidity(raw: LiveLiquidityObservation | undefined, mint: string): LiveAsset["liquidity"] {
+  if (raw === undefined) return Object.freeze({ state: "unknown" });
+  const { state } = raw;
+  if (state === "unknown" || state === "unavailable") return Object.freeze({ state });
+  if (state !== "observed") throw new TypeError("invalid live asset liquidity");
+  const { venue, quoteMint, quoteUnits, observedAt, role } = raw;
+  if (!(role === undefined || role === "curve" || role === "pool") || !tag(venue) || typeof quoteMint !== "string" || !isMintAddress(quoteMint) || quoteMint === mint ||
+      typeof quoteUnits !== "bigint" || quoteUnits < 0n || quoteUnits > MAX_LIVE_UNITS) throw new TypeError("invalid live asset liquidity");
+  return Object.freeze({ state, venue, quoteMint, quoteUnits, role: role ?? null, observedAt: seconds(observedAt) });
+}
+
+function risk(raw: LiveRiskObservation | undefined): LiveAsset["risk"] {
+  if (raw === undefined) return Object.freeze({ state: "unknown" });
+  const { state } = raw;
+  if (state === "unknown" || state === "unavailable") return Object.freeze({ state });
+  if (state !== "observed") throw new TypeError("invalid live asset risk");
+  const { level, coverage: { observed, total }, transfersChecked, observedAt } = raw;
+  if (!(level === "unknown" || LIVE_RISK_LEVELS.includes(level)) || typeof transfersChecked !== "boolean" ||
+      !Number.isSafeInteger(observed) || !Number.isSafeInteger(total) || observed < 0 || total < 1 || observed > total)
+    throw new TypeError("invalid live asset risk");
+  const at = seconds(observedAt);
+  // With no evidence at all, a scorer still answers "low". That is no level.
+  if (level === "unknown" || observed === 0) return Object.freeze({ state: "unknown" });
+  return Object.freeze({ state, level, coverage: Object.freeze({ observed, total }), transfersChecked, observedAt: at });
+}
+
+/** Of two readings of one fact, the later one. A failed or missing read has no
+ * time. It always replaces the old value, so nobody relies on that any more.
+ * `readAt` is when the new row was read. An old value dated after that came from a
+ * wrong clock. It is dropped, or it would block every correct reading until then. */
+function later<Fact extends LiveAsset["trading"] | LiveAsset["liquidity"] | LiveAsset["risk"]>(prior: Fact, next: Fact, readAt: number): Fact {
+  return prior.state === "observed" && next.state === "observed" && next.observedAt < prior.observedAt && prior.observedAt <= readAt ? prior : next;
+}
+
+/** `next` with the latest reading of each fact. A row with a newer slot can still
+ * carry an older cached fact, and that must not reopen a market seen paused since. */
+export function withLatestFacts(prior: LiveAsset, next: LiveAsset): LiveAsset {
+  const readAt = next.observedAt;
+  return Object.freeze({ ...next, trading: later(prior.trading, next.trading, readAt),
+    liquidity: later(prior.liquidity, next.liquidity, readAt), risk: later(prior.risk, next.risk, readAt) });
+}
+
 export type LiveAssetReading =
   | { readonly id: string; readonly asset: LiveAsset; readonly finalized: boolean }
   /** `id` is set when the asset is known although the rest is not usable. */
@@ -223,6 +329,7 @@ export function readLiveAsset(raw: LiveAssetObservation): LiveAssetReading {
       id, synthetic, source, chain, slot, observedAt: seconds(observedAt), mint,
       name: Object.freeze(label(name, MAX_TITLE_LENGTH)), symbol: Object.freeze(label(symbol, MAX_TICKER_LENGTH)),
       origin, ownerId, visibility, state, trading: trading(raw.trading),
+      liquidity: liquidity(raw.liquidity, mint), risk: risk(raw.risk),
     });
     return { id, asset, finalized: commitment === "finalized" };
   } catch {
@@ -261,7 +368,7 @@ export function liveAssetOptions(options: LiveAssetSearchOptions): Required<Live
   return { now, freshnessLimitSeconds, limit };
 }
 
-function availability(asset: LiveAsset, now: number, limitSeconds: number | null): LiveTradingAvailability {
+export function availability(asset: LiveAsset, now: number, limitSeconds: number | null): LiveTradingAvailability {
   const seen = asset.trading;
   if (seen.state !== "observed")
     return { state: seen.state, lastObserved: null, venue: null, ...marketAge(null, now, limitSeconds) };

@@ -51,6 +51,16 @@ function integer(value: unknown, serialized: boolean): bigint {
   throw new Error("Expected exact ledger bigint base units");
 }
 
+/**
+ * Every bigint of a record is a quantity. A journal entry gets its direction from its two accounts.
+ * No record kind has a signed delta. So a minus sign is an error here, never a reversal or a debt.
+ */
+function quantity(value: unknown, name: string, serialized: boolean): bigint {
+  const units = integer(value, serialized);
+  if (units < 0n) throw new Error("Expected nonnegative ledger quantity: " + name);
+  return units;
+}
+
 function asset(value: unknown): AssetIdentity {
   const kind = field(value, "kind");
   if (kind !== "projectToken" && kind !== "chainAsset") throw new Error("Unknown ledger asset kind");
@@ -141,17 +151,18 @@ export function parseRecord(value: unknown, serialized: boolean): LedgerRecord {
   switch (kind) {
     case "journalEntry":
       return { kind, ...common, debitAccount: account(raw.debitAccount), creditAccount: account(raw.creditAccount),
-        asset: asset(raw.asset), amount: integer(raw.amount, serialized), idempotencyKey: string(raw.idempotencyKey),
+        asset: asset(raw.asset), amount: quantity(raw.amount, "amount", serialized), idempotencyKey: string(raw.idempotencyKey),
         beneficiary: beneficiary(raw.beneficiary) };
     case "entitlement":
       return { kind, ...common, beneficiaryId: string(raw.beneficiaryId), accrualPeriodId: string(raw.accrualPeriodId),
-        asset: asset(raw.asset), amount: integer(raw.amount, serialized),
-        carriedFraction: { millionthsOfBaseUnit: integer(object(raw.carriedFraction, ["millionthsOfBaseUnit"]).millionthsOfBaseUnit, serialized) } };
+        asset: asset(raw.asset), amount: quantity(raw.amount, "amount", serialized),
+        carriedFraction: { millionthsOfBaseUnit: quantity(
+          object(raw.carriedFraction, ["millionthsOfBaseUnit"]).millionthsOfBaseUnit, "millionthsOfBaseUnit", serialized) } };
     case "accrualPeriod":
       return { kind, ...common, startsAt: timestamp(raw.startsAt), endsAt: timestamp(raw.endsAt) };
     case "claimReceipt":
       return { kind, ...common, claimRequestId: string(raw.claimRequestId), beneficiaryId: string(raw.beneficiaryId),
-        asset: asset(raw.asset), amount: integer(raw.amount, serialized), idempotencyKey: string(raw.idempotencyKey) };
+        asset: asset(raw.asset), amount: quantity(raw.amount, "amount", serialized), idempotencyKey: string(raw.idempotencyKey) };
     default:
       throw new Error("Unknown ledger record kind");
   }
@@ -159,7 +170,8 @@ export function parseRecord(value: unknown, serialized: boolean): LedgerRecord {
 
 export function encodeRecord(record: LedgerRecord): string {
   // parseRecord already confines bigint values to the explicit amount/carry positions.
-  return JSON.stringify(record, (_key, value: unknown) => typeof value === "bigint" ? value.toString() : value);
+  return JSON.stringify(record, (name, value: unknown) =>
+    typeof value === "bigint" ? quantity(value, name, false).toString() : value);
 }
 
 export function decodeRecord(line: string): LedgerRecord {

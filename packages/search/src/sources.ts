@@ -9,6 +9,8 @@ import type { LaunchOrigin, ListingWorkflow } from "@bark/market";
 import { assertFixtureEvent, isObservationTime, privacySubjectActive, type FixtureEvent, type Projection, type PrivacyVisibility } from "@bark/projection";
 import type { SearchAudience, SearchDocument } from "./types.js";
 import { searchDocumentAllows, type SearchIndex } from "./search.js";
+import type { OwnBridgeTransferList, OwnBridgeTransferResponse } from "./own-bridge-transfer-search.js";
+import type { LiveAssetSearchOptions } from "./search-live-assets.js";
 
 export interface ProjectOriginObservation {
   readonly projectId: string;
@@ -70,6 +72,10 @@ export interface SearchSourcePorts {
   readonly ownerIdentity: (principalId: string) => CommunityIdentity | null;
   readonly discovery: (subject: SearchSubject) => DiscoveryPermission | null;
   readonly canView: (subject: SearchSubject, identity: CommunityIdentity | null) => boolean;
+  /** The bridge transfers that exactly this signed-in user made, read now from
+   * the host's own records. Each record names its owner, and the search checks
+   * that again. When absent, nobody looked and the answer says `unknown`. */
+  readonly ownBridgeTransfers?: (viewer: CommunityIdentity) => OwnBridgeTransferList;
 }
 
 function seconds(value: string): number | null {
@@ -453,5 +459,14 @@ export class SearchSources {
         } catch { return false; }
       },
     };
+  }
+
+  /** Find the signed-in user's own bridge transfers, for example with "mayan usdc
+   * completed". `identity` comes from the host, never from a query, and is null when
+   * nobody is signed in. No user can search the transfers of another one. */
+  searchOwnBridgeTransfers(query: string, identity: CommunityIdentity | null, options: LiveAssetSearchOptions): OwnBridgeTransferResponse {
+    const viewer = identity === null ? null : structuredClone(identity);
+    return this.index.searchOwnBridgeTransfers(query, viewer?.principalId ?? null, () =>
+      viewer === null || this.ports.ownBridgeTransfers === undefined ? { state: "unknown" } : this.ports.ownBridgeTransfers(viewer), options);
   }
 }

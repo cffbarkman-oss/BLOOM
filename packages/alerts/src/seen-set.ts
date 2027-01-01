@@ -65,3 +65,60 @@ export class BoundedSeenSet {
     return { size: this.keys.size, capacity: this.capacity, evictions: this.evicted };
   }
 }
+
+/**
+ * Values that wait for a later answer, grouped by key.
+ *
+ * Bounded like the seen-set. Above `capacity` values, the group that has waited longest leaves whole.
+ * The caller gets back what left, and `stats` counts it.
+ */
+export class BoundedHold<T> {
+  private readonly groups = new Map<string, readonly T[]>();
+  private size = 0;
+  private evicted = 0;
+
+  constructor(private readonly capacity: number) {
+    if (!Number.isSafeInteger(capacity) || capacity < 1) {
+      throw new Error("a hold needs a positive integer capacity, got " + String(capacity));
+    }
+  }
+
+  get(key: string): readonly T[] {
+    return this.groups.get(key) ?? [];
+  }
+
+  /** Replaces one group; an empty one is forgotten. Returns the values that had to leave to make room. */
+  set(key: string, values: readonly T[]): readonly T[] {
+    this.replace(key, values);
+    const left: T[] = [];
+    for (const [oldest, group] of this.groups) {
+      if (this.size <= this.capacity) break;
+      this.replace(oldest, []);
+      left.push(...group);
+    }
+    this.evicted += left.length;
+    return left;
+  }
+
+  /** Takes out every value that `leaves` accepts, in the order their groups arrived. */
+  take(leaves: (value: T) => boolean): readonly T[] {
+    const taken: T[] = [];
+    for (const [key, group] of this.groups) {
+      const kept = group.filter(value => !leaves(value));
+      if (kept.length === group.length) continue;
+      taken.push(...group.filter(leaves));
+      this.replace(key, kept);
+    }
+    return taken;
+  }
+
+  stats(): SeenStats {
+    return { size: this.size, capacity: this.capacity, evictions: this.evicted };
+  }
+
+  private replace(key: string, values: readonly T[]): void {
+    this.size += values.length - this.get(key).length;
+    if (values.length === 0) this.groups.delete(key);
+    else this.groups.set(key, values);
+  }
+}

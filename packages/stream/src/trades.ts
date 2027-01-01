@@ -31,6 +31,13 @@ export interface TradePayload {
   trader?: string;
   /** Which side the trader took. Absent means the decoder could not determine it. */
   side?: "buy" | "sell";
+  /**
+   * What the order still wanted after this trade, in raw units. Set the one that the order was sized in: base for
+   * "sell 100 tokens", quote for "buy for 1 SOL". Zero means that this trade completed the order. Absent means
+   * unknown, never complete.
+   */
+  remainingBaseSize?: bigint;
+  remainingQuoteSize?: bigint;
 }
 
 function isObject(value: unknown): value is object {
@@ -144,6 +151,17 @@ export interface TradeFacts {
   trader?: string;
   /** The decoder met bytes past the layout it knows, so the venue program may have changed. */
   layout?: "extended-unknown";
+  /** As in TradePayload. */
+  remainingBaseSize?: bigint;
+  remainingQuoteSize?: bigint;
+  /** The payload carries a synthetic marker: no such trade happened on a chain. */
+  synthetic?: true;
+}
+
+function checkRemaining(name: string, value: unknown): asserts value is bigint | undefined {
+  if (value === undefined) return;
+  if (typeof value !== "bigint") throw new TypeError(name + " must be a bigint, got " + typeName(value));
+  if (value < 0n) throw new RangeError(name + " must not be negative");
 }
 
 /**
@@ -158,12 +176,16 @@ export function tradeFactsFromEvent(event: EventEnvelope): TradeFacts {
   const { id, kind, blockTime, payload } = event;
   const label = "trade " + String(id);
   if (!isObject(payload)) throw new TypeError(label + " needs a payload object, got " + typeName(payload));
-  const { side, price, baseSize, quoteSize, quoteMint, quoteDecimals, trader, layout } =
-    payload as { [field in keyof TradeFacts]: unknown };
+  const {
+    side, price, baseSize, quoteSize, quoteMint, quoteDecimals, trader, layout, remainingBaseSize, remainingQuoteSize,
+    synthetic,
+  } = payload as { [field in keyof TradeFacts]: unknown };
   if (side !== undefined && side !== "buy" && side !== "sell") throw new RangeError(label + " side must be buy or sell");
   if (quoteMint !== undefined && typeof quoteMint !== "string") throw new TypeError(label + " quote mint must be a string");
   if (trader !== undefined && typeof trader !== "string") throw new TypeError(label + " trader must be a string");
   if (layout !== undefined && layout !== "extended-unknown") throw new RangeError(label + " has an unknown layout flag");
+  checkRemaining(label + " remaining base size", remainingBaseSize);
+  checkRemaining(label + " remaining quote size", remainingQuoteSize);
   const unpriced = price === null;
   const quoteUnknown = unpriced && quoteSize === undefined;
   // The stand-ins only let an unpriced trade through the shared checks. They never reach the result.
@@ -180,5 +202,9 @@ export function tradeFactsFromEvent(event: EventEnvelope): TradeFacts {
     ...(checked.quoteDecimals === undefined || checked.quoteDecimals === null ? {} : { quoteDecimals: checked.quoteDecimals }),
     ...(trader === undefined ? {} : { trader }),
     ...(layout === undefined ? {} : { layout }),
+    ...(remainingBaseSize === undefined ? {} : { remainingBaseSize }),
+    ...(remainingQuoteSize === undefined ? {} : { remainingQuoteSize }),
+    // Only an absent marker or an explicit false says that the trade is real.
+    ...(synthetic === undefined || synthetic === false ? {} : { synthetic: true }),
   };
 }

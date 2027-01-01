@@ -224,7 +224,8 @@ function isUint(value: unknown, max: bigint): value is bigint {
   return typeof value === "bigint" && value >= 0n && value <= max;
 }
 
-function ceilDiv(numerator: bigint, denominator: bigint): bigint {
+/** @internal The denominator is positive and the numerator is not negative. */
+export function ceilDiv(numerator: bigint, denominator: bigint): bigint {
   return (numerator + denominator - 1n) / denominator;
 }
 
@@ -373,8 +374,8 @@ function powQ64(base: bigint, exponent: bigint): bigint | null {
   return invert ? U128_MAX / result : result;
 }
 
-/** The fee scheduler's base fee numerator at `point`; null where the program's arithmetic fails. */
-function baseFeeNumerator(fee: DbcBaseFeeConfig, point: bigint, activationPoint: bigint): bigint | null {
+/** The fee scheduler's base fee numerator at `point`; null where the program's arithmetic fails. @internal */
+export function baseFeeNumerator(fee: DbcBaseFeeConfig, point: bigint, activationPoint: bigint): bigint | null {
   const cliff = fee.cliffFeeNumerator;
   if (fee.secondFactor === 0n) return cliff;
   const period = min((point - activationPoint) / fee.secondFactor, fee.firstFactor);
@@ -389,22 +390,22 @@ function baseFeeNumerator(fee: DbcBaseFeeConfig, point: bigint, activationPoint:
   return factor === null ? null : (cliff * factor) / ONE_Q64;
 }
 
-/** ceil((accumulator x bin_step)^2 x variable_fee_control / 1e11), or 0 when the dynamic fee is off. */
-function variableFeeNumerator(fee: DbcDynamicFeeConfig, accumulator: bigint): bigint {
+/** ceil((accumulator x bin_step)^2 x variable_fee_control / 1e11), or 0 when the dynamic fee is off. @internal */
+export function variableFeeNumerator(fee: DbcDynamicFeeConfig, accumulator: bigint): bigint {
   if (fee.initialized === 0) return 0n;
   const scaled = accumulator * fee.binStep;
   return ceilDiv(scaled * scaled * fee.variableFeeControl, DYNAMIC_FEE_SCALING);
 }
 
-/** Base delta between two sqrt prices: L x (upper - lower) / (upper x lower). */
-function baseDelta(lower: bigint, upper: bigint, liquidity: bigint, roundUp: boolean): bigint {
+/** @internal Base delta between two sqrt prices: L x (upper - lower) / (upper x lower). */
+export function baseDelta(lower: bigint, upper: bigint, liquidity: bigint, roundUp: boolean): bigint {
   const numerator = liquidity * (upper - lower);
   const denominator = lower * upper;
   return roundUp ? ceilDiv(numerator, denominator) : numerator / denominator;
 }
 
-/** Quote delta between two sqrt prices: L x (upper - lower) / 2^128. */
-function quoteDelta(lower: bigint, upper: bigint, liquidity: bigint, roundUp: boolean): bigint {
+/** @internal Quote delta between two sqrt prices: L x (upper - lower) / 2^128. */
+export function quoteDelta(lower: bigint, upper: bigint, liquidity: bigint, roundUp: boolean): bigint {
   const product = liquidity * (upper - lower);
   return roundUp ? ceilDiv(product, 1n << 128n) : product >> 128n;
 }
@@ -434,8 +435,8 @@ function walkUp(live: readonly DbcCurvePoint[], sqrtPrice: bigint, amountIn: big
   return { ok: true, out, next: sqrt };
 }
 
-/** ceil(L x sqrt / (L + amount x sqrt)): the sqrt price after `amount` base enters a segment. */
-function priceAfterBaseIn(sqrt: bigint, liquidity: bigint, amount: bigint): bigint {
+/** ceil(L x sqrt / (L + amount x sqrt)): the sqrt price after `amount` base enters a segment. @internal */
+export function priceAfterBaseIn(sqrt: bigint, liquidity: bigint, amount: bigint): bigint {
   return amount === 0n ? sqrt : ceilDiv(liquidity * sqrt, liquidity + amount * sqrt);
 }
 
@@ -480,8 +481,8 @@ function walkDown(live: readonly DbcCurvePoint[], sqrtPrice: bigint, amountIn: b
   return { ok: true, out, next };
 }
 
-/** The fee on an amount that includes it, rounded up. */
-function feeOn(amount: bigint, numerator: bigint): bigint {
+/** @internal The fee on an amount that includes it, rounded up. */
+export function feeOn(amount: bigint, numerator: bigint): bigint {
   return ceilDiv(amount * numerator, DBC_FEE_DENOMINATOR);
 }
 
@@ -776,15 +777,23 @@ export function isAddress(value: unknown): value is string {
 
 // docs/frontier/meteora-raydium-transactions.md, M9. Sort raw mint bytes for the pool only.
 // Each vault uses its own mint, regardless of trade direction.
+/** @internal The pool and both vaults for a config and its two mints. DBC and DAMM v2 use the same seeds. */
+export function meteoraAddresses(
+  programId: string, config: string, baseMint: string, quoteMint: string,
+): { pool: string; baseVault: string; quoteVault: string } {
+  const program = new PublicKey(programId);
+  const base = new PublicKey(baseMint).toBytes();
+  const quote = new PublicKey(quoteMint).toBytes();
+  const [greater, lesser] = Buffer.compare(base, quote) > 0 ? [base, quote] : [quote, base];
+  const pool = findProgramAddress(["pool", new PublicKey(config).toBytes(), greater, lesser], program).address;
+  const vault = (mint: Uint8Array) => findProgramAddress(["token_vault", mint, pool.toBytes()], program).address.toBase58();
+  return { pool: pool.toBase58(), baseVault: vault(base), quoteVault: vault(quote) };
+}
+
 /** @internal Whether the pool and both vaults are the program's own addresses for this config and these mints. */
 export function matchesPool(market: Omit<DbcBoundMarket, "programId">): boolean {
-  const program = new PublicKey(METEORA_DBC_PROGRAM_ID);
-  const base = new PublicKey(market.baseMint).toBytes();
-  const quote = new PublicKey(market.quoteMint).toBytes();
-  const [greater, lesser] = Buffer.compare(base, quote) > 0 ? [base, quote] : [quote, base];
-  const pool = findProgramAddress(["pool", new PublicKey(market.config).toBytes(), greater, lesser], program).address;
-  const vault = (mint: Uint8Array) => findProgramAddress(["token_vault", mint, pool.toBytes()], program).address;
-  return pool.equals(market.pool) && vault(base).equals(market.baseVault) && vault(quote).equals(market.quoteVault);
+  const own = meteoraAddresses(METEORA_DBC_PROGRAM_ID, market.config, market.baseMint, market.quoteMint);
+  return own.pool === market.pool && own.baseVault === market.baseVault && own.quoteVault === market.quoteVault;
 }
 
 /** LaunchLab canonical JSON on this closed schema. All keys and strings are ASCII words. */

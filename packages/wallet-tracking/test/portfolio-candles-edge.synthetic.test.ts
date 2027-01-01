@@ -328,7 +328,7 @@ describe("portfolio candle close: privacy", () => {
     const alice = tracking.add("alice", { address: ADDRESS, label: "Watch" }, AT - 120, "alice-add")!;
     const portfolio = new PortfolioStore({ tracking, quoteMint: QUOTE, quoteDecimals: 9, staleSeconds: 30 });
     portfolio.observeBalance({ synthetic: true, chain: "solana-localnet", address: ADDRESS, mint: MINT, decimals: 6,
-      amountBaseUnits: 14n, source: "balances", observedAt: AT - 60 });
+      amountBaseUnits: 14n, source: "balances", observedAt: AT - 30 });
     const first = readPortfolioCandleClose(market, request, AT)!;
     portfolio.observePrice(first.price);
     const snapshot = portfolio.recordClose("alice", alice.id, first.close)!;
@@ -338,7 +338,9 @@ describe("portfolio candle close: privacy", () => {
     const next = { ...request, closedAt: AT + 60 };
     assert.equal(readPortfolioCandleClose(market, next, AT + 60), null);
     assert.equal(readPortfolioCandleClose(market, request, AT + 60), null, "the earlier close is not remembered");
-    // The host has nothing to stage. A close it makes up is refused and the old price goes stale.
+    // The host has nothing to stage. A close it makes up is refused. The old price goes stale, also for a new balance.
+    portfolio.observeBalance({ synthetic: true, chain: "solana-localnet", address: ADDRESS, mint: MINT, decimals: 6,
+      amountBaseUnits: 14n, source: "balances", observedAt: AT + 60 });
     assert.throws(() => portfolio.recordClose("alice", alice.id, { ...first.close, closedAt: AT + 60 }), /Unbound synthetic portfolio/);
     assert.equal(portfolio.view("alice", alice.id, AT + 60)?.totalValueBaseUnits, "unknown");
     assert.deepEqual(portfolio.history("alice", alice.id), [snapshot]);

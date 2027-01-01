@@ -1,10 +1,18 @@
 /** Local, synthetic order records. This service adds lifecycle metadata to the
  * original append-only ledger; it is not a quote issuer or an execution engine. */
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import {
   createPaperHyperliquidPreview, type PaperHyperliquidPreviewRecord, type PaperHyperliquidPreviewRequest,
 } from "./hl-order-preview.js";
 import { PaperLedger, PaperLedgerError, type PaperLedgerSnapshot } from "./ledger.js";
+import {
+  advancePaperBridge, comparePaperBridges, isPaperBridgeOver, PaperBridgeError, readChosenBridgeOffers,
+  readPaperBridgeChoice, readPaperBridgeOpening, sameBridgeToken,
+  type PaperBridgeAsset, type PaperBridgeBalance, type PaperBridgeChoice, type PaperBridgeComparison,
+  type PaperBridgeHolding, type PaperBridgeOpening, type PaperBridgeOutcome, type PaperBridgeRequest,
+  type PaperBridgeTransfer, type PaperBridgeTransferId,
+} from "./simulated-bridge-choice.js";
 import { ReferenceSimulator, type PaperQuoteInput } from "./simulator.js";
 import {
   PAPER_QUOTE_ASSET, referenceDisclosure,
@@ -118,6 +126,20 @@ function positiveUnits(value: unknown): value is bigint {
   return typeof value === "bigint" && value > 0n;
 }
 
+/** The bridge practice of one account. Each change replaces the whole, and a refusal leaves no trace. */
+interface PaperBridgePractice {
+  readonly openings: readonly PaperBridgeOpening[];
+  /** Oldest first. */
+  readonly transfers: readonly PaperBridgeTransfer[];
+  /** The time of the latest opening or transition. */
+  readonly latestAtMs: number;
+}
+
+/** Every asset that the practice has named so far. */
+function bridgeAssets({ openings, transfers }: PaperBridgePractice): readonly PaperBridgeAsset[] {
+  return [...openings.map(({ asset }) => asset), ...transfers.flatMap(({ from, to }) => [from, to])];
+}
+
 function encodeHistoryCursor(accountId: PaperAccountId, orderId: PaperOrderId): string {
   return Buffer.from(JSON.stringify([1, "paper-orders", accountId, orderId]), "utf8").toString("base64url");
 }
@@ -148,6 +170,8 @@ export class PaperRecords {
   readonly #accounts = new Set<PaperAccountId>();
   /** Oldest first. Kept apart from the orders, because a preview is not one. */
   readonly #hyperliquidPreviews = new Map<PaperAccountId, PaperHyperliquidPreviewRecord[]>();
+  /** Kept apart from the ledger, which knows only trades. */
+  readonly #bridgePractice = new Map<PaperAccountId, PaperBridgePractice>();
 
   constructor(seed: number, configPath?: string | URL) {
     this.#ledger = new PaperLedger(seed, configPath);
@@ -366,13 +390,143 @@ export class PaperRecords {
     return [...(this.#hyperliquidPreviews.get(accountId) ?? [])].reverse();
   }
 
+  /** The practice of an active account. `atMs` must not be before the account opened or its last bridge event.
+   * This clock is not the one of the orders, so a transfer never holds an order back. */
+  #bridgePracticeAt(accountId: PaperAccountId, atMs: number): PaperBridgePractice {
+    this.#activeAt(accountId);
+    const practice = this.#bridgePractice.get(accountId) ??
+      { openings: [], transfers: [], latestAtMs: this.#ledger.getAccount(accountId).openedAtMs };
+    if (atMs < practice.latestAtMs) {
+      throw new PaperBridgeError("invalid-input", "Paper bridge event time must not precede the account's bridge history");
+    }
+    return practice;
+  }
+
+  #bridgeHoldings({ openings, transfers }: Omit<PaperBridgePractice, "latestAtMs">): readonly PaperBridgeHolding[] {
+    const held = new Map<string, PaperBridgeHolding>();
+    const add = (asset: PaperBridgeAsset, opening: bigint, moved: bigint, unsettled: bigint): void => {
+      const id = asset.network + " " + asset.token;
+      const now = held.get(id) ?? { asset, openingUnits: 0n, units: 0n, unsettledUnits: 0n };
+      held.set(id, {
+        asset, openingUnits: now.openingUnits + opening, units: now.units + opening + moved,
+        unsettledUnits: now.unsettledUnits + unsettled,
+      });
+    };
+    for (const { asset, units } of openings) add(asset, units, 0n, 0n);
+    for (const { status, transitions } of transfers) {
+      const settled = status === "completed" || status === "refunded";
+      for (const { asset, units } of transitions.flatMap(({ movements }) => movements)) {
+        add(asset, 0n, units, settled ? 0n : -units);
+      }
+    }
+    return [...held.values()];
+  }
+
+  /** Gives an account the practice units of one asset. It works once per asset, and not after a transfer has
+   * named the asset, because paper accounts have no refills. Only a reset starts over.
+   *
+   * Like this whole service, it is for a trusted host. Throws a `PaperBridgeError` when it is refused. */
+  openBridgeBalance(input: PaperBridgeOpening): PaperBridgeBalance {
+    const opening = readPaperBridgeOpening(input);
+    const { accountId, asset, atMs } = opening;
+    const practice = this.#bridgePracticeAt(accountId, atMs);
+    if (bridgeAssets(practice).some(known => sameBridgeToken(known, asset))) {
+      throw new PaperBridgeError("already-opened", "This asset is already part of the bridge practice");
+    }
+    this.#bridgePractice.set(accountId, { ...practice, openings: [...practice.openings, opening], latestAtMs: atMs });
+    return this.bridgeBalance(accountId);
+  }
+
+  /** Both offers side by side, each with its status. Nothing is recorded. */
+  compareBridges(input: PaperBridgeRequest): PaperBridgeComparison {
+    const comparison = comparePaperBridges(this.#disclosure.seed, input);
+    this.#activeAt(comparison.accountId);
+    return comparison;
+  }
+
+  /** Starts a simulated transfer from the chosen offer and takes the units from the practice balance.
+   *
+   * The same choice with the same `requestId` returns the transfer as it is now and takes nothing. The time of
+   * the repeated call does not count, so an expired quote makes no difference. Any other choice with
+   * that id is refused. Throws a `PaperBridgeError` for every refusal, and then nothing was recorded. */
+  startBridge(input: PaperBridgeChoice): PaperBridgeTransfer {
+    const choice = readPaperBridgeChoice(input);
+    const { accountId, requestId, from, to, sourceUnits, atMs } = choice;
+    this.#activeAt(accountId);
+    const earlier = this.#bridgePractice.get(accountId)?.transfers.find(row => row.requestId === requestId);
+    if (earlier !== undefined) {
+      const offers = readChosenBridgeOffers({ ...choice, atMs: earlier.startedAtMs });
+      if (isDeepStrictEqual([from, to, sourceUnits, ...offers],
+        [earlier.from, earlier.to, earlier.sourceUnits, earlier.offer, earlier.alternative])) return earlier;
+      throw new PaperBridgeError("request-id-reused", "This request id belongs to another paper bridge transfer");
+    }
+    const practice = this.#bridgePracticeAt(accountId, atMs);
+    const transfer = this.#simulator.startBridge(choice);
+    if (bridgeAssets(practice).some(known =>
+      [from, to].some(asset => sameBridgeToken(known, asset) && known.decimals !== asset.decimals))) {
+      throw new PaperBridgeError("asset-mismatch", "This token was used with other decimals before");
+    }
+    const next = { ...practice, transfers: [...practice.transfers, transfer], latestAtMs: atMs };
+    if (this.#bridgeHoldings(next).some(({ units }) => units < 0n)) {
+      throw new PaperBridgeError("insufficient-paper-balance", "Not enough practice units for the transfer and its fixed fee");
+    }
+    this.#bridgePractice.set(accountId, next);
+    return transfer;
+  }
+
+  /** Records the outcome that the caller wants to practise. An outcome that the transfer already has at that
+   * same time changes nothing, and the transfer is returned as it is now. An ended transfer never changes.
+   *
+   * Throws a `PaperBridgeError` for every refusal, and then nothing was recorded. */
+  simulateBridge(
+    accountId: PaperAccountId, transferId: PaperBridgeTransferId, outcome: PaperBridgeOutcome, atMs: number,
+  ): PaperBridgeTransfer {
+    this.#activeAt(accountId);
+    const transfer = this.#bridgePractice.get(accountId)?.transfers.find(row => row.id === transferId);
+    if (transfer === undefined) {
+      throw new PaperBridgeError("unknown-transfer", "No paper bridge transfer with that id in this account");
+    }
+    if (transfer.transitions.some(row => row.status === outcome && row.atMs === atMs)) return transfer;
+    const next = this.#simulator.simulateBridge(transfer, outcome, atMs);
+    const practice = this.#bridgePracticeAt(accountId, atMs);
+    this.#bridgePractice.set(accountId, {
+      ...practice, transfers: practice.transfers.map(row => row === transfer ? next : row), latestAtMs: atMs,
+    });
+    return next;
+  }
+
+  /** The account's simulated bridge transfers, latest first. They stay readable after a reset, under the retired
+   * account. The order history, archive and export do not contain them. */
+  bridgeTransfers(accountId: PaperAccountId): readonly PaperBridgeTransfer[] {
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
+    return [...(this.#bridgePractice.get(accountId)?.transfers ?? [])].reverse();
+  }
+
+  /** The practice units of the account, added up from its openings and transfers. They are not part of
+   * `snapshot`, which holds the paper trades. */
+  bridgeBalance(accountId: PaperAccountId): PaperBridgeBalance {
+    this.#ledger.activity(accountId); // refuses an invalid or unknown account first
+    const assets = this.#bridgeHoldings(this.#bridgePractice.get(accountId) ?? { openings: [], transfers: [] });
+    return { mode: "paper", disclosure: this.#disclosure, accountId, assets };
+  }
+
   reset(accountId: PaperAccountId, atMs: number): PaperAccountReset {
     if (!validTime(atMs)) this.#fail("invalid-input", "Invalid reset time");
     this.#activeAt(accountId, atMs);
+    const practice = this.#bridgePractice.get(accountId);
+    if (practice !== undefined && atMs < practice.latestAtMs) {
+      this.#fail("invalid-input", "Paper event time must not precede local history");
+    }
     const account = this.#ledger.resetAccount(accountId, atMs);
     this.#accounts.add(account.id);
     for (const row of this.#accountRecords(accountId)) {
       if (row.status === "open") this.#finish(row, "cancelled", atMs, "account-reset");
+    }
+    if (practice !== undefined) {
+      this.#bridgePractice.set(accountId, {
+        ...practice, latestAtMs: atMs, transfers: practice.transfers.map(row =>
+          isPaperBridgeOver(row.status) ? row : advancePaperBridge(row, "closed", atMs)),
+      });
     }
     const archive: PaperAccountArchive = {
       ...this.#context(), snapshot: this.snapshot(accountId), records: this.#accountRecords(accountId),

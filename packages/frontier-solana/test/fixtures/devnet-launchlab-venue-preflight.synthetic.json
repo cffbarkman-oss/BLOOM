@@ -1,0 +1,99 @@
+{
+  "synthetic": true,
+  "profile": "test",
+  "note": "Made-up devnet state for the LaunchLab venue preflight. Nothing here was read from a chain. Addresses that repeat one byte are placeholders. Program ids, sysvars and the PDAs of accounts.* are the real public devnet addresses, because the checks derive them. Offsets include the discriminator and come from the MIT-licensed raydium-docs-v1 IDL (LaunchLab) and the public CPMM layout.",
+  "openingSlot": 540000000,
+  "blockTime": 1798600000,
+  "wrappedSol": "So11111111111111111111111111111111111111112",
+  "sdkDefaultPlatform": "2Jx4KTDrVSdWNazuGpcA8n3ZLTRGGBDxAWhuKe2Xcj2a",
+  "walletPlatform": "2rnG8uohdMf21VKKf9qLrcYp44kfpQppFrXHtopfU3x3",
+  "programs": {
+    "launchLab": { "address": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6", "programData": "8wUGvU4BkShhads6JsNkyQu5cz8T5sQXSfT4dtG5Qd6a", "slot": 535460444, "code": "synthetic LaunchLab code" },
+    "cpmm": { "address": "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb", "programData": "3KvTa2fYhMxMZNfHho5oX34yLQLwRauoU2JScBkugvXF", "slot": 515685818, "code": "synthetic CPMM code" }
+  },
+  "barkProfile": {
+    "platformAdmin": "2RJD1KnDRGEkvuFfAGrJ7PD28LRE9LRDjZznDywagzmr",
+    "platformFeeWallet": "2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z",
+    "platformNftWallet": "2Z8oHviEbrqDD5kg2sW8h8kYceqdVTnrrPL6Lk2nBfRG",
+    "platformVestingWallet": "2d46SEBFCA8SMB1BUAq3z1XJrp3qAXUgQnzkQ85Nvzjy",
+    "cpswapConfig": "5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy",
+    "name": "Synthetic platform",
+    "web": "synthetic web text",
+    "img": "synthetic image text"
+  },
+  "accounts": {
+    "globalConfig": {
+      "address": "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "program": "launchLab", "size": 371, "discriminator": "95089ccaa0fcb0d9",
+      "fields": {
+        "epoch": [8, "u64", "1200"], "curve_type": [16, "u8", "0"], "index": [17, "u16", "0"], "migrate_fee": [19, "u64", "0"],
+        "trade_fee_rate": [27, "u64", "2500"], "max_share_fee_rate": [35, "u64", "10000"], "min_base_supply": [43, "u64", "10000000"],
+        "max_lock_rate": [51, "u64", "300000"], "min_base_sell_rate": [59, "u64", "200000"], "min_base_migrate_rate": [67, "u64", "200000"],
+        "min_quote_fund_raising": [75, "u64", "100000000"], "quote_mint": [83, "address", "So11111111111111111111111111111111111111112"],
+        "protocol_fee_owner": [115, "address", "3AQTaduKvYWFTu1ExZSQK1hQp5jSZ2yEt4KzsASAufKd"],
+        "migrate_fee_owner": [147, "address", "3EKkiwNLWqoUbzFkPrmKbtUB4EweE6f4STzevYUmezeL"],
+        "migrate_to_amm_wallet": [179, "address", "3JF3sEqM796hk5WFqA6EtmEwJQ9quALszsfJyvXNQKy3"],
+        "migrate_to_cpswap_wallet": [211, "address", "36VASLSKLFD2KokjXG7V28veZvXEsyHRKefLonPaAKzv"]
+      }
+    },
+    "ammConfig": {
+      "address": "5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy", "program": "cpmm", "size": 236, "discriminator": "daf42168cbcb2b6f",
+      "fields": {
+        "bump": [8, "u8", "255"], "disable_create_pool": [9, "u8", "0"], "index": [10, "u16", "0"], "trade_fee_rate": [12, "u64", "2500"],
+        "protocol_fee_rate": [20, "u64", "120000"], "fund_fee_rate": [28, "u64", "40000"], "create_pool_fee": [36, "u64", "150000000"],
+        "protocol_owner": [44, "address", "3AQTaduKvYWFTu1ExZSQK1hQp5jSZ2yEt4KzsASAufKd"],
+        "fund_owner": [76, "address", "3EKkiwNLWqoUbzFkPrmKbtUB4EweE6f4STzevYUmezeL"],
+        "creator_fee_rate": [108, "u64", "0"], "creator_fee_share_rate": [116, "u64", "0"]
+      }
+    },
+    "platform": {
+      "address": "J4t3p2N2HASRF7szc94MXncwstvLd9RvYZQuXHehh4gg", "program": "launchLab", "size": 944, "discriminator": "a04e8000f853e6a0",
+      "fields": {
+        "epoch": [8, "u64", "1200"],
+        "platform_fee_wallet": [16, "address", "2VDW9dFE1ZXz4zWAbaBDQFynNVdRpQ73HyfSHMzBSL6Z"],
+        "platform_nft_wallet": [48, "address", "2Z8oHviEbrqDD5kg2sW8h8kYceqdVTnrrPL6Lk2nBfRG"],
+        "platform_scale": [80, "u64", "0"], "creator_scale": [88, "u64", "0"], "burn_scale": [96, "u64", "1000000"], "fee_rate": [104, "u64", "0"],
+        "name": [112, "text", "Synthetic platform"], "web": [176, "text", "synthetic web text"], "img": [432, "text", "synthetic image text"],
+        "cpswap_config": [688, "address", "5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy"], "creator_fee_rate": [720, "u64", "0"],
+        "transfer_fee_extension_auth": [728, "address", "11111111111111111111111111111111"],
+        "platform_vesting_wallet": [760, "address", "2d46SEBFCA8SMB1BUAq3z1XJrp3qAXUgQnzkQ85Nvzjy"], "platform_vesting_scale": [792, "u64", "0"],
+        "platform_cp_creator": [800, "address", "11111111111111111111111111111111"], "restrict_global_config": [832, "u8", "0"],
+        "restrict_curve_param": [833, "u8", "0"], "curve_rule_manager": [834, "address", "11111111111111111111111111111111"], "padding": [866, "u8", "0"]
+      }
+    },
+    "curve": {
+      "address": "3mg7sM6RFEBHiiFotFNfvteH1WdFcc9cujKuPaqZdfDz", "program": "launchLab", "size": 429, "discriminator": "f7ede3f5d7c3de46",
+      "fields": {
+        "epoch": [8, "u64", "1200"], "auth_bump": [16, "u8", "255"], "status": [17, "u8", "2"], "base_decimals": [18, "u8", "6"],
+        "quote_decimals": [19, "u8", "9"], "migrate_type": [20, "u8", "1"], "supply": [21, "u64", "1000000000000000"],
+        "total_base_sell": [29, "u64", "793100000000000"], "virtual_base": [37, "u64", "1073025605595359"], "virtual_quote": [45, "u64", "105885363"],
+        "real_base": [53, "u64", "793100000000000"], "real_quote": [61, "u64", "300000000"], "total_quote_fund_raising": [69, "u64", "300000000"],
+        "global_config": [141, "address", "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt"],
+        "platform_config": [173, "address", "3NAM1YJMhSPvtAkmGTRABe1hYZN3aE2hZHKy3JZy9fHk"],
+        "base_mint": [205, "address", "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh"],
+        "quote_mint": [237, "address", "So11111111111111111111111111111111111111112"],
+        "base_vault": [269, "address", "3uWi9x2SRpmjztkpkr2WWeBoVq3exjXG2YfDWLvm8KsQ"],
+        "quote_vault": [301, "address", "3yS1JFVT284y8z1LC9MRoWxZjzFrdoD5axKsZiyMsfC7"],
+        "creator": [333, "address", "43MJSYxTcRNCH5FqdSgM6PjKz9U4Jrtu9MzXd71xczWp"], "token_program_flag": [365, "u8", "0"]
+      }
+    }
+  },
+  "migration": {
+    "slot": 539990000,
+    "networkFee": 14300,
+    "payerBefore": 90000000000,
+    "payerAfter": 89835120000,
+    "discriminator": "885cc8671cda908c",
+    "accounts": [
+      "36VASLSKLFD2KokjXG7V28veZvXEsyHRKefLonPaAKzv", "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh", "So11111111111111111111111111111111111111112",
+      "3NAM1YJMhSPvtAkmGTRABe1hYZN3aE2hZHKy3JZy9fHk", "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb", "47GbarRUCifRRAWM4k1GPGW6EJgFyvaihmfBgV4ZNKqX",
+      "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "3VzwJ9ENt2zPAMFn944zmPZE2snSvMQLg6fHA4fAeKwA", "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT",
+      "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "5MxLgy9oPdTC3YgkiePHqr3EoCRD9uLVYRQS2ANAs7wy", "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT",
+      "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "DRay25Usp3YJAi7beckgpGUC7mGJ2cR1AVPxhYfwVCUX", "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT",
+      "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "3mg7sM6RFEBHiiFotFNfvteH1WdFcc9cujKuPaqZdfDz",
+      "7ZR4zD7PYfY2XxoG1Gxcy2EgEeGYrpxrwzPuwdUBssEt", "3uWi9x2SRpmjztkpkr2WWeBoVq3exjXG2YfDWLvm8KsQ", "3yS1JFVT284y8z1LC9MRoWxZjzFrdoD5axKsZiyMsfC7",
+      "3S5e9qmNHjhA2G1Ghkk5UWnTniaFFHiX7gzd6gcZtzcT", "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", "11111111111111111111111111111111", "SysvarRent111111111111111111111111111111111",
+      "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+    ]
+  }
+}
