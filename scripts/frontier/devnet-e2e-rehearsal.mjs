@@ -480,7 +480,7 @@ export const STEPS = Object.freeze([
 const WALLET_CHECKS = Object.freeze([
   ["W1", "cluster", "getGenesisHash from the fixed endpoint is the devnet hash, through requireCluster; mainnet and testnet are refused"],
   ["W2", "address", "the key file's address, read through BARK_DEVNET_KEYPAIR, equals the approved v2 plan's wallet, or for a v1 plan the full pinned address " + APPROVED_ADDRESS],
-  ["W3", "balance cap", "balance <= " + sol(LIMITS.balanceCap) + ", or for a v2 plan its one funding of 2 SOL"],
+  ["W3", "balance cap", "balance <= " + sol(LIMITS.balanceCap) + ", or for a v2 plan its one funding of 4 SOL"],
   ["W4", "room for the plan", "balance - plan total >= floor (floor >= " + sol(LIMITS.floorMin) + "); for a v2 plan all planned debits still fit the wallet's budget and its own floor"],
   ["W5", "no airdrop", "this script has no airdrop or faucet call; its RPC client refuses every method outside a read-only list"],
   ["W6", "no mainnet", "BARK_MAINNET_READ unset or 0; BARK_RPC_URL and BARK_DEVNET_RPC unset; endpoint fixed to " + ENDPOINT],
@@ -490,7 +490,7 @@ const HARD_STOPS = Object.freeze([
   ["S3", "evidence", "detected program change (slot, hash or IDL)"], ["S4", "boundary", "unexpected signer"],
   ["S5", "evidence", "outcome unknown without both proofs; expiry alone is not proof"],
   ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(PRIORITY_PLUS_TIP.max) + " in one transaction (Money 15 A)"],
-  ["S7", "process", "balance below the floor, or above 10 SOL (2 SOL for a v2 plan)"], ["S8", "boundary", "any airdrop or replenish attempt"],
+  ["S7", "process", "balance below the floor, or above 10 SOL (4 SOL for a v2 plan)"], ["S8", "boundary", "any airdrop or replenish attempt"],
   ["S9", "boundary", "any mainnet endpoint, genesis or BARK_MAINNET_READ"], ["S10", "process", "evidence cannot be written"],
   ["S11", "evidence", "a non-zero Bark fee leg, or a fee configuration other than 0%"],
   ["S12", "decision", "a required owner decision, flag or assumption is missing"],
@@ -701,7 +701,7 @@ async function preflight(context, step) {
     if (wallet?.address === null) throw new Blocked("decision", "W2 not checked: the plan is an unbound draft and names no wallet");
     const balance = await readBalance(wallet?.address);
     if (balance.lamports > (wallet?.limits.funding ?? LIMITS.balanceCap))
-      throw new Stop("S7", "process", "The balance is above the " + (wallet ? "one funding of 2 SOL" : "10 SOL cap") + "; ask Charlie");
+      throw new Stop("S7", "process", "The balance is above the " + (wallet ? "one funding of 4 SOL" : "10 SOL cap") + "; ask Charlie");
     pass("W3", { balanceLamports: balance.lamports, balanceSlot: balance.slot });
     if (!wallet && balance.lamports - context.plan.runTotal < context.plan.floor)
       throw new Stop("S7", "process", "W4 failed: balance - plan total is below the floor");
@@ -746,7 +746,7 @@ async function preflightWallet(context, balance, openDevnetWallet, pass) {
       : "the key file was refused or is not the plan's wallet"));
   }
   const { funded, spent, transactions, pending } = context.budget;
-  if (!funded) throw new Blocked("decision", "the wallet is recorded as fresh and not funded: send exactly 2 SOL once, then start a new run id");
+  if (!funded) throw new Blocked("decision", "the wallet is recorded as fresh and not funded: send exactly 4 SOL once, then start a new run id");
   if (pending) throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The wallet's last reservation has no proven outcome");
   admit({ balance, spent, transactions: BigInt(transactions) });
   pass("W4", { planTotalLamports: runTotal, spentLamports: spent, floorLamports: floor });
@@ -1134,7 +1134,9 @@ function walletLines({ address, limits }) {
 /**
  * Makes a v2 plan from a v1 or v2 plan. Prints it on stdout and its digest on stderr. Offline. It creates no key
  * and approves nothing: only APPROVED_PLAN_SHA256 does. A v1 plan has no tip, so its tips are 0. Its run total
- * becomes the cumulative cap, lowered to the owner limit if it is higher.
+ * becomes the cumulative cap, lowered to the owner limit if it is higher. Its floor belongs to the old pinned
+ * wallet, so the draft states the owner's funding and floor of WALLET_TERMS. A v2 plan keeps its tighter limits.
+ * loadPlan refuses one with another funding or a lower floor.
  */
 function draftWalletPlan(plan, address, rules) {
   if (!rules) throw new Blocked("toolchain", "the workspace is not built: run npm ci && npm run build");

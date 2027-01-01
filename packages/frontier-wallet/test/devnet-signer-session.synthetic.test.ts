@@ -303,7 +303,7 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     const open = () => openDevnetWalletForTest(plan, path, cluster, join(root, "bin"),
       createHash("sha256").update(plan).digest("hex"), join(root, "budgets"));
     await open();
-    history.push({ signature: encodeBase58(new Uint8Array(64).fill(1)), change: 2_000_000_000n });
+    history.push({ signature: encodeBase58(new Uint8Array(64).fill(1)), change: 4_000_000_000n });
     const wallet = await open();
     const transfer = (amount, payer = address) => {
       const { message, unsigned } = transferCandidate(0, publicBytes(payer), fixtureBlockhash, amount);

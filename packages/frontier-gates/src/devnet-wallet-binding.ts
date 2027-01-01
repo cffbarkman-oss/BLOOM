@@ -8,11 +8,14 @@ import { decodeBase58, isBase58, isOnCurve } from "@bark/solana";
  * The owner's procedure and both file formats are in docs/frontier/devnet-signer.md.
  */
 export const WALLET_PLAN_SCHEMA = "bark.devnet-e2e-plan.v2";
-/** The plan's `wallet` member at the loosest limits allowed. With `address: null` it is a draft that cannot sign. */
+/**
+ * The plan's `wallet` member at the loosest limits allowed. With `address: null` it is a draft that cannot sign.
+ * Charlie chose these amounts on 1 Jan 2027: 4 SOL once, a 2 SOL floor, 0.5 SOL per transaction, 1.2 SOL in total.
+ */
 export const WALLET_TERMS = Object.freeze({
   address: null as string | null, genesisHash: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG", singleUse: true,
-  fundingLamports: 2_000_000_000, transactionCapLamports: 500_000_000, cumulativeCapLamports: 1_200_000_000,
-  floorLamports: 500_000_000, priorityPlusTipCapLamports: 1_000_000, maxTransactions: 12,
+  fundingLamports: 4_000_000_000, transactionCapLamports: 500_000_000, cumulativeCapLamports: 1_200_000_000,
+  floorLamports: 2_000_000_000, priorityPlusTipCapLamports: 1_000_000, maxTransactions: 12,
 });
 
 export interface WalletLimits {
@@ -85,7 +88,7 @@ export function admitDebit(limits: WalletLimits, at: WalletPosition, debit: Wall
   if (total > limits.transaction) throw walletRefusal("One transaction would exceed the plan's limit");
   if (transactions >= limits.transactions) throw walletRefusal("The wallet has no transaction left");
   if (spent + total > limits.cumulative) throw walletRefusal("The wallet would exceed its cumulative spending limit");
-  if (balance > limits.funding) throw walletRefusal("The balance is above the one funding of 2 SOL");
+  if (balance > limits.funding) throw walletRefusal("The balance is above the one funding of 4 SOL");
   if (balance - total < limits.floor) throw walletRefusal("The balance would fall below the plan's floor");
   return { balance: balance - total, spent: spent + total, transactions: transactions + 1n };
 }
@@ -134,14 +137,14 @@ export function checkChain(limits: WalletLimits, budget: WalletBudget, chain: Wa
   if (typeof balance !== "bigint" || !history.every(row => isText(row.signature, 64) && typeof row.change === "bigint")
       || history.reduce((sum, row) => sum + row.change, 0n) !== balance)
     throw walletRefusal("The finalized history is incomplete or disagrees with the balance");
-  if (balance > limits.funding) throw walletRefusal("The balance is above the one funding of 2 SOL");
+  if (balance > limits.funding) throw walletRefusal("The balance is above the one funding of 4 SOL");
   if (budget.records === 0 && history.length > 0)
     throw walletRefusal("The wallet has finalized history but no budget: it is not fresh, or its budget is missing");
   const outside = history.filter(row => row.change !== 0n && !budget.reserved.some(known => known.signature === row.signature));
   if (outside.length === 0 && budget.funding === null) return { balance, funding: null };
   const funding = outside[0]?.signature;
   if (outside.length !== 1 || outside[0]!.change !== limits.funding || funding !== (budget.funding ?? funding))
-    throw walletRefusal("The wallet needs exactly one funding of 2 SOL: a top-up, another amount and unrecorded spending are all refused");
+    throw walletRefusal("The wallet needs exactly one funding of 4 SOL: a top-up, another amount and unrecorded spending are all refused");
   for (const { signature, outcome, total } of budget.reserved) {
     const landed = history.find(row => row.signature === signature);
     if (outcome !== null && (outcome === "not-executed") === (landed !== undefined))

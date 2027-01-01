@@ -42,6 +42,18 @@ constant in `scripts/frontier/devnet-e2e-rehearsal.mjs`. That value is `null` to
 option, environment variable or argument can name another wallet. `BARK_DEVNET_KEYPAIR` only says
 where the key file is, and that file must hold the key of the planned address.
 
+### Owner decision of 1 Jan 2027
+
+On 1 Jan 2027 at 22:24 CET Charlie chose the terms of this rehearsal:
+
+- a fresh disposable devnet wallet, which replaces the pinned wallet `FFJ3...pv` for this rehearsal;
+- one funding of exactly 4 SOL and no top-up;
+- a floor of 2 SOL, which no debit may break;
+- at most 0.5 SOL per transaction, and 1.2 SOL for all spending together.
+
+Spending all of it still leaves 2.8 of the 4 SOL. The floor is checked as well, before every reservation.
+These are limits only. The decision approves no plan, and `APPROVED_PLAN_SHA256` stays `null`.
+
 ### Procedure
 
 Keep this order. A wallet funded before step 5 is refused for good.
@@ -60,8 +72,10 @@ Keep this order. A wallet funded before step 5 is refused for good.
 3. Put the address in a plan. The tool works offline, makes no key and records no approval. It prints the
    plan on standard output and its digest on standard error. It reads a v1 or a v2 plan. Without `--wallet`
    it prints an unbound draft. A draft can be reviewed but can never sign. The run total of a v1 plan becomes
-   `cumulativeCapLamports`, lowered to 1.2 SOL if it is higher. The v1 floor is at least 2 SOL. A wallet
-   funded with 2 SOL could then spend nothing, so the draft states the 0.5 SOL floor instead.
+   `cumulativeCapLamports`, lowered to 1.2 SOL if it is higher. Its floor was set for the old pinned wallet and is
+   not copied: the draft states the owner's 4 SOL funding and 2 SOL floor. A v2 plan keeps the limits that it sets
+   tighter, a higher floor included. The earlier v2 terms, funding of 2 SOL and a 0.5 SOL
+   floor, are both refused.
 
    ```sh
    node scripts/frontier/devnet-e2e-rehearsal.mjs --draft-wallet-plan \
@@ -74,7 +88,7 @@ Keep this order. A wallet funded before step 5 is refused for good.
 5. Run D0 before the funding, with `--target devnet --plan plan.json --preflight`. It reads the finalized
    history and records the wallet as fresh. It then ends blocked with "the wallet is recorded as fresh
    and not funded". This step writes the first budget record, in dry-run mode too.
-6. Charlie sends exactly 2 devnet SOL in one transaction and waits for its finalization. The script has no
+6. Charlie sends exactly 4 devnet SOL in one transaction and waits for its finalization. The script has no
    airdrop call.
 7. Run D0 again with a new run id. It passes only if the history shows that one funding.
 8. Each transaction is reserved, signed and then settled with the verdict of `recoveryVerdict`. While a verdict is
@@ -92,10 +106,10 @@ with one final newline. The digest covers every byte of it.
 | `address` | the fresh wallet, or `null` in an unbound draft |
 | `genesisHash` | the devnet genesis hash |
 | `singleUse` | `true`: one plan per wallet, whatever the run id |
-| `fundingLamports` | exactly 2,000,000,000 (2 SOL), once |
+| `fundingLamports` | exactly 4,000,000,000 (4 SOL), once |
 | `transactionCapLamports` | at most 500,000,000 (0.5 SOL) |
 | `cumulativeCapLamports` | at most 1,200,000,000 (1.2 SOL) for all transactions together |
-| `floorLamports` | at least 500,000,000 (0.5 SOL) |
+| `floorLamports` | at least 2,000,000,000 (2 SOL) |
 | `priorityPlusTipCapLamports` | at most 1,000,000 (0.001 SOL) per transaction |
 | `maxTransactions` | at most 12 |
 
@@ -112,7 +126,7 @@ is created exclusively and synced to disk before the key is used, so of two proc
 file ends with a digest that also covers all files before it. They hold public facts only, and no key or path.
 
 The wallet is refused when a record is missing, changed, out of order or writable by others. The finalized
-history must fit as well: it has to add up to the balance, hold one funding of 2 SOL, and explain every other change
+history must fit as well: it has to add up to the balance, hold one funding of 4 SOL, and explain every other change
 by a recorded reservation. Even a top-up of one lamport by somebody else therefore ends the wallet.
 
 ### Key file

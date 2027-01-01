@@ -34,8 +34,8 @@ const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).
 const txid = (n: number) => encodeBase58(new Uint8Array(64).fill(n));
 
 const terms = (address: string | null, change: object = {}) => ({ address, genesisHash: DEVNET, singleUse: true,
-  fundingLamports: 2_000_000_000, transactionCapLamports: 500_000_000, cumulativeCapLamports: 1_200_000_000,
-  floorLamports: 500_000_000, priorityPlusTipCapLamports: 1_000_000, maxTransactions: 12, ...change });
+  fundingLamports: 4_000_000_000, transactionCapLamports: 500_000_000, cumulativeCapLamports: 1_200_000_000,
+  floorLamports: 2_000_000_000, priorityPlusTipCapLamports: 1_000_000, maxTransactions: 12, ...change });
 const text = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 const planText = (address: string | null, change: object = {}, rest: object = { steps: "the script checks the other members" }) =>
   text({ schema: "bark.devnet-e2e-plan.v2", wallet: terms(address, change), ...rest });
@@ -51,8 +51,8 @@ const costing = (total: bigint) =>
 test("a v2 plan states the exact wallet terms, and its digest covers every byte", () => {
   const address = generateTestSigner().publicKey;
   const file = planText(address);
-  assert.deepEqual(read(file), { sha256: sha256(file), address, limits: { funding: 2n * SOL, transaction: SOL / 2n,
-    cumulative: 6n * SOL / 5n, floor: SOL / 2n, priorityPlusTip: SOL / 1000n, transactions: 12n } });
+  assert.deepEqual(read(file), { sha256: sha256(file), address, limits: { funding: 4n * SOL, transaction: SOL / 2n,
+    cumulative: 6n * SOL / 5n, floor: 2n * SOL, priorityPlusTip: SOL / 1000n, transactions: 12n } });
   assert.deepEqual({ ...WALLET_TERMS }, terms(null));
   assert.ok(Object.isFrozen(WALLET_TERMS));
   assert.equal(read(planText(null)).address, null);
@@ -70,14 +70,19 @@ test("a plan may be tighter than the owner limits, never looser by one lamport",
   const accepts = (change: object) => read(planText(address, change));
   for (const [name, loosest, tighter, looser] of [
     ["transactionCapLamports", 500_000_000, 1, 500_000_001], ["cumulativeCapLamports", 1_200_000_000, 1, 1_200_000_001],
-    ["floorLamports", 500_000_000, 2_000_000_000, 499_999_999], ["priorityPlusTipCapLamports", 1_000_000, 0, 1_000_001],
+    ["floorLamports", 2_000_000_000, 4_000_000_000, 1_999_999_999], ["priorityPlusTipCapLamports", 1_000_000, 0, 1_000_001],
     ["maxTransactions", 12, 1, 13]] as const) {
     for (const value of [loosest, tighter]) accepts({ [name]: value });
     for (const value of [looser, -1, 1.5, String(loosest), null, true])
       assert.throws(() => accepts({ [name]: value }), refused(new RegExp("breaks an owner limit: " + name)), name + " " + value);
   }
   // The funding is one exact amount and has no tighter form.
-  for (const value of [1_999_999_999, 2_000_000_001, 0]) assert.throws(() => accepts({ fundingLamports: value }), refused(/fundingLamports/));
+  for (const value of [3_999_999_999, 4_000_000_001, 0, 5_000_000_000]) assert.throws(() => accepts({ fundingLamports: value }), refused(/fundingLamports/));
+  // The earlier terms were 2 SOL of funding and a 0.5 SOL floor. Neither is accepted now, alone or together.
+  for (const old of [{ fundingLamports: 2_000_000_000 }, { floorLamports: 500_000_000 }, { fundingLamports: 2_000_000_000, floorLamports: 500_000_000 }])
+    assert.throws(() => accepts(old), refused(/breaks an owner limit: (?:funding|floor)Lamports/));
+  // A floor above the funding could never be met.
+  assert.throws(() => accepts({ floorLamports: 4_000_000_001 }), refused(/floorLamports/));
   assert.equal(accepts({ cumulativeCapLamports: 7 }).limits.cumulative, 7n);
 });
 
@@ -101,7 +106,7 @@ test("only the one canonical text of a plan is read", () => {
   for (const changed of [file.trimEnd(), file + "\n", " " + file, "\ufeff" + file, file.replaceAll("\n", "\r\n"), JSON.stringify(JSON.parse(file)),
     // A second address: a reader sees the first and JSON.parse keeps the last.
     file.replace("\"address\": ", "\"address\": \"" + other + "\",\n    \"address\": "),
-    file.replace("2000000000", "2e9"), file.replace("2000000000", "2000000000.0"), file.replace("v2", "v1"), file.replace("v2", "v3"),
+    file.replace("4000000000", "4e9"), file.replace("2000000000", "2000000000.0"), file.replace("v2", "v1"), file.replace("v2", "v3"),
     "null\n", "[]\n", "{}\n", "", "{"])
     assert.throws(() => read(changed), refused(/not a canonical bark\.devnet-e2e-plan\.v2 file|not JSON/), JSON.stringify(changed.slice(0, 90)));
 });
@@ -109,23 +114,27 @@ test("only the one canonical text of a plan is read", () => {
 // ---- The spending rules ----
 
 const { limits } = read(planText(null));
-const START = { balance: 2n * SOL, spent: 0n, transactions: 0n };
+const START = { balance: 4n * SOL, spent: 0n, transactions: 0n };
 
 test("each limit admits its exact value and refuses one lamport more", () => {
   const half = costing(SOL / 2n);
   assert.equal(half.amount + half.networkFee + half.priorityFee + half.tip + half.rent, SOL / 2n);
-  assert.deepEqual(admitDebit(limits, START, half), { balance: 3n * SOL / 2n, spent: SOL / 2n, transactions: 1n });
+  assert.deepEqual(admitDebit(limits, START, half), { balance: 7n * SOL / 2n, spent: SOL / 2n, transactions: 1n });
   // Each cost counts: one more lamport in any of them is over the limit.
   for (const name of ["amount", "networkFee", "priorityFee", "tip", "rent"] as const)
     assert.throws(() => admitDebit(limits, START, { ...half, [name]: half[name] + 1n }),
       refused(/^(?:One transaction would exceed|The priority fee plus tip)/), name);
-  const last = { balance: 13n * SOL / 10n, spent: 7n * SOL / 10n, transactions: 11n };
-  assert.deepEqual(admitDebit(limits, last, half), { balance: 8n * SOL / 10n, spent: 6n * SOL / 5n, transactions: 12n });
+  // Spending everything allowed leaves 2.8 SOL, above the floor.
+  const last = { balance: 33n * SOL / 10n, spent: 7n * SOL / 10n, transactions: 11n };
+  assert.deepEqual(admitDebit(limits, last, half), { balance: 28n * SOL / 10n, spent: 6n * SOL / 5n, transactions: 12n });
   assert.throws(() => admitDebit(limits, { ...last, spent: last.spent + 1n }, half), refused(/cumulative spending limit/));
   assert.throws(() => admitDebit(limits, { ...last, transactions: 12n }, debit()), refused(/no transaction left/));
-  admitDebit(limits, { ...START, balance: SOL }, half);
-  assert.throws(() => admitDebit(limits, { ...START, balance: SOL - 1n }, half), refused(/below the plan's floor/));
-  assert.throws(() => admitDebit(limits, { ...START, balance: 2n * SOL + 1n }, debit()), refused(/above the one funding/));
+  // A debit may leave exactly 2 SOL, never one lamport less.
+  assert.equal(admitDebit(limits, { ...START, balance: 5n * SOL / 2n }, half).balance, 2n * SOL);
+  assert.equal(admitDebit(limits, { ...START, balance: 2n * SOL + 5_000n }, debit()).balance, 2n * SOL);
+  for (const [balance, cost] of [[5n * SOL / 2n - 1n, half], [2n * SOL + 4_999n, debit()], [2n * SOL, debit()], [SOL, half], [0n, debit()]] as const)
+    assert.throws(() => admitDebit(limits, { ...START, balance }, cost), refused(/below the plan's floor/), String(balance));
+  assert.throws(() => admitDebit(limits, { ...START, balance: 4n * SOL + 1n }, debit()), refused(/above the one funding of 4 SOL/));
   admitDebit(limits, START, debit({ priorityFee: 999_999n, tip: 1n }));
   for (const fee of [{ priorityFee: 1_000_001n }, { tip: 1_000_001n }, { priorityFee: 500_001n, tip: 500_000n }])
     assert.throws(() => admitDebit(limits, START, debit(fee)), refused(/priority fee plus tip/));
@@ -150,9 +159,9 @@ test("the spending rules agree with an independent oracle at the edges", () => {
   for (let round = 0; round < 4000; round++) {
     const cost = debit({ amount: near(0n, SOL / 5n, SOL / 2n - 5_000n), priorityFee: near(0n, 500_000n), tip: near(0n, 500_000n), rent: near(0n) });
     const total = cost.amount + cost.networkFee + cost.priorityFee + cost.tip + cost.rent;
-    const at = { spent: near(0n, 7n * SOL / 10n, 6n * SOL / 5n - total), balance: near(2n * SOL, SOL / 2n + total), transactions: near(0n, 11n) };
+    const at = { spent: near(0n, 7n * SOL / 10n, 6n * SOL / 5n - total), balance: near(4n * SOL, 2n * SOL + total), transactions: near(0n, 11n) };
     const allowed = total <= SOL / 2n && cost.priorityFee + cost.tip <= 1_000_000n && at.spent + total <= 1_200_000_000n
-      && at.balance <= 2n * SOL && at.balance - total >= SOL / 2n && at.transactions < 12n;
+      && at.balance <= 4n * SOL && at.balance - total >= 2n * SOL && at.transactions < 12n;
     if (allowed) { assert.equal(admitDebit(limits, at, cost).spent, at.spent + total); admitted++; }
     else { assert.throws(() => admitDebit(limits, at, cost), { name: "DevnetWalletRefused" }); denied++; }
   }
@@ -224,34 +233,34 @@ test("finalized history must be complete, with one funding, no top-up and no unr
   const row = (signature: string, change: bigint) => ({ signature, change });
   const chain = (...history: { signature: string; change: bigint }[]) =>
     ({ history, balance: history.reduce((sum, { change }) => sum + change, 0n) });
-  const fund = row(txid(1), 2n * SOL), opened = replay(stored(OPENED));
+  const fund = row(txid(1), 4n * SOL), opened = replay(stored(OPENED));
   const check = (budget: WalletBudget, facts: Parameters<typeof checkChain>[2]) => checkChain(limits, budget, facts);
   assert.deepEqual(check(NO_BUDGET, chain()), { balance: 0n, funding: null });
   assert.deepEqual(check(opened, chain()), { balance: 0n, funding: null });
-  assert.deepEqual(check(opened, chain(fund)), { balance: 2n * SOL, funding: txid(1) });
+  assert.deepEqual(check(opened, chain(fund)), { balance: 4n * SOL, funding: txid(1) });
   // A row without a lamport change is no funding, but it ends freshness.
   assert.throws(() => check(NO_BUDGET, chain(row(txid(9), 0n))), refused(/not fresh, or its budget is missing/));
   assert.throws(() => check(NO_BUDGET, chain(fund)), refused(/not fresh, or its budget is missing/));
   assert.deepEqual(check(opened, chain(fund, row(txid(9), 0n))).funding, txid(1));
-  const once = refused(/exactly one funding of 2 SOL/);
-  for (const wrong of [chain(row(txid(1), 2n * SOL - 1n)), chain(row(txid(1), SOL), row(txid(3), SOL)), chain(row(txid(1), 1n)),
+  const once = refused(/exactly one funding of 4 SOL/);
+  for (const wrong of [chain(row(txid(1), 4n * SOL - 1n)), chain(row(txid(1), 2n * SOL)), chain(row(txid(1), 2n * SOL), row(txid(3), 2n * SOL)), chain(row(txid(1), 1n)),
     chain(fund, row(txid(3), -5_000n))]) assert.throws(() => check(opened, wrong), once);
-  for (const excess of [chain(row(txid(1), 2n * SOL + 1n)), chain(fund, row(txid(3), 1n)), chain(fund, row(txid(3), 2n * SOL))])
-    assert.throws(() => check(opened, excess), refused(/above the one funding of 2 SOL/));
+  for (const excess of [chain(row(txid(1), 4n * SOL + 1n)), chain(fund, row(txid(3), 1n)), chain(fund, row(txid(3), 4n * SOL))])
+    assert.throws(() => check(opened, excess), refused(/above the one funding of 4 SOL/));
 
   const settled = (outcome: string) => replay(stored(OPENED, FUNDED, reservation(100n), SIGNED, { kind: "settled", outcome }));
   const spent = row(txid(2), -5_100n);
-  assert.equal(check(settled("executed"), chain(fund, spent)).balance, 2n * SOL - 5_100n);
-  assert.equal(check(settled("landed-failed"), chain(fund, row(txid(2), -5_000n))).balance, 2n * SOL - 5_000n);
-  assert.equal(check(settled("not-executed"), chain(fund)).balance, 2n * SOL);
-  // A later top-up is refused even while the balance stays below 2 SOL.
+  assert.equal(check(settled("executed"), chain(fund, spent)).balance, 4n * SOL - 5_100n);
+  assert.equal(check(settled("landed-failed"), chain(fund, row(txid(2), -5_000n))).balance, 4n * SOL - 5_000n);
+  assert.equal(check(settled("not-executed"), chain(fund)).balance, 4n * SOL);
+  // A later top-up is refused even while the balance stays below 4 SOL.
   assert.throws(() => check(settled("executed"), chain(fund, spent, row(txid(3), 1n))), once);
-  assert.throws(() => check(settled("executed"), chain(row(txid(3), 2n * SOL), spent)), once);
+  assert.throws(() => check(settled("executed"), chain(row(txid(3), 4n * SOL), spent)), once);
   for (const [outcome, facts] of [["executed", chain(fund)], ["landed-failed", chain(fund)], ["not-executed", chain(fund, spent)]] as const)
     assert.throws(() => check(settled(outcome), facts), refused(/outcome and the finalized history disagree/), outcome);
   assert.throws(() => check(settled("executed"), chain(fund, row(txid(2), -5_101n))), refused(/more than its reservation/));
-  for (const broken of [{ ...chain(fund), balance: 2n * SOL - 1n }, { ...chain(), balance: 2n * SOL }, { ...chain(fund), balance: 2_000_000_000 },
-    { balance: 2n * SOL, history: [{ signature: txid(1), change: 2_000_000_000 }] }, { balance: 2n * SOL, history: [row("x", 2n * SOL)] }])
+  for (const broken of [{ ...chain(fund), balance: 4n * SOL - 1n }, { ...chain(), balance: 4n * SOL }, { ...chain(fund), balance: 4_000_000_000 },
+    { balance: 4n * SOL, history: [{ signature: txid(1), change: 4_000_000_000 }] }, { balance: 4n * SOL, history: [row("x", 4n * SOL)] }])
     assert.throws(() => check(opened, broken as never), refused(/history is incomplete or disagrees/));
 });
 
@@ -298,7 +307,7 @@ function publicBytes(address: string): Uint8Array {
 }
 const open2 = async (at: ReturnType<typeof place>, chain: FakeChain) => {
   await at.open(chain);
-  chain.history.push({ signature: txid(1), change: 2n * SOL });
+  chain.history.push({ signature: txid(1), change: 4n * SOL });
   return at.open(chain);
 };
 
@@ -371,16 +380,17 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     await assert.rejects(wallet.reserve(at.message(1), debit()), refused(/^The finalized wallet history is unavailable$/));
   },
 
-  async "a wallet with history and no budget is not fresh, and only one funding of 2 SOL is accepted"(root) {
+  async "a wallet with history and no budget is not fresh, and only one funding of 4 SOL is accepted"(root) {
     const at = place(root);
-    for (const used of [new FakeChain(2n * SOL), new FakeChain(0n), new FakeChain(SOL, -SOL)])
+    for (const used of [new FakeChain(4n * SOL), new FakeChain(0n), new FakeChain(SOL, -SOL)])
       await assert.rejects(at.open(used), refused(/not fresh, or its budget is missing/));
     assert.deepEqual(readdirSync(at.store), []);
     await at.open(new FakeChain());
-    for (const [chain, reason] of [[new FakeChain(2n * SOL - 1n), /exactly one funding/], [new FakeChain(SOL, SOL), /exactly one funding/],
-      [new FakeChain(2n * SOL + 1n), /above the one funding/], [new FakeChain(2n * SOL, 2n * SOL), /above the one funding/]] as const)
+    for (const [chain, reason] of [[new FakeChain(4n * SOL - 1n), /exactly one funding/], [new FakeChain(2n * SOL), /exactly one funding of 4 SOL/],
+      [new FakeChain(2n * SOL, 2n * SOL), /exactly one funding/], [new FakeChain(4n * SOL + 1n), /above the one funding/],
+      [new FakeChain(4n * SOL, 4n * SOL), /above the one funding/]] as const)
       await assert.rejects(at.open(chain), refused(reason));
-    const chain = new FakeChain(2n * SOL), wallet = await at.open(chain);
+    const chain = new FakeChain(4n * SOL), wallet = await at.open(chain);
     assert.equal(wallet.budget().funded, true);
     await at.spend(wallet, chain, 1, costing(SOL / 2n), -SOL / 2n);
     // The balance has room again. A top-up or a second funding stays refused, even after restarting.
@@ -405,6 +415,22 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     await at.spend(wallet, chain, 3, costing(SOL / 5n), -SOL / 5n);
     assert.equal(wallet.budget().spent, 6n * SOL / 5n);
     await assert.rejects(wallet.reserve(at.message(4), debit({ networkFee: 1n })), refused(/cumulative spending limit/));
+  },
+
+  async "a debit that would leave less than the floor is refused and stores nothing"(root) {
+    // The caps alone keep 2.8 SOL in the wallet. A plan with a higher floor shows that the opened wallet enforces it.
+    const at = place(root), chain = new FakeChain(), plan = planText(at.signer.publicKey, { floorLamports: 3_500_000_000 });
+    await at.open(chain, plan);
+    chain.history.push({ signature: txid(1), change: 4n * SOL });
+    const wallet = await at.open(chain, plan);
+    await at.spend(wallet, chain, 1, costing(2n * SOL / 5n), -2n * SOL / 5n);
+    const below = refused(/below the plan's floor/), before = readdirSync(at.store);
+    for (const one of [wallet, await at.open(chain, plan)]) await assert.rejects(one.reserve(at.message(2), costing(SOL / 10n + 1n)), below);
+    assert.deepEqual([readdirSync(at.store), wallet.budget().transactions], [before, 1]);
+    await at.spend(wallet, chain, 2, costing(SOL / 10n), -SOL / 10n);
+    assert.equal((await chain.readWallet()).balance, 7n * SOL / 2n);
+    await assert.rejects(wallet.reserve(at.message(3), debit({ networkFee: 1n })), below);
+    assert.deepEqual(wallet.budget(), { funded: true, spent: SOL / 2n, transactions: 2, pending: false });
   },
 
   async "a restart keeps the budget, failed transactions count, and the thirteenth transaction is refused"(root) {
@@ -530,7 +556,7 @@ if (chosen === "race") {
   };
   syncBuiltinESMExports();
   try {
-    const wallet = await openDevnetWalletForTest(Buffer.from(file), at.path, new FakeChain(2n * SOL), at.bin, sha256(file), at.budgets);
+    const wallet = await openDevnetWalletForTest(Buffer.from(file), at.path, new FakeChain(4n * SOL), at.bin, sha256(file), at.budgets);
     await wallet.reserve(Uint8Array.from([1, 0, 1, 2, ...publicBytes(racer!), ...new Uint8Array(65)]), costing(SOL / 2n));
   } catch (error) {
     // On a busy host the stand-in CLI may time out. Then that racer stores nothing either.
