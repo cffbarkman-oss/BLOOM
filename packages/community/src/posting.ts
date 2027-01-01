@@ -3,7 +3,7 @@ import { rollingBudget } from "@bark/api";
 import { requireReconCompliance } from "@bark/compliance";
 import { attribute } from "./attribution.js";
 import type { AttributionInput } from "./attribution.js";
-import { assertTime, canPublish, isRemoved, isRestricted, isVisible, replayCommunity } from "./moderation.js";
+import { admitRecord, assertTime, canPublish, currentCommunity, isRemoved, isRestricted, isVisible } from "./moderation.js";
 import type { CommunityState } from "./moderation.js";
 import { conservativeContentPolicy, loadChatPolicy, parseChatPolicy } from "./policy.js";
 import type { ChatPolicy, ContentPolicy } from "./policy.js";
@@ -88,8 +88,8 @@ export class PostingService {
   }
 
   private append(record: CommunityRecord): void {
-    replayCommunity([...this.repository.all(), record]);
-    try { this.repository.append(record); }
+    const write = admitRecord(this.repository, record);
+    try { write(); }
     catch (error) { this.writeFailed = true; throw error; }
   }
 
@@ -97,7 +97,7 @@ export class PostingService {
    * start of the call. An announcement under a new key must not undo the removal of an earlier one
    * with the same content, whatever source it names. */
   private admitAnnouncement(post: Pick<CommunityPost, "id" | "projectId" | "authorId" | "content">): void {
-    const state = replayCommunity(this.repository.all());
+    const { state } = currentCommunity(this.repository);
     const key = contentKey(post);
     const same = [...state.posts.values()].filter(item => item.kind === "announcement" &&
       item.projectId === post.projectId && contentKey(item) === key);
@@ -131,8 +131,7 @@ export class PostingService {
     requireReconCompliance("publication");
     const attribution = attribute(identity, input.projectId, input.source);
     const id = communityPostId(identity.principalId, input.projectId, input.idempotencyKey);
-    const records = this.repository.all();
-    const state = replayCommunity(records);
+    const { state, records } = currentCommunity(this.repository);
     if (input.kind === "announcement") this.announcements?.require(state, identity.principalId, input.projectId, [id]);
     const existing = this.repository.get(id);
     if (existing !== undefined) {
