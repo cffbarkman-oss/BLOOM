@@ -38,7 +38,10 @@ export interface SellEligibilityRecord extends Omit<EligibilityContext, "service
 export interface SellEligibilityInput {
   /** The signed-in account, from the session. Never take it from a record. */
   readonly account: Ref;
-  /** What the host recorded, in any order. Null when it could not be read, which is not an empty list. */
+  /**
+   * Every record the host has of this account, in any order. Leaving out a newer one can hide a block.
+   * Null when they could not be read, which is not an empty list.
+   */
   readonly records: readonly SellEligibilityRecord[] | null;
 }
 
