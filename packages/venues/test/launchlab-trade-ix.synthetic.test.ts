@@ -802,6 +802,23 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
     const getter = Object.defineProperty({ ...accounts[0] }, "pubkey", { enumerable: true, get: () => accounts[0].pubkey });
     const proxied = new Proxy({ ...instruction }, {});
     const nested = withFirst(new Proxy({ ...accounts[0] }, {}));
+    // structuredClone refuses a proxy, but does not look for one in these places. Every trap and getter here is counted.
+    let ran = 0;
+    const counting = new Proxy({}, { get: () => { ran += 1; return undefined; } });
+    const laced = accounts.map((meta, i) => i === at("user_base_token") ? new Proxy({ ...meta }, counting) : meta);
+    const hide = (target: object, key: PropertyKey, value: unknown): unknown =>
+      Object.defineProperty(target, key, { value, enumerable: false });
+    const mapped = Object.assign(Object.setPrototypeOf(new Map(), Object.prototype) as object, instruction, { accounts: laced });
+    const settled = Object.assign(Object.setPrototypeOf(new Set(), Object.prototype) as object, accounts[0]);
+    const turning: object = Object.defineProperty({ ...instruction }, "accounts", {
+      enumerable: true, configurable: true,
+      get() {
+        ran += 1;
+        Object.defineProperty(turning, "accounts", { value: laced });
+        return accounts;
+      },
+    });
+    const tagged = { pubkey: accounts[0].pubkey, isSigner: true, get [Symbol.toStringTag]() { ran += 1; return "Object"; } };
 
     const shapes: [string, unknown][] = [
       ["null", null], ["undefined", undefined], ["text", "instruction"], ["empty", {}],
@@ -824,8 +841,14 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
       ["borrowed prototype", { ...instruction, data: borrowed }],
       ["wide data", { ...instruction, data: wide }],
       ["getter", withFirst(getter)], ["proxy", proxied], ["nested proxy", nested],
+      ["hidden accounts with a proxy", hide({ ...instruction }, "accounts", laced)],
+      ["hidden account that is a proxy", { ...instruction, accounts: hide([...accounts], at("user_base_token"), laced[at("user_base_token")]) }],
+      ["hidden signer flag", withFirst(hide({ ...accounts[0] }, "isSigner", true))],
+      ["Map with the fields and a proxy", mapped], ["Set with the fields", withFirst(settled)],
+      ["getter that turns into a proxy", turning], ["tag getter", withFirst(tagged)],
     ];
     assert.deepEqual(shapes.filter(([, shape]) => matches(shape)).map(([name]) => name), []);
+    assert.equal(ran, 0, "the comparison ran code of the object it checks");
     assert.equal(matches(instruction), true);
     // Frozen data is plain data, and the comparison changes nothing.
     const frozen = Object.freeze({ ...instruction, accounts: Object.freeze(accounts.map(meta => Object.freeze({ ...meta }))) });

@@ -1,3 +1,4 @@
+import { isProxy } from "node:util/types";
 import { findAssociatedTokenAddress, findProgramAddress, PublicKey, SPL_TOKEN_PROGRAM, SYSTEM_PROGRAM } from "@bark/solana";
 import type { ProgramAddress } from "@bark/solana";
 import type { LaunchLabBoundQuote } from "./launchlab-bound-quote.js";
@@ -311,8 +312,9 @@ export type LaunchLabConfirmedTradeTerms =
  * flag and every data byte. The terms name no token accounts: both are derived from the recipient, who also pays. The
  * share fee is always 0. Terms the builders refuse give false, as does a closed curve. It never throws.
  *
- * Only plain data matches. An extra field, a getter, a proxy or a subclass gives false, because a message compiler
- * could read something else from it later. After a true answer, compile that same object before anything can change it.
+ * Only plain data matches. An extra field, a hidden (non-enumerable) one, a getter, a proxy or a subclass gives false,
+ * because a message compiler could read something else from it later. The check runs no code of the object it compares.
+ * After a true answer, compile that same object before anything can change it.
  *
  * Not checked here: expiry, reuse and the digest. Take the terms from checkBoundQuote, which checks all three.
  * poolData is the PoolState account of terms.market.pool, as read.
@@ -332,23 +334,24 @@ export function isConfirmedLaunchLabTrade(
       programId, payer: recipient, pool, poolData, amountIn, minimumAmountOut, shareFeeRate: 0n,
       userBaseToken: accountFor("baseMint", baseMint), userQuoteToken: accountFor("quoteMint", quoteMint),
     });
-    // structuredClone throws on a proxy. A proxy could answer this comparison one way and a later reader another.
-    structuredClone(instruction);
-    return identical(instruction, expected);
+    // The copy leaves out hidden fields and has the real type of every object. So a Map, or an array-like object with a
+    // borrowed prototype, differs there.
+    return identical(instruction, expected) && identical(structuredClone(instruction), expected);
   } catch {
     return false;
   }
 }
 
-/** Same type, prototype, own keys and values, all the way down. A getter never matches: its next answer may differ. */
+/**
+ * Same prototype, own keys and values, all the way down. A getter or a proxy never matches, because its next answer may
+ * differ. Both are refused before they can run.
+ */
 function identical(actual: unknown, expected: unknown): boolean {
   if (typeof expected !== "object" || expected === null) return actual === expected;
-  if (typeof actual !== "object" || actual === null) return false;
+  if (typeof actual !== "object" || actual === null || isProxy(actual)) return false;
   const keys = Reflect.ownKeys(expected);
   if (Reflect.ownKeys(actual).length !== keys.length) return false;
   if (Object.getPrototypeOf(actual) !== Object.getPrototypeOf(expected)) return false;
-  // The tag tells a real array or Uint8Array from an object that only borrows its prototype.
-  if (Object.prototype.toString.call(actual) !== Object.prototype.toString.call(expected)) return false;
   return keys.every(key => {
     const field = Object.getOwnPropertyDescriptor(actual, key);
     return field !== undefined && "value" in field && identical(field.value, Reflect.get(expected, key));
