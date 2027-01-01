@@ -1385,7 +1385,8 @@ for (const catchUp of [false, true]) {
       const listed = first ? chain.rows.slice(-PAGE) : catchUp ? chain.rows.slice(29) : [chain.rows[29]!, ...chain.rows.slice(-PAGE - 1)];
       const { waitingGaps, historyGaps } = await error.outstanding!();
       assert.deepEqual(waitingGaps.map(({ slot }) => slot).sort(), listed.map((row) => row.slot));
-      assert.deepEqual(historyGaps, []);
+      // That stretch was never listed. Its two ends do not say so, a gap without a slot does.
+      assert.deepEqual(historyGaps, first || catchUp ? [] : [{ slot: null, reason: "fetch-expired" }]);
       // A reason that takes no field is passed on unchanged.
       await assert.rejects(fetcher.fetchBatch(AbortSignal.abort(reason)), (value: unknown) => value === reason);
       held = undefined;
@@ -1522,3 +1523,342 @@ for (const catchUp of [false, true]) {
     assert.deepEqual((await batch.outstanding!()).historyGaps, [{ slot: null, reason: "fetch-expired" }]);
   });
 }
+
+const REVERTED = "AccountInUse";
+type Saying = Partial<Pick<Row, "err" | "slot">>;
+
+/** Cancels a poll at its first read. Returns the reason, which carries what the poll had listed. */
+async function cutOffAt(fetcher: { fetchBatch(signal?: AbortSignal): Promise<RpcFetchBatch> }, reading: Promise<void>) {
+  const caller = new AbortController();
+  const reason = new Error("synthetic stop") as Error & Pick<RpcFetchBatch, "outstanding">;
+  const running = fetcher.fetchBatch(caller.signal);
+  await reading;
+  caller.abort(reason);
+  await assert.rejects(running, (error) => error === reason);
+  return reason;
+}
+
+for (const catchUp of [false, true]) {
+  for (const where of ["in one page", "in the second listing", "in the page and the second listing", "by a cancelled poll and the next", "by a failed poll and the next"]) {
+    if (where.includes("second listing") && !catchUp) continue;
+    test("two listings of one transaction that disagree are settled by the transaction, in either order: " + where + ", catchUp " + catchUp, async (t) => {
+      for (const [truth, sayings] of [
+        ["success", [{ err: null }, { err: REVERTED }]], ["reverted", [{ err: null }, { err: REVERTED }]], ["unavailable", [{ err: null }, { err: REVERTED }]],
+        ["success", [{ err: REVERTED }, { err: { InstructionError: [0, "ErrorOfTomorrow"] } }]],
+        ["success", [{ slot: 0 }, { slot: 1 }]], ["unavailable", [{ slot: 0 }, { slot: 1 }]],
+        // One of the two slots is from before the first page. The other one decides that the row is new.
+        ["success", [{ slot: 0 }, { slot: -60 }]],
+      ] as ReadonlyArray<readonly [string, readonly Saying[]]>) {
+        const outcomes = [sayings, [...sayings].reverse()].map(async (order) => {
+          let target: Row | undefined;
+          let said: readonly Saying[] = [];
+          let trouble: (() => Promise<Answer> | Answer) | undefined;
+          const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+            if (call.method === "getSignaturesForAddress") {
+              const second = call.params[1].before !== undefined;
+              const as = (rows: readonly Saying[]) => rows.map((row) => ({ ...target!, ...row, slot: target!.slot + (row.slot ?? 0) }));
+              const rows = world.list(call).flatMap((row) => row !== target ? [row]
+                : as(where === "in the page and the second listing" ? said.slice(0, 1) : said));
+              if (second && where === "in the page and the second listing") rows.unshift(...as(said.slice(1)));
+              // One row twice takes the place of the oldest one. That is a known row in a page.
+              return reply(json(rows.slice(0, call.params[1].limit as number).map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+            }
+            if (trouble !== undefined && (call.full || call.method === "getTransaction")) return trouble();
+            if (truth !== "unavailable" || target === undefined) return undefined;
+            if (call.full) return without(world, call, [target.signature]);
+            return call.method === "getTransaction" && call.target === target.signature ? reply(json(null)) : undefined;
+          }, catchUp);
+          chain.grow(30);
+          await poll();
+          const second = where.includes("second listing");
+          chain.grow(second ? 24 : 8, second ? 4 : 1);
+          target = chain.rows.at(where === "in the second listing" ? -20 : -3)!;
+          if (truth === "reverted") target.err = REVERTED;
+          if (where.endsWith("the next")) {
+            said = order.slice(0, 1);
+            if (where.startsWith("by a failed")) {
+              trouble = () => reply("no", 503);
+              assert.ok((await poll()).error !== undefined);
+            } else {
+              const reading = new Promise<void>((resolve) => {
+                trouble = () => { resolve(); return untilAborted(signals.at(-1)!); };
+              });
+              await cutOffAt(fetcher, reading);
+            }
+            trouble = undefined;
+            said = order.slice(1);
+          } else said = order;
+          const got: RpcTransactionLike[] = [];
+          const expired: string[] = [];
+          let reads = 0;
+          for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+            assert.ok(round < 6, "it settles");
+            const { batch, calls, error } = await poll();
+            assert.equal(error, undefined);
+            got.push(...batch);
+            expired.push(...names(namedGaps(batch).filter((entry) => entry.reason === "fetch-expired")));
+            assert.deepEqual(lossOf(batch), []);
+            assert.ok(calls.length <= FULL_PAGE_COST + 2 * PAGE, calls.length + " requests");
+            reads += calls.filter((call) => call.method === "getTransaction" && call.target === target!.signature && call.params[1].encoding !== "base64").length;
+          }
+          const label = truth + " " + JSON.stringify(order);
+          const settled = truth === "unavailable" ? [target.signature] : [];
+          assert.deepEqual(expired, settled, label);
+          assert.deepEqual(names(got).concat(expired).sort(), names(chain.rows.slice(30)).sort(), label);
+          assert.ok(reads <= (truth === "unavailable" ? 3 : 1), label + ": " + reads + " reads");
+          const own = got.find((row) => row.signature === target!.signature);
+          if (truth === "success") assert.deepEqual([own!.meta!.err, own!.meta!.logMessages, own!.slot], [null, chain.record(target).meta.logMessages, target.slot], label);
+          if (truth === "reverted") assert.equal(own!.meta!.err, REVERTED, label);
+          return names(got).sort();
+        });
+        // One after the other, since the worlds share their globals.
+        const first = await outcomes[0];
+        assert.deepEqual(await outcomes[1], first, truth);
+      }
+    });
+  }
+
+  test("a row that only a cancelled poll had listed is read, kept or lost with a gap when a node that is behind shows it, catchUp " + catchUp, async (t) => {
+    let held: (() => void) | undefined;
+    let top: number | undefined;
+    const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+      if (held !== undefined && (call.full || call.method === "getTransaction")) {
+        held();
+        return untilAborted(signals.at(-1)!);
+      }
+      if (top === undefined || call.method !== "getSignaturesForAddress") return undefined;
+      return reply(json(world.rows.slice(Math.max(0, top + 1 - (call.params[1].limit as number)), top + 1).reverse().map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+    }, catchUp);
+    const slotsOf = (from: number, to: number) => chain.rows.slice(from, to).map((row) => row.slot);
+    chain.grow(60);
+    await poll();
+    top = 39;
+    const { outstanding } = await cutOffAt(fetcher, new Promise<void>((resolve) => { held = resolve; }));
+    held = undefined;
+    assert.deepEqual((await outstanding!()).waitingGaps.map(({ slot }) => slot).sort(), slotsOf(29, 40));
+    const { batch } = await poll();
+    const waits = (await outstanding!()).waitingGaps.map(({ slot }) => slot);
+    assert.deepEqual(batch.map((row) => row.slot).concat(lossOf(batch).filter((slot) => slot !== null), waits).sort(), slotsOf(29, 40), "all eleven");
+    assert.deepEqual(lossOf(batch), catchUp ? [] : [null, chain.rows[29]!.slot], "a page reads ten");
+
+    // Without a cancelled poll it is the same, as long as the row is from after the first page.
+    top = undefined;
+    chain.grow(30);
+    await poll();
+    top = 75;
+    const { batch: inside } = await poll();
+    if (!catchUp) assert.deepEqual(names(inside), names(chain.rows.slice(66, 76)));
+    assert.deepEqual(lossOf(inside), catchUp ? [] : [chain.rows[65]!.slot]);
+    top = 20;
+    const { batch: before } = await poll();
+    assert.ok(names(before).includes("s20"));
+    assert.deepEqual(lossOf(before), [], "history from before the first page is no loss");
+  });
+
+  test("a stretch that only a cancelled poll knew of stays on record while nodes are behind it, catchUp " + catchUp, async (t) => {
+    let held: (() => void) | undefined;
+    let top: number | undefined;
+    const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+      if (held !== undefined && (call.full || call.method === "getTransaction")) {
+        held();
+        return untilAborted(signals.at(-1)!);
+      }
+      if (top === undefined || call.method !== "getSignaturesForAddress") return undefined;
+      return reply(json(world.rows.slice(top + 1 - (call.params[1].limit as number), top + 1).reverse().map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+    }, catchUp);
+    chain.grow(30);
+    await poll();
+    chain.grow(30);
+    const { outstanding } = await cutOffAt(fetcher, new Promise<void>((resolve) => { held = resolve; }));
+    held = undefined;
+    top = 35;
+    assert.deepEqual(names((await poll()).batch), names(chain.rows.slice(30, 36)));
+    const { waitingGaps, historyGaps } = await outstanding!();
+    const listed = [chain.rows[29]!, ...chain.rows.slice(catchUp ? 36 : 49)];
+    assert.deepEqual(waitingGaps.map(({ slot }) => slot).sort(), listed.map((row) => row.slot));
+    assert.deepEqual(historyGaps, catchUp ? [] : [{ slot: null, reason: "fetch-expired" }], "what no list has shown has no slot");
+    assert.deepEqual((await outstanding!()).historyGaps, [], "once");
+    top = undefined;
+    const { batch } = await poll();
+    assert.deepEqual((await outstanding!()).waitingGaps.map(({ slot }) => slot).sort(), waitingOf(batch)?.sort() ?? []);
+    assert.deepEqual(lossOf(batch), catchUp ? [] : [chain.rows[49]!.slot]);
+  });
+
+  /**
+   * `episode()`: a listing goes quiet and gets a spare, and normal polls follow until the long list was asked for.
+   * `inPage`: how a page shows a row.
+   */
+  const spareEpisodes = (t: TestContext, answerLong: (world: ReturnType<typeof createChain>, count: number) => object[], inPage: (row: Row) => object = (row) => row) => {
+    let stall = false;
+    let longLists = 0;
+    const world = setup(t, (call, chain) => {
+      if (call.method !== "getSignaturesForAddress") return undefined;
+      if (call.params[1].limit === 1_000 && call.params[1].before === undefined) {
+        longLists += 1;
+        return reply(json(answerLong(chain, longLists)));
+      }
+      if (!stall) return reply(json(listedAs(chain.list(call).map(inPage))));
+      stall = false;
+      return nothing();
+    }, catchUp, { spareAfterMs: 25_000 });
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const loss: Array<number | null> = [];
+    return {
+      ...world, loss,
+      async episode(fresh = 4) {
+        const before = longLists;
+        world.chain.grow(fresh);
+        stall = true;
+        const running = world.poll();
+        await turns();
+        world.pass(25_000);
+        t.mock.timers.tick(25_000);
+        let { batch } = await running;
+        for (let count = 0; longLists === before; count += 1) {
+          assert.ok(count < 6, "a look back follows");
+          loss.push(...lossOf(batch));
+          world.chain.grow(4);
+          ({ batch } = await world.poll());
+        }
+        loss.push(...lossOf(batch), ...(await batch.outstanding!()).historyGaps.map(({ slot }) => slot));
+      },
+    };
+  };
+  const listedAs = (rows: readonly object[]) => (rows as Row[]).map((row) => ({ ...row, blockTime: row.slot + 5 })).sort((a, b) => b.slot - a.slot);
+
+  test("every slot with a row that a look back shows too late is on record once, catchUp " + catchUp, async (t) => {
+    const lateIn = (slot: number, name = "") => ({ signature: "late" + slot + name, slot, err: null });
+    const { chain, poll, loss, episode } = spareEpisodes(t, (world, count) => listedAs([...world.rows,
+      ...[1_023, 1_024, 1_025, 1_026].map((slot) => lateIn(slot)), lateIn(1_025, "b"), ...count > 1 ? [lateIn(1_028)] : []]));
+    chain.grow(30);
+    await poll();
+    assert.deepEqual([chain.rows[20]!.slot, chain.rows[29]!.slot], [1_021, 1_030], "the first page");
+    await episode();
+    assert.deepEqual(loss, [1_023, 1_024, 1_025, 1_026]);
+    await episode();
+    assert.deepEqual(loss, [1_023, 1_024, 1_025, 1_026, 1_028], "only what is new");
+  });
+
+  test("a second look back does not call rows lost that still wait since the first, catchUp " + catchUp, async (t) => {
+    const { chain, poll, fetcher, loss, episode } = spareEpisodes(t, (world) => listedAs(world.rows));
+    chain.grow(30);
+    await poll();
+    // Off, the page after the spare shows 11 of these. On, the second listing shows them all.
+    await episode(60);
+    assert.equal(loss.length > 0, !catchUp);
+    loss.push(...lossOf((await poll()).batch));
+    const told = loss.length;
+    await episode();
+    assert.ok(catchUp || fetcher.status().unresolved > 0);
+    assert.deepEqual(loss.slice(told), []);
+  });
+
+  for (const [says, err, fresh] of [["long list", REVERTED, PAGE], ["page", null, PAGE - 1]] as const) {
+    if (!catchUp) test("a row that waits since a look back is read if only the " + says + " calls it reverted, also when its turn comes later", async (t) => {
+      let target: Row | undefined;
+      const { chain, poll, fetcher, episode } = spareEpisodes(t, (world) => {
+        // It is newer than the last page, so only the long list has it.
+        world.grow(1);
+        target = world.rows.at(-1)!;
+        return listedAs(world.rows.map((row) => row === target ? { ...row, err } : row));
+      }, (row) => row === target && err === null ? { ...row, err: REVERTED } : row);
+      chain.grow(30);
+      await poll();
+      await episode(18);
+      const row = target!;
+      // The page shows it behind newer rows: once without room for it, once as the last one that it reads.
+      chain.grow(fresh);
+      const got = [...(await poll()).batch];
+      assert.equal(got.some(({ signature }) => signature === row.signature), fresh < PAGE);
+      for (let round = 0; fetcher.status().unresolved > 0; round += 1) {
+        assert.ok(round < 6, "it settles");
+        chain.grow(3);
+        got.push(...(await poll()).batch);
+      }
+      const own = got.filter(({ signature }) => signature === row.signature);
+      assert.equal(own.length, 1);
+      assert.deepEqual([own[0]!.meta!.err, own[0]!.meta!.logMessages], [null, chain.record(row).meta.logMessages]);
+    });
+  }
+
+  test("when more slots come too late than there is room for, the last row says that the extent is unknown, catchUp " + catchUp, async (t) => {
+    const late = (count: number) => Array.from({ length: 950 }, (_, at) => ({ signature: "late" + count + "-" + at, slot: 1_010 + 2 * at + count % 2, err: null }));
+    const { chain, poll, loss, episode } = spareEpisodes(t, (world, count) => listedAs([...world.rows, ...late(count)]));
+    for (let count = 0; count < 10; count += 1) {
+      chain.grow(1);
+      chain.skip(220);
+    }
+    await poll();
+    await episode();
+    assert.deepEqual(loss, late(1).map(({ slot }) => slot));
+    await episode();
+    assert.equal(loss.length, 1_000);
+    assert.equal(loss.at(-1), null);
+    assert.ok(loss.slice(0, -1).every((slot) => slot !== null));
+    await episode();
+    assert.equal(loss.length, 1_000, "the bound holds");
+  });
+
+  test("a later poll claims no position in a slot that has a trade without one, catchUp " + catchUp, async () => {
+    for (const [name, firstList, explicit, known] of [
+      ["the first list lacks a row", ["a", "c"], false, [[undefined, undefined], [undefined], [undefined]]],
+      ["the first list was not there", null, false, [[undefined, undefined], [undefined], [undefined]]],
+      ["the later trade says its position itself", ["a", "c"], true, [[undefined, undefined], [undefined], [undefined]]],
+      ["the first list was whole", ["x", "a", "b", "c", "d"], false, [[1, 3], [2], [4]]],
+    ] as ReadonlyArray<[string, string[] | null, boolean, Array<Array<number | undefined>>]>) {
+      let listed = ["r", "a", "b", "c"];
+      let ready = false;
+      const fetcher = createRpcFetcher({
+        url, address: ADDRESS, limit: PAGE, catchUp,
+        fetchImpl: async (_url, init) => {
+          const { method, params } = JSON.parse(init.body) as { method: string; params: [string, Record<string, unknown>] };
+          // The reverted one is delivered without a position as well, but there is nothing of it to replay.
+          if (method === "getSignaturesForAddress") return reply(json([...listed].reverse().map((signature) => ({ signature, slot: 9, blockTime: 1, err: signature === "r" ? REVERTED : null }))));
+          if (method === "getBlock") return reply(json(ready ? { signatures: ["x", "a", "b", "c", "d", "r"] } : firstList === null ? null : { signatures: [...firstList, "r"] }));
+          if (params[0] === "b" && !ready) return reply(json(null));
+          return reply(json({
+            slot: 9, blockTime: 1, transaction: { signatures: [params[0]], message: { accountKeys: [ADDRESS] } }, meta: { err: null, logMessages: ["log"], innerInstructions: [] },
+            ...explicit && params[0] === "b" ? { transactionIndex: 2 } : {},
+          }));
+        },
+      });
+      const positions: Array<Array<number | undefined>> = [];
+      for (const round of [["a", "c"], ["b"], ["d"]]) {
+        const batch = (await fetcher.fetchBatch()).filter((row) => row.signature !== "r");
+        assert.deepEqual(names(batch), round, name);
+        positions.push(batch.map((row) => row.transactionIndex));
+        ready = true;
+        if (round[0] === "b") listed = [...listed, "d"];
+      }
+      assert.deepEqual(positions, known, name);
+    }
+  });
+}
+
+test("a slot without order is remembered as such even after thousands of others", async () => {
+  let newest = 0;
+  let ready = false;
+  const fetcher = createRpcFetcher({
+    url, address: ADDRESS, limit: 1_000, maxReadAttempts: 20,
+    fetchImpl: async (_url, init) => {
+      const { method, params } = JSON.parse(init.body) as { method: string; params: [string, Record<string, unknown>] };
+      if (method === "getSignaturesForAddress") {
+        const rows = Array.from({ length: Math.min(newest, 998) }, (_, at) => "s" + (newest - at)).concat(newest === 0 ? ["b", "a"] : []);
+        return reply(json(rows.map((signature) => ({ signature, slot: newest === 0 ? 1 : 1 + Number(signature.slice(1)), blockTime: 1, err: null }))));
+      }
+      if (method === "getBlock") return reply(json(ready ? { signatures: ["a", "b", "s" + (Number(params[0]) - 1)] } : null));
+      if (params[0] === "b" && !ready) return reply(json(null));
+      const slot = params[0].startsWith("s") ? 1 + Number(params[0].slice(1)) : 1;
+      return reply(json({ slot, blockTime: 1, transaction: { message: { accountKeys: [ADDRESS] } }, meta: { err: null, logMessages: ["log"] } }));
+    },
+  });
+  assert.deepEqual(names(await fetcher.fetchBatch()), ["a"]);
+  for (let count = 0; count < 6; count += 1) {
+    newest += 998;
+    assert.equal((await fetcher.fetchBatch()).length, 998);
+  }
+  ready = true;
+  newest += 1;
+  const last = await fetcher.fetchBatch();
+  assert.deepEqual(last.map((row) => [row.signature, row.transactionIndex]), [["b", undefined], ["s" + newest, 2]]);
+});

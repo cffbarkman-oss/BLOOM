@@ -76,7 +76,10 @@ in the address window does not. A valid explicit zero-based transaction index on
 response is also retained when the block lookup is unavailable. If an available block contradicts
 that index, omits the signature or lists its signatures in a malformed way (a duplicate, or an entry that is no
 signature), every position of that slot in the poll is unknown rather than guessed. A poll never delivers a slot with
-only some of its positions, because a replay would put those first. The indexer
+only some of its positions, because a replay would put those first. The same holds across polls: after a success without
+a position, nothing that comes later for its slot claims one. The fetcher remembers the last 5,000 such slots, and treats
+every slot up to the newest forgotten one the same way. Stored positions stay, so a late trade that alone has none is
+replayed last, and the order of its mint is reported as uncertain. A new process starts without this memory. The indexer
 uses this metadata to order events, independently of delivery order; absent or invalid position
 evidence is `unknown-position` and any fallback order is provisional.
 Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
@@ -122,8 +125,12 @@ but moving download gets no spare.
 - **A stop also keeps what a cut-off poll had listed**, with this option or without it. A cancelled poll rejects with the
   reason of its caller and commits nothing. That reason carries the same `outstanding()`, even for the first poll, if it is
   an object. The answer then has the slots of the rows that this poll was shown. `status()` does not count them.
-  The next poll that ends reads these rows again or reports a loss. A crash loses them. The extra list can
-  show a row from before the last list, which is not read. If no list since the first page had shown it, its slot is a loss row.
+  If the page began above the last listing and nothing listed the rows between them, it also has the slot where that stretch
+  begins, and a loss row with a null slot. A row leaves this record when a later poll delivers it, keeps it for a retry or
+  reports its slot as lost. A node that is behind the row changes nothing. A crash loses the record.
+- **Rows that were listed late.** The extra list can show rows from before the last list, which are not read. If no list
+  since the first page had shown them, each of their slots gets a loss row, once. Should the 1,000 loss rows of a process
+  run out, the last one has a null slot unless an earlier one had.
 
 The option is unset by default, which leaves only the injected `fetch` to end a stalled read (about
 five minutes in Node). `scripts/fetcher-rpc.mjs` sets 25,000ms. One cost stays: a fast
@@ -146,6 +153,13 @@ of the rows shown is known, rows in between were not read, or that cannot be rul
 signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
 each such poll the known skipped slot(s) of the stretch. A first poll, a failed listing, an empty answer and a node
 that is behind the last listing leave no such gap. Listings are put in newest-slot order before continuity is checked.
+A node that is behind can still show more unread rows than the page reads. The slot of such a row is a loss row, unless it
+is from before the first page.
+
+**Two rows of one transaction can disagree**, in one listing, in two of them, or while the transaction waits. If one
+calls it reverted and another does not, neither is believed, and the transaction is read like any other. What it says counts.
+If it cannot be read, it gets a gap after `maxReadAttempts`. Until then the later one of two different slots names it.
+Once a transaction was delivered as reverted, a later listing does not change that.
 
 **A listing longer than asked for is refused**, with catch-up on or off. No transaction is read from it, the poll
 fails with a loss row, and the next poll starts from the same place. The two extra lists follow the same rule: such
