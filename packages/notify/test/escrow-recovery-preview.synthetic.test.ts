@@ -217,9 +217,9 @@ test("the evidence expires a minute after its oldest reading, whichever reading 
     const fresh = run(source({ readAt: { [step]: NOW - 59 } }));
     assert.deepEqual([fresh.refusal, fresh.notice?.observedAt, fresh.notice?.expiresAt], [null, NOW - 59, NOW + 1], step);
     assert.deepEqual(run(source({ readAt: { [step]: NOW - 60 } })), silent("evidence-stale"), step);
-    // A reading from the future has an unknown age.
-    assert.equal(run(source({ readAt: { [step]: NOW } })).outcome, "routed", step);
-    assert.deepEqual(run(source({ readAt: { [step]: NOW + 1 } })), silent("evidence-stale"), step);
+    // Two clocks may differ by two seconds. A reading from further ahead has an unknown age.
+    assert.equal(run(source({ readAt: { [step]: NOW + 2 } })).outcome, "routed", step);
+    assert.deepEqual(run(source({ readAt: { [step]: NOW + 3 } })), silent("evidence-stale"), step);
   }
   // Old evidence is called stale and not "not-expired": the status may have changed since.
   const open = { deadline: BigInt(NOW + 600) };
@@ -238,6 +238,45 @@ test("a reading from before the time limit proves nothing, even while it is rece
     }
   }
   assert.equal(run(limit(READ - 1)).outcome, "routed");
+  // Readings that run ahead of the clock cannot end the time limit early.
+  const ahead = { readAt: { source: NOW + 2, destination: NOW + 2, expiry: NOW + 2, refund: NOW + 2 }, chainTime: NOW + 2 };
+  assert.deepEqual(run(limit(NOW, ahead)), silent("evidence-stale"));
+  assert.equal(run(limit(NOW - 1, ahead)).outcome, "routed");
+});
+
+test("the preview and the alert decision of packages/alerts always agree", async () => {
+  // The root of @bark/alerts does not export the decision yet, so the built file is loaded.
+  const { bridgeRecoveryNotice } = await import(new URL("../../../alerts/dist/src/bridge-recovery-notice.js", import.meta.url).href) as {
+    bridgeRecoveryNotice: (request: object, saved: object) => { notify: boolean; notice?: { ownerId: string; status: string; observedAt: number; expiresAt: number } } };
+  const facts: readonly Facts[] = [{}, { source: null }, { source: paid("processed") }, { source: paid("confirmed") }, { limit: "processed" },
+    { limit: "confirmed" }, { destination: delivery("processed") }, { destination: delivery("finalized") }, { refund: refund("processed") },
+    { refund: refund("finalized") }, { source: paid("finalized", 1n) }, { ids: { transferId: "order-b" } }, { chainTime: DEADLINE }];
+  const times = [-61, -60, -59.5, -59, -5.5, 0, 1, 2, 2.9, 3], deadlines = [DEADLINE, NOW - 60, NOW - 6, NOW - 1, NOW, NOW + 1];
+  const verdicts = { told: 0, silent: 0 };
+  const compare = (given: Facts, provider: string, escrow: string, viewer: string): void => {
+    const limit = { deadline: given.deadline ?? null }, ids = { provider, ...given.ids };
+    const input = source({ ...given, ids }, { escrow, transfer: transfer({ provider, ...limit }) });
+    const preview = run(input, bind({ provider }), saved([row("in-app")], viewer));
+    const decision = bridgeRecoveryNotice({ ownerId: viewer, now: NOW },
+      { ownerId: "user-a", provider, transferId: "order-a", escrow, timeline: timeline(input) });
+    const where = JSON.stringify([given, provider, escrow, viewer], (_key, value: unknown) => typeof value === "bigint" ? String(value) : value);
+    assert.equal(preview.notice !== null, decision.notify, where);
+    verdicts[decision.notify ? "told" : "silent"] += 1;
+    if (preview.notice === null) return;
+    const { status, observedAt, expiresAt } = preview.notice;
+    const { notice } = decision;
+    assert.deepEqual([preview.recipientId, status, observedAt, expiresAt], [notice?.ownerId, notice?.status, notice?.observedAt, notice?.expiresAt], where);
+  };
+  for (const fact of facts) for (const provider of ["mayan-swift", "debridge-dln"]) for (const escrow of ["user-recoverable", "bark", "unknown"]) {
+    for (const viewer of ["user-a", "user-b"]) for (const deadline of [BigInt(DEADLINE), null]) compare({ deadline, ...fact }, provider, escrow, viewer);
+  }
+  for (const deadline of deadlines) for (const step of STEPS) for (const time of times) {
+    for (const rest of [0, -5]) {
+      const readAt = { source: NOW + rest, destination: NOW + rest, expiry: NOW + rest, refund: NOW + rest, [step]: NOW + time };
+      compare({ deadline: BigInt(deadline), chainTime: NOW + 2, readAt }, "mayan-swift", "user-recoverable", "user-a");
+    }
+  }
+  assert(verdicts.told > 100 && verdicts.silent > 100, JSON.stringify(verdicts));
 });
 
 test("a payment that is not final gives no notice", () => {

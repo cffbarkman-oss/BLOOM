@@ -21,6 +21,9 @@ import { NOTIFICATION_CHANNELS, ORDER_NOTIFICATION_CATEGORY, type NotificationCa
  *   - Every reading is recent and from after the time limit. A delivery that was looked for before the
  *     limit can have arrived since.
  *
+ * bridgeRecoveryNotice in packages/alerts decides on the real notice, with the same rules as here. It is
+ * not exported from that package yet, so the rules are repeated here. A test holds both to the same verdict.
+ *
  * Only Mayan Swift orders can prove this. A deBridge DLN order has no time limit, so its timeline cannot
  * tell a stuck order from a healthy one. A notice could make the user cancel a healthy transfer.
  *
@@ -120,8 +123,10 @@ export const ESCROW_RECOVERY_COPY: MarketTradeNoticeText = Object.freeze({
   label: BRIDGE_TEST_LABEL,
 });
 
-/** The evidence expires this long after its oldest reading. The other bridge views use a minute too. */
+/** The evidence expires this long after its oldest reading. Both limits are those of bridgeRecoveryNotice. */
 const MAX_AGE_SECONDS = 60;
+/** A reading may lie this far ahead of the clock. Two clocks never agree exactly. */
+const MAX_AHEAD_SECONDS = 2;
 
 /** parsePreference admits only the engine's categories. The orders category is not one yet. The
  * schedule never reads the category, so this stand-in cannot change any instant. */
@@ -173,10 +178,10 @@ function provenNotice(timeline: BridgeTimeline, custody: Pick<BridgeRecoveryReco
   const readAt = steps.map(({ evidence }) => evidence === null ? Number.NaN : Math.floor(Date.parse(evidence.observedAt) / 1000));
   const observedAt = Math.min(...readAt), expiresAt = observedAt + MAX_AGE_SECONDS;
   // Phrased so that a missing time, which is NaN, fails too.
-  if (!(Math.max(...readAt) <= now && now < expiresAt)) return "evidence-stale";
+  if (!(Math.max(...readAt) <= now + MAX_AHEAD_SECONDS && now < expiresAt)) return "evidence-stale";
   if (status !== "expired" || recovery !== "recoverable" || deadline === null) return "not-expired";
-  // The order can still be filled in the second of the deadline itself.
-  if (observedAt <= deadline) return "evidence-stale";
+  // The order can still be filled in the second of the deadline itself. A reading may be ahead, so the clock counts too.
+  if (now <= deadline || observedAt <= deadline) return "evidence-stale";
   if (steps.find(({ step }) => step === "source")?.status !== "finalized") return "payment-not-final";
   return Object.freeze({ provider, transferId, sourceNetwork, destinationNetwork, status, recovery, text: ESCROW_RECOVERY_COPY,
     observedAt, expiresAt });
