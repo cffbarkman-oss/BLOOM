@@ -1,7 +1,7 @@
 /**
  * Marketplace fill tape: the live trade tape, read as buy and sell fills.
  *
- * It is a createLiveTape with one more read, fills(maxAgeMs). The host feeds it in the same way, so the rules for
+ * It is a createLiveTape with one more read, fills(maxAgeMs, gaps). The host feeds it in the same way, so the rules for
  * order, repeats, commitment levels, rollbacks and age are those of stream-live-tape.ts. Here each trade gets the
  * labels that a marketplace page prints:
  *
@@ -15,7 +15,9 @@
  *   its decoder sets `remainingBaseSize` or `remainingQuoteSize`.
  * - A fill is never called full while it is disputed, stale or rolled back.
  * - A processed or confirmed fill keeps that status only until the tape is stale. After that a rollback may have been
- *   missed, so the status reads stale too. Finalized stays, because no rollback undoes it.
+ *   missed, so the status reads stale too. A gap in the feed does the same to the fills at or below its end. Finalized
+ *   stays, because no rollback undoes it.
+ * - No fills mean no trades only while freshness.label is empty. Under unknown, nobody can say.
  * - An unknown amount is null, never zero. A trade without a base amount is refused by observe().
  *
  * A rollback takes the trade off the tape. Its fill stays on this list, marked rolled-back, while
@@ -30,7 +32,8 @@
 import { compareEvents, type EventSource } from "./events.js";
 import type { StreamCommitment } from "./rollback.js";
 import {
-  createLiveTape, type LiveTape, type LiveTapeNetwork, type LiveTapePolicy, type LiveTapeRow, type LiveTapeTradeRow,
+  createLiveTape, type LiveTape, type LiveTapeGaps, type LiveTapeNetwork, type LiveTapePolicy, type LiveTapeRow,
+  type LiveTapeTradeRow,
 } from "./stream-live-tape.js";
 import { liveTapeLabels, type LiveTapeFreshness, type LiveTapeRowLabel } from "./stream-tape-freshness-label.js";
 
@@ -82,8 +85,8 @@ export interface MarketplaceFills {
 }
 
 export interface MarketplaceFillTape extends LiveTape {
-  /** Every fill, labelled at this moment. Throws RangeError unless maxAgeMs is a positive safe integer. */
-  fills(maxAgeMs: number): MarketplaceFills;
+  /** Every fill, labelled at this moment. Takes the same arguments as freshness(), and throws as it does. */
+  fills(maxAgeMs: number, gaps: LiveTapeGaps): MarketplaceFills;
 }
 
 function isTrade(row: LiveTapeRow): row is LiveTapeTradeRow {
@@ -140,8 +143,8 @@ export function createMarketplaceFillTape(policy: LiveTapePolicy): MarketplaceFi
       return result;
     },
 
-    fills(maxAgeMs) {
-      const freshness = tape.freshness(maxAgeMs);
+    fills(maxAgeMs, gaps) {
+      const freshness = tape.freshness(maxAgeMs, gaps);
       const snapshot = tape.snapshot();
       const { network, revision, rows } = snapshot;
       const labels = liveTapeLabels(snapshot, freshness);

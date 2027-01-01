@@ -1,10 +1,12 @@
 /**
  * Freshness labels for the live trade tape. They tell a page what it may call live.
  *
- * LiveTape.freshness(maxAgeMs) gives the whole tape one label. The first one that is true wins:
+ * LiveTape.freshness(maxAgeMs, gaps) gives the whole tape one label. The first one that is true wins:
  *
- *   empty         no row, and nothing is awaited or rolled back.
+ *   empty         no row, nothing awaited or rolled back, a new slot within maxAgeMs, and no gap that counts.
+ *   unknown       no row, nothing awaited or rolled back, but the feed may be dead or may have missed a trade.
  *   stale         the newest update is older than maxAgeMs, or its age is unknown.
+ *   partial       a gap counts. A trade, a rollback or a commitment level may be missing.
  *   rolled-back   the block of a transaction was abandoned, and nothing has proven it again.
  *   awaiting      a transaction landed in another block, which has not been read yet.
  *   live          none of these.
@@ -29,13 +31,25 @@
  * - No block time is known, or the highest one is over 60 seconds ahead of the wall clock.
  * - The arrival clock went back, or one of the clocks gave no time.
  *
+ * Gaps. The tape cannot see a message that it never got, so the host has to say which slots its feed did not read. It
+ * passes the open ranges of its gap detector, for every subscription that feeds the tape, or "unknown" when it cannot
+ * tell. While a subscription is down, its gap has no end: { from, to: null }. A gap stays in the list until a backfill
+ * has read its slots. A new trade does not close it.
+ *
+ * A gap counts when it has no end, or when it ends at or above the oldest slot that the tape holds. The tape says
+ * nothing about the slots before that one. With no row and nothing awaited every gap counts, because it can hide the
+ * only trade. Unknown gaps count as one without an end.
+ *
+ * A gap can also hide that an earlier block was abandoned. So a row at or below gapEnd is stale until it is finalized.
+ * Finalized rows, and all rows above gapEnd, keep the label that they would have without the gap.
+ *
  * A row that leaves takes its time with it, so an abandoned block never keeps the other rows live. When the tape has
  * no proven row, the last known time still counts. It cannot make the tape live, because only awaited or rolled-back
  * transactions are left then, and it lets the label name them.
  *
- * A label describes the rows of its own revision only. Under any other label no row is live. It can be a late copy
- * that the label does not list yet. So the host takes the updates and the label in one turn, and sends both in the same
- * message. If it sends them apart, the rows read stale in between. Time passes without an update, so the host does
+ * A label describes the rows of its own revision only. Under the label of another one no row is live. It can be a late
+ * copy that the label does not list yet. So the host takes the updates and the label in one turn, and sends both in the
+ * same message. If it sends them apart, the rows read stale in between. Time passes without an update, so the host does
  * this on a timer too, also when there is no update. A page that hears nothing ages its last label itself:
  *
  *   const aged = ageLiveTapeFreshness(freshness, performance.now() - receivedAt);
@@ -47,10 +61,11 @@
 
 import type { CommitmentTrack } from "./commitment.js";
 import type { StreamCommitment } from "./rollback.js";
-import type { LiveTapeSnapshot } from "./stream-live-tape.js";
+import { validateSlotRange } from "./slot-ranges.js";
+import type { LiveTapeGaps, LiveTapeRow, LiveTapeSnapshot } from "./stream-live-tape.js";
 
 export type LiveTapeRowLabel = "live" | "stale" | "awaiting" | "rolled-back";
-export type LiveTapeLabel = LiveTapeRowLabel | "empty";
+export type LiveTapeLabel = LiveTapeRowLabel | "partial" | "empty" | "unknown";
 
 /** Plain JSON data, frozen. */
 export interface LiveTapeFreshness {
@@ -59,8 +74,15 @@ export interface LiveTapeFreshness {
   readonly revision: number;
   /** Milliseconds since the newest update: since its block or its arrival, the longer of both. Null when unknown. */
   readonly ageMs: number | null;
+  /** Milliseconds since the last new slot came in. Null when unknown. It is what keeps an empty tape empty. */
+  readonly clockAgeMs: number | null;
   /** The age limit. An age equal to it is not stale. */
   readonly maxAgeMs: number;
+  /**
+   * The last slot of the gaps that count. "open" when nothing bounds them: one has no end yet, or the gaps are unknown.
+   * Null when no gap counts.
+   */
+  readonly gapEnd: number | "open" | null;
   /** As LiveTape.awaiting(). */
   readonly awaiting: readonly string[];
   /**
@@ -83,6 +105,10 @@ export interface LiveTapeFacts {
   /** The slot clock shows that this block is too old to be news. */
   readonly isHistory: boolean;
   readonly maxAgeMs: number;
+  /** As lastGapSlot(). */
+  readonly gapSlot: number;
+  /** The oldest slot that the tape holds. 0 while it has no row and awaits nothing, so that every gap counts. */
+  readonly oldestSlot: number;
   readonly hasRows: boolean;
   readonly awaiting: readonly string[];
   readonly rolledBack: readonly string[];
@@ -90,6 +116,30 @@ export interface LiveTapeFacts {
 
 /** Block times are whole seconds, voted on by validators, so they run a little ahead of a good wall clock at times. */
 const MAX_BLOCK_AHEAD_MS = 60_000;
+
+/** Stands for the end of a gap that has none. */
+const NO_END = Number.MAX_SAFE_INTEGER;
+
+/**
+ * The highest slot that a gap reaches: NO_END for a gap without an end and for unknown gaps, -1 without a gap. Throws
+ * TypeError or RangeError on anything else, because a gap that cannot be read must not pass for none. Every field is
+ * read once.
+ */
+export function lastGapSlot(gaps: LiveTapeGaps): number {
+  if (gaps === "unknown") return NO_END;
+  if (!Array.isArray(gaps)) throw new TypeError("gaps must be a list of coverage gaps or \"unknown\"");
+  const list: Exclude<LiveTapeGaps, string> = gaps;
+  const { length } = list;
+  let last = -1;
+  for (let at = 0; at < length; at += 1) {
+    const gap = list[at];
+    if (typeof gap !== "object" || gap === null) throw new TypeError("a coverage gap must be an object");
+    const { from, to } = gap;
+    // Null is an open side. A missing one is a mistake, and it is refused here.
+    last = Math.max(last, validateSlotRange({ from: from === null ? 0 : from, to: to === null ? NO_END : to }).to);
+  }
+  return last;
+}
 
 /** Null for an age that no clock can have given. */
 function knownAge(ageMs: number): number | null {
@@ -109,44 +159,59 @@ function updateAge({ sinceClockMs, sinceArrivalMs, sinceBlockMs, isHistory, maxA
 }
 
 export function labelLiveTape(facts: LiveTapeFacts): LiveTapeFreshness {
-  const { revision, maxAgeMs, hasRows, awaiting, rolledBack } = facts;
+  const { revision, maxAgeMs, gapSlot, oldestSlot, hasRows, awaiting, rolledBack } = facts;
   const ageMs = updateAge(facts);
+  const clockAgeMs = knownAge(facts.sinceClockMs);
+  const gapEnd = gapSlot < oldestSlot ? null : gapSlot === NO_END ? "open" : gapSlot;
   let label: LiveTapeLabel = "live";
-  if (!hasRows && awaiting.length === 0 && rolledBack.length === 0) label = "empty";
-  else if (isStale(ageMs, maxAgeMs)) label = "stale";
+  if (!hasRows && awaiting.length === 0 && rolledBack.length === 0) {
+    label = gapEnd !== null || isStale(clockAgeMs, maxAgeMs) ? "unknown" : "empty";
+  } else if (isStale(ageMs, maxAgeMs)) label = "stale";
+  else if (gapEnd !== null) label = "partial";
   else if (rolledBack.length > 0) label = "rolled-back";
   else if (awaiting.length > 0) label = "awaiting";
   return Object.freeze({
-    label, revision, ageMs, maxAgeMs, awaiting: Object.freeze([...awaiting]), rolledBack: Object.freeze([...rolledBack]),
+    label, revision, ageMs, clockAgeMs, maxAgeMs, gapEnd,
+    awaiting: Object.freeze([...awaiting]), rolledBack: Object.freeze([...rolledBack]),
   });
 }
 
 /**
  * The same label after more time without news, for a page that has heard nothing for elapsedMs. A page whose
- * connection died therefore turns stale by itself. A negative or unknown elapsed time leaves the age unknown. The slot
- * clock is not aged here: it proved the update recent when the host made the label.
+ * connection died therefore turns stale by itself, and an empty one turns unknown. A negative or unknown elapsed time
+ * leaves both ages unknown. The age of the slot clock decides only whether a tape is still empty. For an update, it was
+ * enough that the clock was recent when the host made the label.
  */
 export function ageLiveTapeFreshness(freshness: LiveTapeFreshness, elapsedMs: number): LiveTapeFreshness {
-  const { label, revision, ageMs: before, maxAgeMs, awaiting, rolledBack } = freshness;
-  const ageMs = before === null || !(elapsedMs >= 0) ? null : knownAge(before + elapsedMs);
-  const aged = label !== "empty" && isStale(ageMs, maxAgeMs) ? "stale" : label;
-  return Object.freeze({ label: aged, revision, ageMs, maxAgeMs, awaiting, rolledBack });
+  const { label, revision, ageMs: before, clockAgeMs: clockBefore, maxAgeMs, gapEnd, awaiting, rolledBack } = freshness;
+  const later = (age: number | null): number | null =>
+    (age === null || !(elapsedMs >= 0) ? null : knownAge(age + elapsedMs));
+  const ageMs = later(before);
+  const clockAgeMs = later(clockBefore);
+  let aged = label;
+  if (label === "empty") aged = isStale(clockAgeMs, maxAgeMs) ? "unknown" : label;
+  else if (label !== "unknown" && isStale(ageMs, maxAgeMs)) aged = "stale";
+  return Object.freeze({ label: aged, revision, ageMs, clockAgeMs, maxAgeMs, gapEnd, awaiting, rolledBack });
 }
 
 /**
  * The label of every transaction that is in the snapshot, awaited or rolled back. A signature without an entry has
  * nothing to show. No row is live unless the snapshot and the label have the same revision. An older snapshot lacks
- * updates, and a newer one can hold a late copy that the label does not know.
+ * updates, and a newer one can hold a late copy that the label does not know. A gap leaves unfinalized rows up to its
+ * end in doubt. A transaction that is known to be awaited or rolled back keeps that label in every case.
  */
 export function liveTapeLabels(
   snapshot: Pick<LiveTapeSnapshot, "revision" | "rows">,
   freshness: LiveTapeFreshness,
 ): Readonly<Record<string, LiveTapeRowLabel>> {
-  const { label, revision, awaiting, rolledBack } = freshness;
-  const current = (label === "live" || label === "awaiting" || label === "rolled-back") && snapshot.revision === revision;
+  const { label, revision, gapEnd, awaiting, rolledBack } = freshness;
+  const current = (label === "live" || label === "partial" || label === "awaiting" || label === "rolled-back")
+    && snapshot.revision === revision;
+  const isCovered = ({ slot, commitment }: LiveTapeRow): boolean =>
+    gapEnd === null || commitment === "finalized" || (typeof gapEnd === "number" && slot > gapEnd);
   // Null-prototype record: no signature can reach Object.prototype.
   const labels: Record<string, LiveTapeRowLabel> = Object.create(null);
-  for (const { signature } of snapshot.rows) labels[signature] = current ? "live" : "stale";
+  for (const row of snapshot.rows) labels[row.signature] = current && isCovered(row) ? "live" : "stale";
   for (const signature of rolledBack) labels[signature] = "rolled-back";
   for (const signature of awaiting) labels[signature] = "awaiting";
   return Object.freeze(labels);
