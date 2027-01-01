@@ -107,7 +107,8 @@ export function graduationSignal(previous: GraduationState | null, current: Grad
   if (current === "eligible") {
     // The full sentence claims a met target and no migration yet, so it is used only when both are true.
     const waiting = progress.realQuote >= progress.targetQuote && !progress.migrated;
-    return { fire: true, state: current, text, reason: translate(waiting ? "alert.graduation.target-met" : "alert.graduation.eligible", {}, locale) };
+    const reason = waiting ? translate("alert.graduation.target-met", {}, locale) : translate("alert.graduation.eligible", {}, locale);
+    return { fire: true, state: current, text, reason };
   }
   return { fire: true, state: current, text, reason: translate("alert.graduation.entered-band", {}, locale) };
 }
