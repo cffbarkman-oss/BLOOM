@@ -30,7 +30,9 @@ No transaction, lock, custody, release or provider request occurs here.
 - Swift refunds the source wallet after the last fillable second.
   Solana routes require the Mayan client's existing `checkBridgeTrade` validator.
   It rejects malformed public keys and off-curve wallets.
-  Both reported costs come off the source amount in base units.
+  On EVM, Swift rounds down to at most eight decimals.
+  Reject stored amounts that exceed `uint64`.
+  Both reported costs come off the stored amount in base units.
   The clock alone cannot prove an unfilled order.
 - `debridge-dln-quote.ts` supplies the shared data checks.
   `debridge-dln-status.ts` shares its full order decoder with the record.

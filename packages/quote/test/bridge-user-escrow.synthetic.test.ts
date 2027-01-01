@@ -162,6 +162,20 @@ test("a single remaining base unit and reported zero costs are exact", () => {
   ]) refused({ ...swift, quote: { ...swiftQuote, ...changes } });
 });
 
+test("a Swift refund pays only what the contract stored", () => {
+  const order = (units: bigint, cancelFee = 91_470_000_000_000n, refundFee = 7_110_000_000_000n): BridgeEscrowInput =>
+    ({ ...swift, quote: { ...swiftQuote, cancelFee, refundFee, trade: { ...trade, sourceDecimals: 18, amount: units } } });
+  const units = 1_234_469_310_000_000_000n;
+  const record = open(order(1_234_567_890_123_456_789n));
+  assert.equal(record.quoted.terms.amount, 1_234_567_890_123_456_789n);
+  assert.equal(record.quoted.terms.refundUnits, units);
+  const refund = { ...credit(swift), units };
+  expect(record.observe(reading(record, "refunded", start + 21, { refund }), start + 21), "refunded");
+  refused(order(30_000_000_001n, 20_000_000_000n, 10_000_000_000n));
+  open(order(((1n << 64n) - 1n) * 10n ** 10n));
+  refused(order((1n << 64n) * 10n ** 10n));
+});
+
 test("DLN binds the destination cancellation to the full source return", async () => {
   const status = body("Created");
   const checked = await readDeBridgeDlnStatus({ orderId, quote: dlnQuote }, { account },

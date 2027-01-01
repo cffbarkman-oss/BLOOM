@@ -113,7 +113,8 @@ function swiftTerms(raw: unknown, user: Identity, quotedAt: number, checkTrade: 
   const sourceToken = accountOn(sourceChain, trade.sourceToken);
   const destinationToken = accountOn(destinationChain, trade.destinationToken);
   check(user.owner !== sourceToken && user.recipient !== destinationToken);
-  for (const n of [trade.sourceDecimals, trade.destinationDecimals]) check(second(n) && n <= 38);
+  check(second(trade.sourceDecimals) && trade.sourceDecimals <= 38);
+  check(second(trade.destinationDecimals) && trade.destinationDecimals <= 38);
   check(second(slippageBps) && slippageBps <= 500);
   const limit = (chain: string) => 1n << (chain === "solana" ? 64n : 256n);
   check(typeof amount === "bigint" && amount > 0n && amount < limit(sourceChain));
@@ -123,7 +124,14 @@ function swiftTerms(raw: unknown, user: Identity, quotedAt: number, checkTrade: 
   check(!("orderMinimum" in quote) || (typeof quote.orderMinimum === "bigint" && quote.orderMinimum >= minReceive
     && quote.orderMinimum <= expectedReceive));
   check(typeof cancelFee === "bigint" && cancelFee >= 0n && typeof refundFee === "bigint" && refundFee >= 0n);
-  const refundUnits = amount - cancelFee - refundFee;
+  // EVM Swift stores at most eight decimals in a uint64.
+  let grid = 1n;
+  if (sourceChain !== "solana") {
+    for (let digit = 8; digit < trade.sourceDecimals; digit++) grid *= 10n;
+  }
+  const stored = amount / grid;
+  check(stored < (1n << 64n));
+  const refundUnits = stored * grid - cancelFee - refundFee;
   check(refundUnits > 0n);
   return { provider: "mayan-swift" as const, method: "deadline-refund" as const, escrow: null, allowedTaker: null,
     deadline, sourceToken, amount, destinationToken,
