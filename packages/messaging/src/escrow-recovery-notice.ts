@@ -52,8 +52,9 @@ export interface EscrowRecoveryNotice {
   readonly recovery: BridgeRecovery;
   /** Why the evidence was not used. Null when it was judged. With a problem, the recovery is "unknown". */
   readonly problem: BridgeRecoveryNoticeProblem | null;
-  /** The last millisecond at which this answer holds. Build the notice again after that. Null for a final
-   * result, and for "unknown", which promises nothing. */
+  /** The last millisecond at which the whole text holds. Build the notice again after that. Null for a final
+   * result, which never ages. Null for "unknown" too, but its line about the time limit can go out of date at
+   * any moment. So build an "unknown" notice again each time you show it. */
   readonly validUntilMs: number | null;
   /** English text with one statement per line. */
   readonly text: string;
@@ -156,5 +157,8 @@ export function escrowRecoveryNotice(request: EscrowRecoveryRequest, reading: Es
   const ages = recovery !== "unknown" && reason !== "delivered-final" && reason !== "refunded-final";
   // An answer that ages has four valid times. `bridgeRecoveryNotice` checked them.
   const oldest = Math.min(...timeline.steps.map(({ evidence }) => Date.parse(String(evidence?.observedAt))));
-  return { recovery, problem: null, validUntilMs: ages ? oldest + MAX_AGE_MS : null, text: ANSWERS[recovery] + "\n" + text };
+  // An open time limit is a checked Unix second. The order can still be filled in that second, but not after it.
+  const limitEnd = judged.refundDeadline === "open" ? (Number(timeline.transfer.deadline) + 1) * 1_000 - 1 : Infinity;
+  const validUntilMs = ages ? Math.min(oldest + MAX_AGE_MS, limitEnd) : null;
+  return { recovery, problem: null, validUntilMs, text: ANSWERS[recovery] + "\n" + text };
 }

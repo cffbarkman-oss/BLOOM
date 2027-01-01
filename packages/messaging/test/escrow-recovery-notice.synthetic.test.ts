@@ -51,6 +51,8 @@ interface World {
   readonly provider?: Provider;
   /** Past the time limit. A deBridge DLN order has none. */
   readonly isLate?: boolean;
+  /** Seconds from the readings to the time limit, in place of an hour. */
+  readonly secondsLeft?: bigint;
   /** The commitment of each payment that was seen. */
   readonly source?: Level; readonly destination?: Level; readonly refund?: Level;
   /** What came back in a refund. */
@@ -62,7 +64,7 @@ interface World {
 function timelineOf(world: World = {}): Timeline {
   const { provider = "mayan-swift", isLate = false, source = "confirmed", destination = null, refund = null } = world;
   const readSecond = BigInt(READ_MS / 1_000);
-  const deadline = provider === "debridge-dln" ? null : isLate ? readSecond - 60n : readSecond + 3_600n;
+  const deadline = provider === "debridge-dln" ? null : readSecond + (isLate ? -60n : world.secondsLeft ?? 3_600n);
   const parties = { provider, transferId: ORDER, sender: SENDER, recipient: RECIPIENT };
   const observed = (name: string, value: object) => ({
     status: "observed", evidence: { id: "synthetic-" + name, source: "synthetic-reader", observedAt: new Date(READ_MS).toISOString() },
@@ -271,6 +273,28 @@ test("an answer holds until its oldest reading is too old", () => {
     const result = notice(timelineOf(world), { request: { nowMs } });
     assert.deepEqual([result.recovery, result.validUntilMs], [recovery, null], reason);
   }
+});
+
+test("an answer does not outlast its line about the time limit", () => {
+  const limitUnknown = "It is unknown whether the time limit has passed.";
+  // The order can still be filled in the second of the deadline itself. From 60 seconds on, the age ends first.
+  for (const [secondsLeft, holdsMs] of [[0n, 999], [1n, 1_999], [10n, 10_999], [59n, 59_999], [60n, MAX_AGE], [61n, MAX_AGE]] as const) {
+    const timeline = timelineOf({ secondsLeft }), label = String(secondsLeft), until = READ_MS + holdsMs;
+    const at = (nowMs: number, escrowReview = "user-recoverable") => notice(timeline, { request: { nowMs }, reading: { escrowReview } });
+    const first = at(READ_MS), last = at(until), later = at(until + 1);
+    assert.deepEqual([first.recovery, first.validUntilMs], ["recoverable", until], label);
+    assert.ok(first.text.includes("\n" + OPEN + "\n"), label);
+    assert.deepEqual(last, first, label);
+    assert.ok(!later.text.includes(OPEN) && later.text.includes("\n" + limitUnknown + "\n"), label);
+    // The escrow itself is still recoverable then, until the readings are too old.
+    assert.deepEqual([later.recovery, later.validUntilMs], holdsMs < MAX_AGE ? ["recoverable", READ_MS + MAX_AGE] : ["unknown", null], label);
+    // An unknown answer has the same line and names no time. So a host has to build it again each time.
+    assert.deepEqual(at(until, "unknown"), unknown("mayan-swift", NOWHERE, MAYAN_RULE, OPEN), label);
+    const why = holdsMs < MAX_AGE ? NOWHERE : "The readings are too old. The funds may have moved since.";
+    assert.deepEqual(at(until + 1, "unknown"), unknown("mayan-swift", why, MAYAN_RULE, limitUnknown), label);
+  }
+  // A confirmed delivery has no such line. Only its age counts.
+  assert.equal(notice(timelineOf({ secondsLeft: 10n, destination: "confirmed" })).validUntilMs, READ_MS + MAX_AGE);
 });
 
 test("a reading that the notice cannot use says unknown and repeats none of it", () => {
