@@ -82,7 +82,7 @@ export type LaunchClaimDoubt =
   | "payment-not-proven"
   /** Fees were added without evidence of their event, or with a slot before the launch existed. */
   | "accrual-not-proven"
-  /** Nobody has read the bucket since the launch was created. Nothing accrued is not the same. */
+  /** Nobody has read the bucket since the launch was created, or since the migration that fills it. That is not zero. */
   | "accrual-not-read"
   /** The recorded launch is missing, unreadable, disputed or under review. */
   | "launch-not-verified";
@@ -200,12 +200,12 @@ export function viewLaunchClaimReadiness(ledger: ClaimLedger, request: LaunchCla
     return unknown("launch-not-verified");
   }
   if (unproven || (firstSlot !== null && firstSlot < createdSlot)) return unknown("accrual-not-proven");
+  if (fromMigration && migrationSlot === null && MIGRATED.includes(status.state)) return unknown("launch-not-verified");
   const amount = ledger.balance(bucket);
-  if (amount === 0n && (readThroughSlot === null || readThroughSlot < createdSlot)) return unknown("accrual-not-read");
+  if (amount === 0n && (readThroughSlot === null || readThroughSlot < (since ?? createdSlot))) return unknown("accrual-not-read");
   if (amount === 0n || (fromMigration && !MIGRATED.includes(status.state))) {
     return Object.freeze({ ...terms, status: "not-yet-claimable", amount, readThroughSlot });
   }
-  if (fromMigration && migrationSlot === null) return unknown("launch-not-verified");
   return Object.freeze({
     ...terms, status: "ready", amount, readThroughSlot, triggerableBy: policy.permissionless ? "anyone" : "claimer",
   });

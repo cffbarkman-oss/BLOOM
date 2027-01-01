@@ -236,6 +236,33 @@ test("a bucket nobody read is unknown, not zero", () => {
   assert.equal(brief(view(ledger, "surplusCreator", GRADUATED)), "unknown (accrual-not-read) null");
 });
 
+test("a bucket last read before its migration is unknown after it", () => {
+  const halfWritten = launchAt("graduation-pending", "migrating", { migration: { slot: MIGRATED } });
+  for (const bucket of MIGRATION_BUCKETS) {
+    const ledger = bound();
+    ledger.markRead(bucket, reading(MIGRATED - 1));
+    // Nothing is left over yet. The empty bucket only waits.
+    assert.equal(brief(view(ledger, bucket, MIDWAY)), "not-yet-claimable 0");
+    for (const launch of [halfWritten, MIGRATING, GRADUATED]) {
+      assert.equal(brief(view(ledger, bucket, launch)), "unknown (accrual-not-read) null", bucket + ", " + launch.recorded!.state);
+    }
+    ledger.markRead(bucket, reading(MIGRATED));
+    for (const launch of [halfWritten, MIGRATING, GRADUATED]) {
+      assert.equal(brief(view(ledger, bucket, launch)), "not-yet-claimable 0", bucket + ", " + launch.recorded!.state);
+    }
+    // Without the slot of the migration, no reading is known to be late enough.
+    for (const state of ["migrating", "graduated"]) {
+      for (const migration of [null, { slot: CREATED - 1 }]) {
+        assert.equal(brief(view(ledger, bucket, launchAt(state, state, { migration }))), "unknown (launch-not-verified) null", bucket + ", " + state);
+      }
+    }
+  }
+  // The other buckets fill on the curve. For them a reading from before the migration still counts.
+  const ledger = bound();
+  ledger.markRead("creator", reading(MIGRATED - 1));
+  assert.equal(brief(view(ledger, "creator", GRADUATED)), "not-yet-claimable 0");
+});
+
 test("one accrual event counts once", () => {
   const ledger = funded("creator");
   for (let again = 0; again < 3; again++) {
