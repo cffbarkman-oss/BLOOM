@@ -29,7 +29,8 @@ function transaction(step: M2Step): M2Transaction {
   const bytes = Uint8Array.of(count, ...new Uint8Array(64 * count), ...(v0 ? [128] : []),
     count, 0, 1, count + 1, ...payer, ...mint, ...program, ...blockhash,
     1, count, 1, 0, 1, tag, ...(v0 ? [0] : []));
-  return { step, unsignedTransaction: bytes, amountLamports: 98_000_000n, networkFeeLamports: 5_000n,
+  return { step, unsignedTransaction: bytes, amountLamports: step === "create" ? 97_995_000n : 98_000_000n,
+    networkFeeLamports: 5_000n * BigInt(count),
     priorityFeeLamports: 995_000n, rentLamports: 1_000_000n, budgetLamports: 100_000_000n, barkFeeBps: 0 };
 }
 
@@ -40,6 +41,7 @@ function fixture(overrides: Partial<M2TransportPorts> = {}) {
   const sent: Uint8Array[] = [];
   const saved: M2TransportRecording[] = [];
   let reads = 0;
+  let slot = 1n;
   const ports: M2TransportPorts = {
     async record(snapshot, first) {
       if (first !== (saved.length === 0)) return false;
@@ -51,8 +53,8 @@ function fixture(overrides: Partial<M2TransportPorts> = {}) {
       return transaction(step);
     },
     async approve(request) { approvals.push(request); return true; },
-    async readBalance() { return { slot: 1n, lamports: 5_000_000_000n }; },
-    async readClaim() { return { source: "bark", slot: 1n, lamports: 0n }; },
+    async readBalance() { return { slot, lamports: 5_000_000_000n }; },
+    async readClaim() { return { source: "bark", slot, lamports: 0n }; },
     async getGenesisHash() { reads++; return devnet; },
     async sign(bytes) {
       signed.push(bytes.slice());
@@ -69,7 +71,8 @@ function fixture(overrides: Partial<M2TransportPorts> = {}) {
           last.reservedLamports !== approvals.at(-1)!.reservedLamports + step.maximumDebitLamports!) throw Error();
       sent.push(bytes.slice());
       bytes.fill(0);
-      return { signature, confirmationStatus: "finalized", execution: "succeeded" };
+      slot += 10n;
+      return { signature, confirmationStatus: "finalized", execution: "succeeded", slot };
     },
     ...overrides,
   };
@@ -97,13 +100,13 @@ test("package entry defaults to dry run and preserves the frontier fences", asyn
 });
 
 test("five finalized transactions reserve the entire plan before each dispatch", async () => {
-  const f = fixture({ readClaim: async () => ({ source: "venue", slot: 1n, lamports: 7n }) });
+  const f = fixture({ readClaim: async () => ({ source: "venue", slot: 41n, lamports: 7n }) });
   const result = await f.run({ venueClaimLamports: 7n });
   assert.equal(result.status, "transport-confirmed");
   assert.ok(result.synthetic && result.saved && Object.isFrozen(result));
   assert.equal(result.reservedLamports, 500_000_000n);
   assert.deepEqual(f.prepared, sequence);
-  assert.equal(f.reads(), 11);
+  assert.equal(f.reads(), 15);
   assert.equal(f.sent.length, 5);
   assert.deepEqual(f.approvals.map(a => a.reservedLamports), [0n, 100_000_000n, 200_000_000n, 300_000_000n, 400_000_000n]);
   assert.equal(f.approvals[4].claim?.lamports, 7n);
@@ -125,7 +128,7 @@ test("five finalized transactions reserve the entire plan before each dispatch",
 
 test("zero and unlisted venue claims remain read-only", async () => {
   for (const amount of [0n, 1n]) {
-    const f = fixture({ readClaim: async () => ({ source: amount ? "venue" : "bark", slot: 1n, lamports: amount }) });
+    const f = fixture({ readClaim: async () => ({ source: amount ? "venue" : "bark", slot: 41n, lamports: amount }) });
     const result = await f.run();
     assert.equal(result.status, "transport-confirmed");
     assert.equal(result.steps[4].status, amount ? "accrued" : "nothing-to-claim");
@@ -139,9 +142,9 @@ test("zero and unlisted venue claims remain read-only", async () => {
 test("unreadable, stale, unexpected or mismatched claims never pass", async () => {
   for (const [value, reason] of [
     [null, "claim-unavailable"], [{ source: "venue", slot: 0n, lamports: 0n }, "claim-unavailable"],
-    [{ source: "venue", slot: 2n, lamports: -1n }, "claim-unavailable"],
-    [{ source: "bark", slot: 2n, lamports: 1n }, "claim-mismatch"],
-    [{ source: "venue", slot: 2n, lamports: 1n }, "claim-mismatch"],
+    [{ source: "venue", slot: 41n, lamports: -1n }, "claim-unavailable"],
+    [{ source: "bark", slot: 41n, lamports: 1n }, "claim-mismatch"],
+    [{ source: "venue", slot: 41n, lamports: 1n }, "claim-mismatch"],
   ] as const) {
     const f = fixture({ readClaim: async () => value! });
     const result = await f.run({ venueClaimLamports: 2n });
@@ -165,14 +168,37 @@ test("one lamport of rent or fees can exhaust the cumulative budget", async () =
   }
 });
 
+test("each signature requires its full network fee before approval", async () => {
+  for (const [step, networkFeeLamports, completed] of [["create", 9_999n, 0], ["curve-trade", 4_999n, 1]] as const) {
+    const f = fixture({ prepare: async current => current === step
+      ? { ...transaction(current), networkFeeLamports } : transaction(current) });
+    const result = await f.run();
+    assert.equal(result.reason, "budget");
+    assert.equal(result.steps[completed].status, "refused");
+    assert.equal(result.reservedLamports, BigInt(completed) * 100_000_000n);
+    assert.equal(f.approvals.length, completed);
+    assert.equal(f.signed.length, completed);
+    assert.equal(f.sent.length, completed);
+  }
+});
+
+test("the transaction cap applies independently of larger budgets", async () => {
+  const f = fixture({ prepare: async step => step === "create"
+    ? { ...transaction(step), amountLamports: 497_995_001n, budgetLamports: 600_000_000n } : transaction(step) });
+  const result = await f.run({ runTotalLamports: 1_500_000_000n });
+  assert.equal(result.reason, "budget");
+  assert.equal(result.reservedLamports, 0n);
+  assert.equal(f.approvals.length + f.signed.length + f.sent.length, 0);
+});
+
 test("wallet cap, floor, transaction and priority limits are inclusive", async () => {
   for (const balance of [10_000_000_000n, 2_800_000_000n]) {
     const f = fixture({
-      readBalance: async () => ({ slot: 10n, lamports: balance }),
-      readClaim: async () => ({ slot: 10n, source: "bark", lamports: 0n }),
-      prepare: async step => step === "create" ? { ...transaction(step), amountLamports: 488_995_000n,
+      prepare: async step => step === "create" ? { ...transaction(step), amountLamports: 488_990_000n,
         priorityFeeLamports: 10_000_000n, budgetLamports: 500_000_000n } : transaction(step),
     });
+    const { readBalance } = f.ports;
+    f.ports.readBalance = async signal => ({ ...await readBalance(signal), lamports: balance });
     const result = await f.run({ runTotalLamports: 800_000_000n });
     assert.equal(result.status, "transport-confirmed");
     assert.equal(result.reservedLamports, 800_000_000n);
@@ -188,7 +214,7 @@ test("wallet cap, floor, transaction and priority limits are inclusive", async (
 
 test("the full run ceiling admits exactly 1.5 SOL", async () => {
   const f = fixture({
-    prepare: async step => ({ ...transaction(step), amountLamports: 372_995_000n,
+    prepare: async step => ({ ...transaction(step), amountLamports: step === "create" ? 372_990_000n : 372_995_000n,
       priorityFeeLamports: 1_000_000n, budgetLamports: 375_000_000n }),
   });
   const result = await f.run({ runTotalLamports: 1_500_000_000n });
@@ -204,7 +230,7 @@ test("invalid plans, targets and fees fail before signing", async () => {
     assert.equal((await f.run(change as Partial<M2Plan>)).status, "stopped");
     assert.equal(f.signed.length + f.sent.length + f.saved.length, 0);
   }
-  for (const change of [{ amountLamports: 10_000_000_001n }, { amountLamports: 498_000_001n },
+  for (const change of [{ amountLamports: 10_000_000_001n },
     { budgetLamports: 99_999_999n }, { amountLamports: -1n }, { rentLamports: undefined }, { networkFeeLamports: 5000 },
     { priorityFeeLamports: 10_000_001n }, { barkFeeBps: 1 }, { step: "claim" }, { tipLamports: 1n }]) {
     const f = fixture({ prepare: async step => ({ ...transaction(step), budgetLamports: 500_000_000n, ...change } as M2Transaction) });
@@ -214,24 +240,56 @@ test("invalid plans, targets and fees fail before signing", async () => {
   }
 });
 
-test("wrong genesis and unavailable reads are distinct before signing and submission", async () => {
+test("genesis gates each step, signing and submission", async () => {
   for (const [genesis, reason] of [[mainnet, "cluster"], [testnet, "cluster"], ["1".repeat(32), "cluster"],
     ["", "genesis-unavailable"], [null, "genesis-unavailable"], [undefined, "genesis-unavailable"]] as const) {
-    for (const beforeSign of [true, false]) {
+    for (const [failAt, prepared, signed, sent] of [[1, 0, 0, 0], [2, 1, 0, 0], [3, 1, 1, 0],
+      [4, 1, 1, 1], [13, 4, 4, 4]]) {
       let reads = 0;
+      let balances = 0;
+      let claims = 0;
       const f = fixture({ getGenesisHash: async () => {
-        if (++reads === 1 && !beforeSign) return devnet;
+        if (++reads < failAt) return devnet;
         if (genesis === undefined) throw Error("synthetic read error");
         return genesis!;
       } });
+      const { readBalance, readClaim } = f.ports;
+      f.ports.readBalance = signal => { balances++; return readBalance(signal); };
+      f.ports.readClaim = signal => { claims++; return readClaim(signal); };
       const result = await f.run();
       assert.equal(result.reason, reason);
-      assert.equal(result.steps[0].status, "refused");
-      assert.equal(result.reservedLamports, 0n);
-      assert.equal(f.signed.length, beforeSign ? 0 : 1);
-      assert.equal(f.sent.length, 0);
+      assert.equal(result.steps[sent].status, "refused");
+      assert.equal(result.reservedLamports, BigInt(sent) * 100_000_000n);
+      assert.equal(f.prepared.length, prepared);
+      assert.equal(f.approvals.length, prepared);
+      assert.equal(balances, prepared);
+      assert.equal(claims, 0);
+      assert.equal(f.signed.length, signed);
+      assert.equal(f.sent.length, sent);
     }
   }
+});
+
+test("balances must cover the last finalized execution", async () => {
+  for (const slot of [1n, 10n]) {
+    let reads = 0;
+    const f = fixture({ readBalance: async () => ({ slot: reads++ ? slot : 1n, lamports: 5_000_000_000n }) });
+    const result = await f.run();
+    assert.equal(result.reason, "balance-unavailable");
+    assert.equal(result.reservedLamports, 100_000_000n);
+    assert.equal(f.signed.length, 1);
+    assert.equal(f.sent.length, 1);
+  }
+});
+
+test("a stale zero claim cannot complete the run", async () => {
+  const f = fixture({ readClaim: async () => ({ source: "bark", slot: 40n, lamports: 0n }) });
+  const result = await f.run();
+  assert.equal(result.reason, "claim-unavailable");
+  assert.equal(result.steps[4].status, "refused");
+  assert.equal(result.steps[4].claim, null);
+  assert.equal(result.reservedLamports, 400_000_000n);
+  assert.equal(f.sent.length, 4);
 });
 
 test("balance reads repeat and stale evidence cannot advance the sequence", async () => {
@@ -246,6 +304,22 @@ test("balance reads repeat and stale evidence cannot advance the sequence", asyn
   }
 });
 
+test("missing or stale execution slots retain the reservation", async () => {
+  let reads = 0;
+  for (const fields of [{}, { slot: 0n }, { slot: 1n }, { slot: 11 }, { slot: 1n << 64n },
+    { get slot() { reads++; return 11n; } }]) {
+    const f = fixture({ sendAndConfirm: async bytes => Object.defineProperties({
+      signature: encodeBase58(bytes.subarray(1, 65)), confirmationStatus: "finalized", execution: "succeeded",
+    }, Object.getOwnPropertyDescriptors(fields)) as never });
+    const result = await f.run();
+    assert.equal(result.reason, "outcome-unknown");
+    assert.equal(result.steps[0].status, "outcome-unknown");
+    assert.equal(result.reservedLamports, 100_000_000n);
+    assert.deepEqual(f.prepared, ["create"]);
+  }
+  assert.equal(reads, 0);
+});
+
 test("ambiguous or failed graduation stops with the debit reserved", async () => {
   for (const kind of ["failed", "confirmed-only", "wrong-id", "missing", "unknown", "timeout", "throw"]) {
     let dispatches = 0;
@@ -256,9 +330,9 @@ test("ambiguous or failed graduation stops with the debit reserved", async () =>
       if (dispatches !== 3) return send(bytes, options);
       const signature = encodeBase58(bytes.subarray(1, 65));
       switch (kind) {
-        case "failed": return { signature, execution: "failed", confirmationStatus: "finalized" };
-        case "confirmed-only": return { signature, execution: "succeeded", confirmationStatus: "confirmed" };
-        case "wrong-id": return { signature: "different", execution: "succeeded", confirmationStatus: "finalized" };
+        case "failed": return { signature, execution: "failed", confirmationStatus: "finalized", slot: 31n };
+        case "confirmed-only": return { signature, execution: "succeeded", confirmationStatus: "confirmed", slot: 31n };
+        case "wrong-id": return { signature: "different", execution: "succeeded", confirmationStatus: "finalized", slot: 31n };
         case "missing": return undefined as never;
         case "throw": throw Error("synthetic transport detail");
         default: return kind as "timeout" | "unknown";
@@ -341,7 +415,7 @@ test("late genesis, signature and dispatch results cannot restart execution", as
     assert.ok(signal.aborted);
     finish();
     await new Promise<void>(resolve => setImmediate(resolve));
-    assert.deepEqual(f.prepared, ["create"]);
+    assert.deepEqual(f.prepared, stage === "genesis" ? [] : ["create"]);
     assert.equal(f.sent.length, stage === "send" ? 1 : 0);
     assert.equal(f.saved.at(-1)?.status, "stopped");
   }

@@ -10,23 +10,28 @@ export interface DevnetTxConfirmation {
   readonly execution: "succeeded" | "failed";
 }
 
+export interface DevnetTxConfirmationWithSlot extends DevnetTxConfirmation {
+  /** Execution slot required when requesting finalized evidence. */
+  readonly slot: bigint;
+}
+
 /**
  * Trusted adapter bound to one fixed endpoint for both operations.
  * Submit once with signature preflight enabled. Only reads may follow submission.
  * Map absent or ambiguous execution evidence to "unknown".
  */
-export interface DevnetTxSender {
+export interface DevnetTxSender<Confirmation extends DevnetTxConfirmation = DevnetTxConfirmation> {
   getGenesisHash(signal: AbortSignal): Promise<string>;
   sendAndConfirm(signedTransaction: Uint8Array, options: {
     readonly signal: AbortSignal;
     readonly maxRetries: 0;
     readonly skipPreflight: false;
-  }): Promise<DevnetTxConfirmation | "timeout" | "unknown">;
+  }): Promise<Confirmation | "timeout" | "unknown">;
 }
 
 export type DevnetTxOutcome =
   | { readonly status: "refused"; readonly reason: "invalid-transaction" | "cluster" | "sender" }
-  | { readonly status: "confirmed" | "failed" | "outcome-unknown" };
+  | { readonly status: "confirmed" | "failed" | "outcome-unknown"; readonly slot?: bigint };
 
 const PACKET_BYTES = 1232;
 const SIGNATURE_BYTES = 64;
@@ -63,17 +68,21 @@ function executionOutcome(reply: unknown, signature: string, minimum: "confirmed
   const unknown = { status: "outcome-unknown" } as const;
   if (!reply || typeof reply !== "object" || isProxy(reply) || Array.isArray(reply)) return unknown;
   const prototype = Object.getPrototypeOf(reply);
-  if ((prototype !== Object.prototype && prototype !== null) || Reflect.ownKeys(reply).length !== 3) return unknown;
-  // Only accept the adapter's three own data fields. Never invoke evidence getters.
-  const field = (name: keyof DevnetTxConfirmation) => Object.getOwnPropertyDescriptor(reply, name)?.value;
+  const finalized = minimum === "finalized";
+  if ((prototype !== Object.prototype && prototype !== null) ||
+      Reflect.ownKeys(reply).length !== (finalized ? 4 : 3)) return unknown;
+  // Only accept own data fields. Never invoke evidence getters.
+  const field = (name: keyof DevnetTxConfirmationWithSlot) => Object.getOwnPropertyDescriptor(reply, name)?.value;
   const commitment = field("confirmationStatus");
   if (field("signature") !== signature || (commitment !== "finalized" &&
       !(minimum === "confirmed" && commitment === "confirmed"))) return unknown;
-  switch (field("execution")) {
-    case "succeeded": return { status: "confirmed" };
-    case "failed": return { status: "failed" };
-    default: return unknown;
-  }
+  const execution = field("execution");
+  if (execution !== "succeeded" && execution !== "failed") return unknown;
+  const status = execution === "succeeded" ? "confirmed" : "failed";
+  if (!finalized) return { status };
+  const slot = field("slot");
+  if (typeof slot !== "bigint" || slot < 0n || slot >= (1n << 64n)) return unknown;
+  return { status, slot };
 }
 
 /**

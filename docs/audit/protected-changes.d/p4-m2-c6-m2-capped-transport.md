@@ -2,4 +2,4 @@
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
-| whole:packages/frontier-localnet/ | 471ea4570d17b93dbfbb8b4a5595d8ed541d571abe7dec2d8564d0678f210055 | self | Reserve cumulative M2 debits and gate injected transport on Q05 and devnet genesis | frontier review: pending |
+| whole:packages/frontier-localnet/ | 38efe6d2863471b4afc8ad98142d566961a9bbeaeb502cc9a6274e0a371aa4a4 | self | Check M2 signature fees, finalized slots and genesis before wallet access | frontier review: pending |

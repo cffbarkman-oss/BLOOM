@@ -4,7 +4,9 @@ import { requireCluster } from "@bark/frontier-gates/cluster";
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { profile } from "@bark/frontier-gates/profile";
 import { bytesEqual, encodeBase58, PublicKey } from "@bark/solana";
-import { submitDevnetTransaction, transactionEnvelope, type DevnetTxSender } from "./devnet-tx-transport.js";
+import {
+  submitDevnetTransaction, transactionEnvelope, type DevnetTxConfirmationWithSlot, type DevnetTxSender,
+} from "./devnet-tx-transport.js";
 
 // DEVNET-E2E-REHEARSAL sections 3–5 and R1 spend limits.
 const WALLET_CAP = 10_000_000_000n;
@@ -94,7 +96,7 @@ export interface M2TransportReport extends M2TransportRecording {
  * It must verify debit bounds against the unsigned bytes.
  * The signer returns a verified packet and retains its keys.
  */
-export interface M2TransportPorts extends DevnetTxSender {
+export interface M2TransportPorts extends DevnetTxSender<DevnetTxConfirmationWithSlot> {
   prepare(step: M2Step, signal: AbortSignal): Promise<M2Transaction>;
   approve(request: M2Approval, signal: AbortSignal): Promise<boolean>;
   sign(unsignedTransaction: Uint8Array, signal: AbortSignal): Promise<Uint8Array>;
@@ -211,7 +213,7 @@ function preview(input: M2Transaction, step: M2Step, plan: M2Plan, reserved: big
     "priorityFeeLamports", "rentLamports", "budgetLamports", "barkFeeBps"], "transaction");
   const { amountLamports, networkFeeLamports, priorityFeeLamports, rentLamports, budgetLamports } = tx;
   if (tx.step !== step || tx.barkFeeBps !== 0) throw new Stop("transaction");
-  if (!units(amountLamports, TX_CAP) || !units(networkFeeLamports, TX_CAP) || networkFeeLamports === 0n ||
+  if (!units(amountLamports, TX_CAP) || !units(networkFeeLamports, TX_CAP) ||
       !units(priorityFeeLamports, PRIORITY_CAP) || !units(rentLamports, TX_CAP) ||
       !units(budgetLamports, plan.runTotalLamports)) throw new Stop("budget");
   const debit = amountLamports + networkFeeLamports + priorityFeeLamports + rentLamports;
@@ -219,6 +221,7 @@ function preview(input: M2Transaction, step: M2Step, plan: M2Plan, reserved: big
 
   const wire = transactionEnvelope(tx.unsignedTransaction, "unsigned");
   if (!wire || wire.bytes[0] !== (step === "create" ? 2 : 1)) throw new Stop("transaction");
+  if (networkFeeLamports < 5_000n * BigInt(wire.bytes[0])) throw new Stop("budget");
   const first = wire.header + 4;
   const recent = first + wire.accounts * 32;
   const payer = wire.bytes.subarray(first, first + 32);
@@ -293,12 +296,12 @@ export async function runM2CappedTransport(options: M2TransportOptions = {}): Pr
 
     for (const step of STEPS) {
       const sender = endpoint(ports);
+      await checkGenesis(sender);
       const update = (patch: Partial<M2StepRecord>) => {
         steps[at] = Object.freeze({ ...steps[at], ...patch });
       };
       let claim: M2Claim | null = null;
       if (step === "claim") {
-        await checkGenesis(sender);
         claim = snapshot(await call("claim-unavailable", ports.readClaim), ["source", "lamports", "slot"], "claim-unavailable");
         if (!units(claim.slot) || claim.slot < slot || !units(claim.lamports) ||
             (claim.source !== "bark" && claim.source !== "venue")) throw new Stop("claim-unavailable");
@@ -322,7 +325,6 @@ export async function runM2CappedTransport(options: M2TransportOptions = {}): Pr
       const approval = Object.freeze({ ...tx, unsignedTransaction: wire.bytes.slice(), plan, claim,
         maximumDebitLamports: debit, reservedLamports: reserved });
       const signed = await signApproved(ports, sender, approval, wire, slot);
-      slot = signed.slot;
       if (steps.some(previous => previous.signature === signed.signature)) throw new Stop("duplicate");
       reserved += debit;
       update({ signature: signed.signature, status: "reserved" });
@@ -339,8 +341,14 @@ export async function runM2CappedTransport(options: M2TransportOptions = {}): Pr
         update({ status: "refused" });
         throw new Stop(outcome.reason === "cluster" ? sender.failure() : "transaction");
       }
+      // Execution must follow the finalized balance read before signing.
+      if (outcome.slot === undefined || outcome.slot <= signed.slot) {
+        update({ status: "outcome-unknown" });
+        throw new Stop("outcome-unknown");
+      }
       update({ status: outcome.status });
       if (outcome.status !== "confirmed") throw new Stop(outcome.status);
+      slot = outcome.slot;
       at++;
       if (at < STEPS.length) await save(report("running"));
     }
