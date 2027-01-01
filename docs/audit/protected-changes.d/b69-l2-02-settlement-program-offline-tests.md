@@ -2,4 +2,4 @@
 
 | Region | New SHA-256 | Commit | Reason | Frontier review |
 | --- | --- | --- | --- | --- |
-| whole:packages/frontier-settlement/ | a600b3ba01f7e83a4ed8b8795229b52724b8dcfab250ab7e7365c8b7b1e7a9c9 | self | Add offline property and guard-removal tests for the settlement program on the repaired host model; tests only, no source change | frontier review: pending |
+| whole:packages/frontier-settlement/ | 4039b7458b31e2bef24fb5595176ba8345cf1c6b27bee2dff2f87949d3fba015 | self | Add offline property and guard-removal tests for the settlement program on the repaired host model; tests only, no source change | frontier review: pending |

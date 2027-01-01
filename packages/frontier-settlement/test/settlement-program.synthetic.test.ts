@@ -133,9 +133,10 @@ test("the properties fail when any guard is removed from a copy of the program",
 
 test("the review tests 001, 002 and 003 pass on the repaired host model", () => {
   // No gate ran them, so a larger controller State broke the model unnoticed. This test makes that visible.
-  const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
   const files = ["001", "002", "003"].map(id => join(repository, "review-tests/programs/CLAUDE-programs-" + id + ".review.test.mjs"));
-  const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...files], { encoding: "utf8", env });
+  // Only these two names reach the child, because an inherited NODE_TEST_CONTEXT would make it skip the files.
+  const result = spawnSync(process.execPath, ["--test", "--test-reporter=tap", ...files],
+    { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: process.env.TMPDIR } });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const total = (name: string) => Number(new RegExp("^# " + name + " (\\d+)$", "m").exec(result.stdout)?.[1]);
   assert.deepEqual(["tests", "pass", "fail", "skipped", "todo", "cancelled"].map(total), [16, 16, 0, 0, 0, 0]);
