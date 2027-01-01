@@ -162,7 +162,7 @@ function planAsks<Quote extends BridgeMayanQuote>(
 ) {
   const { budgetMs, nowSeconds, signal } = copyOf(options, ["budgetMs", "nowSeconds", "signal"]);
   check(Number.isInteger(budgetMs) && budgetMs >= 2 && budgetMs <= 30_000 && typeof nowSeconds === "function");
-  check(signal === undefined || signal instanceof AbortSignal);
+  check(signal === undefined || signal instanceof AbortSignal && typeof signal.aborted === "boolean");
   const source = copyOf(sources, ["mayan", "dln"]);
   const mayan = copyOf(source.mayan, ["ask", "escrow"]);
   const { lookup, transport } = copyOf(source.dln, ["lookup", "transport"]);
@@ -171,7 +171,7 @@ function planAsks<Quote extends BridgeMayanQuote>(
   const asked = copyOf(request, ["from", "to", "amount", "sender", "recipient", "acceptAtLeast", "slippageBps"]);
   const from = readAsset(asked.from), to = readAsset(asked.to);
   const { amount, acceptAtLeast, slippageBps } = asked;
-  check(from.mayan !== to.mayan && typeof slippageBps === "number");
+  check(from.mayan !== to.mayan && Number.isInteger(slippageBps) && slippageBps >= 0 && slippageBps <= 10_000);
   check(typeof amount === "bigint" && amount > 0n && typeof acceptAtLeast === "bigint" && acceptAtLeast > 0n);
   const trade: BridgeMayanTrade = Object.freeze({
     sourceChain: from.mayan, sourceToken: from.token, sourceDecimals: from.decimals,

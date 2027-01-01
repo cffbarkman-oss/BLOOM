@@ -372,6 +372,7 @@ test("a wrong request or setting reaches no bridge", async () => {
     { ...REQUEST, from: { ...REQUEST.from, network: "solana:devnet" }, to: { ...REQUEST.to, network: "solana:testnet" } },
     { ...REQUEST, amount: 0n }, { ...REQUEST, amount: -1n }, { ...REQUEST, amount: 1 }, { ...REQUEST, amount: "1" },
     { ...REQUEST, acceptAtLeast: 0n }, { ...REQUEST, acceptAtLeast: 1 }, { ...REQUEST, slippageBps: "50" },
+    ...[NaN, -1, 0.5, 10_001].map((slippageBps) => ({ ...REQUEST, slippageBps })),
     { ...REQUEST, sender: "0x01" }, { ...REQUEST, recipient: evm("00") }, { ...REQUEST, from: { ...REQUEST.from, token: [SPENT] } },
     { ...REQUEST, from: { network: "solana:devnet", token: 7, decimals: 6 }, sender: SOLANA_WALLET },
     { ...REQUEST, from: { network: "solana:devnet", token: SOLANA_MINT, decimals: 6 }, sender: [SOLANA_WALLET] },
@@ -379,7 +380,7 @@ test("a wrong request or setting reaches no bridge", async () => {
   ];
   const settings: Changes[] = [
     ...[1, 0, -5, 1.5, 30_001, NaN, Infinity, "5000", 5_000n, undefined].map((budgetMs) => ({ budgetMs })),
-    { nowSeconds: NOW }, { nowSeconds: undefined }, { signal: {} }, { signal: null }, { retries: 3 },
+    { nowSeconds: NOW }, { nowSeconds: undefined }, { signal: {} }, { signal: null }, { signal: Object.create(AbortSignal.prototype) }, { retries: 3 },
   ];
   const { seen, sources, select } = setup();
   const stopped = { status: "unavailable", reason: "invalid-request", skipped: [] };
@@ -395,6 +396,10 @@ test("a wrong request or setting reaches no bridge", async () => {
     assert.deepEqual(await selectBridgeQuote(REQUEST, wiring as BridgeQuoteSources, { budgetMs: 5_000, nowSeconds: () => NOW }), stopped);
   }
   assert.deepEqual([seen.mayan.length, seen.dln.length], [0, 0]);
+
+  // The limits themselves are allowed. The Mayan client has a lower slippage limit of its own.
+  for (const budgetMs of [2, 30_000]) assert.deepEqual(outcome(await select({ ...REQUEST, slippageBps: 10_000 }, { budgetMs })), ["mayan-swift"]);
+  assert.equal(seen.mayan[0]?.trade.slippageBps, 10_000);
 });
 
 test("a trade that the Mayan client calls invalid goes to no other bridge", async () => {
