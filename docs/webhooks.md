@@ -126,7 +126,8 @@ The JSON body is stable across attempts. Three headers define the wire protocol:
 
 - `Idempotency-Key`: deterministic delivery identifier, the hash of subscription
   ID plus source event ID. The identical identifier is inside the signed body.
-- `X-Bark-Timestamp`: decimal integer Unix seconds at the worker attempt tick.
+- `X-Bark-Timestamp`: decimal integer Unix seconds of this attempt
+  (see [Signing time](#signing-time)).
 - `X-Bark-Signature`: `v1=` followed by the lowercase hexadecimal HMAC-SHA256
   of UTF-8 `timestamp + "." + exactBody`, keyed by the shown-once **text** secret
   (do not decode that string to bytes).
@@ -138,10 +139,32 @@ and intended event schema, check header/body identity agreement, and atomically
 record/deduplicate the authenticated body `deliveryId` before acknowledging or
 applying a read-model refresh. A replay inside the time window is otherwise
 indistinguishable from a legitimate retry; a timestamp alone is not once-only
-processing. Keep the receiver's dedupe history for the retry/retention horizon
-under its approved policy. The receiver must not act on transaction or trading
+processing. Keep the receiver's dedupe history under its approved policy, for as
+long as the host may still send or enqueue the event. The sender's own history is
+shorter (see [Finished deliveries and duplicates](#finished-deliveries-and-duplicates)).
+The receiver must not act on transaction or trading
 instructions from a webhook. A valid signature attests the synthetic sender
 secret, not the truth or qualification of any market observation.
+
+### Signing time
+
+Every attempt gets its own signature. The body and the delivery ID stay the same.
+The host chooses the time that is signed:
+
+| Host call | Signed time, also sent as `X-Bark-Timestamp` |
+| --- | --- |
+| `runDue(now, { clock })` | A fresh `clock()` reading for each delivery the tick handles, just before its permission check and send |
+| `runDue(now)` | The tick's `now` for every attempt of that tick |
+
+Pass `clock` whenever a send can take real time. A tick sends one delivery after
+another. Without `clock`, a slow receiver therefore ages the signatures of all later
+sends in that tick, and a receiver refuses a signature older than 300 seconds.
+
+`clock` must return whole Unix seconds from the same time source as `now`. The same
+reading stamps the attempt's log entry and starts its retry delay. If `clock` throws,
+returns an invalid time or goes backwards, `runDue` then rejects before that send. That
+delivery stays due, and deliveries already sent in the tick keep their outcome. A later
+`enqueue` or `runDue` is refused if its `now` is earlier than the last reading.
 
 ## Worker, retries and logs
 
@@ -150,10 +173,10 @@ No timer or background worker is started. The default instance has no installed
 transport; tests can inject an offline transport or opt into the built-in
 literal-loopback mode. A single tick claims a bounded batch (default 100),
 serially attempts due rows and returns the attempted-send count, not successes.
-Use a consistent tick time in the simulation. Concurrent ticks do not start a
-second attempt. Dedupe keys persist for the lifetime of the subscription;
-conflicting bodies for the same occurrence are refused. Updates invalidate old
-queued versions rather than re-deliver them. A deleted subscription has no
+Concurrent ticks do not start a second attempt. A repeated event is recognised only
+while its earlier delivery is retained (see
+[Finished deliveries and duplicates](#finished-deliveries-and-duplicates)).
+Updates invalidate old queued versions rather than re-deliver them. A deleted subscription has no
 remaining delivery records. A new subscription is a new dedupe namespace.
 
 Only a complete 2xx response counts as delivered. A failure, non-2xx or unknown
@@ -163,7 +186,7 @@ its rounded-up half and the cap, inclusive. Defaults are five attempts, ten
 seconds base, and 300 seconds cap. The final unsuccessful attempt is logged as
 `dead-letter`; it is not automatically replayed. A revoked/stale envelope is
 `cancelled`. Each log contains the event/delivery ID, kind, attempt ordinal,
-synthetic flag, tick timestamp, outcome and only a known numeric HTTP status
+synthetic flag, attempt timestamp, outcome and only a known numeric HTTP status
 (no URL, remote error text, body, secret or signature). No status means unknown,
 not status zero. A cancellation before any transmission records attempt zero.
 Retries are at-least-once deliveries, not exactly-once network effects.
@@ -184,18 +207,48 @@ An owner has `maxPerOwner` places, ten by default. While that number is below th
 batch size, one owner's failing checks cannot use up the batch, and deliveries of
 other owners still go out in the same tick.
 
-The in-memory prototype has hard capacity limits for subscriptions and retained
-occurrences, an atomic capacity check on fan-out, and bounded attempts/batch.
-It refuses overflow rather than evicting dedupe history or partially fanning
-out. One owner can hold at most 20 subscriptions, or `maxSubscriptions` if that
+### Finished deliveries and duplicates
+
+A delivery is finished when its log ends with `delivered`, `dead-letter` or `cancelled`.
+Finished deliveries are kept in memory with their logs, but only within both of these limits:
+
+| Limit | Value | When a row is dropped |
+| --- | --- | --- |
+| Finished deliveries per subscription | 100 | At once when one more finishes; the one that finished first goes |
+| Age since the last log entry | 86,400 seconds (one day) | At the next `enqueue` or `runDue` once that age is reached; no timer runs |
+
+These limits never drop a pending delivery. Deleting the subscription or withdrawing
+a market alert removes rows earlier.
+
+While a delivery is retained, enqueuing its event again for that subscription queues
+nothing, and the same event ID with a different body is refused. The one exception is a
+delivery that was still waiting when an update changed the URL. It is cancelled, and the
+host can enqueue that event once more for the new URL.
+
+After a finished delivery is dropped, the service no longer knows the event. Enqueuing
+it again sends it again, with the same delivery ID and `Idempotency-Key`. Its old log
+entries are gone, and a different body for that ID is no longer noticed. Only the
+receiver's own history can then recognise the repeat.
+
+### Capacity
+
+The in-memory prototype has hard limits for subscriptions, pending deliveries,
+attempts and batch size. `maxDeliveries` (default 1,000) counts pending deliveries only.
+Each owner with a subscription has an equal share of it. New deliveries that do not fit
+into their owner's share are not sent: they are logged as `dead-letter` with attempt zero.
+Other owners' deliveries of the same event are still queued. If no owner has room, or
+the whole queue would exceed `maxDeliveries`, the call is refused and queues nothing.
+Overflow never drops a pending delivery.
+
+One owner can hold at most 20 subscriptions, or `maxSubscriptions` if that
 is smaller. All owners still share `maxSubscriptions` (default 100). A create
 over either limit is refused and changes nothing. Updating needs no free place,
 and deleting a subscription frees one.
-There is no durable queue, persistence, cross-process claim, automatic
-retention policy or recovery after process restart. Logs are private and only
-cover actual attempt/cancellation records, not delivery acknowledgements from
-other systems. Time windows and caps are test mechanics, not owner-approved
-operational service or retention policy.
+There is no durable queue, persistence, cross-process claim, approved
+retention policy or recovery after process restart; a restart loses all records.
+Logs are private and only cover this service's own records, not delivery
+acknowledgements from other systems. Time windows and caps are test mechanics,
+not owner-approved operational service or retention policy.
 
 ## Destination protection
 
