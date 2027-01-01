@@ -354,8 +354,8 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   });
 }
 
-// Internal to the two DLN clients. No package entry point exposes these helpers.
-export { address, check, fields, prepare, requestFields, sourcePin, units, type Lookup };
+// Internal to the two DLN clients and the bridge selector. No package entry point exposes these helpers.
+export { address, check, fields, prepare, requestFields, sourcePin, TIMEOUT_MS, units, type Lookup };
 type Unavailable = Extract<DeBridgeDlnResult, { status: "unavailable" }>;
 
 /** One deadline covers preparation, transport and validation for either read. */
