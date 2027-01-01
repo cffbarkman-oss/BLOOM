@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-e2e",
   "path": "packages/frontier-e2e",
-  "tests": 56,
+  "tests": 65,
   "readmeRow": "| [@bark/frontier-e2e](docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | @bark/frontier-gates |",
-  "indexRow": "| [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 56 | @bark/frontier-gates | - |",
+  "indexRow": "| [@bark/frontier-e2e](../docs/packages/frontier-e2e/README.md) | Test-profile synthetic curve-to-claim composition. | 65 | @bark/frontier-gates | - |",
   "section": [
     "### @bark/frontier-e2e",
     "",
@@ -16,8 +16,11 @@
     "",
     "- `@bark/frontier-e2e` ([src/index.ts](../packages/frontier-e2e/src/index.ts))",
     "  - Types only from [src/recorded-rehearsal-summary.ts](../packages/frontier-e2e/src/recorded-rehearsal-summary.ts): `RecordedRehearsalSummary`, `RecordedRunOutcome`.",
+    "  - Types only from [src/rehearsal-timeline.ts](../packages/frontier-e2e/src/rehearsal-timeline.ts): `RehearsalTimeline`.",
     "- `@bark/frontier-e2e/recorded-rehearsal-summary` ([src/recorded-rehearsal-summary.ts](../packages/frontier-e2e/src/recorded-rehearsal-summary.ts))",
     "  - Declared: `RecordedRehearsalSummary`, `RecordedRunOutcome`, `summarizeRecordedRehearsal`.",
+    "- `@bark/frontier-e2e/rehearsal-timeline` ([src/rehearsal-timeline.ts](../packages/frontier-e2e/src/rehearsal-timeline.ts))",
+    "  - Declared: `RehearsalTimeline`, `rehearsalTimeline`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

@@ -17,7 +17,7 @@
     "- `@bark/alerts` ([src/index.ts](../packages/alerts/src/index.ts))",
     "  - From [src/alerts.ts](../packages/alerts/src/alerts.ts): `AlertDecision`, `AlertEvent`, `AlertRule`, `AlertSource`, `AlertState`, `AlertVerdict`, `Channel`, `DEFAULT_FIRST_TOUCH_CAPACITY`, `checkAlert`, `emptyAlertState`, `evaluateAlert`, `firstTouchKey`.",
     "  - From [src/delivery.ts](../packages/alerts/src/delivery.ts): `AlertChannel`, `Delivery`, `DeliveryResult`, `DispatchOutcome`, `deliver`, `fileChannel`, `stdoutChannel`.",
-    "  - From [src/engine.ts](../packages/alerts/src/engine.ts): `Engine`, `EngineOptions`, `EngineOutcome`, `LiveAlertEngine`, `LiveAlertEngineOptions`, `LiveAlertEngineOutcome`, `RuleOutcome`, `createEngine`, `createLiveAlertEngine`.",
+    "  - From [src/engine.ts](../packages/alerts/src/engine.ts): `Engine`, `EngineOptions`, `EngineOutcome`, `LiveAlertEngine`, `LiveAlertEngineOptions`, `LiveAlertEngineOutcome`, `LiveAlertExpiry`, `RuleOutcome`, `createEngine`, `createLiveAlertEngine`.",
     "  - From [src/seen-set.ts](../packages/alerts/src/seen-set.ts): `BoundedHold`, `BoundedSeenSet`, `SeenStats`.",
     "  - From [src/dry-run.ts](../packages/alerts/src/dry-run.ts): `CountingChannel`, `DryRunSummary`, `RuleSummary`, `countingChannel`, `renderDryRun`, `summarizeDryRun`.",
     "  - From [src/from-context.ts](../packages/alerts/src/from-context.ts): `HolderFact`, `LabelFact`, `ProposalSet`, `RuleContext`, `RuleProposal`, `WatchlistContext`, `proposeRules`, `proposeWatchlistRules`, `renderProposals`.",

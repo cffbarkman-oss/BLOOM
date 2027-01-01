@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/embed",
   "path": "packages/embed",
-  "tests": 149,
+  "tests": 169,
   "readmeRow": "| [@bark/embed](packages/embed) | Signed, allowlisted embed parameters for a Bark chart widget. | none |",
-  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 149 | - | - |",
+  "indexRow": "| [@bark/embed](../packages/embed/README.md) | Signed, allowlisted embed parameters for a Bark chart widget. | 169 | - | - |",
   "section": [
     "### @bark/embed",
     "",
@@ -19,6 +19,7 @@
     "  - From [src/policy-audit.ts](../packages/embed/src/policy-audit.ts): `EMBED_DEFAULT_MAX_LIFETIME_SECONDS`, `EmbedPolicyAudit`, `auditEmbedPolicy`.",
     "  - From [src/bridge-status-embed.ts](../packages/embed/src/bridge-status-embed.ts): `BRIDGE_STATUS_NOTICE`, `BridgeRecovery`, `BridgeStatusEmbedView`, `BridgeStatusLabel`, `BridgeStatusNetwork`, `BridgeStatusProvider`, `BridgeStatusReading`, `BridgeStatusTimeline`, `BridgeStatusTransfer`, `BridgeStatusUnavailableReason`, `bridgeStatusEmbedView`.",
     "  - From [src/embed-dln-recovery-view.ts](../packages/embed/src/embed-dln-recovery-view.ts): `DlnRecoveryReading`, `DlnRecoveryStatus`, `dlnRecoveryEmbedView`.",
+    "  - From [src/bridge-route-choice-embed.ts](../packages/embed/src/bridge-route-choice-embed.ts): `BRIDGE_ROUTE_CHOICE_NOTICE`, `BridgeRoute`, `BridgeRouteAnswer`, `BridgeRouteAsset`, `BridgeRouteChoiceEmbedView`, `BridgeRouteChoiceInput`, `BridgeRouteDlnResult`, `BridgeRouteGap`, `BridgeRouteMayanResult`, `BridgeRouteRequest`, `bridgeRouteChoiceEmbedView`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

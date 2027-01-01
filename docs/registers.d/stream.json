@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/stream",
   "path": "packages/stream",
-  "tests": 200,
+  "tests": 209,
   "readmeRow": "| [@bark/stream](packages/stream) | The indexer event envelope: identity, ordering, deduplication and validation. | @bark/chart |",
-  "indexRow": "| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 200 | @bark/chart | #24 |",
+  "indexRow": "| [@bark/stream](../packages/stream/README.md) | The indexer event envelope: identity, ordering, deduplication and validation. | 209 | @bark/chart | #24 |",
   "section": [
     "### @bark/stream",
     "",
@@ -25,8 +25,9 @@
     "  - From [src/gaps.ts](../packages/stream/src/gaps.ts): `GapBackfillRequest`, `GapCounts`, `GapDetector`, `GapReason`, `ObservationKind`, `ObservationResult`, `SequenceRange`, `StreamGap`, `StreamObservation`, `createGapDetector`.",
     "  - From [src/rollback.ts](../packages/stream/src/rollback.ts): `CommittedEvent`, `RollbackNotice`, `RollbackResult`, `StreamCommitment`, `applyRollback`.",
     "  - From [src/commitment.ts](../packages/stream/src/commitment.ts): `CommitmentBook`, `CommitmentBookStep`, `CommitmentChange`, `CommitmentClockNotice`, `CommitmentLevel`, `CommitmentNotice`, `CommitmentPhase`, `CommitmentPolicy`, `CommitmentRefusal`, `CommitmentStatusNotice`, `CommitmentStep`, `CommitmentTrack`, `applyCommitmentNotice`, `expireCommitment`, `stepCommitment`.",
-    "  - From [src/stream-live-tape.ts](../packages/stream/src/stream-live-tape.ts): `FailedTransaction`, `LiveTape`, `LiveTapeChange`, `LiveTapeCounts`, `LiveTapeFailedRow`, `LiveTapeIgnored`, `LiveTapeNetwork`, `LiveTapePolicy`, `LiveTapeRead`, `LiveTapeRemoval`, `LiveTapeRollback`, `LiveTapeRow`, `LiveTapeSnapshot`, `LiveTapeStep`, `LiveTapeSubscribe`, `LiveTapeSubscription`, `LiveTapeTradeRow`, `LiveTapeUpdate`, `applyLiveTapeUpdate`, `createLiveTape`.",
+    "  - From [src/stream-live-tape.ts](../packages/stream/src/stream-live-tape.ts): `FailedTransaction`, `LiveTape`, `LiveTapeAwaited`, `LiveTapeChange`, `LiveTapeCounts`, `LiveTapeFailedRow`, `LiveTapeIgnored`, `LiveTapeNetwork`, `LiveTapePolicy`, `LiveTapeRead`, `LiveTapeRemoval`, `LiveTapeRollback`, `LiveTapeRow`, `LiveTapeSnapshot`, `LiveTapeStep`, `LiveTapeSubscribe`, `LiveTapeSubscription`, `LiveTapeTradeRow`, `LiveTapeUpdate`, `applyLiveTapeUpdate`, `createLiveTape`.",
     "  - From [src/stream-tape-freshness-label.ts](../packages/stream/src/stream-tape-freshness-label.ts): `LiveTapeFreshness`, `LiveTapeLabel`, `LiveTapeRowLabel`, `ageLiveTapeFreshness`, `liveTapeLabels`.",
+    "  - From [src/marketplace-fill-tape.ts](../packages/stream/src/marketplace-fill-tape.ts): `MarketplaceFill`, `MarketplaceFillStatus`, `MarketplaceFillTape`, `MarketplaceFills`, `createMarketplaceFillTape`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
