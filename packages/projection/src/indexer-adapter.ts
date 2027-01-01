@@ -1,7 +1,12 @@
 import { canonicalEventId, tradeFactsFromEvent, validateEvent, type EventEnvelope, type EventSource, type TradePayload } from "@bark/stream";
 import { assertFixtureEvent, type Commitment, type FixtureEvent, type FixturePayload } from "./source.js";
 import { isPublicAddress } from "./projection-live-balances.js";
-import { assertLive, isTransactionSignature, type LiveTradeFacts, type LiveTradeRecord } from "./projection-live-trade-pipeline.js";
+import {
+  assertLive, epochMillisecondsFromUnixSeconds, isEpochMilliseconds, isTransactionSignature,
+  type EpochMilliseconds, type LiveTradeFacts, type LiveTradeRecord, type UnixSeconds,
+} from "./projection-live-trade-pipeline.js";
+
+export { epochMillisecondsFromUnixSeconds, type EpochMilliseconds, type UnixSeconds } from "./projection-live-trade-pipeline.js";
 
 /** Explicit caller-supplied binding for a synthetic transaction fixture. This is not
  * an RPC provenance or project-identity resolver and does not qualify real data. */
@@ -64,8 +69,29 @@ export interface LiveTradeBinding {
   /** The event sources that this program's decoder may name. */
   readonly sources: readonly EventSource[];
   readonly commitment: Commitment;
-  /** Epoch milliseconds. */
-  readonly observedAt: number;
+  /** When this process saw the delivery. */
+  readonly observedAt: EpochMilliseconds;
+}
+
+/** The two times of a live trade under names that state their unit. Null means unknown. */
+export interface LiveTradeTimes {
+  /** `blockTime`, unchanged. */
+  readonly blockTimeSeconds: UnixSeconds | null;
+  /** The same instant as `blockTimeSeconds`, comparable with `observedAtMilliseconds`. */
+  readonly blockTimeMilliseconds: EpochMilliseconds | null;
+  /** `observedAt`, unchanged. */
+  readonly observedAtMilliseconds: EpochMilliseconds | null;
+}
+
+/**
+ * Read the times of a live trade by unit. They are derived on every call and not stored next to `blockTime` and
+ * `observedAt`, so an alias cannot disagree with its field after the feed has moved `observedAt` to the first sighting.
+ */
+export function liveTradeTimes(trade: Pick<LiveTradeRecord, "blockTime" | "observedAt">): LiveTradeTimes {
+  const { blockTime, observedAt } = trade;
+  const blockTimeMilliseconds = epochMillisecondsFromUnixSeconds(blockTime);
+  return { blockTimeSeconds: blockTimeMilliseconds === null ? null : blockTime, blockTimeMilliseconds,
+    observedAtMilliseconds: isEpochMilliseconds(observedAt) ? observedAt : null };
 }
 
 /** Why an event of a live source cannot become a trade of any token. */
@@ -101,19 +127,24 @@ function liveTradeFacts(event: EventEnvelope): LiveTradeFacts | null {
  * An event with a synthetic marker throws. An event that names no usable trade gives the reason. When only
  * the payload is bad, the token and the transaction are still known: the result then has `facts: null`, so
  * that the token can show an unread trade instead of hiding it.
+ *
+ * Both times keep the unit they came in: `blockTime` in seconds, `observedAt` in milliseconds. A block time that is
+ * no whole number of seconds makes the event invalid. An `observedAt` that is no time is a fault of the host and throws.
  */
 export function liveTradeFromIndexer(event: EventEnvelope, binding: LiveTradeBinding): LiveTradeRecord | LiveTradeRefusal {
+  const { programId, sources, commitment, observedAt } = binding;
+  if (!isEpochMilliseconds(observedAt)) throw new RangeError("Live observation time must be a valid time in milliseconds");
   assertLive(event, "event");
   if (typeof event !== "object" || event === null || typeof event.signature !== "string" ||
       validateEvent(event).length > 0) return "invalid-event";
   assertLive(event.payload, "event payload");
   const { kind, source, mint, signature, slot, index, blockTime, transactionIndex } = event;
   if (kind !== "trade") return "unsupported-kind";
-  if (!binding.sources.includes(source)) return "venue-source-mismatch";
-  if (!isTransactionSignature(signature) || !isPublicAddress(mint) || !Number.isSafeInteger(blockTime) ||
-      Number.isNaN(new Date(blockTime * 1000).getTime())) return "invalid-event";
+  if (!sources.includes(source)) return "venue-source-mismatch";
+  if (!isTransactionSignature(signature) || !isPublicAddress(mint) ||
+      epochMillisecondsFromUnixSeconds(blockTime) === null) return "invalid-event";
   const facts = liveTradeFacts(event);
-  return { id: canonicalEventId(event), source, programId: binding.programId, mint, signature, slot, index, blockTime,
-    ...(transactionIndex === undefined ? {} : { transactionIndex }), commitment: binding.commitment, observedAt: binding.observedAt,
+  return { id: canonicalEventId(event), source, programId, mint, signature, slot, index, blockTime,
+    ...(transactionIndex === undefined ? {} : { transactionIndex }), commitment, observedAt,
     balancesRead: false, facts, problem: facts === null ? "unreadable" : null };
 }

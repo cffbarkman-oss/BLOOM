@@ -778,6 +778,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | --- | --- |
 | [packages/alerts/src/liquidity-state-file.ts](../../packages/alerts/src/liquidity-state-file.ts) | `state.json` |
 | [packages/api-client/src/generated.ts](../../packages/api-client/src/generated.ts) | `data` |
+| [packages/api-client/src/hyperliquid-margin-liquidation.ts](../../packages/api-client/src/hyperliquid-margin-liquidation.ts) | `data` |
 | [packages/api/src/limits.ts](../../packages/api/src/limits.ts) | `state.json` |
 | [packages/auth/src/alpha-access.ts](../../packages/auth/src/alpha-access.ts) | `data` |
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `config` |
@@ -826,6 +827,7 @@ wrapper stores, not all written; correlate with sink expressions above):
 | [packages/quote/src/debridge-dln-quote.ts](../../packages/quote/src/debridge-dln-quote.ts) | `data` |
 | [packages/quote/test-kit/index.ts](../../packages/quote/test-kit/index.ts) | `docs/frontier/fees-and-consent.md` |
 | [packages/runner/src/store.ts](../../packages/runner/src/store.ts) | `.decode-failures.jsonl`, `.history-gaps.jsonl`, `.pending.json` |
+| [packages/server/src/server.ts](../../packages/server/src/server.ts) | `data` |
 | [packages/webhooks/src/transport.ts](../../packages/webhooks/src/transport.ts) | `data` |
 | [scripts/affected.mjs](../../scripts/affected.mjs) | `package.json` |
 | [scripts/arch-graph.mjs](../../scripts/arch-graph.mjs) | `docs/architecture.md`, `package.json` |
@@ -1005,6 +1007,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/cli/src/commands/demo.ts](../../packages/cli/src/commands/demo.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/lag.ts](../../packages/cli/src/commands/lag.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/commands/liqalert.ts](../../packages/cli/src/commands/liqalert.ts) | `https · api.dexscreener.com` |
+| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/legacy-args.ts](../../packages/cli/src/legacy-args.ts) | `http · 127.0.0.1:8080` |
 | [packages/cli/src/main.ts](../../packages/cli/src/main.ts) | `https · api.devnet.solana.com` |
 | [packages/cli/src/operator-doctor.ts](../../packages/cli/src/operator-doctor.ts) | `https · registry.npmjs.org` |
@@ -1150,6 +1153,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/alerts/src/network-channels.ts](../../packages/alerts/src/network-channels.ts) | `.text`, `JSON.stringify`, `URL` |
 | [packages/alerts/src/price-cross-alert.ts](../../packages/alerts/src/price-cross-alert.ts) | `BigInt`, `JSON.stringify` |
 | [packages/alerts/src/telegram-commands.ts](../../packages/alerts/src/telegram-commands.ts) | `BigInt`, `parseTelegramCommand` |
+| [packages/alerts/src/watchlist-live-rules.ts](../../packages/alerts/src/watchlist-live-rules.ts) | `BigInt`, `JSON.stringify` |
 | [packages/api-client/src/amount.ts](../../packages/api-client/src/amount.ts) | `BigInt`, `parseBaseUnits` |
 | [packages/api-client/src/client-bridge-session.ts](../../packages/api-client/src/client-bridge-session.ts) | `JSON.parse`, `JSON.stringify`, `decode`, `encode` |
 | [packages/api-client/src/hl-live-subscriptions.ts](../../packages/api-client/src/hl-live-subscriptions.ts) | `JSON.parse`, `JSON.stringify` |
@@ -1196,7 +1200,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/cli/src/commands/page.ts](../../packages/cli/src/commands/page.ts) | `JSON.parse` |
 | [packages/cli/src/commands/prices.ts](../../packages/cli/src/commands/prices.ts) | `JSON.parse` |
 | [packages/cli/src/commands/resolve.ts](../../packages/cli/src/commands/resolve.ts) | `JSON.parse`, `JSON.stringify` |
-| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify` |
+| [packages/cli/src/commands/shared.ts](../../packages/cli/src/commands/shared.ts) | `JSON.stringify`, `URL` |
 | [packages/cli/src/commands/watch.ts](../../packages/cli/src/commands/watch.ts) | `URL` |
 | [packages/cli/src/entry.ts](../../packages/cli/src/entry.ts) | `Buffer.from` |
 | [packages/cli/src/exact-amount.ts](../../packages/cli/src/exact-amount.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `parseExactAmount` |
@@ -1235,6 +1239,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/compliance/src/privacy.ts](../../packages/compliance/src/privacy.ts) | `BigInt`, `JSON.stringify` |
 | [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
+| [packages/embed/src/bridge-route-choice-embed.ts](../../packages/embed/src/bridge-route-choice-embed.ts) | `BigInt` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `.text`, `BigInt`, `JSON.parse`, `JSON.stringify`, `parseReply` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
@@ -1273,11 +1278,13 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/replay.ts](../../packages/frontier-ledger/src/replay.ts) | `.decode`, `BigInt`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `deserialize`, `encode` |
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
 | [packages/frontier-liquidity/src/controller.synthetic.ts](../../packages/frontier-liquidity/src/controller.synthetic.ts) | `Buffer.from`, `JSON.stringify` |
+| [packages/frontier-liquidity/src/marketplace-sell-guard.ts](../../packages/frontier-liquidity/src/marketplace-sell-guard.ts) | `BigInt` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.json`, `BigInt`, `Buffer.alloc`, `JSON.stringify`, `URL` |
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
 | [packages/frontier-settlement/src/destination.localnet.ts](../../packages/frontier-settlement/src/destination.localnet.ts) | `JSON.stringify` |
+| [packages/frontier-settlement/src/gate-settlement-user-return.ts](../../packages/frontier-settlement/src/gate-settlement-user-return.ts) | `BigInt` |
 | [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
 | [packages/frontier-solana/src/launchlab-layout.ts](../../packages/frontier-solana/src/launchlab-layout.ts) | `Buffer.from` |
@@ -1303,7 +1310,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/i18n/src/catalogues.ts](../../packages/i18n/src/catalogues.ts) | `validateCatalogues` |
 | [packages/i18n/src/format.ts](../../packages/i18n/src/format.ts) | `BigInt` |
 | [packages/i18n/src/message.ts](../../packages/i18n/src/message.ts) | `JSON.stringify`, `parse` |
-| [packages/indexer/src/checkpoint.ts](../../packages/indexer/src/checkpoint.ts) | `JSON.parse`, `JSON.stringify`, `decodeCheckpoint`, `encodeCheckpoint` |
+| [packages/indexer/src/checkpoint.ts](../../packages/indexer/src/checkpoint.ts) | `JSON.parse`, `JSON.stringify`, `decodeCheckpoint`, `decodeTradeCount`, `encodeCheckpoint`, `encodeTradeCount` |
 | [packages/indexer/src/indexer.ts](../../packages/indexer/src/indexer.ts) | `.decode`, `BigInt`, `decodeOne` |
 | [packages/labels/src/labels.ts](../../packages/labels/src/labels.ts) | `validateLabel` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `JSON.parse`, `JSON.stringify` |
@@ -1342,12 +1349,13 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/messaging/src/moderation.ts](../../packages/messaging/src/moderation.ts) | `validateAction` |
 | [packages/messaging/src/service.ts](../../packages/messaging/src/service.ts) | `JSON.stringify`, `URL`, `validateConversation`, `validateHistoricalContent`, `validateMessageText`, `validateRoomInput` |
 | [packages/messaging/test-kit/repository.ts](../../packages/messaging/test-kit/repository.ts) | `JSON.stringify` |
-| [packages/notify/src/engine.ts](../../packages/notify/src/engine.ts) | `JSON.stringify` |
+| [packages/notify/src/engine.ts](../../packages/notify/src/engine.ts) | `JSON.stringify`, `parseSocialRules` |
 | [packages/notify/src/lifecycle-kinds.ts](../../packages/notify/src/lifecycle-kinds.ts) | `JSON.stringify`, `text` |
 | [packages/notify/src/market-trade-receipt-preview.ts](../../packages/notify/src/market-trade-receipt-preview.ts) | `text` |
 | [packages/notify/src/preferences.ts](../../packages/notify/src/preferences.ts) | `parseNotificationConfig`, `parsePreference` |
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
+| [packages/orderentry/src/marketplace-order-session.ts](../../packages/orderentry/src/marketplace-order-session.ts) | `BigInt`, `JSON.stringify` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
@@ -1467,6 +1475,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/tokenpage/src/believe-record.ts](../../packages/tokenpage/src/believe-record.ts) | `parseBelieveCoinRecord`, `parseMarketSummary` |
 | [packages/tokenpage/src/demo.ts](../../packages/tokenpage/src/demo.ts) | `JSON.stringify`, `URL`, `encodeIdentifier`, `parseBase` |
 | [packages/tokenpage/src/identity-section.ts](../../packages/tokenpage/src/identity-section.ts) | `BigInt` |
+| [packages/tokenpage/src/jupiter-zero-fee-preview.ts](../../packages/tokenpage/src/jupiter-zero-fee-preview.ts) | `BigInt`, `text` |
 | [packages/txbuilder/src/launch-plan.ts](../../packages/txbuilder/src/launch-plan.ts) | `BigInt` |
 | [packages/txbuilder/src/signer.ts](../../packages/txbuilder/src/signer.ts) | `Buffer.from` |
 | [packages/venues/src/backpack.ts](../../packages/venues/src/backpack.ts) | `parseBackpackAssets`, `parseBackpackMarkets`, `parseBackpackTicker` |
@@ -1499,6 +1508,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/venues/src/raydium-migration-events.ts](../../packages/venues/src/raydium-migration-events.ts) | `Buffer.from`, `decodeCpmmPoolInitialization`, `decodeLaunchLabMigration` |
 | [packages/venues/src/rugcheck.ts](../../packages/venues/src/rugcheck.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `decode`, `decodeRugCheckReport` |
 | [packages/venues/src/venue-fee-configs.ts](../../packages/venues/src/venue-fee-configs.ts) | `BigInt`, `decodeCpmmAmmConfigFees`, `decodeDammV2ConfigFees`, `decodeDammV2PoolFees`, `decodeDbcPoolConfigFees`, `decodeLaunchLabGlobalConfigFees`, `decodeLaunchLabPlatformConfigFees` |
+| [packages/wallet-tracking/src/marketplace-fill-activity.ts](../../packages/wallet-tracking/src/marketplace-fill-activity.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio-candles.ts](../../packages/wallet-tracking/src/portfolio-candles.ts) | `BigInt` |
 | [packages/wallet-tracking/src/portfolio.ts](../../packages/wallet-tracking/src/portfolio.ts) | `BigInt` |
 | [packages/wallet-tracking/src/store.ts](../../packages/wallet-tracking/src/store.ts) | `Buffer.from`, `JSON.stringify`, `parseWalletTrackingFlag` |

@@ -21,7 +21,7 @@
  *
  * Market order. With `order: "markets"` no market waits for another, which suits a host that needs each trade fast and
  * keeps every market apart. The batch that has waited longest leaves first, and it leaves in full. So a busy market
- * cannot starve another. A batch holds what one market delivered, in that market's order. The feed never asks for the
+ * cannot starve another. A batch holds what one market delivered, in that market's order. The order never needs the
  * newest slot here. It claims nothing across markets: there is no frontier, and `through` is null. A new market is in
  * `behind` until a round has ended in full: all that its listing showed is committed. Such a listing speaks for the
  * market for `idleMs + maxStallMs`. After that, or when its feed fails, the market is in `behind` again. A quiet
@@ -30,6 +30,14 @@
  * A node that stands still and announces nothing looks like a quiet market. A false announcement looks like a node that
  * stands still: it keeps even a healthy market in `behind`, as a rule until the next trade there. And markets share
  * the reads: one whose reads hang keeps its turns until `requestTimeoutMs`.
+ *
+ * Confirmation. A quiet market delivers nothing. So its last trade does not tell how far it has been checked. With
+ * `confirmQuietMarkets` its status does, in both orders: `confirmed` names the slots of which every trade is committed.
+ * The proof takes two reads of one endpoint: the newest finalized slot, and then a listing whose round ends in full. The
+ * slot is asked for every `idleMs`, just before the next listing of a quiet market. That listing is due anyway. So this
+ * never adds or delays one. A failed or older answer moves nothing. An announced trade that no listing shows stops the
+ * confirmation in both orders, by the rule above for `behind`. Two limits remain. The nodes behind one endpoint may
+ * be up to `settleSlots` apart, but no more. And a trade that a decoder drops without a word leaves no trace here.
  *
  * Checkpoints. The host gives each market its own store, in the format that a single feed writes. A market's
  * checkpoint moves only after the host has committed all events and gaps before it. A stop, a crash or a removal
@@ -53,7 +61,7 @@
  * - Never await `remove()` or `stop()` inside `commit`, because both wait for that commit.
  */
 
-import type { EventEnvelope, EventSource } from "@bark/stream";
+import type { EventEnvelope, EventSource, SlotRange } from "@bark/stream";
 import type { CheckpointStore } from "./checkpoint.js";
 import {
   checkLiveDevnetOptions,
@@ -141,7 +149,7 @@ export interface MultiMarketLimits {
   /**
    * How far below the newest slot of a node its listing counts as complete. The nodes behind one endpoint can be
    * a few slots apart. More slots mean fewer late events and a longer wait. Zero is for a single node. Market order
-   * does not use it.
+   * uses it for `confirmQuietMarkets` only.
    */
   readonly settleSlots: number;
 }
@@ -165,6 +173,12 @@ export interface MultiMarketFeedOptions {
    * waiting for the others. See "Market order" at the top of this file.
    */
   readonly order?: MergeOrder;
+  /**
+   * True: the status tells how far each market is confirmed, see `MultiMarketMarketStatus.confirmed`. Each market then
+   * asks its node for the newest slot once per `idleMs`, and those that ask within one `roundIntervalMs` share the answer.
+   * Off by default: then nothing is confirmed, and nothing extra is asked for.
+   */
+  readonly confirmQuietMarkets?: boolean;
   /** Hears of every failure, also of those the feed recovers from. What it throws is ignored. */
   readonly onFailure?: (failure: MultiMarketFailure) => void;
   readonly limits?: Partial<MultiMarketLimits>;
@@ -189,6 +203,16 @@ export interface MultiMarketMarketStatus {
    * market order only its own batches move this, so in a quiet market it stays at the last trade.
    */
   readonly through: number | null;
+  /**
+   * Every trade of this market in these slots has been committed, both ends included. It says nothing about any other
+   * slot. `to` follows the newest slot of the node, `settleSlots` below it, also while the market is quiet. `from` lies
+   * above the checkpoint that this run started with, and above every gap since then. So this is not `through`, which
+   * goes by the trades and passes gaps.
+   * Null when nothing is confirmed. That is always so without `confirmQuietMarkets`. It is also so while `place` is not
+   * "in-order" or the phase of `feed` is not "live". A gap or a late trade in these slots has the same effect until a
+   * later round confirms them again.
+   */
+  readonly confirmed: SlotRange | null;
   readonly feed: LiveDevnetStatus;
 }
 
@@ -235,7 +259,7 @@ const MAX_TRADES = 64;
 /** Default, lowest and highest value of every limit. */
 const LIMITS: { readonly [name in keyof MultiMarketLimits]: readonly [standard: number, least: number, most: number] } = {
   maxMarkets: [50, 1, 1_000],
-  maxConcurrentReads: [8, 1, 256],
+  maxConcurrentReads: [16, 1, 256],
   maxBufferedEvents: [100_000, MAX_TRADES, 10_000_000],
   maxDelivered: [100_000, 1, 1_000_000],
   maxStallMs: [30_000, 1, 2_147_483_647],
@@ -269,10 +293,16 @@ interface Market extends MultiMarket {
   /** Market order only: runs from the listing of the current round, and becomes `stall` if that one ends in full. */
   nextStall: AbortController | null;
   /**
-   * Market order only: the lowest announced slot that the last round left open. It stays after the feed has given that
-   * trade up, until the checkpoint reaches it or one above the checkpoint is open. Infinity when there is none.
+   * The lowest announced slot that the last round left open. It stays after the feed has given that trade up, until the
+   * checkpoint reaches it or one above the checkpoint is open. Infinity when there is none.
    */
   open: number;
+  /** Runs until the market may ask for the newest slot again. */
+  nextTip: AbortController | null;
+  /** The last slot that a round has confirmed, or -1. */
+  confirmed: number;
+  /** From this slot on no trade is known to be missing. Infinity until it is known where this run starts. */
+  whole: number;
   /** Set once the market is being removed. */
   leaving: Promise<MultiMarketMarketStatus> | null;
 }
@@ -361,7 +391,8 @@ function boundedDecoder(decoder: TradeDecoder): TradeDecoder {
 export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMarketFeed {
   const limits = limitsOf(options.limits);
   if (options.marketLimits !== undefined && !isRecord(options.marketLimits)) throw new TypeError("marketLimits must be an object when given");
-  const { cluster, localGenesis, endpoints, indexers, timers, order } = options;
+  const { cluster, localGenesis, endpoints, indexers, timers, order, confirmQuietMarkets = false } = options;
+  if (typeof confirmQuietMarkets !== "boolean") throw new TypeError("confirmQuietMarkets must be true or false when given");
   /** What the feeds of all markets share. */
   const shared = { cluster, localGenesis, endpoints, timers };
   const wanted = checkLiveDevnetOptions({
@@ -398,11 +429,12 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
   const slotOrNull = (slot: number): number | null => (slot < 0 ? null : slot);
   const backoff = (attempt: number): number => Math.min(wanted.backoffBaseMs * 2 ** (attempt - 1), wanted.backoffMaxMs);
 
-  function statusOf({ address, source, feed, leaving }: Market): MultiMarketMarketStatus {
+  function statusOf({ address, source, feed, leaving, whole, confirmed: to }: Market): MultiMarketMarketStatus {
     const last = feed.status();
     const { waitedFor, through } = merge.place(address) ?? { waitedFor: false, through: -1 };
     const place = last.phase === "failed" ? "failed" : leaving !== null || phase !== "running" ? "ended" : waitedFor ? "in-order" : "behind";
-    return Object.freeze({ address, source, place, through: slotOrNull(through), feed: last });
+    const confirmed = place === "in-order" && last.phase === "live" && whole <= to ? Object.freeze({ from: whole, to }) : null;
+    return Object.freeze({ address, source, place, through: slotOrNull(through), confirmed, feed: last });
   }
 
   const status = (): MultiMarketStatus => Object.freeze({
@@ -431,6 +463,7 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
   function release(market: Market): Promise<LiveDevnetStatus> {
     const last = market.feed.stop();
     calm(market);
+    market.nextTip?.abort();
     if (!committing.includes(market.address)) letGo(market);
     return last;
   }
@@ -585,27 +618,63 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
    * Market order: a market is up to date when a round has ended in full. That holds while the listing of that round is
    * fresh, so the time starts before it. A batch alone shows nothing: a long backfill has many.
    */
-  function watchRound(market: Market): (open: number | null | undefined) => void {
+  function watchRound(market: Market): (isFull: boolean) => void {
     // A feed that ends can still come this far. It must not leave a timer.
     if (market.leaving !== null || phase !== "running") return () => {};
     // The round before may have broken off.
     market.nextStall?.abort();
     market.nextStall = startStall(market, freshMs);
-    return (open) => {
-      const { nextStall, open: last } = market;
+    return (isFull) => {
+      const { nextStall } = market;
       market.nextStall = null;
-      // In a busy market there is always an announced trade that the listing is too old for. By the next round the
-      // checkpoint has to get there. A node that lacks this trade can make it a gap, but does not move the checkpoint.
-      // In a quiet market nothing is open after that gap, and the trade is still missing.
-      const slot = market.feed.status().slot ?? -1;
-      const isReached = last === Infinity || slot >= last;
-      const isFull = open !== undefined && isReached && (open === null || open > last);
-      if (open !== undefined && (isReached || (open ?? -1) > slot)) market.open = open ?? Infinity;
       if (!isFull || nextStall === null) return void nextStall?.abort();
       market.stall?.abort();
       market.stall = nextStall;
       merge.rejoin(market.address);
     };
+  }
+
+  /** Whether a round has ended in full: all that its listing showed is committed, and no announced trade stays missing. */
+  function isRoundFull(market: Market, open: number | null | undefined): boolean {
+    // In a busy market there is always an announced trade that the listing is too old for. By the next round the
+    // checkpoint has to get there. A node that lacks this trade can make it a gap, but does not move the checkpoint.
+    // In a quiet market nothing is open after that gap, and the trade is still missing.
+    const { open: last } = market;
+    const slot = market.feed.status().slot ?? -1;
+    const isReached = last === Infinity || slot >= last;
+    if (open !== undefined && (isReached || (open ?? -1) > slot)) market.open = open ?? Infinity;
+    return open !== undefined && isReached && (open === null || open > last);
+  }
+
+  /**
+   * Confirms a market up to `tip`, less the margin. That slot was read before the listing of the round. `open` is what
+   * the round left open.
+   * A round that is not full confirms nothing, but it can show that an earlier one has confirmed too much.
+   */
+  function confirmRound(market: Market, tip: number | null, open: number | null, isFull: boolean): void {
+    const listed = tip === null ? -1 : tip - limits.settleSlots;
+    const missing = open ?? Infinity;
+    if (missing <= market.confirmed) market.confirmed = -1;
+    if (isFull && missing > listed && market.whole <= listed) market.confirmed = Math.max(market.confirmed, listed);
+    if (market.nextTip !== null || market.leaving !== null || phase !== "running") return;
+    // A quiet market lists itself `roundIntervalMs` after this wait. So the answer is fresh by then.
+    const wait = new AbortController();
+    market.nextTip = wait;
+    void pause(wanted.idleMs, wait.signal).then((how) => {
+      market.nextTip = null;
+      const { phase: at, endpoint } = market.feed.status();
+      if (how === "elapsed" && at === "live") void askTip(tipOf(endpoint));
+    });
+  }
+
+  /** Takes note of what a batch lacks, and of anything in it that was confirmed too early. */
+  function noteMissing(market: Market, { slots, gaps, incomplete, events }: LiveDevnetBatch): void {
+    if (market.whole === Infinity && slots !== null) market.whole = slots.from;
+    const lost = gaps.map((gap) => gap.range);
+    // The decoder has lost something, and the batch does not tell in which of its slots. A late one lies below the checkpoint.
+    if (incomplete.transactions > 0) lost.push(slots ?? { from: 0, to: market.feed.status().slot ?? 0 });
+    market.whole = Math.max(market.whole, ...lost.map((range) => range.to + 1));
+    if (Math.min(events[0]?.slot ?? Infinity, ...lost.map((range) => range.from)) <= market.confirmed) market.confirmed = -1;
   }
 
   function tipOf(endpoint: string | null): Tip {
@@ -663,6 +732,7 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       commit: (batch) => new Promise((resolve, reject) => {
         // Throws, and so rejects, once the market has been let go.
         merge.hold(address, batch);
+        noteMissing(market, batch);
         // A backfill can go on for longer than `maxStallMs`. Each of its batches is progress.
         if (batch.slots !== null && !inMarketOrder) calm(market);
         market.answer = { stored: resolve, dropped: () => reject(new Error("the market was given up")), hasMore: false };
@@ -671,12 +741,19 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       group: {
         enterRead,
         startRound(endpoint, slot) {
-          if (inMarketOrder) return watchRound(market);
-          market.inRound = true;
-          if (slot !== null) merge.resume(address, slot);
           // Read before the listing, so that is at least as new.
           const tip = tipOf(endpoint).slot;
+          // The run before has covered the slots up to its checkpoint, or has reported gaps there.
+          if (market.whole === Infinity && slot !== null) market.whole = slot + 1;
+          const watched = inMarketOrder ? watchRound(market) : null;
+          if (watched === null) {
+            market.inRound = true;
+            if (slot !== null) merge.resume(address, slot);
+          }
           return (open) => {
+            const isFull = isRoundFull(market, open);
+            if (confirmQuietMarkets && open !== undefined) confirmRound(market, tip, open, isFull);
+            if (watched !== null) return watched(isFull);
             market.inRound = false;
             if (open === undefined) hurry([market]);
             else prove(market, tip, open);
@@ -686,7 +763,7 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
     };
     const market: Market = {
       address, source, checkpoint, feed: startLiveDevnetFeed(given), answer: null, peeking: false, inRound: false,
-      stall: null, nextStall: null, open: Infinity, leaving: null,
+      stall: null, nextStall: null, open: Infinity, nextTip: null, confirmed: -1, whole: Infinity, leaving: null,
     };
     merge.follow(address);
     markets = [...markets, market];
@@ -695,6 +772,7 @@ export function startMultiMarketFeed(options: MultiMarketFeedOptions): MultiMark
       // It says no more, so the stream goes on without it. The market stays in the status and in `behind`.
       merge.setAside(address);
       calm(market);
+      market.nextTip?.abort();
       pump();
     });
   }

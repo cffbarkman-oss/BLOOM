@@ -12,6 +12,8 @@
  *     proves nothing about the seconds around it.
  *   - A gap, a lost message, a rollback or an eviction takes that claim back. Only the history can restore
  *     it, so the session reads those seconds again.
+ *   - The stream can know the block of a trade before it has read the trade itself. Each second that can hold that
+ *     block then stays unread, also when a clock message comes later, until the history lists it.
  *   - Every bucket of the window has a slot. A slot that is not fully read is "gap", or "pending" while the
  *     live stream is about to reach it. A slot without a trade has no price. Nothing is carried forward.
  *
@@ -24,6 +26,8 @@
  *     listing can judge a trade that came while it was read.
  *   - A listing of several pages counts at the level of its weakest page.
  *   - A finalized trade never leaves for a rollback. The contradiction makes its second unread.
+ *   - A trade that the stream calls abandoned does not count. It takes out an equal or weaker copy. It comes in once
+ *     the stream sends it without that mark. That proof can get lost, so its second is unread until the history has covered it.
  *
  * Prices are the exact ratio of the two traded amounts, rounded once for drawing. `priceRatios` keeps them
  * exact. Raw quote units per raw base unit, as everywhere in this whole package.
@@ -75,6 +79,8 @@ export interface LiveChartTrade {
   readonly commitment: LiveChartCommitment;
   /** Two observations of this trade disagree. Its bar then stays provisional. */
   readonly disputed?: boolean;
+  /** Its block was rolled back, and nothing has proven it since. The chart does not count it. */
+  readonly abandoned?: boolean;
   readonly mint?: string;
   readonly pool?: string;
   /** Null when the quote token is unknown. The chart computes its price from the amounts. */
@@ -90,33 +96,59 @@ export interface LiveChartTrade {
 export interface LiveChartFailedTrade {
   readonly id: string;
   readonly outcome: "failed";
+  /** Both are needed to settle an awaited transaction. */
+  readonly signature?: string;
+  readonly slot?: number;
+}
+
+/** A transaction that landed in another block than the one the stream had read. `LiveTapeAwaited` satisfies it. */
+export interface LiveChartAwaited {
+  readonly signature: string;
+  /** The block that holds it. The stream has not read it yet. */
+  readonly slot: number;
+  readonly oldSlot: number;
+  /** Unix seconds. Null when unknown. */
+  readonly oldBlockTime: number | null;
+  /** The tokens it traded in the old block. Null when one of them is unknown: it can then be any. */
+  readonly mints: readonly string[] | null;
 }
 
 export type LiveChartChange =
   | { readonly type: "set"; readonly row: LiveChartTrade | LiveChartFailedTrade }
   /**
-   * evicted: the stream no longer follows the trade, so it stays in the chart.
-   * Any other reason takes the trade out.
+   * evicted: the stream no longer follows the trade, so it stays in the chart. With another `slot` than the trade has,
+   * the trade is really in that block, and the stream does not follow it there. Then this one leaves.
+   * Any other reason takes the trade out. After "moved", each second from its own one on may lack the trade.
    */
-  | { readonly type: "remove"; readonly id: string; readonly reason: "evicted" | "rolled-back" | "moved" | "not-finalized" };
+  | {
+    readonly type: "remove"; readonly id: string; readonly reason: "evicted" | "rolled-back" | "moved" | "not-finalized";
+    readonly slot?: number;
+  };
 
 /** What the stream sends. The first four are `LiveTapeRead`. */
 export type LiveChartMessage =
-  /** Everything the stream holds. resync: messages were lost, so unfinalized trades that it lacks leave. */
+  /**
+   * Everything the stream holds. resync: messages were lost, so unfinalized trades that it lacks leave. Without
+   * resync, on a connection that has a revision already, it is from another tape and counts as a resync.
+   */
   | {
     readonly status: "snapshot"; readonly resync: boolean;
     readonly snapshot: {
       readonly network: LiveChartNetwork; readonly revision: number;
       readonly rows: readonly (LiveChartTrade | LiveChartFailedTrade)[];
+      /** As in updates. */
+      readonly awaiting?: readonly LiveChartAwaited[];
     };
   }
   /**
    * Each revision is one more than the last. A connection starts with a snapshot or with revision 1. Any other
-   * revision means that messages were lost.
+   * revision means that messages were lost. `awaiting` is everything that the stream awaits after the update.
    */
   | {
     readonly status: "updates";
-    readonly updates: readonly { readonly revision: number; readonly changes: readonly LiveChartChange[] }[];
+    readonly updates: readonly {
+      readonly revision: number; readonly changes: readonly LiveChartChange[]; readonly awaiting?: readonly LiveChartAwaited[];
+    }[];
   }
   | { readonly status: "idle" }
   /** The connection is over. The session opens a new one. */
@@ -167,6 +199,7 @@ export interface LiveChartSource {
   /**
    * Resolves once the stream is open. `since` is the first block time from which it delivers every trade, or
    * null when nobody knows. Messages may come before that, and when one of them was lost, `since` does not count.
+   * More than 60 seconds ahead of the clock, it is a failure, and the connection is opened anew.
    * An abort after that closes the stream. It must not reconnect by itself.
    */
   subscribe(
@@ -310,10 +343,24 @@ interface HeldTrade {
   version: number;
 }
 
-/** What a source says about one id: a trade of this market, or that it belongs elsewhere. */
+/** What a source says about one id: a trade of this market, or that it belongs elsewhere: in another one, or in a dead block. */
 type Reading = HeldTrade | {
   readonly id: string; readonly commitment: LiveChartCommitment; readonly timestamp: number; readonly elsewhere: true;
+  readonly signature: unknown; readonly slot: unknown; readonly abandoned: boolean;
+  /** Abandoned, but a trade of this market if its block is proven after all. */
+  readonly unproven: boolean;
 };
+
+/** A row of the stream. A failed transaction traded nothing, but it can be the one that was awaited. */
+type RowReading = Reading | { readonly failed: true; readonly signature: unknown; readonly slot: unknown };
+
+/** The seconds that an awaited transaction can be in. Both ends are included. */
+interface Awaited {
+  readonly slot: number;
+  readonly from: number;
+  /** -1 once a row or a listing has told what the transaction did in its block. */
+  to: number;
+}
 
 /** One connection of the stream. */
 interface Link {
@@ -330,6 +377,8 @@ interface Link {
   claimed: number | undefined;
   /** Whether messages were lost. The start that the source states on opening then proves nothing. */
   lost: boolean;
+  /** What the stream awaits, as its last message says, by signature. A null-prototype record. */
+  awaited: Record<string, Awaited>;
 }
 
 /** What is known about one market. */
@@ -434,6 +483,19 @@ function commitmentOf(value: unknown): LiveChartCommitment {
   return value as LiveChartCommitment;
 }
 
+/** The awaited transactions that can be trades of this market. Reads each field once. */
+function readAwaiting(value: unknown, market: LiveChartMarket, latest: number) {
+  return (value === undefined ? [] : items(value, MAX_MESSAGE_ITEMS, "awaiting")).flatMap((entry) => {
+    const { signature, slot, oldSlot, oldBlockTime, mints } = fields(entry, "awaited transaction");
+    const reading = {
+      signature: name(signature, "signature"), slot: ordinal(slot, "slot"), oldSlot: ordinal(oldSlot, "old slot"),
+      oldTime: oldBlockTime === null ? undefined : ordinal(oldBlockTime, "old block time"),
+    };
+    if (reading.oldTime !== undefined && reading.oldTime > latest) throw new RangeError("an awaited trade is ahead of the clock");
+    return mints === null || items(mints, MAX_MESSAGE_ITEMS, "mints").includes(market.mint) ? [reading] : [];
+  });
+}
+
 /** The spans joined with [from, to]. They stay sorted and apart. */
 function withSpan(spans: readonly Span[], from: number, to: number): readonly Span[] {
   if (from > to) return spans;
@@ -452,6 +514,11 @@ function withoutSpan(spans: readonly Span[], from: number, to: number): readonly
     ...(span.from < from ? [{ from: span.from, to: from - 1 }] : []),
     ...(span.to > to ? [{ from: to + 1, to: span.to }] : []),
   ]);
+}
+
+/** What the spans leave of [from, to]. */
+function outside(spans: readonly Span[], from: number, to: number): readonly Span[] {
+  return from > to ? [] : spans.reduce<readonly Span[]>((left, span) => withoutSpan(left, span.from, span.to), [{ from, to }]);
 }
 
 /** The newest spans that fit the bound. A read span that is forgotten counts as unread. */
@@ -533,15 +600,23 @@ function checkedLimits(given: Partial<LiveChartLimits> = {}): LiveChartLimits {
 /** Reads each field once. Throws when the row does not say what was traded where. */
 function readTrade(row: unknown, market: LiveChartMarket, latest: number): Reading {
   const {
-    id: givenId, signature, slot, transactionIndex, index, blockTime, commitment: level, disputed, mint, pool, price,
-    baseSize, quoteSize, quoteMint, quoteDecimals,
+    id: givenId, signature, slot, transactionIndex, index, blockTime, commitment: level, disputed, abandoned, mint, pool,
+    price, baseSize, quoteSize, quoteMint, quoteDecimals,
   } = fields(row, "trade");
   const id = name(givenId, "trade id");
   const commitment = commitmentOf(level);
   const [tradeMint, tradePool, tradeQuote] =
     [optionalName(mint, "trade mint"), optionalName(pool, "trade pool"), optionalName(quoteMint, "trade quote mint")];
   const timestamp = ordinal(blockTime, "block time");
-  const elsewhere = { id, commitment, timestamp, elsewhere: true } as const;
+  if (abandoned !== undefined && typeof abandoned !== "boolean") throw new TypeError("abandoned must be a boolean");
+  const elsewhere = { id, commitment, timestamp, elsewhere: true, signature, slot, abandoned: abandoned === true, unproven: false } as const;
+  if (elsewhere.abandoned) {
+    // What the row leaves out can be this market's. No block is further ahead than `latest`.
+    const foreign = (tradeMint ?? market.mint) !== market.mint
+      || (market.pool !== undefined && (tradePool ?? market.pool) !== market.pool)
+      || (price !== null && (tradeQuote ?? market.quoteMint) !== market.quoteMint);
+    return { ...elsewhere, unproven: !foreign && timestamp <= latest };
+  }
   if (tradeMint === undefined) throw new RangeError("a trade must name its mint");
   if (tradeMint !== market.mint) return elsewhere;
   if (market.pool !== undefined) {
@@ -574,9 +649,10 @@ function readTrade(row: unknown, market: LiveChartMarket, latest: number): Readi
   };
 }
 
-/** A failed transaction is undefined: it traded nothing. */
-function readRow(row: unknown, market: LiveChartMarket, latest: number): Reading | undefined {
-  return fields(row, "row")["outcome"] === "failed" ? undefined : readTrade(row, market, latest);
+function readRow(row: unknown, market: LiveChartMarket, latest: number): RowReading {
+  const given = fields(row, "row");
+  if (given["outcome"] !== "failed") return readTrade(row, market, latest);
+  return { failed: true, signature: given["signature"], slot: given["slot"] };
 }
 
 function ratioOf(trade: HeldTrade): ObservedPriceRatio {
@@ -709,17 +785,56 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
     feed.settled = withoutSpan(feed.settled, 0, second);
   }
 
+  /** The first second that a block above this slot can have. Blocks above a slot are no older than any at or below it. */
+  function firstAbove(feed: Feed, slot: number): number {
+    return Object.values(feed.held).reduce((from, trade) => (trade.slot <= slot ? Math.max(from, trade.timestamp) : from),
+      (feed.settled.at(-1)?.to ?? -1) + 1);
+  }
+
+  /** Takes the list of what the stream awaits. A transaction that left it without a row can still be in any of its seconds. */
+  function expect(run: Run, link: Link, list: ReturnType<typeof readAwaiting>): void {
+    const { feed } = run;
+    const before = link.awaited;
+    link.awaited = Object.create(null) as Record<string, Awaited>;
+    for (const { signature, slot, oldSlot, oldTime } of list) {
+      const known = before[signature];
+      if (known?.slot === slot) {
+        link.awaited[signature] = known;
+        delete before[signature];
+        continue;
+      }
+      const from = oldTime !== undefined && slot >= oldSlot ? oldTime : Math.min(oldTime ?? Infinity, firstAbove(feed, slot));
+      // Its block exists already, so its time is no further ahead than any block time can be.
+      const to = asOf + MAX_AHEAD_SECONDS;
+      link.awaited[signature] = { slot, from, to };
+      doubt(run, from, Math.min(to, lastClaimed(feed)));
+    }
+    for (const { from, to } of Object.values(before)) doubt(run, from, to);
+  }
+
   /** Takes one copy of a trade, unless a better one is held already. `known` is what its sender knew at most. */
-  function put(feed: Feed, reading: Reading, known: number): void {
+  function put(run: Run, reading: RowReading, known: number): void {
+    const { feed } = run;
+    const { signature, slot } = reading;
+    const awaited = typeof signature === "string" ? feed.link?.awaited[signature] : undefined;
+    if (awaited !== undefined && awaited.slot === slot) awaited.to = -1;
+    if ("failed" in reading) return;
     const held = feed.held[reading.id];
     if (held !== undefined) {
       const stronger = RANK[reading.commitment] - RANK[held.commitment];
       if (stronger < 0 || (stronger === 0 && held.version > known)) return;
       drop(feed, held);
+      // Another source had reported it, so one of them is wrong.
+      if ("elsewhere" in reading && reading.abandoned) doubt(run, held.timestamp, held.timestamp);
     }
-    if ("elsewhere" in reading || reading.timestamp <= feed.floor) return;
+    if (reading.timestamp <= feed.floor) return;
     // The finalized chain was read here, and it does not hold this trade: it is from a dead fork.
     if (reading.commitment !== "finalized" && holds(feed.settled, reading.timestamp)) return;
+    if ("elsewhere" in reading) {
+      // It can be on the new fork. The stream may never send the proof, so the history has to tell.
+      if (reading.unproven) doubt(run, reading.timestamp, reading.timestamp);
+      return;
+    }
     feed.version += 1;
     reading.version = feed.version;
     feed.held[reading.id] = reading;
@@ -734,36 +849,37 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
     }
   }
 
-  /** The stream says that a trade is gone, or not followed any more. */
-  function remove(run: Run, id: string, evicted: boolean): void {
-    const { during } = run;
+  /** The stream says that a trade is gone, or not followed any more. `slot` is as in the change type. */
+  function remove(run: Run, id: string, reason: string, slot?: number): void {
+    const { feed, during } = run;
+    const trade = feed.held[id];
+    const elsewhere = reason === "evicted" && slot !== undefined && trade?.slot !== slot;
+    const evicted = reason === "evicted" && !elsewhere;
     if (!evicted && during !== undefined) {
       during.removals += 1;
       // Too many to list. The read then brings in finalized trades only.
       if (during.removals > limits.maxTrades) during.slot = -1;
       else during.removed[id] = true;
     }
-    const trade = run.feed.held[id];
     if (trade === undefined || (evicted && trade.commitment === "finalized")) return;
-    if (!evicted && trade.commitment !== "finalized") drop(run.feed, trade);
-    doubt(run, trade.timestamp, trade.timestamp);
+    if (!evicted && trade.commitment !== "finalized") drop(feed, trade);
+    const { timestamp } = trade;
+    // It is in another block, and only the history can tell in which second.
+    if (elsewhere || reason === "moved") {
+      doubt(run, Math.min(timestamp, elsewhere ? firstAbove(feed, slot) : timestamp), Math.max(timestamp, lastClaimed(feed)));
+    } else doubt(run, timestamp, timestamp);
   }
 
   function rollback(run: Run, slot: number): void {
     const { feed, during } = run;
     if (during !== undefined) during.slot = Math.min(during.slot, slot);
-    // Blocks above the slot are no older than any block at or below it.
-    let from = (feed.settled.at(-1)?.to ?? -1) + 1;
     let to = lastClaimed(feed);
     for (const trade of Object.values(feed.held)) {
-      if (trade.slot <= slot) {
-        from = Math.max(from, trade.timestamp);
-      } else {
-        to = Math.max(to, trade.timestamp);
-        if (trade.commitment !== "finalized") drop(feed, trade);
-      }
+      if (trade.slot <= slot) continue;
+      to = Math.max(to, trade.timestamp);
+      if (trade.commitment !== "finalized") drop(feed, trade);
     }
-    doubt(run, from, to);
+    doubt(run, firstAbove(feed, slot), to);
   }
 
   /**
@@ -798,6 +914,11 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
           link.proven = true;
           if (feed.next !== null && blockTime < feed.next) return;
           if (feed.next !== null) {
+            // An awaited trade was not delivered. A second that the history read ahead of the stream is known anyway.
+            for (const { from, to } of Object.values(link.awaited)) {
+              const unread = outside(feed.read, Math.max(from, feed.next), Math.min(to, blockTime));
+              for (const span of unread) doubt(run, span.from, span.to);
+            }
             cover(feed, feed.next, blockTime);
             link.claimed ??= feed.next;
           }
@@ -823,51 +944,60 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       }
       case "snapshot": {
         const { resync, snapshot } = given;
-        const { network: from, revision: count, rows } = fields(snapshot, "snapshot");
+        const { network: from, revision: count, rows, awaiting } = fields(snapshot, "snapshot");
         if (typeof resync !== "boolean") throw new TypeError("resync must be a boolean");
         if (from !== network) throw new RangeError("the stream is on another network");
         const revision = ordinal(count, "revision");
-        const readings = items(rows, MAX_MESSAGE_ITEMS, "snapshot").flatMap((row) => readRow(row, feed.market, latest) ?? []);
+        const readings = items(rows, MAX_MESSAGE_ITEMS, "snapshot").map((row) => readRow(row, feed.market, latest));
+        const expected = readAwaiting(awaiting, feed.market, latest);
         return () => {
-          if (link.revision !== undefined && revision < link.revision) return;
-          if (resync) {
+          if (resync && link.revision !== undefined && revision < link.revision) return;
+          // The first read of a tape is no resync. After another tape's revisions, it says nothing about what those lacked.
+          if (resync || link.revision !== undefined) {
             lose(run, link.claimed);
             const listed: Record<string, true> = Object.create(null) as Record<string, true>;
-            for (const { id } of readings) listed[id] = true;
+            for (const reading of readings) {
+              if (!("failed" in reading) && !("elsewhere" in reading && reading.abandoned)) listed[reading.id] = true;
+            }
             for (const trade of ordered(feed)) {
-              if (trade.commitment !== "finalized" && listed[trade.id] !== true) remove(run, trade.id, false);
+              if (trade.commitment !== "finalized" && listed[trade.id] !== true) remove(run, trade.id, "rolled-back");
             }
           }
           link.revision = revision;
           link.claimed = undefined;
-          for (const reading of readings) put(feed, reading, feed.version);
+          for (const reading of readings) put(run, reading, feed.version);
+          expect(run, link, expected);
         };
       }
       case "updates": {
         const steps = items(given["updates"], MAX_MESSAGE_ITEMS, "updates").map((update) => {
-          const { revision, changes } = fields(update, "update");
+          const { revision, changes, awaiting } = fields(update, "update");
           return {
             revision: ordinal(revision, "revision"),
             changes: items(changes, MAX_MESSAGE_ITEMS, "changes").map((change) => {
-              const { type, row, id, reason } = fields(change, "change");
+              const { type, row, id, reason, slot } = fields(change, "change");
               if (type === "set") return readRow(row, feed.market, latest);
               if (type !== "remove") throw new RangeError("unknown change");
-              return { gone: name(id, "trade id"), evicted: name(reason, "reason") === "evicted" };
+              return {
+                gone: name(id, "trade id"), reason: name(reason, "reason"),
+                landed: slot === undefined ? undefined : ordinal(slot, "slot"),
+              };
             }),
+            expected: readAwaiting(awaiting, feed.market, latest),
           };
         });
         return () => {
-          for (const { revision, changes } of steps) {
+          for (const { revision, changes, expected } of steps) {
             // An earlier snapshot already contains it.
             if (link.revision !== undefined && revision <= link.revision) continue;
             if (revision > (link.revision ?? 0) + 1) lose(run, link.claimed);
             link.revision = revision;
             link.claimed = undefined;
             for (const change of changes) {
-              if (change === undefined) continue;
-              if ("gone" in change) remove(run, change.gone, change.evicted);
-              else put(feed, change, feed.version);
+              if ("gone" in change) remove(run, change.gone, change.reason, change.landed);
+              else put(run, change, feed.version);
             }
+            expect(run, link, expected);
           }
         };
       }
@@ -924,7 +1054,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       const over = new Promise<void>((done) => { resolve = done; });
       const link: Link = {
         end: () => { link.ended = true; resolve(); }, ended: false, open: false, proven: false, heard: 0, revision: undefined,
-        claimed: undefined, lost: false,
+        claimed: undefined, lost: false, awaited: Object.create(null) as Record<string, Awaited>,
       };
       const stop = (): void => { controller.abort(); link.end(); };
       signal.addEventListener("abort", stop, { once: true });
@@ -935,7 +1065,9 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
           () => source.subscribe({ network, market }, (message) => { receive(feed, link, message); }, controller.signal),
           controller.signal);
         if (signal.aborted) return;
-        if (since !== null) ordinal(since, "stream start");
+        if (since !== null && ordinal(since, "stream start") > clock() + MAX_AHEAD_SECONDS) {
+          throw new RangeError("the stream starts ahead of the clock");
+        }
         link.open = true;
         // After an early clock message, the claim starts behind that one. After an early loss, behind the next one.
         if (feed.next === null && !link.lost) feed.next = since;
@@ -956,7 +1088,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
       }
       if (link.proven) attempt = 0;
       feed.link = undefined;
-      if (current?.feed === feed) { lose(current, link.claimed); start(current); }
+      if (current?.feed === feed) { lose(current, link.claimed); expect(current, link, []); start(current); }
       changed();
     }
   }
@@ -1018,7 +1150,7 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
         const outdated = reading.commitment !== "finalized"
           && (during.removed[reading.id] === true || (!("elsewhere" in reading) && reading.slot > during.slot));
         if (outdated) doubt(run, reading.timestamp, reading.timestamp);
-        else put(feed, reading, during.version);
+        else put(run, reading, during.version);
       }
       const start = Math.max(span.from, bounds.since);
       const done = next === undefined || oldest < start;
@@ -1193,13 +1325,15 @@ export function createLiveMarketChartSession(options: LiveChartOptions): LiveMar
 
 /**
  * Draws a view with `renderCandlesSvg`, on a time axis. A bucket without a bar keeps its empty place, a gap is
- * shaded, and the caption says "live" only while the stream is.
+ * shaded, and the caption says "live" only while the stream is. Without any bar, a text says
+ * what is known: trades without a price, unknown trades, or none.
  */
 export function renderLiveMarketChart(view: LiveChartView, options: Omit<RenderOptions, "window"> = {}): string {
   const { slots, interval, network, stream, history } = view;
   const candles = slots.flatMap(({ candle }): Candle[] => (candle === null ? [] : [{ ...candle }]));
   assertCandles(candles);
   const unknown = slots.filter(({ coverage }) => coverage === "gap").map(({ time }) => time);
+  const unpricedTrades = slots.reduce((sum, slot) => sum + slot.unpricedTrades, 0);
   const caption = [
     network + " " + interval,
     stream === "live" ? "live" : "not live: stream " + stream,
@@ -1207,6 +1341,7 @@ export function renderLiveMarketChart(view: LiveChartView, options: Omit<RenderO
     ...(unknown.length === 0 ? [] : [unknown.length + " of " + slots.length + " buckets have gaps"]),
   ].join(" - ");
   return renderCandlesSvg(candles, {
-    ...options, window: { from: slots[0]!.time, step: INTERVAL_SECONDS[interval], count: slots.length, unknown, caption },
+    ...options,
+    window: { from: slots[0]!.time, step: INTERVAL_SECONDS[interval], count: slots.length, unknown, unpricedTrades, caption },
   });
 }

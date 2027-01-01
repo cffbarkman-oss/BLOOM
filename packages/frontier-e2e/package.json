@@ -14,6 +14,10 @@
     "./recorded-rehearsal-summary": {
       "types": "./dist/src/recorded-rehearsal-summary.d.ts",
       "default": "./dist/src/recorded-rehearsal-summary.js"
+    },
+    "./rehearsal-timeline": {
+      "types": "./dist/src/rehearsal-timeline.d.ts",
+      "default": "./dist/src/rehearsal-timeline.js"
     }
   },
   "files": [

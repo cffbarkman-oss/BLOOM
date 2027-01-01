@@ -4,7 +4,7 @@ import fc from "fast-check";
 import {
   assertCandles, buildCandles, createLiveMarketChartSession, isStaticChartSvg, observedStudySamples, renderCandlesSvg,
   renderLiveMarketChart, sma, type Interval, type LiveChartChange, type LiveChartHistoryPage, type LiveChartHistoryRequest,
-  type LiveChartLimits, type LiveChartMarket, type LiveChartMessage, type LiveChartOptions, type LiveChartTrade, type LiveChartView,
+  type LiveChartAwaited, type LiveChartLimits, type LiveChartMarket, type LiveChartMessage, type LiveChartOptions, type LiveChartTrade, type LiveChartView,
 } from "../src/index.js";
 
 // Synthetic trades in the shape of the live tape of @bark/stream. No test opens a connection or uses real time.
@@ -74,6 +74,7 @@ function live(start: number, limits: Partial<LiveChartLimits> = {}, more: Partia
     ...more,
   });
   let revision = 0;
+  let awaiting: readonly unknown[] = [];
   return {
     session, asked, opened, failures, waits,
     changes: () => changes,
@@ -83,8 +84,10 @@ function live(start: number, limits: Partial<LiveChartLimits> = {}, more: Partia
     link: (): Opened => opened.at(-1)!,
     update(...list: LiveChartChange[]): void {
       revision += 1;
-      opened.at(-1)!.send({ status: "updates", updates: [{ revision, changes: list }] });
+      opened.at(-1)!.send({ status: "updates", updates: [{ revision, changes: list, ...(awaiting.length === 0 ? {} : { awaiting }) }] });
     },
+    /** What the stream awaits in each update from here on. */
+    awaits(...list: unknown[]): void { awaiting = list; },
     skipRevision(): void { revision += 1; },
     restart(): void { revision = 0; },
     async pass(seconds: number): Promise<void> {
@@ -123,6 +126,8 @@ const shades = (svg: string): string[] =>
   [...svg.matchAll(/<rect x="([\d.]+)" y="28" width="([\d.]+)" height="[\d.]+" fill="#8a8172" opacity="0.25"\/>/g)]
     .map(([, x, width]) => x + "+" + width);
 const caption = (svg: string): string => />(devnet [^<]*)</.exec(svg)![1]!;
+/** The text in the middle of a chart without a candle. Null when it has one. */
+const emptyText = (svg: string): string | null => /font-size="14" text-anchor="middle">([^<]*)</.exec(svg)?.[1] ?? null;
 
 test("history joined with an overlapping stream gives one bar per interval and counts each trade once", async () => {
   const chart = live(290);
@@ -913,6 +918,85 @@ test("trades without a price are counted and never drawn", async () => {
   assert.equal(pool.failures.at(-1), "stream: a trade must name its pool when the market has one");
 });
 
+test("a window with only unpriced trades says that they exist, not that nothing traded", async () => {
+  const unpriced: [string, LiveChartTrade][] = [
+    ["quote token unknown", trade(1, 130, 5n, { price: null, quoteMint: "unknown" })],
+    ["quote token left out", trade(1, 130, 5_000n, { quoteMint: undefined } as object)],
+    ["nothing paid", trade(1, 130, 0n, { price: 0.001 })],
+  ];
+  for (const [name, row] of unpriced) {
+    for (const from of ["history", "stream"] as const) {
+      const chart = await running(from === "history" ? [row] : []);
+      if (from === "stream") chart.update(set(row));
+      const view = chart.view();
+      assert.deepEqual(brief(view), ["0 read -", "60 read -", "120 read -", "180 read -", "240 read -"], name);
+      const svg = renderLiveMarketChart(view);
+      assert.equal(emptyText(svg), "trades exist without a price", name + ", " + from);
+      assert.doesNotMatch(svg, /no trades/, name);
+      assert.equal(caption(svg), "devnet 1m - live", name);
+      assert.deepEqual([bodies(svg), shades(svg)], [[], []], "the text is the only change");
+      assert.ok(isStaticChartSvg(svg), name);
+      assert.deepEqual(chart.failures, [], name);
+    }
+  }
+
+  // Trades of two buckets count together. A gap elsewhere is still named, because more trades can be in it.
+  const chart = await running([unpriced[0]![1], trade(2, 190, 0n, { price: 0.001 })]);
+  assert.equal(emptyText(renderLiveMarketChart(chart.view())), "trades exist without a price");
+  chart.link().send({ status: "gap", from: T0 + 10, to: T0 + 20 });
+  const gap = renderLiveMarketChart(chart.view());
+  assert.equal(emptyText(gap), "trades exist without a price - others not known");
+  assert.deepEqual(shades(gap), ["28.00+180.80"]);
+  assert.ok(isStaticChartSvg(gap));
+  // One priced trade draws a bar, and the text goes.
+  chart.update(set(trade(3, 250, 5_000n)));
+  const drawn = renderLiveMarketChart(chart.view());
+  assert.equal(emptyText(drawn), null);
+  assert.doesNotMatch(drawn, /without a price/);
+  assert.deepEqual(bodies(drawn), [842]);
+});
+
+test("a window with no trades says that nothing traded, also after its unpriced trade has left", async () => {
+  const text = (chart: Live): string | null => emptyText(renderLiveMarketChart(chart.view()));
+  const row = trade(1, 250, 5n, { price: null, commitment: "confirmed" });
+
+  // Another market's trades do not count here, and a failed transaction traded nothing.
+  const chart = await running([]);
+  assert.equal(text(chart), "no trades yet");
+  chart.update(
+    set(trade(7, 251, 5n, { price: null, mint: "OTHER" })), set(trade(8, 252, 9_000n, { quoteMint: "USD" })),
+    { type: "set", row: { id: "sig9", outcome: "failed", signature: "sig9", slot: 1_500 } },
+  );
+  assert.equal(text(chart), "no trades yet");
+
+  // A rollback takes the trade out. Its second is unknown until the history has read it again.
+  chart.update(set(row));
+  assert.equal(text(chart), "trades exist without a price");
+  chart.update(gone(1));
+  assert.equal(text(chart), "trades not known");
+  await chart.pass(1);
+  chart.link().send(clock(291));
+  await chart.ask().answer(listing([], 290));
+  assert.equal(text(chart), "no trades yet");
+  chart.update(set(row));
+  assert.equal(text(chart), "no trades yet", "a late copy from the dead fork does not come back");
+
+  // A correction gives the trade a price.
+  const corrected = await running([]);
+  corrected.update(set(row));
+  assert.equal(text(corrected), "trades exist without a price");
+  corrected.update(set(trade(1, 250, 5_000n, { commitment: "confirmed" })));
+  assert.equal(text(corrected), null);
+
+  // Time passes, and the trade is older than the window.
+  const old = await running([trade(1, 10, 5n, { price: null })]);
+  assert.equal(text(old), "trades exist without a price");
+  await old.pass(10);
+  old.link().send(clock(300));
+  assert.equal(old.view().slots[0]!.time, T0 + 60);
+  assert.equal(text(old), "no trades yet");
+});
+
 test("an open or close whose place in the block is unknown is marked", async () => {
   const cases: [string, Partial<LiveChartTrade>, bigint, boolean][] = [
     ["both places known", {}, 9_000n, false], ["places against the signature order", { signature: "sig0" }, 9_000n, false],
@@ -1263,4 +1347,416 @@ test("the renderer keeps empty places, and refuses a window that does not fit", 
     { unknown: [T0 + 30] }, { unknown: [T0 + 240] }, { caption: "<b>" }, { caption: "x".repeat(161) }, { caption: "a\n" },
   ];
   for (const fault of refused) assert.throws(() => renderCandlesSvg([bar!], { window: { ...window, ...fault } }), JSON.stringify(fault));
+});
+
+test("the renderer names unpriced trades only in an empty chart, and refuses a count that is none", () => {
+  const [bar] = buildCandles([{ timestamp: T0 + 60, price: 2, baseSize: 1n, quoteSize: 2n }], "1m");
+  const window = { from: T0, step: 60, count: 4 };
+  const text = (more: object): string | null => emptyText(renderCandlesSvg([], { window: { ...window, ...more } }));
+  assert.equal(text({}), "no trades yet");
+  assert.equal(text({ unpricedTrades: undefined }), "no trades yet");
+  assert.equal(text({ unpricedTrades: 0 }), "no trades yet");
+  assert.equal(text({ unpricedTrades: 0, unknown: [T0] }), "trades not known");
+  assert.equal(text({ unpricedTrades: 1 }), "trades exist without a price");
+  assert.equal(text({ unpricedTrades: Number.MAX_SAFE_INTEGER, unknown: [] }), "trades exist without a price");
+  assert.equal(text({ unpricedTrades: 1, unknown: [T0] }), "trades exist without a price - others not known");
+  assert.equal(
+    renderCandlesSvg([bar!], { window: { ...window, unpricedTrades: 3 } }), renderCandlesSvg([bar!], { window }),
+    "a chart with a candle keeps its bytes");
+  for (const count of [-1, 0.5, NaN, Infinity, 2 ** 53, "1", null, 1n, true, [1]]) {
+    for (const candles of [[], [bar!]]) {
+      assert.throws(() => renderCandlesSvg(candles, { window: { ...window, unpricedTrades: count as number } }),
+        /unpriced trades of a chart window/, String(count));
+    }
+  }
+  let reads = 0;
+  const once = { ...window, get unpricedTrades(): number { reads += 1; return reads === 1 ? 2 : -1; } };
+  assert.equal(emptyText(renderCandlesSvg([], { window: once })), "trades exist without a price");
+  assert.equal(reads, 1);
+});
+
+/** As running, but the history is confirmed. So nothing is settled yet, and an unfinalized trade can come in anywhere. */
+async function following(trades: readonly LiveChartTrade[] = []): Promise<Live> {
+  const chart = live(290);
+  chart.session.select(MARKET, "1m");
+  await chart.link().open(T0 + 241);
+  chart.link().send(clock(290));
+  await chart.ask().answer(listing(trades, 240, { commitment: "confirmed" }));
+  return chart;
+}
+const snapshotOf = (revision: number, resync: boolean, rows: readonly unknown[], more: object = {}) =>
+  ({ status: "snapshot", resync, snapshot: { network: "devnet", revision, rows, ...more } });
+/** Transaction n was read `at` seconds after T0. Now a status finds it in this slot, and nobody has read it there. */
+const awaited = (n: number, at: number, slot: number, more: Partial<LiveChartAwaited> = {}): LiveChartAwaited =>
+  ({ signature: "sig" + n, slot, oldSlot: 1_000 + at * 2, oldBlockTime: T0 + at, mints: ["MINT"], ...more });
+/** The seconds after T0 that the next history read asks for. */
+async function wanted(chart: Live): Promise<[number, number]> {
+  await chart.pass(1);
+  const { from, to } = chart.ask().request;
+  return [from - T0, to - T0];
+}
+/** A confirmed history that knows these trades answers until nothing is wanted any more. The stream keeps up with the time. */
+async function settle(chart: Live, trades: readonly LiveChartTrade[]): Promise<void> {
+  for (let turn = 0; chart.view().history !== "ready"; turn += 1) {
+    assert.ok(turn < 60, JSON.stringify(brief(chart.view())));
+    const at = chart.view().asOf - T0;
+    const { signal, request: { from, to } } = chart.ask();
+    const inside = trades.filter(({ blockTime }) => blockTime >= from && blockTime <= to);
+    if (!signal.aborted) await chart.ask().answer(listing(inside, at, { commitment: "confirmed" }));
+    await chart.pass(1);
+    chart.link().send(clock(at + 1));
+  }
+}
+
+test("a late copy of a rolled-back trade never enters a bar, and the trade comes in once it is proven", async () => {
+  const chart = await running([]);
+  const real = trade(1, 245, 5_000n, { commitment: "confirmed" });
+  const ghost = trade(2, 250, 9_000n, { commitment: "processed" });
+  chart.update(set(real), set(ghost));
+  chart.update(gone(2));
+  assert.deepEqual(await wanted(chart), [250, 250]);
+  await chart.ask().answer(listing([real], 290, { commitment: "confirmed" }));
+  chart.link().send(clock(291));
+  const last = () => {
+    const { coverage, candle, volumeBase, unpricedTrades } = chart.view().slots[4]!;
+    return [coverage, candle?.trades, candle?.high, candle?.close, volumeBase, unpricedTrades];
+  };
+  const honest = ["read", 1, 5, 5, 1_000n, 0];
+  assert.deepEqual(last(), honest);
+  // The dead fork delivers it again at each level. Its block may still be proven, so the history has to read that second once more.
+  for (const more of [{}, { commitment: "confirmed" }, { price: null }] as Partial<LiveChartTrade>[]) {
+    chart.update(set({ ...ghost, ...more, abandoned: true }));
+    assert.deepEqual(last(), ["gap", ...honest.slice(1)], JSON.stringify(more));
+    assert.deepEqual(await wanted(chart), [250, 250], JSON.stringify(more));
+    await chart.ask().answer(listing([real], 290, { commitment: "confirmed" }));
+    chart.link().send(clock(chart.view().asOf - T0));
+    assert.deepEqual(last(), honest, JSON.stringify(more));
+  }
+  chart.link().send(snapshotOf(6, true, [real, { ...ghost, abandoned: true }]));
+  assert.deepEqual(last().slice(1), honest.slice(1), "not from a snapshot either");
+  assert.equal(caption(renderLiveMarketChart(chart.view())).includes("5m"), false);
+  chart.link().send({ status: "updates", updates: [{ revision: 7, changes: [set({ ...ghost, commitment: "confirmed", abandoned: false })] }] });
+  assert.deepEqual(last().slice(1), [2, 9, 9, 2_000n, 0]);
+  assert.deepEqual(chart.failures, []);
+});
+
+test("an abandoned trade that the chart lacks makes its second unread, unless it can never count there", async () => {
+  const pooled: LiveChartMarket = { ...MARKET, pool: "POOL" };
+  const cases: [string, LiveChartMarket, object, boolean][] = [
+    ["this market", MARKET, {}, true], ["no price", MARKET, { price: null, quoteMint: undefined }, true],
+    ["no price in another quote token", MARKET, { price: null, quoteMint: "USD" }, true],
+    ["no token named", MARKET, { mint: undefined }, true], ["another token", MARKET, { mint: "OTHER" }, false],
+    ["any pool of the pair", MARKET, { pool: "ELSE" }, true], ["this pool", pooled, { pool: "POOL" }, true],
+    ["no pool named", pooled, {}, true], ["another pool", pooled, { pool: "ELSE" }, false],
+    ["another quote token", MARKET, { quoteMint: "USD" }, false], ["no quote token named", MARKET, { quoteMint: undefined }, true],
+    ["the last possible second", MARKET, { blockTime: T0 + 350 }, true], ["a second too far ahead", MARKET, { blockTime: T0 + 351 }, false],
+    ["finalized seconds", MARKET, { blockTime: T0 + 240 }, false],
+  ];
+  for (const [name, market, more, unread] of cases) {
+    for (const whole of [false, true]) {
+      const chart = live(290);
+      chart.session.select(market, "1m");
+      await chart.link().open(T0 + 241);
+      chart.link().send(clock(290));
+      await chart.ask().answer(listing([], 240));
+      const row = { ...trade(1, 260, 5_000n, { commitment: "processed" }), ...more, abandoned: true } as LiveChartTrade;
+      if (whole) chart.link().send(snapshotOf(1, false, [row]));
+      else chart.update(set(row));
+      const [at, label] = [row.blockTime - T0, name + (whole ? " in a snapshot" : "")];
+      if (at <= 290) {
+        assert.deepEqual(brief(chart.view()).slice(-2), ["180 read -", unread ? "240 gap -" : "240 read -"], label);
+        if (unread) assert.deepEqual(await wanted(chart), [at, at], label);
+      }
+      // It stays unread below later clock messages.
+      for (const now of [315, 340, 365]) { await chart.pass(25); chart.link().send(clock(now)); }
+      const slots = brief(chart.view());
+      assert.equal(slots.some((slot) => slot.includes("gap")), unread, label + ": " + slots.join());
+      assert.ok(slots.every((slot) => slot.endsWith("-")), label);
+      assert.deepEqual(chart.failures.filter((failure) => failure.startsWith("stream")), [], label);
+    }
+  }
+});
+
+test("an abandoned copy takes out an equal or weaker one, and that second is then in doubt", async () => {
+  const cases: [LiveChartTrade["commitment"], LiveChartTrade["commitment"], string][] = [
+    ["confirmed", "confirmed", "120 gap -"], ["confirmed", "finalized", "120 gap -"],
+    ["confirmed", "processed", "120 read 1@5"], ["finalized", "confirmed", "120 read 1@5"],
+  ];
+  for (const [held, copy, slot] of cases) {
+    // The history had listed the trade.
+    const row = trade(1, 130, 5_000n, { commitment: held });
+    const chart = await following([row]);
+    chart.update(set({ ...row, commitment: copy, abandoned: true }));
+    assert.deepEqual(brief(chart.view()), ["0 read -", "60 read -", slot, "180 read -", "240 read -"], held + " " + copy);
+  }
+  // After lost messages, a tape that calls the trade abandoned does not list it. The copy held here was stronger.
+  const chart = await following();
+  const row = trade(1, 260, 5_000n, { commitment: "confirmed" });
+  chart.link().send(snapshotOf(3, false, [row]));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 read 1@5"]);
+  chart.link().send(snapshotOf(9, true, [{ ...row, commitment: "processed", abandoned: true }]));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 gap -"]);
+});
+
+test("a trade that moved puts the seconds in doubt from its own to the last claimed one", async () => {
+  const slots = { moved: ["120 gap -", "180 gap -", "240 gap -"], other: ["120 gap -", "180 read -", "240 read -"] };
+  for (const reason of ["moved", "rolled-back", "not-finalized"] as const) {
+    const chart = await following();
+    chart.update(set(trade(1, 130, 5_000n, { commitment: "processed" })));
+    chart.update(gone(1, reason));
+    assert.deepEqual(brief(chart.view()).slice(2), reason === "moved" ? slots.moved : slots.other, reason);
+    assert.deepEqual(await wanted(chart), [130, reason === "moved" ? 290 : 130], reason);
+  }
+  // A lost message clears the stream's own position. What was claimed before it still counts here.
+  const chart = await following([trade(9, 200, 7_000n)]);
+  chart.update(set(trade(1, 130, 5_000n, { commitment: "processed" })));
+  chart.link().send({ status: "gap", from: T0 + 289, to: null });
+  chart.update(gone(1, "moved"));
+  assert.deepEqual(brief(chart.view()).slice(2), ["120 gap -", "180 gap 1@7", "240 gap -"]);
+  // Nothing was claimed after its second, so only that one is in doubt. Later claims count.
+  const early = await following();
+  early.update(set(trade(1, 295, 5_000n, { commitment: "processed" })));
+  early.update(gone(1, "moved"));
+  await early.pass(15);
+  early.link().send(clock(305));
+  assert.deepEqual(brief(early.view()).slice(-2), ["240 gap -", "300 read -"]);
+});
+
+test("the seconds of an awaited trade stay a gap, also under later clock messages, until the history covers them", async () => {
+  const chart = await following();
+  const old = trade(1, 285, 5_000n, { commitment: "processed" });
+  const real = trade(1, 302, 8_000n, { commitment: "confirmed" });
+  chart.update(set(old));
+  chart.awaits(awaited(1, 285, real.slot));
+  chart.update(gone(1, "moved"));
+  assert.deepEqual(brief(chart.view()).slice(-2), ["180 read -", "240 gap -"]);
+  assert.deepEqual(await wanted(chart), [285, 290]);
+  await chart.pass(14);
+  // The host says that it delivered everything up to here. It did not deliver this one.
+  chart.link().send(clock(305));
+  assert.equal(chart.view().stream, "live");
+  assert.deepEqual(brief(chart.view()).slice(-2), ["240 gap -", "300 gap -"]);
+  assert.match(caption(renderLiveMarketChart(chart.view())), /2 of 5 buckets have gaps$/);
+  await chart.pass(10);
+  chart.link().send(clock(315));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["300 gap -"], "also after one more");
+
+  // The first listing covers the old block only. A later one reaches the new block and shows the trade.
+  await settle(chart, [real]);
+  assert.deepEqual(brief(chart.view()).slice(-2), ["240 read -", "300 read 1@8"]);
+  // The tape still waits for its own copy, but the chart has nothing left to wait for.
+  chart.update();
+  await chart.pass(1);
+  chart.link().send(clock(chart.view().asOf - T0));
+  assert.deepEqual([chart.view().history, ...brief(chart.view()).slice(-1)], ["ready", "300 read 1@8"]);
+  chart.awaits();
+  chart.update(set(real));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["300 read 1@8"], "and then it counts once");
+  assert.deepEqual(chart.failures.filter((failure) => failure.startsWith("stream")), []);
+});
+
+test("only a row from the awaited block ends the wait, and no block is awaited later than it can be", async () => {
+  const start = async (): Promise<Live> => {
+    const chart = await following();
+    chart.awaits(awaited(1, 285, 1_600));
+    chart.update();
+    return chart;
+  };
+  const row = trade(1, 292, 8_000n, { commitment: "confirmed", slot: 1_600 });
+  const failure = { id: "sig1:failed", outcome: "failed", signature: "sig1", slot: 1_600 } as const;
+  const ends: [string, readonly unknown[], string][] = [
+    ["its trade", [row], "300 read -"], ["its failure", [failure], "300 read -"],
+    ["a trade of another pair", [{ ...row, quoteMint: "USD" }], "300 read -"], ["an abandoned copy", [{ ...row, abandoned: true }], "300 read -"],
+    ["nothing at all", [], "300 gap -"], ["a row from another block", [{ ...failure, slot: 1_599 }], "300 gap -"],
+    ["a failure without its block", [{ ...failure, slot: undefined }], "300 gap -"],
+    ["another transaction", [{ ...failure, signature: "sig2" }], "300 gap -"],
+  ];
+  for (const [name, given, slot] of ends) {
+    for (const whole of [false, true]) {
+      const chart = await start();
+      chart.awaits();
+      if (whole) chart.link().send(snapshotOf(8, true, given));
+      else chart.update(...given.map((each) => set(each as LiveChartTrade)));
+      if (whole) chart.link().send(clock(291));
+      await chart.pass(14);
+      chart.link().send(clock(304));
+      assert.deepEqual(brief(chart.view()).slice(-1), [slot], name + (whole ? " in a snapshot" : ""));
+    }
+  }
+  // The block existed at second 290. A block time runs at most one minute ahead, so second 350 is the last possible one.
+  const chart = await start();
+  for (const at of [315, 340, 365]) {
+    await chart.pass(25);
+    chart.link().send(clock(at));
+    chart.update();
+  }
+  assert.deepEqual(brief(chart.view()).slice(-3), ["240 gap -", "300 gap -", "360 read -"]);
+  // The end of the connection does not end the doubt. The next one claims all of it, and still nobody has read the trade.
+  const torn = await start();
+  torn.link().send({ status: "ended" });
+  await flush();
+  await torn.pass(1);
+  torn.restart();
+  torn.awaits();
+  await torn.link().open(T0 + 285);
+  await torn.pass(14);
+  torn.link().send(clock(305));
+  assert.deepEqual(brief(torn.view()).slice(-2), ["240 gap -", "300 gap -"]);
+});
+
+test("seconds that the history read ahead of the stream stay read while a trade is awaited", async () => {
+  const chart = live(290);
+  chart.session.select(MARKET, "1m");
+  await chart.link().open(T0 + 241);
+  await chart.ask().answer(listing([], 290, { commitment: "confirmed" }));
+  chart.awaits(awaited(1, 250, 1_600));
+  chart.update();
+  assert.deepEqual(await wanted(chart), [250, 291]);
+  await chart.ask().answer(listing([], 280, { commitment: "confirmed" }));
+  // The first clock message comes after both listings. It proves nothing about the last ten seconds.
+  chart.link().send(clock(291));
+  await chart.pass(2);
+  assert.deepEqual([chart.ask().request.from, chart.ask().request.to], [T0 + 281, T0 + 291]);
+});
+
+test("an awaited trade is looked for from the first second its block can have", async () => {
+  const past = [trade(5, 100, 5_000n, { commitment: "confirmed" }), trade(6, 200, 6_000n, { commitment: "confirmed" })];
+  const cases: [string, LiveChartAwaited, number | undefined][] = [
+    ["a later block", awaited(1, 250, 1_600), 250], ["the old slot", awaited(1, 250, 1_500), 250],
+    // Trade 6 is in slot 1400 and trade 5 in slot 1200. A block is no older than those below it.
+    ["an earlier block", awaited(1, 250, 1_450), 200], ["the block of trade 6", awaited(1, 250, 1_400), 200],
+    ["a much earlier block", awaited(1, 250, 1_399), 100],
+    ["a block before all others", awaited(1, 250, 1_100), 0],
+    ["no old time", awaited(1, 250, 1_600, { oldBlockTime: null }), 200],
+    ["unknown token", awaited(1, 250, 1_600, { mints: null }), 250], ["two tokens", awaited(1, 250, 1_600, { mints: ["OTHER", "MINT"] }), 250],
+    ["another token", awaited(1, 250, 1_600, { mints: ["OTHER"] }), undefined],
+  ];
+  for (const [name, entry, from] of cases) {
+    for (const whole of [false, true]) {
+      const chart = await following(past);
+      const count = chart.asked.length;
+      if (whole) chart.link().send(snapshotOf(3, false, [], { awaiting: [entry] }));
+      else { chart.awaits(entry); chart.update(); }
+      if (from === undefined) {
+        await chart.pass(5);
+        assert.deepEqual([chart.asked.length, chart.view().slots[4]!.coverage], [count, "pending"], name);
+      } else assert.deepEqual(await wanted(chart), [from, 290], name);
+    }
+  }
+  // Nothing in a settled second can be missing.
+  const settled = await running(past.map((row) => ({ ...row, commitment: "finalized" as const })));
+  settled.awaits(awaited(1, 250, 1_450));
+  settled.update();
+  assert.deepEqual(await wanted(settled), [241, 290]);
+});
+
+test("an evicted trade whose real block is another one leaves, and its real second is looked for", async () => {
+  const past = [trade(6, 200, 6_000n, { commitment: "confirmed" })];
+  const evicted = (slot?: number): LiveChartChange =>
+    ({ type: "remove", id: "sig1:pumpfun:trade:0", reason: "evicted", ...(slot === undefined ? {} : { slot }) });
+  const cases: [number | undefined, string[], [number, number]][] = [
+    [undefined, ["180 read 1@6", "240 gap 1@9"], [250, 250]], [1_500, ["180 read 1@6", "240 gap 1@9"], [250, 250]],
+    [1_450, ["180 gap 1@6", "240 gap -"], [200, 290]],
+  ];
+  for (const [slot, slots, range] of cases) {
+    const chart = await following(past);
+    chart.update(set(trade(1, 250, 9_000n, { commitment: "processed" })));
+    chart.update(evicted(slot));
+    assert.deepEqual(brief(chart.view()).slice(-2), slots, String(slot));
+    assert.deepEqual(await wanted(chart), range, String(slot));
+  }
+});
+
+test("a snapshot of another tape on the same connection is taken, and what the old one claimed is in doubt", async () => {
+  const chart = await following();
+  const [kept, lost, final] = [
+    trade(1, 260, 6_000n, { commitment: "confirmed" }), trade(2, 265, 7_000n, { commitment: "confirmed" }), trade(3, 270, 8_000n),
+  ];
+  chart.link().send(snapshotOf(40, false, [kept, lost, final]));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 read 3@8"]);
+  chart.link().send(snapshotOf(2, false, [kept]));
+  assert.deepEqual(brief(chart.view()).slice(-1), ["240 gap 2@8"], "the finalized trade stays, and the unknown one leaves");
+  assert.equal(chart.view().stream, "connecting", "its claim starts anew");
+  // Its revisions count from here on. An older resync of it changes nothing.
+  chart.link().send({ status: "updates", updates: [{ revision: 3, changes: [set(trade(4, 280, 9_000n, { commitment: "confirmed" }))] }] });
+  chart.link().send(clock(290));
+  assert.deepEqual([chart.view().stream, ...brief(chart.view()).slice(-1)], ["live", "240 gap 3@9"]);
+  const before = chart.view();
+  chart.link().send(snapshotOf(2, true, []));
+  assert.deepEqual(chart.view(), before);
+  assert.deepEqual(await wanted(chart), [260, 290]);
+  assert.deepEqual(chart.failures, []);
+
+  // Only finalized trades are held, so only the clock shows how far the old tape was. Any new revision counts.
+  for (const revision of [1, 40, 77]) {
+    const quiet = await following();
+    quiet.link().send(snapshotOf(40, false, [final]));
+    await quiet.pass(15);
+    quiet.link().send(clock(305));
+    assert.deepEqual(brief(quiet.view()).slice(-2), ["240 read 1@8", "300 read -"]);
+    quiet.link().send(snapshotOf(revision, false, []));
+    assert.deepEqual(brief(quiet.view()).slice(-2), ["240 gap 1@8", "300 gap -"], String(revision));
+    assert.deepEqual(await wanted(quiet), [291, 306], String(revision));
+  }
+});
+
+test("a stream start in milliseconds is a failure, never live, and the connection is opened anew", async () => {
+  for (const [since, fine] of [[(T0 + 241) * 1_000, false], [T0 + 351, false], [T0 + 350, true]] as const) {
+    const chart = live(290);
+    chart.session.select(MARKET, "1m");
+    chart.link().send(clock(290));
+    await chart.link().open(since);
+    chart.link().send(clock(290));
+    assert.equal(chart.view().stream, fine ? "live" : "closed", String(since));
+    assert.deepEqual(chart.failures, fine ? [] : ["stream: the stream starts ahead of the clock"]);
+    assert.ok(chart.view().slots.every(({ coverage }) => coverage === "gap"), "nothing was claimed");
+    if (fine) continue;
+    assert.equal(chart.link().signal.aborted, true);
+    await chart.pass(1);
+    assert.equal(chart.opened.length, 2);
+    await chart.link().open(T0 + 241);
+    chart.link().send(clock(291));
+    assert.equal(chart.view().stream, "live");
+  }
+});
+
+test("an unreadable verdict of the tape counts as a lost message, and each field is read once", async () => {
+  const entry = awaited(1, 250, 1_600);
+  const faults: [string, object][] = [
+    ["no list", { awaiting: "sig1" }], ["no entry", { awaiting: [null] }], ["no signature", { awaiting: [{ ...entry, signature: 7 }] }],
+    ["bad slot", { awaiting: [{ ...entry, slot: -1 }] }], ["no old slot", { awaiting: [{ ...entry, oldSlot: undefined }] }],
+    ["no old time", { awaiting: [{ ...entry, oldBlockTime: undefined }] }], ["old time ahead", { awaiting: [{ ...entry, oldBlockTime: T0 + 351 }] }],
+    ["no mints", { awaiting: [{ ...entry, mints: undefined }] }],
+    ["bad mark", { changes: [set({ ...trade(1, 260, 5_000n), abandoned: 1 } as unknown as LiveChartTrade)] }],
+    ["bad landing slot", { changes: [{ ...gone(1, "evicted"), slot: "5" }] }],
+  ];
+  for (const [name, fault] of faults) {
+    for (const message of [
+      { status: "updates", updates: [{ revision: 1, changes: [], ...fault }] },
+      ...("awaiting" in fault ? [snapshotOf(1, false, [], fault)] : []),
+    ]) {
+      const chart = await running([]);
+      chart.update(set(trade(8, 280, 5_000n, { commitment: "confirmed" })));
+      chart.link().send(message);
+      assert.equal(chart.failures.length, 1, name);
+      assert.deepEqual([chart.view().stream, ...brief(chart.view()).slice(-1)], ["connecting", "240 gap 1@5"], name);
+    }
+  }
+  let reads: Record<string, number> = {};
+  const counted = <T extends object>(value: T): T => new Proxy(value, {
+    get(target, key, receiver) {
+      if (typeof key === "string") reads[key] = (reads[key] ?? 0) + 1;
+      return Reflect.get(target, key, receiver) as unknown;
+    },
+  });
+  const chart = await following();
+  chart.awaits(counted({ ...awaited(1, 250, 1_600), signature: "__proto__" }));
+  chart.update();
+  assert.deepEqual({ ...reads }, { signature: 1, slot: 1, oldSlot: 1, oldBlockTime: 1, mints: 1 });
+  chart.awaits();
+  reads = {};
+  chart.update(set(counted({ ...trade(1, 260, 5_000n), abandoned: true })));
+  assert.deepEqual(["abandoned", "slot", "signature"].map((key) => reads[key]), [1, 1, 1]);
+  assert.equal(chart.view().slots[4]!.candle, null);
+  assert.equal(Object.hasOwn(Object.prototype, "slot"), false);
 });

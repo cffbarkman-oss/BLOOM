@@ -33,7 +33,7 @@ test("market administration requires admin scope before accessing listing or res
       begin(...args) { reservations++; return memory.begin(...args); },
       complete(...args) { memory.complete(...args); },
     },
-  }, createRateLimiter(now).consumeRoute);
+  }, createRateLimiter(now).consumeRoute, () => now);
   for (const operation of ["admission", "delist"] as const) {
     const path = "/market/projects/" + projectId + "/" + operation;
     const match = matchRoute("POST", path)!;
@@ -89,7 +89,7 @@ test("legacy market HTTP compliance refuses listing and replay before reservatio
       service: { search: unexpected, discovery: unexpected, review: unexpected, delist: unexpected,
         project: () => null, holders: () => null, evidence: () => null, quote: async () => null },
       idempotency: { begin: unexpected, complete: unexpected },
-    }, createRateLimiter(now).consumeRoute);
+    }, createRateLimiter(now).consumeRoute, () => now);
     const call = (method: "GET" | "POST", path: string, body?: unknown) => handler(Object.assign(
       Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]), {
         synthetic: true, headers: { authorization: "Bearer " + admin }, headersDistinct: { "idempotency-key": ["synthetic-write"] },

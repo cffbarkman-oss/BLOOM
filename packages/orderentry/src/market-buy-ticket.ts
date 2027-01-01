@@ -18,6 +18,9 @@ export interface MarketBuyQuote extends Readonly<Quote> {
 
 export type MarketBuyPreview = MarketBuyQuote & Readonly<Preview> & { readonly barkFeeBps: 0n };
 
+/** The same terms for either side. `amount` counts base units of the spent mint. */
+export type MarketQuote = Omit<MarketBuyQuote, "side"> & { readonly side: "buy" | "sell" };
+
 /** Point-in-time intent only. Freshness must be checked again before any later action. */
 export type MarketBuyTicket = MarketBuyPreview & {
   readonly status: "unsigned";
@@ -34,13 +37,13 @@ export interface MarketBuyReview {
 }
 
 // Require plain data for every term, including an explicit fee. Never forward provider extras.
-function field<T extends keyof MarketBuyQuote>(input: MarketBuyQuote, key: T): MarketBuyQuote[T] {
+function field<T extends keyof MarketQuote>(input: MarketQuote, key: T): MarketQuote[T] {
   const descriptor = Object.getOwnPropertyDescriptor(input, key);
   if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new TypeError("missing market buy field " + key);
   return descriptor.value;
 }
 
-const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+export const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 /** A Solana mint must decode to exactly 32 bytes, including leading zero bytes. */
 function isMint(text: string): boolean {
@@ -61,28 +64,32 @@ function isMint(text: string): boolean {
   return zeros + bytes.length === 32;
 }
 
-/** Snapshot all caller data once. OrderEntry validates the shared quote fields. */
 export function readMarketBuyQuote(input: MarketBuyQuote): MarketBuyQuote & { readonly barkFeeBps: 0n } {
+  return { ...readMarketQuote(input, "buy"), side: "buy" };
+}
+
+/** Snapshot all caller data once. OrderEntry validates the shared quote fields. */
+export function readMarketQuote(input: MarketQuote, expected: "buy" | "sell"): MarketQuote & { readonly barkFeeBps: 0n } {
   if (!input || typeof input !== "object") throw new TypeError("missing market buy quote");
   const network = field(input, "network");
   const side = field(input, "side");
   const state = field(input, "state");
   const barkFeeBps = field(input, "barkFeeBps");
-  if (network !== "devnet" || side !== "buy" || state !== "observed") {
-    throw new TypeError("an observed devnet buy quote is required");
+  if (network !== "devnet" || side !== expected || state !== "observed") {
+    throw new TypeError("an observed devnet " + expected + " quote is required");
   }
   if (barkFeeBps !== 0n) throw new TypeError("Bark fee must be exactly zero bps");
   const quoteMint = field(input, "quoteMint");
   const tokenMint = field(input, "tokenMint");
   if (!isMint(quoteMint) || !isMint(tokenMint) || quoteMint === tokenMint) {
-    throw new TypeError("a buy needs two distinct mint addresses");
+    throw new TypeError("a " + expected + " needs two distinct mint addresses");
   }
   const requestId = field(input, "requestId");
-  if (typeof requestId !== "string" || !requestId.trim()) throw new TypeError("missing buy request id");
+  if (typeof requestId !== "string" || !requestId.trim()) throw new TypeError("missing " + expected + " request id");
   const quotedAt = field(input, "quotedAt");
   const expiresAt = field(input, "expiresAt");
   if (!Number.isSafeInteger(quotedAt) || !Number.isSafeInteger(expiresAt) || expiresAt <= quotedAt) {
-    throw new TypeError("invalid buy quote lifetime");
+    throw new TypeError("invalid " + expected + " quote lifetime");
   }
   return {
     network, side, state, barkFeeBps, quoteMint, tokenMint, requestId, quotedAt, expiresAt,

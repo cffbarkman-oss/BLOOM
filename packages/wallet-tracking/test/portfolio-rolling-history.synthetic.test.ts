@@ -20,10 +20,11 @@ const at = (n: number) => n * 60;
 const close = (n: number): PortfolioCandleClose =>
   ({ ...local, mint: MINT, quoteMint: QUOTE, quoteDecimals: 6, source: "candles", closedAt: at(n) });
 
-/** One shared wallet of 1.00 token. Close `n` is priced at `n`, so each snapshot's value names its close. */
+/** One shared wallet of 1.00 token. Close `n` is priced at `n`, so each snapshot's value names its close.
+ * The one balance has to count at every close, so the age limit covers them all. */
 function setup(closes: number, maxEntries?: number) {
   const tracking = new WalletTrackingStore({ enabled: true });
-  const portfolio = new PortfolioStore({ tracking, quoteMint: QUOTE, quoteDecimals: 6, staleSeconds: 60,
+  const portfolio = new PortfolioStore({ tracking, quoteMint: QUOTE, quoteDecimals: 6, staleSeconds: at(closes),
     ...(maxEntries === undefined ? {} : { maxEntries }) });
   portfolio.observeBalance({ ...local, address: ADDRESS, mint: MINT, decimals: 2, amountBaseUnits: 100n,
     observedAt: 30, source: "balances" });

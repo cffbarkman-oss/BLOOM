@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { MAX_BAR_SLOTS } from "../src/bar-identity.js";
 import { INTERVAL_SECONDS, type Interval } from "../src/candles.js";
 import * as view from "../src/hyperliquid-perp-view.js";
+import * as entry from "../src/index.js";
 import {
   perpBookView,
   perpCandleSlots,
@@ -33,6 +34,8 @@ const observed = {
   status: "observed", open: "48291.0", high: "48308.5", low: "48290.0", close: "48305.0", volume: "1.90341", trades: 41,
 };
 
+/** The clock of the caller, shortly after the mark and the book below. */
+const NOW = 1_800_000_000_500;
 const level = (price: string, size = "1.5", orders = 1): PerpBookLevel => ({ price, size, orders });
 const book = (bids: unknown, asks: unknown, more: object = {}) =>
   ({ state: "observed", coin: "BTC", venueTimeMs: 1_800_000_000_123, bids, asks, ...more }) as PerpBookInput;
@@ -41,6 +44,7 @@ const mark = (price: unknown, more: object = {}) =>
 // The compiler rejects this object unless it holds every reason.
 const REASONS = Object.keys({
   empty: 0, missing: 0, stale: 0, "clock-skew": 0, delisted: 0, "not-listed": 0,
+  "not-followed": 0, "no-snapshot": 0, refused: 0,
 } satisfies Record<PerpUnknownReason, 0>) as PerpUnknownReason[];
 
 /** Not a plain decimal string above zero, though several convert to a number. */
@@ -175,10 +179,10 @@ test("a price that is not a plain decimal above zero is refused everywhere", () 
       assert.throws(() => perpCandleSlots([candle(0, { [field]: price })], window(1)),
         /candle \w+ must be/, field + label);
     }
-    assert.throws(() => perpMarkView("BTC", mark(price)), /mark price must be/, label);
+    assert.throws(() => perpMarkView("BTC", mark(price), NOW), /mark price must be/, label);
     for (const broken of [{ ...level("7.0"), price }, { ...level("7.0"), size: price }]) {
-      assert.throws(() => perpBookView("BTC", book([broken], [])), /bid (?:price|size) must be/, label);
-      assert.throws(() => perpBookView("BTC", book([], [broken])), /ask (?:price|size) must be/, label);
+      assert.throws(() => perpBookView("BTC", book([broken], []), NOW), /bid (?:price|size) must be/, label);
+      assert.throws(() => perpBookView("BTC", book([], [broken]), NOW), /ask (?:price|size) must be/, label);
     }
   }
 });
@@ -249,32 +253,32 @@ test("a spot, outcome or builder market never passes as a perpetual", () => {
   for (const coin of ["PURR/USDC", "@107", "#10", "xyz:XYZ100", "", "BTC ", undefined, null, ["BTC"]]) {
     const name = coin as string;
     assert.throws(() => perpCandleSlots([candle(0, { s: coin })], window(1, { coin })), /perpetual coin name/);
-    assert.throws(() => perpMarkView(name, mark("1.0", { coin })), /perpetual coin name/);
-    assert.throws(() => perpBookView(name, book([level("1.0")], [], { coin })), /perpetual coin name/);
+    assert.throws(() => perpMarkView(name, mark("1.0", { coin }), NOW), /perpetual coin name/);
+    assert.throws(() => perpBookView(name, book([level("1.0")], [], { coin }), NOW), /perpetual coin name/);
   }
 });
 
 test("a mark keeps its price, and an unknown mark stays unknown", () => {
-  assert.deepEqual(perpMarkView("BTC", mark("48358.0")),
+  assert.deepEqual(perpMarkView("BTC", mark("48358.0"), NOW),
     { status: "observed", price: "48358.0", receivedAtMs: 1_800_000_000_456 });
   for (const reason of REASONS) {
     // A price next to an unknown state must not leak into the view.
     const unknown = mark("48358.0", { state: "unknown", reason });
-    assert.deepEqual(perpMarkView("BTC", unknown), { status: "unknown", reason });
+    assert.deepEqual(perpMarkView("BTC", unknown, NOW), { status: "unknown", reason });
   }
   for (const nothing of [null, undefined]) {
-    assert.deepEqual(perpMarkView("BTC", nothing), { status: "unknown", reason: "missing" });
+    assert.deepEqual(perpMarkView("BTC", nothing, NOW), { status: "unknown", reason: "missing" });
   }
 });
 
 test("an empty book is unknown", () => {
-  assert.deepEqual(perpBookView("BTC", book([], [])), { status: "unknown", reason: "empty" });
+  assert.deepEqual(perpBookView("BTC", book([], []), NOW), { status: "unknown", reason: "empty" });
   for (const reason of REASONS) {
     const unknown = book([level("48358.0")], [level("48369.0")], { state: "unknown", reason });
-    assert.deepEqual(perpBookView("BTC", unknown), { status: "unknown", reason });
+    assert.deepEqual(perpBookView("BTC", unknown, NOW), { status: "unknown", reason });
   }
   for (const nothing of [null, undefined]) {
-    assert.deepEqual(perpBookView("BTC", nothing), { status: "unknown", reason: "missing" });
+    assert.deepEqual(perpBookView("BTC", nothing, NOW), { status: "unknown", reason: "missing" });
   }
 });
 
@@ -282,9 +286,9 @@ test("a book keeps its levels, and an empty side stays empty", () => {
   const bids = [level("48358.0", "0.61932"), level("48344.5", "1.24061", 3), level("9999.9", "2.0")];
   const asks = [level("48369.0", "0.61976", 2), level("100000.0", "0.00001")];
   const status = "observed", venueTimeMs = 1_800_000_000_123;
-  assert.deepEqual(perpBookView("BTC", book(bids, asks)), { status, venueTimeMs, bids, asks });
-  assert.deepEqual(perpBookView("BTC", book(bids, [])), { status, venueTimeMs, bids, asks: [] });
-  assert.deepEqual(perpBookView("BTC", book([], asks)), { status, venueTimeMs, bids: [], asks });
+  assert.deepEqual(perpBookView("BTC", book(bids, asks), NOW), { status, venueTimeMs, bids, asks });
+  assert.deepEqual(perpBookView("BTC", book(bids, []), NOW), { status, venueTimeMs, bids, asks: [] });
+  assert.deepEqual(perpBookView("BTC", book([], asks), NOW), { status, venueTimeMs, bids: [], asks });
 });
 
 test("a book that is out of order or crossed is refused", () => {
@@ -307,27 +311,150 @@ test("a book that is out of order or crossed is refused", () => {
     [[{ ...level("7.0"), orders: "1" }], [], /bid order count must be/],
   ];
   for (const [bids, asks, message] of cases) {
-    assert.throws(() => perpBookView("BTC", book(bids, asks)), message, JSON.stringify([bids, asks]));
+    assert.throws(() => perpBookView("BTC", book(bids, asks), NOW), message, JSON.stringify([bids, asks]));
   }
   const close = book([level("0.10000000000000000001")], [level("0.10000000000000000002")]);
-  assert.equal(perpBookView("BTC", close).status, "observed");
+  assert.equal(perpBookView("BTC", close, NOW).status, "observed");
 });
 
 test("a mark or book with a wrong coin, state or time is refused", () => {
   const bids = [level("7.0")];
   for (const coin of ["ETH", "btc", undefined]) {
-    assert.throws(() => perpMarkView("BTC", mark("7.0", { coin })), /mark is for another coin/);
-    assert.throws(() => perpMarkView("BTC", mark("7.0", { coin, state: "unknown" })), /mark is for another coin/);
-    assert.throws(() => perpBookView("BTC", book(bids, [], { coin })), /book is for another coin/);
+    assert.throws(() => perpMarkView("BTC", mark("7.0", { coin }), NOW), /mark is for another coin/);
+    assert.throws(() => perpMarkView("BTC", mark("7.0", { coin, state: "unknown" }), NOW), /mark is for another coin/);
+    assert.throws(() => perpBookView("BTC", book(bids, [], { coin }), NOW), /book is for another coin/);
   }
   for (const state of [undefined, "stale", "OBSERVED"]) {
-    assert.throws(() => perpMarkView("BTC", mark("7.0", { state })), /mark has no known state/);
-    assert.throws(() => perpBookView("BTC", book(bids, [], { state })), /book has no known state/);
+    assert.throws(() => perpMarkView("BTC", mark("7.0", { state }), NOW), /mark has no known state/);
+    assert.throws(() => perpBookView("BTC", book(bids, [], { state }), NOW), /book has no known state/);
   }
   for (const time of [undefined, null, 0, 1.5, "1800000000000", Number.NaN]) {
-    assert.throws(() => perpMarkView("BTC", mark("7.0", { receivedAtMs: time })), /mark arrival time must be/);
-    assert.throws(() => perpBookView("BTC", book(bids, [], { venueTimeMs: time })), /book time must be/);
+    assert.throws(() => perpMarkView("BTC", mark("7.0", { receivedAtMs: time }), NOW), /mark arrival time must be/);
+    assert.throws(() => perpBookView("BTC", book(bids, [], { venueTimeMs: time }), NOW), /book time must be/);
   }
+});
+
+test("a mark and a book are current for exactly ten seconds", () => {
+  const madeAt = 1_800_000_000_000, bids = [level("48358.0")], asks = [level("48369.0")];
+  const views = (nowMs: number) => [
+    perpMarkView("BTC", mark("48358.0", { receivedAtMs: madeAt }), nowMs),
+    perpBookView("BTC", book(bids, asks, { venueTimeMs: madeAt }), nowMs),
+  ];
+  const current = [
+    { status: "observed", price: "48358.0", receivedAtMs: madeAt },
+    { status: "observed", venueTimeMs: madeAt, bids, asks },
+  ];
+  const unknown = (reason: string) => [{ status: "unknown", reason }, { status: "unknown", reason }];
+  for (const age of [0, 1, 9_999, 10_000, -1, -1_999, -2_000]) {
+    assert.deepEqual(views(madeAt + age), current, "age " + age);
+  }
+  // The whole result is compared. So it holds no price, size or time.
+  for (const age of [10_001, 60_000, Number.MAX_SAFE_INTEGER - madeAt]) {
+    assert.deepEqual(views(madeAt + age), unknown("stale"), "age " + age);
+  }
+  // The last clock is one in seconds, passed by mistake.
+  for (const nowMs of [madeAt - 2_001, madeAt - 60_000, 1, madeAt / 1000]) {
+    assert.deepEqual(views(nowMs), unknown("clock-skew"), "clock " + nowMs);
+  }
+});
+
+test("an old or future book without levels does not claim that nobody quotes", () => {
+  const reasonAt = (nowMs: number) => perpBookView("BTC", book([], [], { venueTimeMs: START * 1000 }), nowMs);
+  assert.deepEqual(reasonAt(START * 1000 + 10_000), { status: "unknown", reason: "empty" });
+  assert.deepEqual(reasonAt(START * 1000 + 10_001), { status: "unknown", reason: "stale" });
+  assert.deepEqual(reasonAt(START * 1000 - 2_000), { status: "unknown", reason: "empty" });
+  assert.deepEqual(reasonAt(START * 1000 - 2_001), { status: "unknown", reason: "clock-skew" });
+});
+
+test("a gap of the live client passes through as it is, at any clock", () => {
+  // In the shape of `HyperliquidLiveGap`. The planted figures are fresh at NOW and must stay hidden.
+  for (const reason of ["no-snapshot", "not-followed", "refused", "delisted", "not-listed"]) {
+    for (const nowMs of [NOW, NOW + 60_000, NOW - 60_000]) {
+      const gap = { state: "unknown", coin: "BTC", reason } as const;
+      const expected = { status: "unknown", reason };
+      assert.deepEqual(perpMarkView("BTC", gap as PerpMarkInput, nowMs), expected);
+      assert.deepEqual(perpBookView("BTC", gap as PerpBookInput, nowMs), expected);
+      assert.deepEqual(perpMarkView("BTC", mark("48358.0", gap), nowMs), expected);
+      assert.deepEqual(perpBookView("BTC", book([level("48358.0")], [], gap), nowMs), expected);
+    }
+  }
+});
+
+test("an unknown reading without a known reason is refused", () => {
+  for (const reason of [undefined, null, "", "observed", "live", "STALE", "constructor", 0, ["stale"], { reason: "stale" }]) {
+    const gap = { state: "unknown", reason };
+    assert.throws(() => perpMarkView("BTC", mark("7.0", gap), NOW), /mark is unknown without a known reason/);
+    assert.throws(() => perpBookView("BTC", book([], [], gap), NOW), /book is unknown without a known reason/);
+  }
+});
+
+test("a clock that gives no usable time is refused, whatever arrived", () => {
+  const clocks = [undefined, null, 0, -1, 1.5, Number.NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, String(NOW), BigInt(NOW), new Date(NOW)];
+  for (const clock of clocks) {
+    const nowMs = clock as number;
+    for (const input of [mark("7.0"), mark("7.0", { state: "unknown", reason: "delisted" }), null]) {
+      assert.throws(() => perpMarkView("BTC", input, nowMs), /current time must be a safe integer/);
+    }
+    for (const input of [book([level("7.0")], []), book([], [], { state: "unknown", reason: "missing" }), null]) {
+      assert.throws(() => perpBookView("BTC", input, nowMs), /current time must be a safe integer/);
+    }
+  }
+});
+
+test("broken data is refused even when it is also too old", () => {
+  for (const nowMs of [NOW + 60_000, NOW - 60_000]) {
+    assert.throws(() => perpMarkView("BTC", mark("1e5"), nowMs), /mark price must be/);
+    assert.throws(() => perpMarkView("BTC", mark("7.0", { coin: "ETH" }), nowMs), /mark is for another coin/);
+    assert.throws(() => perpBookView("BTC", book([level("7.5")], [level("7.0")]), nowMs), /crossed/);
+    assert.throws(() => perpBookView("BTC", book([level("7.0"), level("7.5")], []), nowMs), /bids must be ordered/);
+  }
+});
+
+test("each field is read once, so an answer cannot change under the check", () => {
+  const reads: string[] = [];
+  /** Gives the true value once, and then one that would be shown wrongly. */
+  const shifty = <T extends object>(what: string, value: T, later: object): T => {
+    const seen: Record<string, number> = {};
+    return new Proxy(value, {
+      get(target, key) {
+        const name = String(key);
+        seen[name] = (seen[name] ?? 0) + 1;
+        reads.push(what + "." + name);
+        return Reflect.get(seen[name] > 1 && Object.hasOwn(later, key) ? later : target, key) as unknown;
+      },
+    });
+  };
+  const old = { state: "observed", receivedAtMs: 1, venueTimeMs: 1, price: "9.0", size: "9.0", orders: 9 };
+  assert.deepEqual(perpMarkView("BTC", shifty("mark", mark("7.0"), old), NOW),
+    { status: "observed", price: "7.0", receivedAtMs: 1_800_000_000_456 });
+  assert.deepEqual(perpMarkView("BTC", shifty("gap", mark("7.0", { state: "unknown", reason: "no-snapshot" }), old), NOW),
+    { status: "unknown", reason: "no-snapshot" });
+  assert.deepEqual(perpBookView("BTC", shifty("book", book([shifty("bid", level("7.0"), old)], []), old), NOW),
+    { status: "observed", venueTimeMs: 1_800_000_000_123, bids: [level("7.0")], asks: [] });
+  assert.ok(reads.includes("mark.receivedAtMs") && reads.includes("gap.reason") && reads.includes("bid.price"));
+  assert.deepEqual(reads.filter((name, index) => reads.indexOf(name) !== index), []);
+});
+
+test("the levels come from the positions of a side, not from its own iterator", () => {
+  const bids = [level("7.0"), level("6.5")];
+  Object.defineProperty(bids, Symbol.iterator, { value: () => [level("9.0")].values() });
+  const shown = perpBookView("BTC", book(bids, []), NOW);
+  assert.ok(shown.status === "observed");
+  assert.deepEqual([...shown.bids], [level("7.0"), level("6.5")]);
+  const holed = [level("7.0"), level("6.5"), level("6.0")];
+  delete holed[1];
+  assert.throws(() => perpBookView("BTC", book(holed, []), NOW), /bid level must be an object/);
+});
+
+test("the package entry exports the views", () => {
+  assert.equal(entry.perpMarkView, perpMarkView);
+  assert.equal(entry.perpBookView, perpBookView);
+  assert.equal(entry.perpCandleSlots, perpCandleSlots);
+  // The types come along too. The compiler refuses these lines otherwise.
+  const shown: entry.PerpMarkView = entry.perpMarkView("BTC", mark("7.0") satisfies entry.PerpMarkInput, NOW);
+  const reason: entry.PerpUnknownReason = "no-snapshot";
+  assert.equal(shown.status, "observed");
+  assert.deepEqual(entry.perpBookView("BTC", { state: "unknown", coin: "BTC", reason }, NOW), { status: "unknown", reason });
 });
 
 test("the module offers three views and no order control", () => {
@@ -336,8 +463,8 @@ test("the module offers three views and no order control", () => {
   const extra = { placeOrder: () => "sent", oid: 7, user: "someone" };
   const shown = [
     perpCandleSlots([candle(0, extra)], window(1)),
-    perpMarkView("BTC", mark("7.0", extra)),
-    perpBookView("BTC", book([{ ...level("7.0"), ...extra }], [], extra)),
+    perpMarkView("BTC", mark("7.0", extra), NOW),
+    perpBookView("BTC", book([{ ...level("7.0"), ...extra }], [], extra), NOW),
   ];
   assert.deepEqual(shown, [
     [{ time: at(0), bar: "forming", ...observed }],
@@ -350,9 +477,9 @@ test("inputs are not changed and the views share nothing with them", () => {
   const candles = deepFreeze([candle(0), filler(1)]);
   const input = deepFreeze(book([level("7.0")], [level("7.5")]));
   assert.deepEqual(perpCandleSlots(candles, deepFreeze(window(2))), perpCandleSlots(candles, window(2)));
-  const first = perpBookView("BTC", input);
+  const first = perpBookView("BTC", input, NOW);
   assert.ok(first.status === "observed" && input.state === "observed");
   assert.notEqual(first.bids[0], input.bids[0]);
   first.bids.pop();
-  assert.deepEqual(perpBookView("BTC", input), { ...first, bids: [level("7.0")] });
+  assert.deepEqual(perpBookView("BTC", input, NOW), { ...first, bids: [level("7.0")] });
 });

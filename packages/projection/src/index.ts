@@ -20,6 +20,9 @@ export type {
   LiveBalanceChange, LiveChain, LiveGap, LiveNetwork, LiveObservation, LiveProject, LiveProjectTrack, LiveReadModel,
   LiveStreamCoverage, LiveTokenBalance, LiveTradeBatch, LiveTradeFact, LiveTradeFacts, LiveTradeRecord, LiveTransactionReading,
 } from "./projection-live-trade-pipeline.js";
+export type { LiveMarketBatch, LiveMarketPart, LiveMarketPrograms, LiveMarketsPort } from "./multi-market-port.js";
+
+export * from "./live-market-rows.js";
 
 export * from "./pipeline.js";
 export * from "./pipeline-store.js";
