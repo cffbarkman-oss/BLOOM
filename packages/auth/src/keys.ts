@@ -8,7 +8,10 @@
  *
  * 1. **Only a hash is stored.** A key store that can print your key cannot be leaked safely, and the
  *    plaintext exists exactly once, in the response to the call that created it.
- * 2. **Comparison is constant-time.** A byte-by-byte compare leaks how much of a guess was right.
+ * 2. **Comparison is constant-time, and a check costs the same for one key as for 10,000.** The store
+ *    looks up the SHA-256 of the presented key, then compares that digest with the stored one without
+ *    an early exit. Lookup timing could at most hint at a stored digest, and a digest leads nobody
+ *    back to 24 random bytes.
  * 3. **A key is a bearer token, so it is parsed strictly** - exact scheme, no trailing junk, and the
  *    key itself carries a prefix so a leaked string is recognisable in a log or a screenshot.
  */
@@ -108,8 +111,12 @@ export class KeyStore {
   }
 
   add(record: ApiKey): void {
-    if (!wellFormedKey(record)) throw new Error("invalid key metadata");
-    this.byHash.set(record.hash, { ...record, scopes: [...record.scopes] });
+    // Read the caller's record once. verify() relies on each index entry holding the record with that
+    // same hash, so the copy that is checked must also be the copy that is indexed.
+    const kept = { ...record };
+    if (Array.isArray(kept.scopes)) kept.scopes = [...kept.scopes];
+    if (!wellFormedKey(kept)) throw new Error("invalid key metadata");
+    this.byHash.set(kept.hash, kept);
   }
 
   /**
@@ -129,24 +136,26 @@ export class KeyStore {
     return this.byHash.size;
   }
 
-  /** Verifies a presented key against the store's hashes. */
+  /**
+   * Verifies a presented key. It reads at most one record, however many the store holds. Nothing is
+   * kept between calls, so the next check of an open stream sees an expiry or a revocation.
+   */
   verify(
     key: string,
     options: { now: number; requiredScope?: Scope },
   ): Verification {
-    if (!Number.isSafeInteger(options.now) || options.now < 0) return { ok: false, reason: "expired" };
-    const hash = Buffer.from(hashKey(key), "hex");
-    let matched: ApiKey | undefined;
-    for (const [stored, record] of this.byHash) {
-      // compare every entry: returning early on the first match leaks which hash matched
-      const a = Buffer.from(stored, "hex");
-      if (timingSafeEqual(a, hash)) matched = record;
+    const { now, requiredScope } = options;
+    if (!Number.isSafeInteger(now) || now < 0) return { ok: false, reason: "expired" };
+    const presented = hashKey(key);
+    const matched = this.byHash.get(presented);
+    // The index only names a candidate. The hash stored in the record decides, in constant time.
+    if (matched === undefined || !timingSafeEqual(Buffer.from(matched.hash, "hex"), Buffer.from(presented, "hex"))) {
+      return { ok: false, reason: "unknown" };
     }
-    if (matched === undefined) return { ok: false, reason: "unknown" };
-    if (matched.createdAt > options.now || (matched.expiresAt !== null && matched.expiresAt <= options.now)) {
+    if (matched.createdAt > now || (matched.expiresAt !== null && matched.expiresAt <= now)) {
       return { ok: false, reason: "expired" };
     }
-    if (options.requiredScope !== undefined && !matched.scopes.includes(options.requiredScope)) {
+    if (requiredScope !== undefined && !matched.scopes.includes(requiredScope)) {
       return { ok: false, reason: "insufficient-scope" };
     }
     return { ok: true, key: { ...matched, scopes: [...matched.scopes] } };
