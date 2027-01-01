@@ -1175,6 +1175,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/bags/src/bags-devnet-market-data.ts](../../packages/bags/src/bags-devnet-market-data.ts) | `BigInt` |
 | [packages/bags/src/bags-graduated-market-data.ts](../../packages/bags/src/bags-graduated-market-data.ts) | `BigInt` |
 | [packages/bags/src/dbc-quote.ts](../../packages/bags/src/dbc-quote.ts) | `BigInt` |
+| [packages/bags/src/graduated-sell-preview.ts](../../packages/bags/src/graduated-sell-preview.ts) | `BigInt` |
 | [packages/bags/src/index.ts](../../packages/bags/src/index.ts) | `BigInt`, `decodeDammV2Pool`, `decodeDammV2PoolInitialization`, `decodeDammV2PoolStatus`, `decodeDammV2QuotePool`, `decodeDbcMigration`, `decodeDbcPoolConfig`, `decodeDbcQuotePool`, `decodeDbcVirtualPool` |
 | [packages/chart/src/bar-identity.ts](../../packages/chart/src/bar-identity.ts) | `validateField` |
 | [packages/chart/src/markers.ts](../../packages/chart/src/markers.ts) | `BigInt` |
@@ -1357,6 +1358,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/notify/src/sources.ts](../../packages/notify/src/sources.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orderentry/src/marketplace-order-session.ts](../../packages/orderentry/src/marketplace-order-session.ts) | `BigInt`, `JSON.stringify` |
+| [packages/orderentry/src/marketplace-sell-review.ts](../../packages/orderentry/src/marketplace-sell-review.ts) | `BigInt` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
