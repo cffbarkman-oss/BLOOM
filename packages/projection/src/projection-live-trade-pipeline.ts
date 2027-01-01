@@ -12,6 +12,8 @@
  * - What was not observed stays unknown. It is never zero and never guessed.
  * - Combining observations does not depend on their order or on repeats. If two observations at
  *   the same commitment contradict each other, neither is shown: the fact is `disputed`.
+ * - `blockTime` is in whole seconds, as the chain gives it. `observedAt` is in milliseconds, as a
+ *   JavaScript clock gives it. Here only `epochMillisecondsFromUnixSeconds` turns the first unit into the second.
  */
 
 import { decodeBase58, encodeBase58 } from "@bark/solana";
@@ -56,6 +58,27 @@ export function isTransactionSignature(value: unknown): value is string {
   } catch { return false; }
 }
 
+/** Whole seconds since 1970-01-01T00:00:00Z: the unit of a Solana block time. */
+export type UnixSeconds = number;
+/** Milliseconds since 1970-01-01T00:00:00Z: the unit of `Date.now()`. */
+export type EpochMilliseconds = number;
+
+/** Whether a value is a time in milliseconds that a `Date` can hold. NaN, the infinities and non-numbers are not. */
+export const isEpochMilliseconds = (value: unknown): value is EpochMilliseconds =>
+  typeof value === "number" && !Number.isNaN(new Date(value).getTime());
+
+/**
+ * The unit boundary: the only place in this module and in `indexer-adapter.ts` where seconds become milliseconds.
+ *
+ * The result is exact, because every time that a `Date` can hold is below 2^53 milliseconds. Null means that the
+ * time is unknown: the input is not a finite whole number of seconds, or no `Date` can hold it. It is never rounded.
+ */
+export function epochMillisecondsFromUnixSeconds(seconds: unknown): EpochMilliseconds | null {
+  if (!Number.isSafeInteger(seconds)) return null;
+  const milliseconds = seconds as UnixSeconds * 1000;
+  return isEpochMilliseconds(milliseconds) ? milliseconds : null;
+}
+
 /** Where a fact comes from. Every live record carries it. */
 interface LiveOrigin {
   readonly source: EventSource;
@@ -65,8 +88,8 @@ interface LiveOrigin {
   /** Position in the block. Absent when unknown. */
   readonly transactionIndex?: number;
   readonly commitment: Commitment;
-  /** Epoch milliseconds at which this process first saw it. */
-  readonly observedAt: number;
+  /** When this process first saw it. */
+  readonly observedAt: EpochMilliseconds;
 }
 
 /** What one swap did. Null means that the decoder did not say. */
@@ -87,7 +110,8 @@ export interface LiveTradeRecord extends LiveOrigin {
   readonly id: string;
   readonly mint: string;
   readonly index: number;
-  readonly blockTime: number;
+  /** When the chain made the block. `liveTradeTimes` names the unit of this time and of `observedAt`. */
+  readonly blockTime: UnixSeconds;
   /** Whether the token balances of this trade's transaction were read too. */
   readonly balancesRead: boolean;
   /** Null when the trade cannot be shown; `problem` then says why. */
@@ -261,6 +285,8 @@ export function mergeSlotRanges(ranges: readonly SlotRange[], limit: number): re
 export interface LiveTradeFact extends Omit<TradeFact, "quoteSize" | "extension" | "signature" | "eventIndex"> {
   readonly signature: string;
   readonly eventIndex: number;
+  /** The same value as `blockTime`, under a name that states its unit. */
+  readonly blockTimeSeconds: UnixSeconds;
   readonly quoteSize: Observation<bigint>;
   /** Decimals of the quote token. Absent when unknown. */
   readonly quoteDecimals?: number;
@@ -336,7 +362,7 @@ export function liveTradeView(record: LiveTradeRecord): LiveTradeView {
   const fact = <T>(value: T | null): Observation<T> => value === null ? unknown(record.commitment) : seen(record, record.id, value);
   const { baseSize, quoteSize, quoteMint, quoteDecimals, price, side, trader, pool, layout } = record.facts;
   return { reference, unavailable: null, fact: seen(record, record.id, {
-    id: record.id, blockTime: record.blockTime, signature: record.signature, eventIndex: record.index,
+    id: record.id, blockTime: record.blockTime, blockTimeSeconds: record.blockTime, signature: record.signature, eventIndex: record.index,
     ...(record.transactionIndex === undefined ? {} : { transactionIndex: record.transactionIndex }),
     baseSize, quoteSize: fact(quoteSize), price: fact(price), side: fact(side), pool: fact(pool),
     block0Fee: unknown(record.commitment),
@@ -379,6 +405,7 @@ export function liveTrack(input: LiveTrackInput): LiveProjectTrack {
   const views = kept.map(input.view);
   const readable = kept.filter(record => record.facts !== null);
   const last = readable[readable.length - 1];
+  const lastBlockTime = last === undefined ? null : epochMillisecondsFromUnixSeconds(last.blockTime);
   const lastOn = (curve: boolean) => readable.filter(record => input.isCurve(record.programId) === curve).pop();
   const programOf = (record: LiveTradeRecord | undefined): Observation<string> =>
     record === undefined ? nothing : seen(record, record.id, record.programId);
@@ -391,8 +418,8 @@ export function liveTrack(input: LiveTrackInput): LiveProjectTrack {
     // graduation nor that there was none, so the stage is unknown after one.
     stage: last !== undefined && input.isCurve(last.programId) ? seen(last, last.id, "curve-trading") : nothing,
     curveProgramId: programOf(lastOn(true)), poolProgramId: programOf(lastOn(false)),
-    lastObservedActivity: last === undefined ? nothing
-      : seen(last, last.id, new Date(last.blockTime * 1000).toISOString(), "partial"),
+    lastObservedActivity: last === undefined || lastBlockTime === null ? nothing
+      : seen(last, last.id, new Date(lastBlockTime).toISOString(), "partial"),
     // The list can hold both commitments, and the newest trade does not speak for all of it.
     tradeHistory: last === undefined ? nothing : { ...seen(last, last.id, history, truncated ? "truncated" : "partial"), commitment },
     holderSnapshot: input.holders(kept.filter(record => !record.balancesRead).length),
