@@ -1284,6 +1284,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
 | [packages/frontier-settlement/src/destination.localnet.ts](../../packages/frontier-settlement/src/destination.localnet.ts) | `JSON.stringify` |
+| [packages/frontier-settlement/src/gate-settlement-user-return.ts](../../packages/frontier-settlement/src/gate-settlement-user-return.ts) | `BigInt` |
 | [packages/frontier-solana/src/conduct.ts](../../packages/frontier-solana/src/conduct.ts) | `validateFees` |
 | [packages/frontier-solana/src/instruction-data.ts](../../packages/frontier-solana/src/instruction-data.ts) | `Buffer.from`, `decodeRaydiumArguments`, `decodeRaydiumInstruction` |
 | [packages/frontier-solana/src/launchlab-layout.ts](../../packages/frontier-solana/src/launchlab-layout.ts) | `Buffer.from` |
