@@ -8,7 +8,7 @@ import { test, type TestContext } from "node:test";
 import type { Server } from "node:http";
 import type { ApiError, NotificationAcknowledgement, NotificationInboxPage } from "@bark/api";
 import { KeyStore, hashKey, type Scope } from "@bark/auth";
-import { NotificationEngine, type NotificationCategory } from "@bark/notify";
+import { NotificationEngine, type NotificationCategory, type NotificationReadView, type SavedNotifications, type SocialBlockLookup } from "@bark/notify";
 import { FileEventStore } from "@bark/runner";
 import { createServer } from "../src/server.js";
 import type { NotificationOptions, NotificationPrincipalBinding } from "../src/routes/notify/http.js";
@@ -148,7 +148,7 @@ test("inbox pagination is user-scoped and wire output excludes delivery/recipien
   assertError(await read(server, "other", continuation), 400, "invalid_cursor");
   assert.deepEqual((await read(server, "other")).body.items.map(item => item.id), h.actorBItems.map(item => item.id));
   for (const item of items) {
-    assert.deepEqual(Object.keys(item).sort(), ["acknowledgedAt", "body", "category", "createdAt", "href", "id", "synthetic", "title"]);
+    assert.deepEqual(Object.keys(item).sort(), ["acknowledgedAt", "body", "category", "createdAt", "href", "id", "read", "synthetic", "title"]);
     assert.equal(item.synthetic, true);
   }
   const claim = items.find(item => item.category === "claims")!;
@@ -227,16 +227,18 @@ test("notification HTTP compliance withholds stale launch and social items befor
   h.backend.setPreference(actorA, { category: "social", channel: "in-app", enabled: true });
   h.backend.ingest({ synthetic: true, eventId: "synthetic-social-event", kind: "social", subjectId: "synthetic-social-profile",
     recipientIds: [actorA], observedAt: now }, now);
-  const cached = h.backend.listInbox(actorA, now);
-  const restricted = cached.filter(item => item.category === "launch" || item.category === "social");
-  const claim = cached.find(item => item.category === "claims")!;
-  assert.equal(restricted.length, 2);
+  const cached = knownInbox(h.backend, actorA);
+  const restricted = cached.items.map(({ item }) => item).filter(item => item.category === "launch" || item.category === "social");
+  const claim = cached.items.find(({ item }) => item.category === "claims")!.item;
+  assert.deepEqual([restricted.length, cached.unread], [2, 3]);
   for (const profile of ["devnet", "localnet", "production", "unknown"]) {
     process.env.BARK_FRONTIER_PROFILE = profile;
     const filtered = await read(server, "reader", "?limit=1");
     assert.equal(filtered.status, 200);
     assert.deepEqual(filtered.body.items.map(item => item.id), [claim.id]);
     assert.equal(filtered.body.nextCursor, undefined);
+    // A withheld notice is not counted. The claim is acknowledged in the first round.
+    assert.deepEqual([filtered.body.coverage, filtered.body.unread], ["complete", profile === "devnet" ? 1 : 0]);
     for (const item of restricted) assertError(await ack(server, "writer", item.id), 404, "not_found");
     assert.equal((await ack(server, "writer", claim.id)).status, 200);
     assert.equal((await read(server, "other")).body.items[0]?.category, "support");
@@ -244,19 +246,185 @@ test("notification HTTP compliance withholds stale launch and social items befor
     // Transport-owned current filtering is independent of a stale list from
     // the configured synthetic engine. A restricted ack cannot reach mutation.
     const currentList = h.backend.listInbox.bind(h.backend);
+    const currentRead = h.backend.readNotifications.bind(h.backend);
     const currentAck = h.backend.ackInbox.bind(h.backend);
-    h.backend.listInbox = (userId, at) => userId === actorA ? cached : currentList(userId, at);
+    h.backend.listInbox = (userId, at) => userId === actorA ? cached.items.map(({ item }) => item) : currentList(userId, at);
+    h.backend.readNotifications = (userId, at) => userId === actorA ? cached : currentRead(userId, at);
     h.backend.ackInbox = () => assert.fail("restricted acknowledgement reached backend");
     try {
       const result = await read(server, "reader", "?limit=1");
       assert.equal(result.status, 200);
       assert.deepEqual(result.body.items.map(item => item.id), [claim.id]);
       assert.equal(result.body.nextCursor, undefined);
+      assert.deepEqual([result.body.coverage, result.body.unread], ["complete", 1]);
       for (const item of restricted) assertError(await ack(server, "writer", item.id), 404, "not_found");
     } finally {
       h.backend.listInbox = currentList;
+      h.backend.readNotifications = currentRead;
       h.backend.ackInbox = currentAck;
     }
     h.advance(60);
   }
+});
+
+/** The host states that nothing was ever saved for this user, so the whole history is known. */
+function knownInbox(backend: NotificationEngine, userId: string): NotificationReadView {
+  assert.equal(backend.loadNotifications(userId, { status: "current", saved: null }, now).coverage, "complete");
+  return backend.readNotifications(userId, now);
+}
+
+/** A restart: the host sets the preferences again, and the new engine knows no earlier event. */
+function newProcess(hasBlocked?: SocialBlockLookup): NotificationEngine {
+  const config = { synthetic: true, retentionSeconds: 300, dedupeWindowSeconds: 30, maxEntries: 100 } as const;
+  const backend = new NotificationEngine(config, undefined, undefined, undefined, hasBlocked);
+  for (const category of ["claims", "launch", "social"] as const) backend.setPreference(actorA, { category, channel: "in-app", enabled: true });
+  return backend;
+}
+
+/** What a host's JSON store gives back: equal data, no shared object. */
+const stored = (saved: SavedNotifications): SavedNotifications => JSON.parse(JSON.stringify(saved));
+
+/** The read state of one page, with each label under its notice category. */
+function readState({ status, body }: Reply<NotificationInboxPage>) {
+  assert.equal(status, 200);
+  for (const item of body.items) assert.equal(item.read === "read", item.acknowledgedAt !== null, "label and acknowledgement time agree");
+  return { coverage: body.coverage, unread: body.unread, read: Object.fromEntries(body.items.map(item => [item.category, item.read])) };
+}
+
+/** One process in which actor A has read the claims notice, with the copy its host saved. */
+async function savedAfterOneRead(t: TestContext) {
+  const h = setup(t);
+  knownInbox(h.backend, actorA);
+  const server = h.create(h.options);
+  const claim = h.actorAItems.find(item => item.category === "claims")!;
+  assert.equal((await ack(server, "writer", claim.id)).status, 200);
+  const before = await read(server, "reader");
+  assert.deepEqual(readState(before), { coverage: "complete", unread: 1, read: { claims: "read", launch: "unread" } });
+  h.advance(10);
+  return { ...h, claim, before, saved: stored(h.backend.saveNotifications(actorA, now)) };
+}
+
+test("a read notice that is delivered again after a restart is unknown, never unread", async t => {
+  const h = await savedAfterOneRead(t);
+  const backend = newProcess();
+  const server = h.create({ ...h.options, backend });
+  for (const [kind, subjectId] of [["claims", "synthetic-claim-project"], ["launch", "synthetic-launch-project"]] as const) {
+    backend.ingest({ synthetic: true, eventId: "synthetic-event-" + subjectId, kind, subjectId, recipientIds: [actorA], observedAt: now }, now + 10);
+  }
+  const unknown = await read(server, "reader");
+  assert.deepEqual(readState(unknown), { coverage: "unknown", unread: null, read: { claims: "unknown", launch: "unknown" } });
+  assert.deepEqual(unknown.body.items.map(item => item.id), h.before.body.items.map(item => item.id));
+
+  // The owner settles one notice. The history before the restart is still not known.
+  const launch = unknown.body.items.find(item => item.category === "launch")!;
+  assert.deepEqual((await ack(server, "writer", launch.id)).body, { synthetic: true, acknowledged: true, id: launch.id, acknowledgedAt: now + 10 });
+  assert.deepEqual(readState(await read(server, "reader")), { coverage: "unknown", unread: null, read: { claims: "unknown", launch: "read" } });
+
+  // The last copy arrives late. It brings back the first acknowledgement and keeps the second.
+  assert.equal(backend.loadNotifications(actorA, { status: "current", saved: h.saved }, now + 10).coverage, "complete");
+  const settled = await read(server, "reader");
+  assert.deepEqual(readState(settled), { coverage: "complete", unread: 0, read: { claims: "read", launch: "read" } });
+  assert.equal(settled.body.items.find(item => item.id === h.claim.id)?.acknowledgedAt, now);
+});
+
+test("two loaded notices with one read count one unread, and a worse copy gives no count", async t => {
+  const h = await savedAfterOneRead(t);
+  const serve = async (reading: Parameters<NotificationEngine["loadNotifications"]>[1]) => {
+    const backend = newProcess();
+    backend.loadNotifications(actorA, reading, now + 10);
+    return read(h.create({ ...h.options, backend }), "reader");
+  };
+  const loaded = await serve({ status: "current", saved: h.saved });
+  assert.deepEqual(readState(loaded), { coverage: "complete", unread: 1, read: { claims: "read", launch: "unread" } });
+  assert.deepEqual(loaded.body, h.before.body, "the same page as before the restart");
+
+  assert.deepEqual(readState(await serve({ status: "stale", saved: h.saved })),
+    { coverage: "stale", unread: null, read: { claims: "read", launch: "unknown" } });
+  const damaged = { ...h.saved, events: h.saved.events.map(event => event.category === "launch" ? { ...event, observedAt: -1 } : event) };
+  assert.deepEqual(readState(await serve({ status: "current", saved: damaged })), { coverage: "partial", unread: null, read: { claims: "read" } });
+  assert.deepEqual(readState(await serve({ status: "unavailable" })), { coverage: "unknown", unread: null, read: {} });
+});
+
+test("an empty inbox after a restart does not claim that nothing is new", async t => {
+  const h = setup(t);
+  const backend = newProcess();
+  const server = h.create({ ...h.options, backend });
+  assert.deepEqual((await read(server, "reader")).body, { synthetic: true, coverage: "unknown", unread: null, items: [] });
+  // Only a host that knows there is no saved copy makes the empty inbox a fact.
+  knownInbox(backend, actorA);
+  assert.deepEqual((await read(server, "reader")).body, { synthetic: true, coverage: "complete", unread: 0, items: [] });
+});
+
+test("the unread count covers the whole inbox on every page", async t => {
+  const h = setup(t);
+  knownInbox(h.backend, actorA);
+  const server = h.create(h.options);
+  const pages = async () => {
+    const first = await read(server, "reader", "?limit=1");
+    const second = await read(server, "reader", "?limit=1&cursor=" + encodeURIComponent(first.body.nextCursor!));
+    assert.equal(second.body.nextCursor, undefined);
+    assert.deepEqual([...first.body.items, ...second.body.items].map(item => item.id), h.actorAItems.map(item => item.id));
+    return [first, second].map(({ body }) => [body.coverage, body.unread, body.items.length]);
+  };
+  assert.deepEqual(await pages(), [["complete", 2, 1], ["complete", 2, 1]]);
+  // The read notice stays on the first page. Both pages count what is left.
+  assert.equal((await ack(server, "writer", h.actorAItems[0]!.id)).status, 200);
+  assert.deepEqual(await pages(), [["complete", 1, 1], ["complete", 1, 1]]);
+});
+
+test("the notices and the read history of another user change neither items nor count", async t => {
+  const h = setup(t);
+  knownInbox(h.backend, actorA);
+  const server = h.create(h.options);
+  const own = (await read(server, "reader")).body;
+  assert.deepEqual([own.coverage, own.unread, own.items.length], ["complete", 2, 2]);
+  const other = await read(server, "other");
+  assert.deepEqual(readState(other), { coverage: "unknown", unread: null, read: { support: "unknown" } }, "one user's history says nothing about another's");
+
+  h.backend.ingest({ synthetic: true, eventId: "synthetic-event-second-case", kind: "support", subjectId: "synthetic-second-case",
+    recipientIds: [actorB], observedAt: now }, now);
+  assert.deepEqual((await read(server, "reader")).body, own);
+  knownInbox(h.backend, actorB);
+  assert.equal((await read(server, "other")).body.unread, 2);
+  assert.equal((await ack(server, "other", h.actorBItems[0]!.id)).status, 200);
+  assert.equal((await read(server, "other")).body.unread, 1);
+  assert.deepEqual((await read(server, "reader")).body, own);
+});
+
+test("the inbox route gives no count while a label or the history is not known", async t => {
+  const h = setup(t);
+  const server = h.create(h.options);
+  const [first, second] = h.actorAItems;
+  const serve = async (coverage: NotificationReadView["coverage"], labels: readonly NotificationReadView["items"][number]["read"][]) => {
+    const items = [first!, second!].map((item, index) => ({ item: { ...item, acknowledgedAt: labels[index] === "read" ? now : null }, read: labels[index]! }));
+    // A wrong total from the backend is never passed on.
+    h.backend.readNotifications = () => ({ synthetic: true, coverage, unread: 7, items });
+    const { body } = await read(server, "reader");
+    assert.deepEqual([body.coverage, body.items.map(item => item.read)], [coverage, labels]);
+    return body.unread;
+  };
+  for (const coverage of ["partial", "stale", "unknown"] as const) {
+    assert.equal(await serve(coverage, ["read", "read"]), null, coverage);
+    assert.equal(await serve(coverage, ["unread", "read"]), null, coverage);
+  }
+  assert.equal(await serve("complete", ["unknown", "unread"]), null);
+  assert.equal(await serve("complete", ["read", "unread"]), 1);
+  assert.equal(await serve("complete", ["read", "read"]), 0);
+});
+
+test("a notice held back by a failed block lookup leaves the inbox partial, without a count", async t => {
+  const h = setup(t);
+  let answer = (): boolean => { throw new Error("synthetic block store is down"); };
+  const backend = newProcess(() => answer());
+  knownInbox(backend, actorA);
+  for (const [kind, subjectId] of [["claims", "synthetic-claim-project"], ["social", "synthetic-social-profile"]] as const) {
+    backend.ingest({ synthetic: true, eventId: "synthetic-event-" + subjectId, kind, subjectId, recipientIds: [actorA], observedAt: now }, now);
+  }
+  const server = h.create({ ...h.options, backend });
+  assert.deepEqual(readState(await read(server, "reader")), { coverage: "partial", unread: null, read: { claims: "unread" } });
+  // An answer makes the count exact again: a blocked author's notice is not in it.
+  answer = () => true;
+  assert.deepEqual(readState(await read(server, "reader")), { coverage: "complete", unread: 1, read: { claims: "unread" } });
+  answer = () => false;
+  assert.deepEqual(readState(await read(server, "reader")), { coverage: "complete", unread: 2, read: { claims: "unread", social: "unread" } });
 });
