@@ -110,6 +110,7 @@ export function marketplaceReceiptView(
     const { state, ...details } = receipt;
     if (!((state === "settled" && details.commitment === "finalized") ||
           (state === "awaiting-finality" && details.commitment === "confirmed"))) return refused;
+    if (state === "settled" && confirmation?.outcome === "failed") return refused;
     fill = { ...details, status: "confirmed" };
   }
 

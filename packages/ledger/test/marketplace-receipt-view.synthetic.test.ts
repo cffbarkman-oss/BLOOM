@@ -110,7 +110,7 @@ test("only devnet is accepted on all three records", () => {
   }
 });
 
-test("unknown and failed outcomes override receipt amounts", () => {
+test("unknown outcomes hide receipt amounts", () => {
   const unknown = { ...hidden, status: "unknown", finality: "unknown" };
   assert.deepEqual(marketplaceReceiptView(request, null), unknown);
   for (const receipt of [record.receipt, null]) {
@@ -118,7 +118,17 @@ test("unknown and failed outcomes override receipt amounts", () => {
     for (const confirmation of [null, { outcome: "unknown", retry: false }] as const) {
       assert.deepEqual(marketplaceReceiptView(request, { ...trade, confirmation }), unknown);
     }
-    const failed = { ...trade, confirmation: { ...confirmation, outcome: "failed" } } as const;
+  }
+});
+
+test("failed confirmations contradict settled receipts at either commitment", () => {
+  for (const slot of [receipt.slot, receipt.slot + 1]) {
+    const failed = { ...record, confirmation: { ...confirmation, slot, outcome: "failed" } } as const;
+    refused(failed);
+    refused({ ...failed, commitment: "confirmed" });
+  }
+  for (const receipt of [recorded("sell", "confirmed"), null]) {
+    const failed = { ...record, receipt, venueFeeBps: 0, confirmation: { ...confirmation, outcome: "failed" } } as const;
     assert.deepEqual(marketplaceReceiptView(request, failed), { ...hidden, status: "failed", finality: "finalized" });
     assert.deepEqual(marketplaceReceiptView(request, { ...failed, commitment: "confirmed" }),
       { ...hidden, status: "failed-awaiting-finality", finality: "confirmed" });
