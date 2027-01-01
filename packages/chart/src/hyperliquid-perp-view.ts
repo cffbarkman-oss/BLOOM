@@ -6,6 +6,8 @@
  *
  *   - Prices and sizes stay the decimal strings of the venue, digit for digit. No float is made.
  *   - What is not known carries no number. So a surface cannot draw it as zero or as the last price.
+ *   - A mark or a book is judged by its age at `nowMs`, with the limits of the positions view in `@bark/pnl`.
+ *     Time alone makes it too old, so a surface must also ask for a new view on a timer.
  *   - A series or a book that contradicts itself is refused as a whole, as `assertCandles` does.
  *
  * Quiet intervals need care. This was seen on the public testnet on 29 Dec 2026: between two trades,
@@ -42,14 +44,21 @@ export type PerpCandleReading =
   /** No candle arrived. That does not say whether something traded. */
   | { status: "missing" };
 
+const UNKNOWN_REASONS = [
+  "empty", "missing", "stale", "clock-skew", "delisted", "not-listed", "not-followed", "no-snapshot", "refused",
+] as const;
+
 /**
  * empty: the book arrived, and nobody quotes on either side.
  * missing: nothing arrived, or the venue has no value.
- * The other reasons are those of the market data client.
+ * stale: older than 10 seconds.
+ * clock-skew: more than 2 seconds ahead of the caller's clock. So nobody knows the age.
+ * The live client can also say stale or clock-skew of its whole connection.
+ * The other reasons are those of the market data clients. The last three come only from the live one.
  */
-export type PerpUnknownReason = "empty" | "missing" | "stale" | "clock-skew" | "delisted" | "not-listed";
+export type PerpUnknownReason = typeof UNKNOWN_REASONS[number];
 
-/** The `HyperliquidMark` of the read-only client in `@bark/api-client`. */
+/** The `HyperliquidMark` or the `HyperliquidLiveMark` of the read-only clients in `@bark/api-client`. */
 export type PerpMarkInput =
   | { readonly state: "observed"; readonly coin: string; readonly price: string; readonly receivedAtMs: number }
   | { readonly state: "unknown"; readonly coin: string; readonly reason: PerpUnknownReason };
@@ -66,7 +75,7 @@ export interface PerpBookLevel {
   readonly orders: number;
 }
 
-/** The `HyperliquidBook` of the read-only client in `@bark/api-client`. */
+/** The `HyperliquidBook` or the `HyperliquidLiveBook` of the read-only clients in `@bark/api-client`. */
 export type PerpBookInput =
   | {
     readonly state: "observed"; readonly coin: string; readonly venueTimeMs: number;
@@ -81,6 +90,8 @@ export type PerpBookView =
 
 /** How far the venue's clock may run ahead of the caller's. Two clocks never agree exactly. */
 const AHEAD_SECONDS = 2;
+/** An older mark or book is not current. */
+const MAX_AGE_MS = 10_000;
 
 /** Refuses spot (`PURR/USDC`, `@107`), outcome (`#10`) and builder (`dex:COIN`) markets. */
 function checkedCoin(coin: unknown): string {
@@ -194,28 +205,44 @@ export function perpCandleSlots(candles: unknown, window: PerpCandleWindow): Per
   return slots;
 }
 
-/** Refuses data of another market, and a state that is neither observed nor unknown. */
-function assertReading(input: PerpMarkInput | PerpBookInput, coin: string, what: string): void {
-  if (input.coin !== checkedCoin(coin)) throw new Error(what + " is for another coin");
-  if (input.state !== "observed" && input.state !== "unknown") throw new Error(what + " has no known state");
+/** The client's reason for having no value, or undefined when it has one. Refuses data of another market. */
+function gapOf(
+  read: { readonly named: unknown; readonly state: unknown; readonly reason: unknown }, coin: string, what: string,
+): PerpUnknownReason | undefined {
+  if (read.named !== checkedCoin(coin)) throw new Error(what + " is for another coin");
+  if (read.state === "observed") return undefined;
+  if (read.state !== "unknown") throw new Error(what + " has no known state");
+  const reason = UNKNOWN_REASONS.find((known) => known === read.reason);
+  if (reason === undefined) throw new Error(what + " is unknown without a known reason");
+  return reason;
 }
 
-/** The mark price line. Use null when nothing arrived. */
-export function perpMarkView(coin: string, mark: PerpMarkInput | null | undefined): PerpMarkView {
+/** Why data of `atMs` is not current at `nowMs`. */
+function timeProblem(atMs: number, nowMs: number): "stale" | "clock-skew" | undefined {
+  if (atMs - nowMs > AHEAD_SECONDS * 1000) return "clock-skew";
+  return nowMs - atMs > MAX_AGE_MS ? "stale" : undefined;
+}
+
+/**
+ * The mark price line at `nowMs`, the caller's clock in whole Unix milliseconds. Use null when nothing arrived.
+ * Throws when the mark cannot be read, also when it is too old anyway.
+ */
+export function perpMarkView(coin: string, mark: PerpMarkInput | null | undefined, nowMs: number): PerpMarkView {
+  const now = whole(nowMs, 1, "current time");
   if (mark === null || mark === undefined) return { status: "unknown", reason: "missing" };
-  assertReading(mark, coin, "mark");
-  if (mark.state === "unknown") return { status: "unknown", reason: mark.reason };
-  return {
-    status: "observed",
-    price: positive(mark.price, "mark price"),
-    receivedAtMs: whole(mark.receivedAtMs, 1, "mark arrival time"),
-  };
+  const { coin: named, state, reason, price, receivedAtMs } = fields(mark, "mark");
+  const gap = gapOf({ named, state, reason }, coin, "mark");
+  if (gap !== undefined) return { status: "unknown", reason: gap };
+  const shown = { price: positive(price, "mark price"), receivedAtMs: whole(receivedAtMs, 1, "mark arrival time") };
+  const problem = timeProblem(shown.receivedAtMs, now);
+  return problem === undefined ? { status: "observed", ...shown } : { status: "unknown", reason: problem };
 }
 
 function bookSide(levels: unknown, what: "bid" | "ask"): PerpBookLevel[] {
   if (!Array.isArray(levels)) throw new Error("book " + what + "s must be an array");
-  const side = [...levels as readonly unknown[]].map((level): PerpBookLevel => {
-    const { price, size, orders } = fields(level, what + " level");
+  // By position, so each level is read once. A hole is refused, because it is no object.
+  const side = Array.from({ length: levels.length }, (_, at): PerpBookLevel => {
+    const { price, size, orders } = fields((levels as readonly unknown[])[at], what + " level");
     return {
       price: positive(price, what + " price"),
       size: positive(size, what + " size"),
@@ -232,15 +259,23 @@ function bookSide(levels: unknown, what: "bid" | "ask"): PerpBookLevel[] {
   return side;
 }
 
-/** The levels of a book ladder. A book with no level at all is unknown. Use null when nothing arrived. */
-export function perpBookView(coin: string, book: PerpBookInput | null | undefined): PerpBookView {
+/**
+ * The levels of a book ladder at `nowMs`, the caller's clock in whole Unix milliseconds. A book with no level at
+ * all is unknown. Use null when nothing arrived. Throws when the book cannot be read, also when it is too old anyway.
+ */
+export function perpBookView(coin: string, book: PerpBookInput | null | undefined, nowMs: number): PerpBookView {
+  const now = whole(nowMs, 1, "current time");
   if (book === null || book === undefined) return { status: "unknown", reason: "missing" };
-  assertReading(book, coin, "book");
-  if (book.state === "unknown") return { status: "unknown", reason: book.reason };
-  const venueTimeMs = whole(book.venueTimeMs, 1, "book time");
-  const bids = bookSide(book.bids, "bid"), asks = bookSide(book.asks, "ask");
+  const { coin: named, state, reason, venueTimeMs: bookTime, bids: bidSide, asks: askSide } = fields(book, "book");
+  const gap = gapOf({ named, state, reason }, coin, "book");
+  if (gap !== undefined) return { status: "unknown", reason: gap };
+  const venueTimeMs = whole(bookTime, 1, "book time");
+  const bids = bookSide(bidSide, "bid"), asks = bookSide(askSide, "ask");
   const bid = bids[0], ask = asks[0];
-  if (bid === undefined && ask === undefined) return { status: "unknown", reason: "empty" };
   if (bid !== undefined && ask !== undefined && !isBelow(bid.price, ask.price)) throw new Error("book is crossed");
+  // Before "empty", because an old book does not say that nobody quotes now.
+  const problem = timeProblem(venueTimeMs, now);
+  if (problem !== undefined) return { status: "unknown", reason: problem };
+  if (bid === undefined && ask === undefined) return { status: "unknown", reason: "empty" };
   return { status: "observed", venueTimeMs, bids, asks };
 }

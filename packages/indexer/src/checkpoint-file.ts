@@ -44,6 +44,7 @@ import {
   MAX_SLOT_SIGNATURES,
   advanceCheckpoint,
   decodeCheckpoint,
+  decodeTradeCount,
   encodeCheckpoint,
   pendingAfter,
   resumeCursor,
@@ -199,8 +200,13 @@ export class FileCheckpointStore implements CheckpointStore {
     if (text.length > most) {
       throw new CheckpointLimitError("file-over-limit", most, text.length, "checkpoint file has " + text.length + " characters; the bound allows " + most);
     }
-    checkBound(decodeCheckpoint(text), this.maxSlotSignatures);
+    this.check(text);
     return text;
+  }
+
+  /** Throws for text that this file must not hold. */
+  protected check(text: string): void {
+    checkFits(decodeCheckpoint(text), text, this.maxSlotSignatures);
   }
 
   /**
@@ -211,7 +217,7 @@ export class FileCheckpointStore implements CheckpointStore {
    * and the error is still thrown.
    */
   write(text: string): void {
-    checkFits(decodeCheckpoint(text), text, this.maxSlotSignatures);
+    this.check(text);
     // A link placed here after this check is replaced by the rename, never followed.
     entryAt(this.path);
     // A fresh random name each time. An exclusive create of a fixed name would fail forever after
@@ -244,6 +250,17 @@ export class FileCheckpointStore implements CheckpointStore {
         }
       }
       throw error;
+    }
+  }
+}
+
+/** One trade count in one file, for `createTradeCounter`, as safe as a checkpoint and under the same size bound. */
+export class FileTradeCountStore extends FileCheckpointStore {
+  protected override check(text: string): void {
+    decodeTradeCount(text);
+    const most = maxTextLength(this.maxSlotSignatures);
+    if (text.length > most) {
+      throw new CheckpointLimitError("file-over-limit", most, text.length, "trade count text has " + text.length + " characters; the bound allows " + most);
     }
   }
 }
