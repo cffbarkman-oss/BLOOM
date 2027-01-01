@@ -15,3 +15,4 @@ export * from "./checkpoint-gap-audit.js";
 export * from "./indexer-live-devnet.js";
 export * from "./indexer-multi-market-feed.js";
 export * from "./live-clock.js";
+export * from "./replay-gap-dedupe.js";
