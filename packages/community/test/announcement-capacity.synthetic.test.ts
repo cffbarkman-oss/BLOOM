@@ -7,7 +7,7 @@ import type { AnnouncementPublisher, AnnouncementSnapshot, CommunityRecord, Comm
   ModerationAuditEntry } from "../src/index.js";
 import { fixture as f } from "./fixtures/community.synthetic.js";
 
-// Written out, so that a changed limit in the source also needs a change here.
+// Written out, so a changed limit in the source needs a change here too.
 const PLACES = 512;
 const DEFAULT_SHARE = 64;
 const REVISIONS = 32;
@@ -103,7 +103,7 @@ test("the share is read once, so a changing option cannot pass the check and the
   assert.deepEqual([made.ownerShare, reads], [2, 1]);
 });
 
-test("the largest share leaves a place for others and the global limit of 512 still holds", () => {
+test("the global limit of 512 still holds and the largest share leaves one place", () => {
   const s = setup({ ownerShare: PLACES - 1 });
   s.fill("a", PLACES - 1);
   assert.throws(() => s.save("a", "extra"), refused("owner-share"));
@@ -111,9 +111,9 @@ test("the largest share leaves a place for others and the global limit of 512 st
   assert.throws(() => s.save("b", "extra"), refused("all-places"));
   assert.throws(() => s.save("c", "first"), refused("all-places"));
   assert.throws(() => s.read("c", "first"), denied);
-  // At both limits the owner learns about the one that only this owner can solve.
+  // At both limits the error names the one that this owner can solve.
   assert.throws(() => s.save("a", "extra"), refused("owner-share"));
-  // One cancellation frees exactly one place, and any owner can take it.
+  // One cancellation frees exactly one place for any owner.
   s.cancel("a", "item-0");
   s.fill("c", 1);
   assert.throws(() => s.save("c", "extra"), refused("all-places"));
@@ -189,7 +189,7 @@ test("a refused cancellation changes nothing and frees nothing", () => {
   assert.equal(s.cancel("a", "note", 1, "one").status, "cancelled");
 });
 
-test("a held announcement can be cancelled, with and without a moderation workspace", () => {
+test("a held announcement can be cancelled, also without a moderation workspace", () => {
   const unmoderated = setup({ ownerShare: 1, moderated: false });
   assert.equal(unmoderated.save("a", "note").status, "held");
   assert.equal(unmoderated.cancel("a", "note").status, "cancelled");
@@ -204,12 +204,12 @@ test("a held announcement can be cancelled, with and without a moderation worksp
     { reportId: "report", id: "decision", action: "hide", reason: "Synthetic review" });
   assert.equal(s.read("a", "note").status, "held");
   assert.equal(s.cancel("a", "note").status, "cancelled");
-  // The decision itself stays, and the freed place takes a new announcement.
+  // The decision stays, and the freed place takes a new announcement.
   assert.equal(s.moderation.isHidden(target), true);
   assert.equal(s.save("a", "next").status, "scheduled");
 });
 
-test("after a transfer nobody else can read, reuse or cancel what the former owner had", () => {
+test("after a transfer nobody can read, reuse or cancel what the former owner had", () => {
   const s = setup();
   s.fill("a", 2);
   s.cancel("a", "item-0", 1, "cancel");
@@ -223,11 +223,11 @@ test("after a transfer nobody else can read, reuse or cancel what the former own
   }
 });
 
-test("one owner who cancels again and again stops at an own limit and blocks nobody", () => {
+test("repeated cancelling meets a limit per owner and blocks nobody else", () => {
   const s = setup({ ownerShare: 2 });
   s.save("a", "kept");
   // Two places give room for 132 retry records. Each stored announcement reserves 33 and each
-  // cancelled one keeps 2. So with one stored, 34 can come and go before the next one is refused.
+  // cancelled one keeps 2. With one stored, 34 can come and go before a refusal.
   for (let i = 0; i < 34; i++) { s.save("a", "churn-" + i); s.cancel("a", "churn-" + i); }
   assert.throws(() => s.save("a", "churn-34"), refused("owner-history"));
   assert.throws(() => s.read("a", "churn-34"), denied);
@@ -238,7 +238,7 @@ test("one owner who cancels again and again stops at an own limit and blocks nob
   assert.throws(() => s.save("b", "extra"), refused("owner-share"));
 });
 
-test("the largest share cannot use up the history of all, and a full history stops only new announcements", () => {
+test("a full history of cancellations stops only new announcements", () => {
   const s = setup({ ownerShare: PLACES - 1, moderated: false });
   const spend = (owner: string, id: string) => {
     for (let version = 0; version < REVISIONS; version++) s.save(owner, id, edit(version, null));
@@ -337,7 +337,7 @@ test("with the real launch gate, a cancellation never covers up a post in the co
     assert.throws(() => broken.cancel("a", f.project, "note", "cancel", one), landed ? conflict : unavailable);
     assert.equal(broken.read("a", f.project, "note").publication, null);
 
-    // A new process knows only the journal. A post in it still refuses the cancellation.
+    // A new process knows only the journal. A post there still refuses it.
     const reopened = open(journal);
     reopened.save("a", f.project, "note", "create", edit(0, f.now));
     const cancel = () => reopened.cancel("a", f.project, "note", "cancel", one);
@@ -360,7 +360,7 @@ test("any order of saves, publications, cancellations and retries keeps every ow
     for (const { owner, id, action, pick } of steps) {
       const name = owner + id, row = model.get(name), version = row?.version ?? 0, retryKey = s.key();
       if (action === "repeat") {
-        // A late copy of an earlier request. The check below shows that it changed nothing.
+        // A late copy of an earlier request. The check below proves that nothing changed.
         try { done[pick % done.length]?.(); } catch (error) { assert.equal((error as CreatorContentError).code, "conflict"); }
       } else {
         const call = action === "save" ? () => s.save(owner, id, edit(version, f.now), retryKey) :
@@ -388,6 +388,6 @@ test("any order of saves, publications, cancellations and retries keeps every ow
       }
     }
   }), { seed: 6920, numRuns: 60 });
-  // The run reached the limit and freed places, so it is not an empty proof.
+  // The run reached the limit and freed places, so the proof is not empty.
   assert.ok(refusals > 20 && cancellations > 20, refusals + " refusals, " + cancellations + " cancellations");
 });

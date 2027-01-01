@@ -1,7 +1,7 @@
 # b69-l3-20-announcement-capacity-per-owner: cancelled announcements keep an id and lose their text
 
-`AnnouncementScheduler` can now cancel an announcement that is not published. The cancellation
-removes its record, with every private revision of the text. So this service now holds less content
+`AnnouncementScheduler` can now cancel an announcement that is not published. That
+removes its record and every private revision of the text. So this service now holds less content
 than before, and the store group and its retention key still fit.
 
 - **New state:** for each cancelled announcement, the hash that names it, its owner's principal ID,
@@ -10,7 +10,7 @@ than before, and the store group and its retention key still fit.
 - **Lifetime and limit:** only in memory, until the process ends. Each owner has a limit, and so have
   all owners together. At a limit, new announcements are refused and nothing is forgotten.
 - **New flag on a record:** whether a publication attempt ended with an unknown outcome.
-- **Who gets it:** only the owner, as the receipt of the cancellation.
+- **Who gets it:** only the owner, as a receipt.
 
 The share of one owner is a number from the host. It is not personal data. A refusal names the limit
 that was met. It does not name other owners or count their announcements.

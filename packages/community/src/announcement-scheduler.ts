@@ -35,9 +35,9 @@ export interface AnnouncementSnapshot {
   /** Historic private local marker, not a delivery receipt. Without a publisher nothing public exists. */
   readonly publication: AnnouncementPublication | null;
 }
-/** The receipt of a cancellation. It is no snapshot: the announcement has no text, no time and no
- * place any more. It is about this private schedule: a public post that is known refuses it, but one
- * from an earlier process stays unknown while the publisher cannot read its journal. */
+/** The receipt of a cancellation. It is no snapshot, because the text, the time and the place are
+ * gone. It is about this private schedule. A known public post refuses the cancellation. One from an
+ * earlier process stays unknown while the publisher cannot read its journal. */
 export interface AnnouncementCancellation {
   readonly synthetic: true;
   readonly projectId: string;
@@ -60,11 +60,11 @@ export class AnnouncementCapacityError extends CreatorContentError {
 export interface AnnouncementPublisher {
   /** The id of the public post, the same before and after it exists. Moderation targets this id. */
   postId(principalId: string, projectId: string, announcementId: string): string;
-  /** May this text be published now? Writes nothing. "unavailable" when it cannot tell, which
-   * includes a journal that it cannot read. */
+  /** May this text be published now? Writes nothing. Says "unavailable" when it cannot tell,
+   * as with an unreadable journal. */
   admission(principalId: string, projectId: string, announcementId: string, text: string): AnnouncementSnapshot["admission"];
-  /** Can readers see the published post now? "unavailable" when there is no such post or when it
-   * cannot tell. */
+  /** Can readers see the published post now? "unavailable" when there is none or when it cannot
+   * tell. */
   visibility(postId: string): AnnouncementSnapshot["admission"];
   /** Checks again, then writes the post and returns its time. A repeat adds nothing and returns that
    * same time. Throws CreatorContentError when it refuses or when the outcome is unknown. The codes
@@ -77,8 +77,8 @@ export interface AnnouncementSchedulerOptions {
   readonly clock: () => number;
   readonly moderation?: ModerationWorkspace;
   readonly publisher?: AnnouncementPublisher;
-  /** How many of the 512 places one owner can use, across all of that owner's projects: a whole
-   * number from 1 to 511, so nobody can take them all. Without it the share is 64. */
+  /** The places that one owner can use, all projects together. A whole number from 1 to 511, so
+   * nobody can take them all. Without it the share is 64. */
   readonly ownerShare?: number;
 }
 
@@ -101,11 +101,11 @@ const MAX_ANNOUNCEMENTS = 512;
 /** Proposed value, for a host that names no share. */
 const DEFAULT_OWNER_SHARE = 64;
 const MAX_REVISIONS = 32;
-/** The most retry records that one announcement needs: one for each revision, then one for its
- * publication or its cancellation. */
+/** The most retry records that one announcement needs. Each revision takes one. Its publication
+ * or cancellation takes the last. */
 const RETRIES_EACH = MAX_REVISIONS + 1;
-/** Proposed value. Retry records for each place. A cancelled announcement leaves its own behind, so
- * there is room for twice what the places need. */
+/** Proposed value. Retry records for each place. Cancelled announcements leave theirs behind. So
+ * this is twice the need of a full schedule. */
 const RETRIES_PER_PLACE = 2 * RETRIES_EACH;
 const MAX_RETRIES = MAX_ANNOUNCEMENTS * RETRIES_PER_PLACE;
 const MAX_TEXT = 4000;
@@ -199,8 +199,8 @@ export class AnnouncementScheduler {
     return { targetId, state, cancelled };
   }
 
-  /** Refuses a new announcement when it meets a limit. A stored announcement reserves every retry
-   * record that it can still need. So none of these limits ever stops an edit, a publication or a
+  /** Refuses a new announcement when it meets a limit. Every stored announcement reserves all retry
+   * records it can still need. So none of these limits ever stops an edit, a publication or a
    * cancellation, and one owner's cancellations cannot use up the records of the others. */
   private requirePlace(principalId: string): void {
     let owned = 0, ownHistory = 0, history = 0;
@@ -273,7 +273,7 @@ export class AnnouncementScheduler {
     const body = editInput(input);
     const retry = this.retry(principalId, retryKey, ["edit", targetId, body]);
     const now = this.now();
-    // Also for an exact retry. A cancelled announcement has no state to show, and its id stays used.
+    // Also for an exact retry. No state is left to show, and the id stays used.
     if (cancelled) return fail("conflict");
     if (retry.replay) {
       if (!state) return fail("unavailable");
@@ -340,8 +340,8 @@ export class AnnouncementScheduler {
   }
 
   /** Takes an unpublished announcement off the schedule for good and frees its place. Its text is
-   * dropped and its id cannot be used again. To keep the text, save it with publishAt null instead:
-   * that draft keeps its place. The input is the same as for publish. An exact retry returns the same
+   * dropped and its id cannot be used again. To keep the text, save it with publishAt null instead.
+   * That draft keeps its place. The input is the same as for publish. An exact retry returns the same
    * receipt. Moderation does not matter here, because nothing becomes public. */
   cancel(principalId: string, projectId: string, announcementId: string, retryKey: string, input: unknown): AnnouncementCancellation {
     const { targetId, state, cancelled } = this.lookup(principalId, projectId, announcementId);
@@ -365,8 +365,8 @@ export class AnnouncementScheduler {
     return receipt(next);
   }
 
-  /** "Cancelled" must not hide a public post: one from an earlier process, or one from an attempt with
-   * an unknown outcome. After such an attempt, the publisher must first be able to answer again.
+  /** "Cancelled" must not hide a public post. An earlier process can have made one, and so can an
+   * attempt with an unknown outcome. After such an attempt, the publisher must first answer again.
    * Then "unavailable" from visibility means that there is no post. */
   private requireNotPublic(projectId: string, announcementId: string, state: RecordState): void {
     const { publisher } = this;
