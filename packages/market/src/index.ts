@@ -7,6 +7,7 @@ export * from "./views.js";
 export * from "./routes.js";
 export * from "./service.js";
 export * from "./watchlist.js";
+export * from "./watchlist-privacy.js";
 
 export * from "./listing-workflow.js";
 
