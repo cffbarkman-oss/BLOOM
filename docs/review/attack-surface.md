@@ -1434,6 +1434,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/server/src/routes/r2/social.ts](../../packages/server/src/routes/r2/social.ts) | `text` |
 | [packages/server/src/routes/search/http.ts](../../packages/server/src/routes/search/http.ts) | `JSON.stringify` |
 | [packages/server/src/routes/social/http.ts](../../packages/server/src/routes/social/http.ts) | `JSON.stringify` |
+| [packages/server/src/server-live-search.ts](../../packages/server/src/server-live-search.ts) | `BigInt`, `text` |
 | [packages/server/src/server-trade-status.ts](../../packages/server/src/server-trade-status.ts) | `JSON.stringify` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `JSON.parse`, `JSON.stringify`, `URL`, `json` |
 | [packages/simulate/src/gate-trade-simulation.ts](../../packages/simulate/src/gate-trade-simulation.ts) | `BigInt`, `decodeTransaction` |
