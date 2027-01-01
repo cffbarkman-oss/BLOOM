@@ -289,40 +289,42 @@ test("default ranking lists every vendor once, cheapest first", () => {
   }
 });
 
-test("equal prices keep the order the caller listed", () => {
+test("equal prices rank by vendor name in any listed order", () => {
   const nothing: Usage = { maus: 0, signaturesPerUserPerDay: 0 };
-  assert.deepEqual(vendorsOf(nothing), ["turnkeyPayg", "paraFree", "turnkeyPro", "paraStarter", "privy"]);
-  assert.deepEqual(
-    vendorsOf(nothing, [...VENDORS].reverse()),
-    ["paraFree", "turnkeyPayg", "turnkeyPro", "paraStarter", "privy"],
-  );
-  // Each pair below bills the same amount, listed both ways round.
+  const byName = ["paraFree", "turnkeyPayg", "turnkeyPro", "paraStarter", "privy"];
+  assert.deepEqual(vendorsOf(nothing), byName);
+  assert.deepEqual(vendorsOf(nothing, [...VENDORS].reverse()), byName);
+  // Each pair bills the same amount and stands in name order.
   const ties: Array<[Usage, string, string]> = [
-    [{ maus: 4_150, signaturesPerUserPerDay: 0 }, "privy", "paraStarter"],
+    [{ maus: 4_150, signaturesPerUserPerDay: 0 }, "paraStarter", "privy"],
     [{ maus: 1, signaturesPerUserPerDay: 2_005, days: 1 }, "turnkeyPayg", "turnkeyPro"],
   ];
   for (const [usage, one, other] of ties) {
     assert.equal(estimateMonthlyCost(one, usage).usdPerMonth, estimateMonthlyCost(other, usage).usdPerMonth);
     assert.deepEqual(vendorsOf(usage, [one, other]), [one, other]);
-    assert.deepEqual(vendorsOf(usage, [other, one]), [other, one]);
+    assert.deepEqual(vendorsOf(usage, [other, one]), [one, other]);
   }
 });
 
 test("ranking never edits the list or usage it receives", () => {
-  const listed = Object.freeze(["paraStarter", "privy", "turnkeyPayg", "privy"]) as string[];
+  const listed = Object.freeze(["turnkeyPayg", "paraStarter", "privy"]) as string[];
   const usage = Object.freeze({ maus: 1_000, signaturesPerUserPerDay: 20 });
   const ranked = rankByCost(usage, listed);
-  assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
-  assert.deepEqual(listed, ["paraStarter", "privy", "turnkeyPayg", "privy"]);
+  assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["paraStarter", "privy", "turnkeyPayg"]);
+  assert.deepEqual(listed, ["turnkeyPayg", "paraStarter", "privy"]);
   // A frozen list cannot show edits made only to mutable input.
-  const open = ["turnkeyPayg", "privy", "paraStarter", "privy"];
+  const open = ["turnkeyPayg", "privy", "paraStarter"];
   const openUsage: Usage = { maus: 1_000, signaturesPerUserPerDay: 20 };
   const before = { list: [...open], usage: { ...openUsage } };
-  assert.deepEqual(vendorsOf(openUsage, open), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
+  assert.deepEqual(vendorsOf(openUsage, open), ["paraStarter", "privy", "turnkeyPayg"]);
   assert.deepEqual({ list: open, usage: openUsage }, before);
   assert.deepEqual(rankByCost(usage, []), []);
   // An unlisted vendor stops the ranking; it is never dropped quietly.
   assert.throws(() => rankByCost(usage, ["privy", "unlisted"]), /no published terms for unlisted/);
+  // A repeated vendor stops it too, and the caller's list stays as it was.
+  const repeated = ["paraStarter", "privy", "turnkeyPayg", "privy"];
+  assert.throws(() => rankByCost(usage, repeated), { name: "RangeError", message: "vendor listed twice: privy" });
+  assert.deepEqual(repeated, ["paraStarter", "privy", "turnkeyPayg", "privy"]);
 });
 
 test("every mix of profile fields matches an independent verdict table", () => {
