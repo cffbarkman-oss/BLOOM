@@ -35,6 +35,8 @@ export interface ApiKey {
   expiresAt: number | null;
 }
 
+const FIELDS = ["id", "prefix", "hash", "scopes", "label", "createdAt", "expiresAt"] as const satisfies (keyof ApiKey)[];
+
 export interface IssuedKey {
   /** The only time the full key exists. */
   key: string;
@@ -114,8 +116,14 @@ export class KeyStore {
     // Read the caller's record once. verify() relies on each index entry holding the record with that
     // same hash, so the copy that is checked must also be the copy that is indexed.
     const kept = { ...record };
-    // A spread skips a class getter and a hidden field. The scopes may be either.
-    if (!Object.hasOwn(kept, "scopes")) kept.scopes = record?.scopes;
+    // A spread skips a class getter and a hidden field. Read each of those once here, so that every
+    // check sees its value. Answers leave them out, except the scopes and the id: the server takes the
+    // id as the owner of a request, so keys without one would all share one owner.
+    for (const name of FIELDS) {
+      if (Object.hasOwn(kept, name)) continue;
+      const enumerable = name === "scopes" || name === "id";
+      Object.defineProperty(kept, name, { value: record?.[name], enumerable, writable: true });
+    }
     if (Array.isArray(kept.scopes)) kept.scopes = [...kept.scopes];
     if (!wellFormedKey(kept)) throw new Error("invalid key metadata");
     this.byHash.set(kept.hash, kept);

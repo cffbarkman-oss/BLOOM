@@ -294,8 +294,6 @@ test("add reads each field once and keeps the record it checked", () => {
   assert.deepEqual(store.verify(syntheticKey(1), { now: NOW }), { ok: true, key: good });
   assert.deepEqual(store.verify(syntheticKey(1), { now: NOW + 10 }), { ok: false, reason: "expired" });
   assert.deepEqual(store.verify(syntheticKey(2), { now: NOW }), { ok: false, reason: "unknown" });
-  // The copy would lack inherited fields, the expiry among them. Such a record is refused.
-  assert.throws(() => store.add(Object.create(good) as ApiKey), /metadata/);
   for (const broken of [null, undefined, {}, { ...good, scopes: "read" }, { ...good, scopes: null }, { ...good, scopes: new Array(1) }]) {
     assert.throws(() => store.add(broken as unknown as ApiKey), /invalid key metadata/);
   }
@@ -332,6 +330,56 @@ test("add takes scopes from a class getter or a hidden field, reads them once an
   for (const bad of ["read", null, undefined, ["root"], new Array(1)]) {
     const record = Object.defineProperty({ ...rest }, "scopes", { value: bad }) as unknown as ApiKey;
     assert.throws(() => new KeyStore([record]), /invalid key metadata/);
+  }
+});
+
+test("add keeps every check for a field that is a class getter or hidden", () => {
+  const good = syntheticRecord(1, { scopes: ["read", "trade"], createdAt: NOW + 5, expiresAt: NOW + 10 });
+  const names = Object.keys(good) as (keyof ApiKey)[];
+  const key = syntheticKey(1);
+  const unknown = { ok: false, reason: "unknown" };
+  const expired = { ok: false, reason: "expired" };
+  /** The good record, with the named fields where a spread cannot see them. `value` replaces what they hold. */
+  const outOfSight = (kind: string, hidden: readonly (keyof ApiKey)[], value?: { bad: unknown }) => {
+    const reads: Record<string, number> = {};
+    const row = {};
+    const target = kind === "class getter" ? row : {};
+    const record = (kind === "class getter" ? Object.create(row) : target) as ApiKey;
+    for (const name of names) {
+      const held = value === undefined ? good[name] : value.bad;
+      if (!hidden.includes(name)) Object.assign(record, { [name]: good[name] });
+      else if (kind === "hidden field") Object.defineProperty(target, name, { value: held });
+      else Object.defineProperty(target, name, { get: () => { reads[name] = (reads[name] ?? 0) + 1; return held; } });
+    }
+    return { record, reads };
+  };
+  for (const kind of ["class getter", "hidden field", "hidden getter"]) {
+    for (const hidden of [...names.map(name => [name]), names]) {
+      const what = kind + " " + hidden.join();
+      const { record, reads } = outOfSight(kind, hidden);
+      assert.equal(Object.keys({ ...record }).some(name => hidden.includes(name as keyof ApiKey)), false, what);
+      const store = new KeyStore([record]);
+      assert.deepEqual(reads, kind === "hidden field" ? {} : Object.fromEntries(hidden.map(name => [name, 1])), what);
+
+      // An answer leaves such a field out, as before. The id and the scopes are always there.
+      const shown = Object.fromEntries(Object.entries(good).filter(([name]) =>
+        name === "id" || name === "scopes" || !hidden.includes(name as keyof ApiKey)));
+      assert.deepEqual(store.verify(key, { now: NOW + 5, requiredScope: "trade" }), { ok: true, key: shown }, what);
+      assert.deepEqual(store.verify(key, { now: NOW + 9 }), { ok: true, key: shown }, what);
+      assert.deepEqual(store.verify(key, { now: NOW + 5, requiredScope: "admin" }), { ok: false, reason: "insufficient-scope" }, what);
+      assert.deepEqual(store.verify(key, { now: NOW + 4 }), expired, what);
+      assert.deepEqual(store.verify(key, { now: NOW + 10 }), expired, what);
+      assert.deepEqual(store.verify(syntheticKey(2), { now: NOW + 5 }), unknown, what);
+      for (const target of [good.id, good.hash]) {
+        const revoked = new KeyStore([outOfSight(kind, hidden).record]);
+        assert.equal(revoked.revoke(target), true, what);
+        assert.deepEqual(revoked.verify(key, { now: NOW + 5 }), unknown, what);
+      }
+    }
+    // A bad value found this way is refused like any other.
+    for (const name of names) {
+      assert.throws(() => new KeyStore([outOfSight(kind, [name], { bad: undefined }).record]), /invalid key metadata/, kind + " " + name);
+    }
   }
 });
 
