@@ -1862,3 +1862,118 @@ test("a slot without order is remembered as such even after thousands of others"
   const last = await fetcher.fetchBatch();
   assert.deepEqual(last.map((row) => [row.signature, row.transactionIndex]), [["b", undefined], ["s" + newest, 2]]);
 });
+
+test("random histories with cancelled polls, nodes that are behind and contradictory rows: after every poll each listed row is on some record", async (t) => {
+  const met = { cancelled: 0, behind: 0, contradicted: 0, rejected: 0, unordered: 0, waiting: 0 };
+  for (let seed = 1; seed <= 60; seed += 1) {
+    let state = seed * 7_919;
+    const random = () => (state = (state * 1_103_515_245 + 12_345) & 0x7fff_ffff) / 0x8000_0000;
+    const catchUp = seed % 2 === 0;
+    let faults = false;
+    let behind = 0;
+    let sentUntilStop = Infinity;
+    let caller = new AbortController();
+    /** What the fetcher was shown, and which of these rows some listing called successful. */
+    const listed = new Set<string>();
+    const called = new Set<string>();
+    const { chain, poll } = setup(t, (call, world) => {
+      if (sentUntilStop-- === 0) {
+        caller.abort(new RpcError("transport failure", url));
+        throw caller.signal.reason;
+      }
+      if (call.method === "getSignaturesForAddress") {
+        if (faults && random() < 0.05) return reply("no", 503);
+        const ahead = new Set(behind === 0 ? [] : names(world.rows.slice(-behind)));
+        const limit = call.params[1].limit as number;
+        const rows = world.list({ ...call, params: [call.params[0], { ...call.params[1], limit: limit + behind }] })
+          .filter((row) => !ahead.has(row.signature)).slice(0, limit);
+        if (faults && rows.length > 0 && random() < 0.3) {
+          const at = Math.floor(random() * rows.length);
+          rows.splice(at + Number(random() < 0.5), 0, { ...rows[at]!, err: rows[at]!.err === null ? REVERTED : null });
+          met.contradicted += 1;
+        }
+        const answer = rows.slice(0, limit);
+        for (const row of answer) {
+          listed.add(row.signature);
+          if (row.err === null) called.add(row.signature);
+        }
+        return reply(json(answer.map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+      }
+      if (!faults) return undefined;
+      const kind = random();
+      if (call.method === "getTransaction") {
+        if (kind < 0.03) throw new TypeError("synthetic connection reset");
+        return kind < 0.1 ? reply(json(null)) : undefined;
+      }
+      if (kind < 0.15) return reply(json(null));
+      return kind < 0.3 && !call.full ? without(world, call, [chain.rows[Math.floor(random() * chain.rows.length)]!.signature]) : undefined;
+    }, catchUp);
+    chain.grow(5 + Math.floor(random() * 30), 3, () => random() < 0.2 ? REVERTED : null);
+    const delivered = new Map<string, RpcTransactionLike>();
+    const expired = new Set<string>();
+    const lostSlots = new Set<number>();
+    let unknownExtent = false;
+    let pendingNames = new Set<string>();
+    let ask: RpcFetchBatch["outstanding"];
+    let oldest: number | undefined;
+    const lose = (slot: number | null) => {
+      if (slot === null) unknownExtent = true;
+      else lostSlots.add(slot);
+    };
+    for (let round = 0; round < 25; round += 1) {
+      const label = "seed " + seed + " round " + round;
+      faults = round > 0 && round < 18;
+      if (faults && random() < 0.7) chain.grow(1 + Math.floor(random() * 30), 1 + Math.floor(random() * 5), () => random() < 0.2 ? REVERTED : null);
+      behind = faults && random() < 0.25 ? 1 + Math.floor(random() * 25) : 0;
+      met.behind += Number(behind > 0);
+      caller = new AbortController();
+      sentUntilStop = faults && random() < 0.2 ? Math.floor(random() * 12) : Infinity;
+      const { batch, error, calls } = await poll(caller.signal);
+      assert.ok(calls.length <= FULL_PAGE_COST + 2 * pendingNames.size, label + ": " + calls.length + " requests");
+      if (caller.signal.aborted) {
+        met.cancelled += 1;
+        ask = (error as RpcError).outstanding;
+      } else {
+        met.rejected += Number(error !== undefined);
+        // A failed listing says nothing about the rows that were outstanding before it.
+        if (error === undefined || batch.historyGaps !== undefined) {
+          pendingNames = new Set(names(namedGaps(batch).filter((entry) => entry.reason === "fetch-unavailable")));
+        }
+        for (const entry of namedGaps(batch)) if (entry.reason === "fetch-expired") expired.add(entry.signature);
+        lossOf(batch).forEach(lose);
+        ask = batch.outstanding ?? ask;
+      }
+      const open = await ask?.();
+      open?.historyGaps.forEach(({ slot }) => lose(slot));
+      const waits = new Set(open?.waitingGaps.map(({ slot }) => slot));
+      met.waiting += Number(waits.size > 0);
+      for (const transaction of batch) {
+        const row = chain.rows[Number(transaction.signature.slice(1))]!;
+        assert.ok(!delivered.has(row.signature), label + ": " + row.signature + " twice");
+        // A row that was already given up, with a gap, can come back. Then only the new listing counts.
+        if (row.err === null && called.has(row.signature) && !lostSlots.has(row.slot)) assert.deepEqual(transaction.meta?.logMessages, chain.record(row).meta.logMessages, label + ": " + row.signature);
+        delivered.set(row.signature, transaction);
+      }
+      oldest ??= listed.size === 0 ? undefined : Math.min(...[...listed].map((signature) => Number(signature.slice(1))));
+      const [from, to] = [Math.min(...lostSlots), Math.max(...lostSlots)];
+      const silent = chain.rows.slice(oldest).filter(({ signature, slot }) => listed.has(signature) && !delivered.has(signature) && !expired.has(signature)
+        && !pendingNames.has(signature) && !waits.has(slot) && !lostSlots.has(slot)
+        // The ends of a stretch stand for the slots between them only together with an unknown extent.
+        && !(unknownExtent && slot > from && slot < to));
+      assert.deepEqual(names(silent), [], label);
+    }
+    const open = new Map<number, number | null>();
+    for (const { slot, meta, transactionIndex, signature } of delivered.values()) {
+      if (meta?.err !== null) continue;
+      if (transactionIndex === undefined) open.set(slot, null);
+      else assert.notEqual(open.get(slot), null, "seed " + seed + ": " + signature + " claims a position after one without");
+    }
+    met.unordered += open.size;
+    const placed = chain.rows.map((row) => delivered.get(row.signature)).filter((row) => row?.transactionIndex !== undefined);
+    for (const [at, row] of placed.entries()) {
+      const next = placed[at + 1];
+      if (next?.slot === row!.slot) assert.ok(next.transactionIndex! > row!.transactionIndex!, "seed " + seed + ": order of " + next.signature);
+    }
+  }
+  for (const [name, count] of Object.entries(met)) assert.ok(count > 20, name + ": " + count);
+});
