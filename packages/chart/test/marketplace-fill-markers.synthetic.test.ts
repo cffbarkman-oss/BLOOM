@@ -116,13 +116,13 @@ test("each marker states the status of its own fill, and rolled-back fills have 
 
 test("once the tape is stale, only finalized fills keep their status", () => {
   const fills = [fill(1, 0, { status: "processed" }), fill(2, 1, { side: "sell" }), fill(3, 2, { status: "finalized" })];
-  for (const label of ["stale", "empty"] as const) {
+  for (const label of ["stale", "empty", "unknown"] as const) {
     const view = place(fills, { label });
     assert.deepEqual([view.tape, labels(view)], [label, ["buy, stale", "sell, stale", "buy, finalized"]]);
     assert.deepEqual(view.markers.map(({ status }) => status), ["stale", "stale", "finalized"]);
   }
-  // A rollback or an awaited transaction elsewhere on the tape leaves these fills alone.
-  for (const label of ["live", "awaiting", "rolled-back"] as const) {
+  // A gap, a rollback or an awaited transaction elsewhere leaves these fills alone. The tape marks the ones it touches.
+  for (const label of ["live", "partial", "awaiting", "rolled-back"] as const) {
     const view = place(fills, { label });
     assert.deepEqual([view.tape, labels(view)], [label, ["buy, processed", "sell, confirmed", "buy, finalized"]]);
   }
@@ -259,7 +259,8 @@ test("every fill is drawn truthfully, withheld with a reason, or of another mark
   let drawn = 0;
   let unknown = 0;
   fc.assert(fc.property(
-    fc.array(some, { maxLength: 30, size: "max" }), fc.constantFrom<MarketplaceTapeLabel>("live", "stale", "awaiting", "rolled-back", "empty"), fc.boolean(),
+    fc.array(some, { maxLength: 30, size: "max" }), fc.constantFrom<MarketplaceTapeLabel>("live", "partial", "stale", "awaiting", "rolled-back", "empty", "unknown"),
+    fc.boolean(),
     (given, label, pooled) => {
       const fills = given.map(({ at, timed, disputed, ...facts }, n) => fill(n, at, {
         ...facts, disputed, ...(timed ? {} : { blockTime: null }),
@@ -281,7 +282,7 @@ test("every fill is drawn truthfully, withheld with a reason, or of another mark
           [marker.kind, marker.time, marker.slot, marker.baseSize, marker.quoteSize, each.disputed, each.mint],
           [each.side, each.blockTime, each.slot, baseSize, quoteSize, false, "MINT"],
         );
-        const aged = (label === "stale" || label === "empty") && each.status !== "finalized";
+        const aged = ["stale", "empty", "unknown"].includes(label) && each.status !== "finalized";
         assert.equal(marker.status, aged ? "stale" : each.status);
         assert.equal(marker.label, marker.kind + ", " + marker.status);
       }

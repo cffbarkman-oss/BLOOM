@@ -18,8 +18,8 @@
  * `unknown` counts those where something is not known. A rolled-back fill did not happen on the current fork, which
  * is known.
  *
- * Each marker carries the status of its own fill. On a stale tape only finalized ones keep it, because a rollback may
- * have been missed. This covers a page that ages the tape's label by itself between two reads.
+ * Each marker carries the status of its own fill. On a stale, empty or unknown tape only finalized ones keep it, because
+ * a rollback may have been missed. This covers a page that ages the tape's label by itself between two reads.
  *
  * The tape holds only the newest trades it saw. So a candle without a marker proves nothing.
  *
@@ -33,7 +33,7 @@ import { ratioToNearestNumber } from "./observed-samples.js";
 import { MAX_MARKER_EVENTS } from "./trade-graduation-markers.js";
 
 /** The label of the whole tape. It describes the feed, not this market. */
-export type MarketplaceTapeLabel = "live" | "stale" | "awaiting" | "rolled-back" | "empty";
+export type MarketplaceTapeLabel = "live" | "partial" | "stale" | "awaiting" | "rolled-back" | "empty" | "unknown";
 
 /** How a fill with a marker stands. Only finalized is final. */
 export type MarketplaceFillMarkerStatus = LiveChartCommitment | "stale";
@@ -126,7 +126,9 @@ export interface MarketplaceFillMarkers {
 }
 
 const NETWORKS = ["devnet", "localnet", "synthetic"] as const;
-const TAPE_LABELS = ["live", "stale", "awaiting", "rolled-back", "empty"] as const;
+/** Under these labels a fill may still be current. Where it is not, the tape gave it the status "stale". */
+const CURRENT_LABELS = ["live", "partial", "awaiting", "rolled-back"] as const;
+const TAPE_LABELS = [...CURRENT_LABELS, "stale", "empty", "unknown"] as const;
 const SIDES = ["buy", "sell", "unknown"] as const;
 const STATUSES = ["processed", "confirmed", "finalized", "stale", "rolled-back"] as const;
 /** SPL token amounts are unsigned 64-bit integers. */
@@ -217,7 +219,7 @@ export function marketplaceFillMarkers(input: MarketplaceFillMarkerInput): Marke
   const { network: source, freshness, fills } = fields(recorded, "recorded fills");
   if (source !== network) throw new RangeError("the recorded fills are from another network than the chart");
   const tape = oneOf(fields(freshness, "tape freshness")["label"], TAPE_LABELS, "tape label");
-  const current = tape !== "stale" && tape !== "empty";
+  const current = CURRENT_LABELS.some((each) => each === tape);
 
   const markers: MarketplaceFillMarker[] = [];
   const withheld: WithheldMarketplaceFill[] = [];
