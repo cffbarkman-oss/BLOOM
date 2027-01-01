@@ -3,10 +3,12 @@ import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { createProgramRegistry, FixtureReplaySource, type EventSource, type FixtureEvent } from "@bark/projection";
 import { encodeBase58 } from "@bark/solana";
+// Types only: this package never loads the stream package.
+import type { LiveTapeGaps, MarketplaceFillTape } from "@bark/stream";
 // Only the public entry, because that is how a host gets the view.
 import {
   PortfolioStore, walletMarketplaceFills, WalletTrackingInputError, WalletTrackingStore,
-  type MarketplaceFillReader, type MarketplaceTapeFill, type TrackingChain, type WalletFeedClock,
+  type MarketplaceFillReader, type MarketplaceTapeFill, type MarketplaceTapeGaps, type TrackingChain, type WalletFeedClock,
   type WalletMarketplaceFill, type WalletMarketplaceFillPage,
 } from "../src/index.js";
 
@@ -52,6 +54,14 @@ function onTape(event: FixtureEvent, overrides: Partial<MarketplaceTapeFill> = {
     remainingBaseSize: null, remainingQuoteSize: null, disputed: false, layout: null, simulated: false, ...overrides };
 }
 type TapeRead = ReturnType<MarketplaceFillReader["fills"]>;
+type Fits<Needed, Given extends Needed> = Given;
+/** Checked by the compiler: the build fails once the real tape no longer fits. The call is repeated as a plain function
+ * type. A method type alone would also let a tape through that takes fewer kinds of gaps. */
+export type RealTapeFits = Fits<MarketplaceFillReader & {
+  readonly fills: (...asked: Parameters<MarketplaceFillReader["fills"]>) => TapeRead;
+}, MarketplaceFillTape>;
+/** The gaps of a real feed have to fit too. */
+export type RealGapsFit = Fits<Parameters<typeof walletMarketplaceFills>[5], LiveTapeGaps>;
 function tapeOf(fills: readonly MarketplaceTapeFill[], label: TapeRead["freshness"]["label"] = "live", network = "devnet"): MarketplaceFillReader {
   return { fills: () => ({ network, freshness: { label, ageMs: 250 }, fills }) };
 }
@@ -67,8 +77,8 @@ function setup(events: readonly FixtureEvent[], chain: TrackingChain = "solana-d
   tracking.refresh(source);
   const balance = (amountBaseUnits: bigint | "unknown", at: number, holder = WALLET, mint = MINT, decimals: number | "unknown" = 6) =>
     portfolio.observeBalance({ synthetic: true, chain, address: holder, mint, source: "rpc", observedAt: EPOCH + at, decimals, amountBaseUnits });
-  const read = (tape: MarketplaceFillReader | readonly MarketplaceTapeFill[], now = clock(), from: EventSource = source, user = "alice") =>
-    walletMarketplaceFills(portfolio, user, from, "fills" in tape ? tape : tapeOf(tape), now)!;
+  const read = (tape: MarketplaceFillReader | readonly MarketplaceTapeFill[], now = clock(), from: EventSource = source, user = "alice",
+    gaps: MarketplaceTapeGaps = []) => walletMarketplaceFills(portfolio, user, from, "fills" in tape ? tape : tapeOf(tape), now, gaps)!;
   return { tracking, own, second, portfolio, source, balance, read };
 }
 function only({ fills }: WalletMarketplaceFillPage): WalletMarketplaceFill {
@@ -98,7 +108,7 @@ test("marketplace fills: confirmed buys and sells appear with exact amounts and 
   balance(HUGE + 6n, 95);
   const asked: number[] = [];
   const fills = [onTape(final, { status: "finalized" }), onTape(buy), onTape(sell, { status: "processed", simulated: true })];
-  const page = read({ fills(maxAgeMs) { asked.push(maxAgeMs); return tapeOf(fills).fills(maxAgeMs); } });
+  const page = read({ fills(maxAgeMs, gaps) { asked.push(maxAgeMs); return tapeOf(fills).fills(maxAgeMs, gaps); } });
   const labels = { synthetic: true, mint: MINT, filled: "unknown", quoteMint: QUOTE, quoteDecimals: 9, remainingBaseUnits: "unknown",
     remainingQuoteUnits: "unknown", freshness: "fresh", layout: null, simulated: false };
   const wallet = { trackingId: own.id, address: WALLET, decimals: 6,
@@ -190,13 +200,14 @@ test("marketplace fills: stale, future and unknown ages never read as fresh", ()
 test("marketplace fills: an age limit of zero becomes the smallest limit that a tape takes", () => {
   const { read } = setup([]);
   const asked: number[] = [];
-  for (const limit of [0, 1, 3_600]) read({ fills(maxAgeMs) { asked.push(maxAgeMs); return tapeOf([]).fills(maxAgeMs); } }, clock(100, limit));
+  const tape: MarketplaceFillReader = { fills(maxAgeMs, gaps) { asked.push(maxAgeMs); return tapeOf([]).fills(maxAgeMs, gaps); } };
+  for (const limit of [0, 1, 3_600]) read(tape, clock(100, limit));
   assert.deepEqual(asked, [1, 1_000, 3_600_000]);
 });
 
 test("marketplace fills: a tape that stopped vouches for finalized trades only", () => {
   const event = trade("tx", 90, {}, confirmed);
-  for (const label of ["stale", "empty"] as const) {
+  for (const label of ["stale", "empty", "unknown"] as const) {
     for (const status of ["processed", "confirmed"] as const) {
       const fill = row(event, { status }, clock(), label);
       assert.deepEqual([fill.status, fill.freshness, fill.baseUnits], ["stale", "stale", 100n]);
@@ -207,12 +218,67 @@ test("marketplace fills: a tape that stopped vouches for finalized trades only",
     const settled = row(trade("tx", 90), { status: "stale" }, clock(), label);
     assert.deepEqual([settled.status, settled.freshness], ["finalized", "fresh"]);
   }
-  // These two labels are about other transactions of a tape that still runs.
-  for (const label of ["awaiting", "rolled-back"] as const) assert.equal(row(event, {}, clock(), label).status, "confirmed");
+  // These labels are about other slots or transactions of a tape that still runs.
+  for (const label of ["partial", "awaiting", "rolled-back"] as const) assert.equal(row(event, {}, clock(), label).status, "confirmed");
   const { read } = setup([]);
   assert.deepEqual(read(tapeOf([], "stale")).tape, { label: "stale", ageMs: 250 });
   assert.deepEqual(read({ fills: () => ({ network: "devnet", freshness: { label: "stale", ageMs: null }, fills: [] }) }).tape,
     { label: "stale", ageMs: "unknown" });
+});
+
+test("marketplace fills: a partial tape is read fill by fill, an unknown one is never current", () => {
+  const statuses = ["processed", "confirmed", "finalized", "stale", "rolled-back"] as const;
+  const events = statuses.map((status, at) => trade("tx-" + status, 90 + at, {}, confirmed));
+  const { read } = setup(events);
+  // Each trade completed its order, so only doubt about the trade keeps it from being full.
+  const fills = events.map((event, at) => onTape(event, { status: statuses[at]!, filled: "full", remainingBaseSize: 0n }));
+  const facts = (label: TapeRead["freshness"]["label"]) => {
+    const page = read(tapeOf(fills, label));
+    assert.deepEqual(page.tape, { label, ageMs: 250 });
+    return page.fills.map(({ status, filled, freshness }) => [status, filled, freshness]).reverse();
+  };
+  const settled = [["finalized", "full", "fresh"], ["stale", "unknown", "stale"], ["rolled-back", "unknown", "unknown"]];
+  assert.deepEqual(facts("partial"), [["processed", "full", "fresh"], ["confirmed", "full", "fresh"], ...settled]);
+  assert.deepEqual(facts("unknown"), [["stale", "unknown", "stale"], ["stale", "unknown", "stale"], ...settled]);
+  // A tape without fills says whether that means no trades. The view keeps the two apart.
+  for (const label of ["empty", "unknown"] as const) {
+    const page = read({ fills: () => ({ network: "devnet", freshness: { label, ageMs: null }, fills: [] }) });
+    assert.deepEqual([page.tape, page.fills, page.unattributedFills], [{ label, ageMs: "unknown" }, [], 0]);
+  }
+});
+
+test("marketplace fills: the tape gets the gaps as the host gave them, and its answer counts", () => {
+  const event = trade("tx", 90, {}, confirmed), { read, source } = setup([event]);
+  const asked: (readonly [number, MarketplaceTapeGaps])[] = [];
+  // As the real tape does it: an unfinalized fill at or below the end of a gap is stale.
+  const tape: MarketplaceFillReader = {
+    fills(maxAgeMs, gaps) {
+      asked.push([maxAgeMs, gaps]);
+      const isCovered = gaps === "unknown" || gaps.some(({ to }) => to === null || to >= event.slot);
+      return tapeOf([onTape(event, { status: isCovered ? "stale" : "confirmed" })], gaps.length === 0 ? "live" : "partial").fills(maxAgeMs, gaps);
+    },
+  };
+  const cases: readonly (readonly [MarketplaceTapeGaps, string, string])[] = [
+    [[], "live", "confirmed"], [[{ from: null, to: 89 }], "partial", "confirmed"], [[{ from: 80, to: 90 }], "partial", "stale"],
+    [[{ from: 1, to: 2 }, { from: 95, to: null }], "partial", "stale"], ["unknown", "partial", "stale"],
+  ];
+  for (const [at, [gaps, label, status]] of cases.entries()) {
+    const page = read(tape, clock(), source, "alice", gaps);
+    assert.deepEqual([page.tape.label, only(page).status], [label, status]);
+    assert.equal(asked.length, at + 1);
+    assert.equal(asked[at]![0], 60_000);
+    // The same object, so the tape alone reads and judges the ranges.
+    assert.equal(asked[at]![1], gaps);
+  }
+});
+
+test("marketplace fills: missing gaps are refused before anything is read", () => {
+  const { portfolio } = setup([]);
+  const never = () => assert.fail("Nothing may be read");
+  for (const gaps of [undefined, null, {}, { length: 0 }, { from: 1, to: 2 }, "", "none", 0, false, new Set()]) {
+    assert.throws(() => walletMarketplaceFills(portfolio, "alice", { synthetic: true, read: never }, { fills: never }, clock(),
+      gaps as unknown as MarketplaceTapeGaps), refused("bad_request", /need the gaps/), String(gaps));
+  }
 });
 
 test("marketplace fills: a rolled-back fill is never a completed trade", () => {
@@ -412,7 +478,7 @@ test("marketplace fills: a malformed tape or clock is refused as a whole", () =>
     assert.throws(() => read([good], now as WalletFeedClock), refused("bad_request"));
   }
   assert.throws(() => walletMarketplaceFills(setup([]).portfolio, "alice", new FixtureReplaySource([]), tapeOf([]),
-    undefined as unknown as WalletFeedClock), refused("bad_request", /reader's clock/));
+    undefined as unknown as WalletFeedClock, []), refused("bad_request", /reader's clock/));
 });
 
 test("marketplace fills: a field that changes between two reads is read once", () => {
@@ -432,7 +498,7 @@ test("marketplace fills: access follows the portfolio, also when it ends during 
   const never = { fills: () => assert.fail("The tape must not be read") };
   const during = (act: (world: ReturnType<typeof setup>) => void) => {
     const world = setup([event]);
-    return world.read({ fills(maxAgeMs) { act(world); return tape.fills(maxAgeMs); } });
+    return world.read({ fills(maxAgeMs, gaps) { act(world); return tape.fills(maxAgeMs, gaps); } });
   };
   assert.equal(during(({ portfolio }) => portfolio.tombstoneSubject("alice")), null);
   const removed = during(({ tracking, own }) => tracking.remove("alice", own.id));
@@ -442,10 +508,10 @@ test("marketplace fills: access follows the portfolio, also when it ends during 
   assert.deepEqual(read(tape, clock(), source, "carol").fills, []);
   assert.throws(() => read(never, clock(), source, "not a principal"), refused("bad_request"));
   portfolio.tombstoneSubject("alice");
-  assert.equal(walletMarketplaceFills(portfolio, "alice", source, never, clock()), null);
+  assert.equal(walletMarketplaceFills(portfolio, "alice", source, never, clock(), []), null);
   // Another user keeps the view.
   assert.deepEqual(read(tape, clock(), source, "bob").fills, []);
-  assert.throws(() => walletMarketplaceFills({} as PortfolioStore, "alice", source, never, clock()), TypeError);
+  assert.throws(() => walletMarketplaceFills({} as PortfolioStore, "alice", source, never, clock(), []), TypeError);
 });
 
 test("marketplace fills: a source or a tape that fails gives no answer", () => {
