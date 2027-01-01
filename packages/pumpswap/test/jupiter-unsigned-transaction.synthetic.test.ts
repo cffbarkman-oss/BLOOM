@@ -156,7 +156,6 @@ interface Scenario {
   before?: (ledger: Ledger) => void;
   status?: number;
   cluster?: string;
-  genesis?: unknown;
   /** Changes what the node says about the lookup tables. The list starts as the Router's own. */
   live?: (tables: Record<string, string[]>) => void;
   tables?: (accounts: unknown[]) => unknown;
@@ -191,7 +190,6 @@ function world(): Ledger {
 function run(wire: Wire, accounts: Meta[], before: Ledger, scenario: Scenario): Ledger {
   const ledger = structuredClone(before);
   ledger.get(accounts[0]!.pubkey)!.lamports -= FEE;
-  const rent = (from: string, to: string): void => transferTo(ledger, from, to, RENT);
   for (const { program, accounts: indexes, data } of wire.instructions) {
     assert.ok(program > 0 && program < wire.statics.length, "programs are static keys");
     const named = indexes.map(index => accounts[index]!.pubkey);
@@ -199,7 +197,7 @@ function run(wire: Wire, accounts: Meta[], before: Ledger, scenario: Scenario): 
     switch (accounts[program]!.pubkey) {
       case BUDGET: break;
       case ATA:
-        if (!ledger.has(b)) { rent(a, b); ledger.set(b, { ...ledger.get(b)!, program: SPL, token: { mint: d, owner: c, amount: 0n } }); }
+        if (!ledger.has(b)) { transferTo(ledger, a, b, RENT); ledger.set(b, holding(d, c, 0n)); }
         break;
       case SYSTEM: transferTo(ledger, a, b, readU64(data, 4)); break;
       case SPL:
@@ -244,7 +242,7 @@ function setup(scenario: Scenario) {
   };
   const answer = (method: string, params: readonly unknown[]): unknown => {
     const context = { slot: SLOT, apiVersion: "4.5.2" };
-    if (method === "getGenesisHash") return "genesis" in scenario ? scenario.genesis : DEVNET;
+    if (method === "getGenesisHash") return DEVNET;
     if (method === "getMultipleAccounts") {
       const [addresses, config] = params as [string[], { encoding: string }];
       assert.equal(config.encoding, "base64");
