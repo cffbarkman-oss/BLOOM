@@ -25,7 +25,10 @@ const COMPLETED: LaunchGraduationEvidence = {
   network: "devnet", mint: MINT, slot: SLOT, commitment: "finalized", status: "awaiting-migration", amounts: AMOUNTS,
 };
 /** What the view must state for CONFIG in every status. */
-const FACTS = { ok: true, network: "devnet", mint: MINT, evidenceSlot: SLOT, policy: CONFIG, configErrors: [] } as const;
+const FACTS = {
+  ok: true, network: "devnet", mint: MINT, evidenceSlot: SLOT, policy: CONFIG, configErrors: [],
+  venueFee: { status: "unknown" }, surplusSettlement: "unknown",
+} as const;
 
 function request(change: Partial<LaunchMigrationRequest> = {}): LaunchMigrationRequest {
   return { network: "devnet", mint: MINT, asOfSlot: SLOT, graduation: COMPLETED, config: CONFIG, ...change };
@@ -52,6 +55,89 @@ test("a verified graduation with a valid config is ready, on devnet and on local
     });
     assert.ok(Object.isFrozen(result));
   }
+});
+
+test("the observed venue fee leaves both pool deposits intact", () => {
+  const thresholdLamports = BEYOND_DOUBLE * 500n + 499n;
+  const poolBase = (BEYOND_DOUBLE + 2n) * 500n + 1n;
+  const amounts = { ...AMOUNTS, thresholdLamports, quoteReserveLamports: thresholdLamports + 10_001n, poolBase };
+  const venueFee = { quoteLamports: thresholdLamports / 500n, baseAmount: poolBase / 500n };
+  const policy = config({ surplusCreatorBps: 10_000, surplusProtocolBps: 0 });
+  const result = accepted(view({ config: policy, graduation: { ...COMPLETED, amounts, venueFee } }));
+  assert.equal(result.status, "ready");
+  assert.deepEqual(result.venueFee, { status: "observed", quoteLamports: BEYOND_DOUBLE, baseAmount: BEYOND_DOUBLE + 2n });
+  assert.deepEqual(result.plan, planMigration(amounts, policy));
+  assert.equal(result.plan.surplus.protocol, 0n);
+  assert.ok(planBalances(result.plan, amounts));
+});
+
+test("explicit zero on both sides is an observed venue fee", () => {
+  const venueFee = { quoteLamports: 0n, baseAmount: 0n };
+  const result = accepted(view({ graduation: { ...COMPLETED, venueFee } }));
+  assert.deepEqual(result.venueFee, { status: "observed", quoteLamports: 0n, baseAmount: 0n });
+  assert.deepEqual(result.plan, planMigration(AMOUNTS, CONFIG));
+});
+
+test("an unread or malformed fee stays unknown without changing readiness", () => {
+  const pair = { quoteLamports: 1n, baseAmount: 2n };
+  const { proxy, revoke } = Proxy.revocable(pair, {});
+  revoke();
+  const unreadable = Object.defineProperty({ ...pair }, "baseAmount", { get() { throw new Error("unreadable"); } });
+  const bad: unknown[] = [
+    undefined, null, {}, { quoteLamports: 0n }, { baseAmount: 0n }, 0, Object.create(pair), proxy, unreadable,
+  ];
+  for (const field of ["quoteLamports", "baseAmount"]) {
+    for (const value of [null, -1n, U64_MAX + 1n, 0, 1, "0", Object(0n)]) bad.push({ ...pair, [field]: value });
+  }
+  const inherited = Object.assign(Object.create({ venueFee: pair }), COMPLETED);
+  const failed = Object.defineProperty({ ...COMPLETED }, "venueFee", { get() { throw new Error("failed"); } });
+  for (const graduation of [COMPLETED, inherited, failed, ...bad.map(venueFee => reading({ venueFee }))]) {
+    const result = accepted(view({ graduation }));
+    assert.deepEqual(result.venueFee, { status: "unknown" });
+    assert.equal(result.status, "ready");
+    assert.deepEqual(result.plan, planMigration(AMOUNTS, CONFIG));
+  }
+});
+
+test("pool inventory starts at one base unit, regardless of leftovers", () => {
+  const empty = reading({ amounts: { ...AMOUNTS, poolBase: 0n }, venueFee: { quoteLamports: 1n, baseAmount: 0n } });
+  assertUnknown(view({ graduation: empty }), "pool-inventory-empty", SLOT, "verified");
+  assertUnknown(view({ graduation: empty, asOfSlot: SLOT + LAUNCH_GRADUATION_STALE_AFTER_SLOTS + 1 }),
+    "stale-evidence", SLOT, "verified");
+  const amounts = { ...AMOUNTS, poolBase: 1n, leftoverBase: 0n };
+  const result = accepted(view({ graduation: reading({ amounts }) }));
+  assert.equal(result.status, "ready");
+  assert.equal(result.plan.poolBaseAmount, 1n);
+  assert.ok(planBalances(result.plan, amounts));
+});
+
+test("only cpmm routes surplus to the pool", () => {
+  for (const venue of ["cpmm", "damm-v2", "pumpswap"] as const) {
+    const policy = config({ venue });
+    const result = accepted(view({ config: policy }));
+    assert.equal(result.status, "ready");
+    assert.equal(result.surplusSettlement, venue === "cpmm" ? "pool" : "unknown");
+    assert.deepEqual(result.plan, planMigration(AMOUNTS, policy));
+  }
+  assert.equal(accepted(view({ config: config({ venue: "CPMM" }) })).surplusSettlement, "unknown");
+});
+
+test("the fee belongs only to the current launch reading", () => {
+  const venueFee = { quoteLamports: 3n, baseAmount: 7n };
+  const graduation = reading({ venueFee });
+  const last = SLOT + LAUNCH_GRADUATION_STALE_AFTER_SLOTS;
+  assert.deepEqual(accepted(view({ graduation, asOfSlot: last })).venueFee, { status: "observed", ...venueFee });
+  assertUnknown(view({ graduation, asOfSlot: last + 1 }), "stale-evidence", SLOT, "verified");
+  assertUnknown(view({ graduation, asOfSlot: SLOT - 1 }), "age-unknown", SLOT, "verified");
+  assertUnknown(view({ graduation: reading({ venueFee, mint: OTHER }) }), "wrong-mint", null);
+  assertUnknown(view({ graduation: reading({ venueFee, network: "localnet" }) }), "wrong-network", null);
+  assertUnknown(view({ graduation: reading({ venueFee, commitment: "confirmed" }) }), "not-finalized", null);
+  assertUnknown(view({ graduation: reading({ venueFee, amounts: null }) }), "malformed-evidence", SLOT);
+  assert.deepEqual(accepted(view({ graduation, config: config({ venue: "bad" }) })).venueFee, { status: "unknown" });
+  for (const status of ["funding", "migrated"]) {
+    assert.deepEqual(accepted(view({ graduation: reading({ status, venueFee }) })).venueFee, { status: "unknown" });
+  }
+  assert.deepEqual(accepted(view()).venueFee, { status: "unknown" });
 });
 
 test("the surplus split, the leftovers and their receivers are reported exactly", () => {
@@ -255,15 +341,22 @@ function shifting(first: object, later: object, reads: Map<string, number>, pref
 
 test("each caller field is read once, so what was checked is what is shown and planned", () => {
   const reads = new Map<string, number>();
+  const fee = { quoteLamports: 13n, baseAmount: 0n };
+  const venueFee = shifting(fee, { quoteLamports: 0n, baseAmount: -1n }, reads, "fee.");
   const amounts = shifting(AMOUNTS, { ...AMOUNTS, leftoverBase: 1n, quoteReserveLamports: 0n }, reads, "amounts.");
-  const graduation = shifting({ ...COMPLETED, amounts }, reading({ mint: OTHER, slot: 1, amounts: null }), reads, "graduation.");
-  const named = shifting(CONFIG, config({ leftoverReceiver: "creator", feeKeyOwner: "platform", lockBps: 0 }), reads, "config.");
+  const graduation = shifting({ ...COMPLETED, amounts, venueFee },
+    reading({ mint: OTHER, slot: 1, amounts: null }), reads, "graduation.");
+  const named = shifting(CONFIG,
+    config({ venue: "cpmm", leftoverReceiver: "creator", feeKeyOwner: "platform", lockBps: 0 }), reads, "config.");
   const asked = shifting(request({ graduation: graduation as LaunchGraduationEvidence, config: named as MigrationConfig }),
     request({ network: "localnet", mint: OTHER, asOfSlot: 1, graduation: null }), reads, "request.");
-  assert.deepEqual({ ...viewLaunchMigrationReadiness(asked as LaunchMigrationRequest) }, {
-    ...FACTS, status: "ready", graduation: "verified", plan: planMigration(AMOUNTS, CONFIG),
+  const result = accepted(viewLaunchMigrationReadiness(asked as LaunchMigrationRequest));
+  assert.deepEqual({ ...result }, {
+    ...FACTS, venueFee: { status: "observed", ...fee },
+    status: "ready", graduation: "verified", plan: planMigration(AMOUNTS, CONFIG),
   });
-  assert.equal(reads.size, 5 + 6 + 4 + 6);
+  assert.ok(Object.isFrozen(result.venueFee));
+  assert.equal(reads.size, 5 + 7 + 4 + 6 + 2);
   assert.deepEqual([...reads].filter(([, count]) => count !== 1), []);
 });
 
