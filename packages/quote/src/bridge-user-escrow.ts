@@ -1,4 +1,4 @@
-import type { BridgeMayanQuote, BridgeQuoteNetwork } from "./bridge-quote-select.js";
+import type { BridgeMayanQuote, BridgeMayanTrade, BridgeQuoteNetwork } from "./bridge-quote-select.js";
 import { address, check, fields, units, type DeBridgeDlnQuote } from "./debridge-dln-quote.js";
 import { expectedOrder, observe, type DeBridgeDlnStatusEvidence } from "./debridge-dln-status.js";
 
@@ -24,6 +24,10 @@ export type BridgeEscrowTerms = Identity & Readonly<{
 }>;
 
 export interface BridgeEscrowEvidence extends Partial<DeBridgeDlnStatusEvidence> {
+  /** Supply checkBridgeTrade from venues for Swift routes involving Solana.
+   * It checks canonical public keys, native placeholders and wallet curve membership. */
+  readonly checkBridgeTrade?: (input: unknown) =>
+    { readonly ok: true; readonly trade: BridgeMayanTrade } | { readonly ok: false; readonly field: string };
   /** Independent local review, repeated for every reading. Verify the original user's control of both
    * wallets, the test deployment, the order binding and exclusive same-token recovery.
    * Refuse Bark control, unreviewed validator dependencies and uncertainty. */
@@ -72,16 +76,11 @@ function accountOn(chain: string, value: unknown): string {
     check(account !== "0x" + "e".repeat(40));
     return account;
   }
-  // The host checks wallet control, including Solana program ownership.
   check(typeof value === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) && !/^1+$/.test(value));
-  const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  let decoded = 0n;
-  for (const digit of value) decoded = decoded * 58n + BigInt(alphabet.indexOf(digit));
-  check(value.match(/^1*/u)![0].length + Math.ceil(decoded.toString(16).length / 2) === 32);
   return value;
 }
 
-function swiftTerms(raw: unknown, user: Identity, quotedAt: number) {
+function swiftTerms(raw: unknown, user: Identity, quotedAt: number, checkTrade: BridgeEscrowEvidence["checkBridgeTrade"]) {
   const quote = fields(raw, [
     "provider", "trade", "expectedReceive", "minReceive", "deadline", "cancelFee", "refundFee", "barkFeeBps",
     "signable", "orderMinimum", "auctionMode", "protocolBps", "refundToken", "recipientCheck", "refundCheck",
@@ -101,6 +100,12 @@ function swiftTerms(raw: unknown, user: Identity, quotedAt: number) {
   const { amount, sourceChain, destinationChain, slippageBps } = trade;
   check(sourceChain === chains[user.sourceNetwork] && destinationChain === chains[user.destinationNetwork]);
   check(sourceChain !== destinationChain && user.recoveryAuthority === user.owner);
+  if (sourceChain === "solana" || destinationChain === "solana") {
+    check(typeof checkTrade === "function");
+    const verified = fields(checkTrade(Object.freeze(trade)), ["ok", "field", "trade"]);
+    check(verified.ok === true && !("field" in verified));
+    matches(verified.trade, trade);
+  }
   check(accountOn(sourceChain, trade.owner) === user.owner && accountOn(destinationChain, trade.recipient) === user.recipient);
   const sourceToken = accountOn(sourceChain, trade.sourceToken);
   const destinationToken = accountOn(destinationChain, trade.destinationToken);
@@ -191,8 +196,8 @@ export function recordBridgeUserEscrow(
     check(typeof owner === "string" && typeof recipient === "string" && typeof recoveryAuthority === "string");
     check(refundRecipient === owner);
     const user = { orderId, sourceNetwork, destinationNetwork, owner, recipient, recoveryAuthority, refundRecipient };
-    const { review, account, claim, previous } = fields(evidence,
-      ["review", "account", "claim", "previous"]) as unknown as BridgeEscrowEvidence;
+    const { review, account, claim, previous, checkBridgeTrade } = fields(evidence,
+      ["review", "account", "claim", "previous", "checkBridgeTrade"]) as unknown as BridgeEscrowEvidence;
     check(typeof review === "function");
     let dln: DlnBinding | null = null;
     if (provider === "debridge-dln") {
@@ -203,7 +208,7 @@ export function recordBridgeUserEscrow(
     }
     const terms: BridgeEscrowTerms = Object.freeze({
       ...user, provider, quotedAt, recoverableBy: "user", signable: false, barkFeeBps: 0,
-      ...(dln ? dlnTerms(dln.expected, user) : swiftTerms(quote, user, quotedAt)),
+      ...(dln ? dlnTerms(dln.expected, user) : swiftTerms(quote, user, quotedAt, checkBridgeTrade)),
     });
     check(review(terms) === "user-recoverable");
     if (previous === "new") {
@@ -253,7 +258,7 @@ function applyReading(
       }
     } else {
       check(deadline !== null && typeof chainTime === "bigint" && chainTime >= (prior.chainTime ?? 0n));
-      check(chainTime <= now && BigInt(now) - chainTime < 60n);
+      check(chainTime <= now && chainTime > now - 60);
       if (status === "filled") {
         check(prior.state !== "refundable");
         state = "filled";

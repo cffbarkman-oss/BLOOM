@@ -28,6 +28,8 @@ No transaction, lock, custody, release or provider request occurs here.
 ## Recovery evidence
 
 - Swift refunds the source wallet after the last fillable second.
+  Solana routes require the Mayan client's existing `checkBridgeTrade` validator.
+  It rejects malformed public keys and off-curve wallets.
   Both reported costs come off the source amount in base units.
   The clock alone cannot prove an unfilled order.
 - `debridge-dln-quote.ts` supplies the shared data checks.

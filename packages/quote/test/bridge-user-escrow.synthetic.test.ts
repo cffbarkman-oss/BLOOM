@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
 import { selectBridgeQuote, type BridgeMayanQuote } from "../src/bridge-quote-select.js";
 import {
   recordBridgeUserEscrow, type BridgeEscrowEvidence, type BridgeEscrowInput, type BridgeEscrowReading,
@@ -362,9 +367,21 @@ test("immutable snapshots reject getters, hidden fields and inherited data", () 
   assert.equal(calls, Object.keys(dln).length);
 });
 
-test("Swift binds Solana devnet to the reviewed wallet and mint", () => {
+test("Swift binds Solana devnet to the reviewed wallet and mint", async t => {
+  // Use the same offline validator as the Mayan client. No runtime package dependency.
+  const root = fileURLToPath(new URL("../../../../", import.meta.url));
+  const built = mkdtempSync(join(tmpdir(), "bark-escrow-"));
+  t.after(() => rmSync(built, { recursive: true, force: true }));
+  mkdirSync(join(built, "node_modules/@bark"), { recursive: true });
+  symlinkSync(join(root, "packages/solana"), join(built, "node_modules/@bark/solana"));
+  const file = join(built, "bridge-trade.mjs");
+  const source = readFileSync(join(root, "packages/venues/src/bridge-trade.ts"), "utf8");
+  writeFileSync(file, ts.transpileModule(source, { compilerOptions: {
+    target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
+  } }).outputText);
+  const { checkBridgeTrade } = await import(pathToFileURL(file).href);
   const payer = "2".repeat(44), mint = "3".repeat(44), program = "4".repeat(44);
-  const local: BridgeEscrowEvidence = { previous: "new", review: terms =>
+  const local: BridgeEscrowEvidence = { previous: "new", checkBridgeTrade, review: terms =>
     terms.owner === program ? "bark" : terms.owner === payer && terms.recipient === recipient ? "user-recoverable" : "unknown" };
   function order(wallet: string, asset: string, units = amount): BridgeEscrowInput {
     return { ...swift, owner: wallet, recoveryAuthority: wallet, refundRecipient: wallet, sourceNetwork: "solana:devnet",
@@ -374,6 +391,9 @@ test("Swift binds Solana devnet to the reviewed wallet and mint", () => {
   assert.equal(record.quoted.terms.refundRecipient, payer);
   expect(record.observe(reading(record, "unfilled"), start + 21), "refundable", "deadline-refund");
   refused(order(program, mint), local);
+  refused(order(program, mint), { ...local, review: () => "user-recoverable" });
+  refused(order(payer, mint), { ...local, checkBridgeTrade: undefined });
+  refused(order(payer, mint), { ...local, checkBridgeTrade: () => ({ ok: true, trade }) });
   refused(order(payer, mint, 1n << 64n), local);
   for (const bad of [payer, token, "1".repeat(32), "2".repeat(32), "z".repeat(44)]) refused(order(payer, bad), local);
 });
