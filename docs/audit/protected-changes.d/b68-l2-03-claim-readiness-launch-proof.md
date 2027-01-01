@@ -1,0 +1,5 @@
+# Protected source changes: b68-l2-03-claim-readiness-launch-proof
+
+| Region | New SHA-256 | Commit | Reason | Frontier review |
+| --- | --- | --- | --- | --- |
+| whole:packages/launch/ | a5f1912e8d10c707a079828cd51d2ddbc1e86b79cf51a6ac50b05d6cbe3353ea | self | ClaimLedger can be bound to one network, launch and mint. It then counts each finalized accrual event once. It also keeps the slot up to which a bucket was read. The claim readiness view takes the recorded launch. It says ready only for accruals counted that way. Surplus and leftovers wait for a recorded migration. Unknown claims name their cause. The plain ledger, its claims, balances, fees, rates and splits stay as they were. The Bark fee stays 0 bps. Nothing signs or sends. | frontier review: pending |
