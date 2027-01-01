@@ -1262,6 +1262,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier-ledger/src/session.ts](../../packages/frontier-ledger/src/session.ts) | `JSON.stringify` |
 | [packages/frontier-liquidity/src/controller.synthetic.ts](../../packages/frontier-liquidity/src/controller.synthetic.ts) | `Buffer.from`, `JSON.stringify` |
 | [packages/frontier-localnet/src/harness.localnet.ts](../../packages/frontier-localnet/src/harness.localnet.ts) | `.json`, `BigInt`, `Buffer.alloc`, `JSON.stringify`, `URL` |
+| [packages/frontier-localnet/src/m2-capped-transport.ts](../../packages/frontier-localnet/src/m2-capped-transport.ts) | `BigInt` |
 | [packages/frontier-reconcile/src/journal.synthetic.ts](../../packages/frontier-reconcile/src/journal.synthetic.ts) | `JSON.stringify` |
 | [packages/frontier-reconcile/src/model.synthetic.ts](../../packages/frontier-reconcile/src/model.synthetic.ts) | `JSON.parse`, `JSON.stringify`, `encode`, `validateIntent`, `validateLegs`, `validateWitness` |
 | [packages/frontier-reconcile/src/scalar.synthetic.ts](../../packages/frontier-reconcile/src/scalar.synthetic.ts) | `BigInt`, `parseUnits` |
