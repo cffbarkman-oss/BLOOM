@@ -103,11 +103,12 @@ test("a page asks about no post past the first one that it leaves for the next p
   const at = (i: number) => cursorOf(viewer, "asset", assets[0], n[i]!);
   const cases = [
     { name: "first page", limit: 5, cursor: undefined, shown: [0, 2, 4, 6, 7], asked: [0, 1, 2, 3, 4, 5, 6, 7, 8], next: 7 },
-    { name: "from a cursor", limit: 2, cursor: at(7), shown: [8, 9], asked: [7, 8, 9, 10], next: 9 },
-    { name: "last page", limit: 2, cursor: at(9), shown: [10, 11], asked: [9, 10, 11], next: undefined },
-    { name: "behind the oldest post", limit: 2, cursor: at(11), shown: [], asked: [11], next: undefined },
-    { name: "a hidden cursor restarts", limit: 1, cursor: at(3), shown: [0], asked: [3, 0, 1, 2], next: 0 },
-    { name: "a removed cursor restarts", limit: 1, cursor: at(5), shown: [0], asked: [5, 0, 1, 2], next: 0 },
+    { name: "from a cursor", limit: 2, cursor: at(7), shown: [8, 9], asked: [8, 9, 10], next: 9 },
+    { name: "last page", limit: 2, cursor: at(9), shown: [10, 11], asked: [10, 11], next: undefined },
+    { name: "behind the oldest post", limit: 2, cursor: at(11), shown: [], asked: [], next: undefined },
+    // No question is asked about the cursor's post. So no answer about it can change a page.
+    { name: "a hidden cursor resumes", limit: 1, cursor: at(3), shown: [4], asked: [4, 5, 6], next: 4 },
+    { name: "a removed cursor resumes", limit: 1, cursor: at(5), shown: [6], asked: [6, 7], next: 6 },
     { name: "an unknown cursor restarts", limit: 1, cursor: cursorOf(viewer, "asset", assets[0], "synthetic-missing"), shown: [0], asked: [0, 1, 2], next: 0 },
     { name: "a limit below one", limit: 0, cursor: undefined, shown: [0], asked: [0, 1, 2], next: 0 },
   ];
@@ -169,17 +170,17 @@ test("a page opens no post past the first one that it leaves for the next page, 
 });
 
 test("random pages show exactly what a plain model and listedPost show", () => {
-  const count = { pages: 0, shown: 0, withheld: 0, labelled: 0, resumed: 0, restarted: 0 };
+  const count = { pages: 0, shown: 0, withheld: 0, labelled: 0, resumed: 0, left: 0, restarted: 0 };
   for (const seed of [1, 2]) {
     let x = seed * 7919;
     const random = (n: number) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 12) % n; };
     const pick = <T>(rows: readonly T[]): T => rows[random(rows.length)]!;
     const b = backend(), { service, moderation } = b, workspace = b.workspace!;
     // The model: plain rows, newest post last. Nothing here is read back from the services.
-    const posts: { id: string; by: string; asset: string; visibility: Visibility }[] = [];
+    const posts: { id: string; by: string; asset: string; visibility: Visibility; past: Visibility[] }[] = [];
     const legacy: { id: string; target: SocialTarget; active: boolean }[] = [];
     const cases: { id: string; target: SocialTarget; owner: CommunityIdentity; action: WorkspaceAction; ground: ModerationGround; active: boolean; appealed: boolean }[] = [];
-    const relations = new Set<string>();
+    const relations = new Set<string>(), everFollowed = new Set<string>();
     const relation = (kind: string, from: string, to: string) => relations.has([kind, from, to].join(" "));
     const same = (a: SocialTarget, target: SocialTarget) => a.kind === target.kind && a.id === target.id;
     const inForce = (action: WorkspaceAction, target: SocialTarget) => cases.filter(c => c.active && c.action === action && same(c.target, target));
@@ -190,6 +191,9 @@ test("random pages show exactly what a plain model and listedPost show", () => {
       return !targets(post).some(target => legacy.some(row => row.active && same(row.target, target)) ||
         inForce("hide", target).length > 0 || inForce("remove-from-listing", target).length > 0);
     };
+    /** Could a page for this person ever have ended at this post, by its author's choices? */
+    const wasOpen = (post: typeof posts[number], who: string) => post.by === who || post.past.includes("public") ||
+      (post.past.includes("followers") && everFollowed.has([who, post.by].join(" ")));
     const feeds = [["home", undefined], ...people.map(p => ["profile", p.principalId] as const), ...assets.map(id => ["asset", id] as const)] as const;
 
     function check(step: string, cursors: readonly (string | undefined)[], limits: readonly number[]): void {
@@ -206,23 +210,26 @@ test("random pages show exactly what a plain model and listedPost show", () => {
           count[direct(post.id) === null ? "withheld" : "shown"]++;
         }
         for (const [kind, targetId] of feeds) {
-          const all = ids(newest.filter(post => listed(post, who) && (kind === "home" ? relation("follow", who, post.by) :
-            kind === "profile" ? post.by === targetId : post.asset === targetId)));
+          const inFeed = (post: typeof posts[number]) => kind === "home" || (kind === "profile" ? post.by === targetId : post.asset === targetId);
+          const shown = newest.filter(post => listed(post, who) && inFeed(post) && (kind !== "home" || relation("follow", who, post.by)));
           for (const after of cursors) for (const limit of limits) {
-            const start = after === undefined ? 0 : all.indexOf(after) + 1; // not shown any more: from the top
+            // A page goes on behind its cursor's post, shown or not. If this feed cannot have shown that post, it starts at the top again.
+            const end = posts.find(post => post.id === after && inFeed(post) && wasOpen(post, who) &&
+              (kind !== "home" || everFollowed.has([who, post.by].join(" "))));
+            const all = ids(end ? shown.filter(post => posts.indexOf(post) < posts.indexOf(end)) : shown);
             const size = Number.isNaN(limit) ? 50 : Math.min(200, Math.max(1, Math.floor(limit)));
-            const expected = all.slice(start, start + size);
+            const expected = all.slice(0, size);
             const page = service.feed(viewing, kind, targetId, { limit, ...(after === undefined ? {} : { cursor: cursorOf(viewing, kind, targetId, after) }) });
             const where = `${step}: ${who} ${kind} ${targetId} limit ${limit} after ${after}`;
             assert.deepEqual(page.items, expected.map(direct), where);
-            assert.equal(page.nextCursor, start + size < all.length ? cursorOf(viewing, kind, targetId, expected.at(-1)!) : undefined, where);
+            assert.equal(page.nextCursor, size < all.length ? cursorOf(viewing, kind, targetId, expected.at(-1)!) : undefined, where);
             for (const post of page.items) {
               const grounds = [...new Set(inForce("label", postTarget(post.id)).map(c => c.ground))];
               assert.deepEqual(post.moderationLabels?.map(label => label.ground) ?? [], grounds, where);
               if (grounds.length) count.labelled++;
             }
             count.pages++;
-            if (after !== undefined) count[start ? "resumed" : "restarted"]++;
+            if (after !== undefined) count[!end ? "restarted" : shown.includes(end) ? "resumed" : "left"]++;
           }
         }
       }
@@ -237,13 +244,15 @@ test("random pages show exactly what a plain model and listedPost show", () => {
         const key = [kind, me.principalId, them.principalId].join(" ");
         if (kind === "follow") service.follow(me, them.principalId, on); else service.preference(me, them.principalId, kind, on);
         if (on) relations.add(key); else relations.delete(key);
+        if (on && kind === "follow") everFollowed.add([me.principalId, them.principalId].join(" "));
       };
       const move = step < 8 ? 0 : random(11);
       if (move <= 2) {
         const made = { by: me.principalId, asset: pick(assets), visibility: pick(["public", "public", "public", "followers", "private"] as const) };
-        posts.push({ id: publish(service, me, "synthetic " + step, made.asset, made.visibility).id, ...made });
+        posts.push({ id: publish(service, me, "synthetic " + step, made.asset, made.visibility).id, ...made, past: [made.visibility] });
       } else if (move === 3 && post) {
         post.visibility = pick(["public", "followers"] as const);
+        post.past.push(post.visibility);
         service.edit(owner!, post.id, { text: "synthetic edit " + step, visibility: post.visibility });
       } else if (move === 4 && target) {
         hide(b, id, target);
@@ -285,7 +294,7 @@ test("random pages show exactly what a plain model and listedPost show", () => {
     check(`seed ${seed} limits`, [undefined], [0, 2.9, Number.NaN, 1000]);
   }
   assert.ok(count.pages > 2000 && count.shown > 50 && count.withheld > 50 && count.labelled > 100 &&
-    count.resumed > 200 && count.restarted > 200, JSON.stringify(count));
+    count.resumed > 200 && count.left > 50 && count.restarted > 200, JSON.stringify(count));
 });
 
 test("a hide, removal or label and its reversal count on the very next page", () => {

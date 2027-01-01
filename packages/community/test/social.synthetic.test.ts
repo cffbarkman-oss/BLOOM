@@ -194,7 +194,7 @@ test("post edits retain an append-only owner history and never imply verificatio
   assert.deepEqual(social.currentPost(post.id), edited);
 });
 
-test("feed pagination is viewer/list scoped, stable under appends and edits, and restarts safely for a stale visible position", () => {
+test("feed pagination is viewer/list scoped, stable under appends and edits, goes on behind a withdrawn post and restarts for an unknown one", () => {
   const { social } = setup();
   social.follow(follower, author.principalId, true);
   const publish = (text: string) => social.publish(author, { kind: "ruff", text, link, visibility: "public" });
@@ -214,7 +214,7 @@ test("feed pagination is viewer/list scoped, stable under appends and edits, and
   assert.throws(() => social.feed(follower, "home", undefined, { cursor: page.nextCursor }), SocialInputError);
   assert.throws(() => social.feed(follower, "asset", link.id, { cursor: "!" }), SocialInputError);
   social.edit(author, newest.id, { text: "now private", visibility: "private" });
-  assert.deepEqual(social.feed(follower, "asset", link.id, { limit: 1, cursor: page.nextCursor }).items, [recent]);
+  assert.deepEqual(social.feed(follower, "asset", link.id, { limit: 1, cursor: page.nextCursor }).items, [editedMiddle]);
   const stale = encodeCursor("synthetic-stale", socialFeedScope(follower.principalId, "asset", link.id));
   assert.deepEqual(social.feed(follower, "asset", link.id, { limit: 1, cursor: stale }).items, [recent]);
 });
