@@ -1,7 +1,7 @@
 /**
  * The sells of one market, as rows for a marketplace page.
  *
- * The input is one reading of a marketplace fill tape (`tape.fills(maxAgeMs)` in @bark/stream). The tape knows how
+ * The input is one reading of a marketplace fill tape (`tape.fills(maxAgeMs, gaps)` in @bark/stream). The tape knows how
  * each trade stands. This module picks the fills of one market and repeats what the tape says about them. A label
  * can get weaker here, never stronger.
  *
@@ -15,13 +15,14 @@
  *   not listed. A pool alone does not tell which of its two tokens was sold.
  *
  * A reading gets old. A host that keeps one passes it again with a new `freshness`, from the tape itself or from
- * `ageLiveTapeFreshness`. Once that is stale, every row that is not final reads stale as well.
+ * `ageLiveTapeFreshness`. Once that is stale, every row that is not final reads stale as well. When it names a gap in
+ * the feed, that holds for the rows up to the end of the gap.
  *
  * Null always means unknown, never zero. Nothing is fetched, kept, signed or sent here. No row names a wallet.
  */
 
 import {
-  eventId, type LiveTapeLabel, type LiveTapeNetwork, type MarketplaceFill, type MarketplaceFills, type MarketplaceFillStatus,
+  eventId, type LiveTapeFreshness, type LiveTapeNetwork, type MarketplaceFill, type MarketplaceFills, type MarketplaceFillStatus,
 } from "@bark/stream";
 
 /** The market that a page shows. On another network, the same mint is a different market. */
@@ -49,8 +50,8 @@ export interface MarketplaceSellRows {
   readonly market: { readonly network: LiveTapeNetwork; readonly mint: string; readonly pool: string | null };
   /** Of the tape, at the time of the reading. */
   readonly revision: number;
-  /** The tape as a whole, with all its markets. Show it with the rows: an empty list on a stale tape says nothing. */
-  readonly tape: { readonly label: LiveTapeLabel; readonly ageMs: number | null };
+  /** The tape as a whole, with all its markets. Show it with the rows. Unless it is live or empty, a sell may be missing. */
+  readonly tape: Pick<LiveTapeFreshness, "label" | "ageMs" | "gapEnd">;
   /** Newest first, in the order of the tape. */
   readonly rows: readonly MarketplaceSellRow[];
   /** Fills that may be sells of this market, but do not name their market. Above zero, the list may lack a sell. */
@@ -58,7 +59,9 @@ export interface MarketplaceSellRows {
 }
 
 const NETWORKS = ["devnet", "localnet", "synthetic"] as const;
-const LABELS = ["live", "stale", "empty", "awaiting", "rolled-back"] as const;
+/** Under these labels, the tape still vouches for rows that are not final. */
+const CURRENT = ["live", "partial", "awaiting", "rolled-back"] as const;
+const LABELS = [...CURRENT, "stale", "empty", "unknown"] as const;
 const SIDES = ["buy", "sell", "unknown"] as const;
 const FILLED = ["partial", "full", "unknown"] as const;
 const LANDED = ["processed", "confirmed", "finalized"] as const;
@@ -95,11 +98,12 @@ function checkedFill(value: unknown): MarketplaceFill {
 /** The label belongs to the fills only when both have the same revision. */
 function tapeOf(freshness: unknown, revision: number): MarketplaceSellRows["tape"] {
   if (!isObject(freshness)) throw new TypeError("A marketplace reading needs the freshness of its tape");
-  const { label, ageMs, revision: described } = freshness;
-  if (!oneOf(LABELS, label) || !isCount(described) || !(ageMs === null || (Number.isFinite(ageMs) && (ageMs as number) >= 0))) {
+  const { label, ageMs, gapEnd, revision: described } = freshness;
+  const isAge = ageMs === null || (typeof ageMs === "number" && Number.isFinite(ageMs) && ageMs >= 0);
+  if (!oneOf(LABELS, label) || !isAge || !(gapEnd === null || gapEnd === "open" || isCount(gapEnd)) || !isCount(described)) {
     throw new TypeError("The freshness of a marketplace tape is malformed");
   }
-  return Object.freeze(described === revision ? { label, ageMs: ageMs as number | null } : { label: "stale", ageMs: null });
+  return Object.freeze(described === revision ? { label, ageMs, gapEnd } : { label: "stale", ageMs: null, gapEnd: "open" });
 }
 
 /** Null when the fill does not say enough to tell. */
@@ -108,10 +112,11 @@ function isOfMarket({ mint, pool }: MarketplaceFill, market: MarketplaceSellRows
   return mint === null || (market.pool !== null && pool === null) ? null : true;
 }
 
-/** No rollback undoes a finalized trade, so it outlives a tape that stopped. Nothing else does. */
-function finalityOf({ status }: MarketplaceFill, tape: LiveTapeLabel): MarketplaceFillStatus {
-  const canChange = status === "processed" || status === "confirmed";
-  return canChange && (tape === "stale" || tape === "empty") ? "stale" : status;
+/** No rollback undoes a finalized trade, so it outlives a tape that stopped. For any other, the tape may have missed
+ * one. It is then not current, or a gap in its feed ends at that slot or later. */
+function finalityOf({ status, slot }: MarketplaceFill, { label, gapEnd }: MarketplaceSellRows["tape"]): MarketplaceFillStatus {
+  const isCovered = oneOf(CURRENT, label) && (gapEnd === null || (gapEnd !== "open" && slot > gapEnd));
+  return (status === "processed" || status === "confirmed") && !isCovered ? "stale" : status;
 }
 
 function filledOf(fill: MarketplaceFill, finality: MarketplaceFillStatus): MarketplaceFill["filled"] {
@@ -121,9 +126,10 @@ function filledOf(fill: MarketplaceFill, finality: MarketplaceFillStatus): Marke
   return isComplete ? "full" : "unknown";
 }
 
-function sellRow(fill: MarketplaceFill, tape: LiveTapeLabel, { network, mint }: MarketplaceSellRows["market"]): MarketplaceSellRow {
+function sellRow(fill: MarketplaceFill, tape: MarketplaceSellRows["tape"], market: MarketplaceSellRows["market"]): MarketplaceSellRow {
   const { id, signature, slot, index, blockTime, source, pool, disputed, layout, simulated } = fill;
   const { baseSize, quoteSize, quoteMint, quoteDecimals, remainingBaseSize, remainingQuoteSize } = fill;
+  const { network, mint } = market;
   const finality = finalityOf(fill, tape);
   return Object.freeze({
     id, signature, slot, index, blockTime, source, mint, pool, disputed, layout, finality, filled: filledOf(fill, finality),
@@ -156,7 +162,7 @@ export function marketplaceSellRows(reading: MarketplaceFills, market: Marketpla
     seen[id] = true;
   }
   const possible = fills.filter(({ side, disputed }) => side !== "buy" || disputed);
-  const rows = possible.filter(fill => isOfMarket(fill, wanted) === true).reverse().map(fill => sellRow(fill, tape.label, wanted));
+  const rows = possible.filter(fill => isOfMarket(fill, wanted) === true).reverse().map(fill => sellRow(fill, tape, wanted));
   return Object.freeze({
     market: wanted, revision, tape, rows: Object.freeze(rows),
     unknownMarketFills: possible.filter(fill => isOfMarket(fill, wanted) === null).length,

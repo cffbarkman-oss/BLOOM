@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  ageLiveTapeFreshness, createMarketplaceFillTape, eventId, type EventEnvelope, type LiveTapePolicy, type MarketplaceFill,
-  type MarketplaceFills, type MarketplaceFillTape, type StreamCommitment,
+  ageLiveTapeFreshness, createMarketplaceFillTape, eventId, type EventEnvelope, type LiveTapeGaps, type LiveTapePolicy,
+  type MarketplaceFill, type MarketplaceFills, type MarketplaceFillTape, type StreamCommitment,
 } from "@bark/stream";
 import { marketplaceSellRows, type MarketplaceSellMarket, type MarketplaceSellRow } from "../src/marketplace-sell-rows.js";
 
@@ -55,7 +55,7 @@ function open(policy: Partial<LiveTapePolicy> = {}): Opened {
     pass(ms) { elapsed += ms; },
   };
 }
-const read = (tape: MarketplaceFillTape): MarketplaceFills => tape.fills(MAX_AGE_MS);
+const read = (tape: MarketplaceFillTape, gaps: LiveTapeGaps = []): MarketplaceFills => tape.fills(MAX_AGE_MS, gaps);
 const rowsOf = (tape: MarketplaceFillTape, market = MARKET): readonly MarketplaceSellRow[] => marketplaceSellRows(read(tape), market).rows;
 /** "signature side filled finality" for each row, in the order of the list. */
 const shown = (tape: MarketplaceFillTape, market = MARKET): readonly string[] =>
@@ -82,7 +82,8 @@ test("a finalized sell becomes a sell row with its exact amounts", () => {
   const { tape, add } = open();
   add("finalized", trade("sig-a", { index: 2, payload: { baseSize: HUGE, quoteSize: HUGE + 2n, remainingBaseSize: 0n } }));
   assert.deepEqual(marketplaceSellRows(read(tape), POOL_MARKET), {
-    market: { network: "devnet", mint: "mint-a", pool: "pool-a" }, revision: 1, tape: { label: "live", ageMs: 10_000 }, unknownMarketFills: 0,
+    market: { network: "devnet", mint: "mint-a", pool: "pool-a" }, revision: 1, unknownMarketFills: 0,
+    tape: { label: "live", ageMs: 10_000, gapEnd: null },
     rows: [{
       id: "sig-a:pumpfun:trade:2", signature: "sig-a", slot: 100, index: 2, blockTime: T0 + 100, source: "pumpfun",
       mint: "mint-a", pool: "pool-a", side: "sell", filled: "full", finality: "finalized",
@@ -278,7 +279,30 @@ test("a kept reading goes stale with its new age, and only a final sell stays fi
   const limit = MAX_AGE_MS - reading.freshness.ageMs!;
   assert.deepEqual(labels(limit), ["sig-d full processed", "sig-c partial confirmed", "sig-b full confirmed", "sig-a full finalized"]);
   assert.deepEqual(labels(limit + 1), ["sig-d unknown stale", "sig-c partial stale", "sig-b unknown stale", "sig-a full finalized"]);
-  assert.deepEqual(after(limit + 1).tape, { label: "stale", ageMs: MAX_AGE_MS + 1 });
+  assert.deepEqual(after(limit + 1).tape, { label: "stale", ageMs: MAX_AGE_MS + 1, gapEnd: null });
+});
+
+test("a gap in the feed puts the sells up to its end in doubt, in a new reading and in a kept one", () => {
+  const { tape, add } = open();
+  const done = { payload: { remainingBaseSize: 0n } };
+  add("finalized", trade("sig-a", done));
+  add("confirmed", trade("sig-b", { slot: 101, ...done }), trade("sig-c", { slot: 103, payload: { remainingBaseSize: 3n } }));
+  add("processed", trade("sig-d", { slot: 104, ...done }));
+  const kept = read(tape);
+  const before = ["sig-d full processed", "sig-c partial confirmed", "sig-b full confirmed", "sig-a full finalized"];
+  const upTo103 = ["sig-d full processed", "sig-c partial stale", "sig-b unknown stale", "sig-a full finalized"];
+  const all = ["sig-d unknown stale", "sig-c partial stale", "sig-b unknown stale", "sig-a full finalized"];
+  const cases: readonly (readonly [LiveTapeGaps, string, number | "open" | null, readonly string[]])[] = [
+    [[], "live", null, before], [[{ from: 90, to: 99 }], "live", null, before], [[{ from: 102, to: 103 }], "partial", 103, upTo103],
+    [[{ from: 105, to: null }], "partial", "open", all], ["unknown", "partial", "open", all],
+  ];
+  for (const [gaps, label, gapEnd, expected] of cases) {
+    for (const reading of [read(tape, gaps), { ...kept, freshness: tape.freshness(MAX_AGE_MS, gaps) }]) {
+      const view = marketplaceSellRows(reading, MARKET);
+      assert.deepEqual([view.tape.label, view.tape.gapEnd], [label, gapEnd]);
+      assert.deepEqual(view.rows.map(({ signature, filled, finality }) => [signature, filled, finality].join(" ")), expected);
+    }
+  }
 });
 
 test("the freshness of another revision cannot keep a row live", () => {
@@ -286,9 +310,9 @@ test("the freshness of another revision cannot keep a row live", () => {
   add("confirmed", trade("sig-a"));
   const old = read(tape);
   add("confirmed", trade("sig-b", { slot: 101 }));
-  const view = marketplaceSellRows({ ...old, freshness: tape.freshness(MAX_AGE_MS) }, MARKET);
-  assert.equal(tape.freshness(MAX_AGE_MS).label, "live");
-  assert.deepEqual(view.tape, { label: "stale", ageMs: null });
+  const view = marketplaceSellRows({ ...old, freshness: tape.freshness(MAX_AGE_MS, []) }, MARKET);
+  assert.equal(tape.freshness(MAX_AGE_MS, []).label, "live");
+  assert.deepEqual(view.tape, { label: "stale", ageMs: null, gapEnd: "open" });
   assert.deepEqual(view.rows.map(({ finality }) => finality), ["stale"]);
 });
 
@@ -296,6 +320,9 @@ test("an empty list carries the label of its tape", () => {
   const { tape, add, pass } = open();
   const empty = marketplaceSellRows(read(tape), MARKET);
   assert.deepEqual([empty.rows, empty.tape.label, empty.unknownMarketFills], [[], "empty", 0]);
+  // The feed may have missed the only sell.
+  const doubtful = marketplaceSellRows(read(tape, "unknown"), MARKET);
+  assert.deepEqual([doubtful.rows, doubtful.tape.label], [[], "unknown"]);
   add("confirmed", trade("sig-a", { mint: "mint-b" }));
   assert.deepEqual(marketplaceSellRows(read(tape), MARKET).tape.label, "live");
   pass(MAX_AGE_MS);
@@ -308,7 +335,7 @@ test("an empty list carries the label of its tape", () => {
 test("no combination of labels makes a row stronger than its fill", () => {
   const sides = ["buy", "sell", "unknown"] as const, parts = ["partial", "full", "unknown"] as const;
   const statuses = ["processed", "confirmed", "finalized", "stale", "rolled-back"] as const;
-  const tapes = ["live", "stale", "empty", "awaiting", "rolled-back"] as const;
+  const tapes = ["live", "partial", "stale", "empty", "unknown", "awaiting", "rolled-back"] as const;
   const rests = [null, 0n, 1n] as const;
   const base = confirmedReading();
   let listed = 0, full = 0;
@@ -321,7 +348,7 @@ test("no combination of labels makes a row stronger than its fill", () => {
       const row = rows[0];
       if (row === undefined) continue;
       listed += 1;
-      const isOld = label === "stale" || label === "empty";
+      const isOld = label === "stale" || label === "empty" || label === "unknown";
       const wantsMore = remainingBaseSize === 1n || remainingQuoteSize === 1n;
       assert.equal(row.side, side === "sell" && !disputed ? "sell" : "unknown", about);
       assert.equal(row.finality, isOld && (status === "processed" || status === "confirmed") ? "stale" : status, about);
@@ -334,9 +361,9 @@ test("no combination of labels makes a row stronger than its fill", () => {
       }
     }
   }
-  // Of 4,050 combinations, 675 are undisputed buys. Full needs an undisputed side that is no buy (2), a landed trade
-  // (finalized on 5 tapes, processed or confirmed on 3 each) and a rest that is known to be zero (3).
-  assert.deepEqual([listed, full], [4_050 - 675, 2 * (5 + 2 * 3) * 3]);
+  // Of 5,670 combinations, 945 are undisputed buys. Full needs an undisputed side that is no buy (2), a landed trade
+  // (finalized on 7 tapes, processed or confirmed on 4 each) and a rest that is known to be zero (3).
+  assert.deepEqual([listed, full], [5_670 - 945, 2 * (7 + 2 * 4) * 3]);
 });
 
 // ---- Hostile and malformed input ----
@@ -366,7 +393,8 @@ test("a malformed reading, freshness or market is refused", () => {
   const readings: readonly unknown[] = [
     null, undefined, [], { ...reading, fills: undefined }, { ...reading, fills: { length: 0 } }, { ...reading, revision: -1 },
     { ...reading, revision: undefined }, { ...reading, freshness: undefined },
-    ...[{ label: "fresh" }, { label: undefined }, { ageMs: -1 }, { ageMs: NaN }, { ageMs: undefined }, { revision: undefined }]
+    ...[{ label: "fresh" }, { label: undefined }, { ageMs: -1 }, { ageMs: NaN }, { ageMs: undefined }, { ageMs: "1" }, { revision: undefined },
+      { gapEnd: undefined }, { gapEnd: -1 }, { gapEnd: "closed" }]
       .map(change => ({ ...reading, freshness: { ...reading.freshness, ...change } })),
   ];
   for (const each of readings) assert.throws(() => marketplaceSellRows(each as MarketplaceFills, MARKET), /^TypeError: .*(malformed|freshness)/);
