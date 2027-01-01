@@ -55,8 +55,8 @@ test("tracking client excludes metadata writes and user selectors", async () => 
 
 test("inbox client accepts generic wallet activity only as a closed item", async () => {
   const item = { synthetic: true, id, category: "wallet-activity", title: "Wallet activity",
-    body: "Wallet activity observed.", href: "/v1/wallet-tracking", createdAt: 5, acknowledgedAt: null };
-  const page = { synthetic: true, items: [item] };
+    body: "Wallet activity observed.", href: "/v1/wallet-tracking", createdAt: 5, acknowledgedAt: null, read: "unread" };
+  const page = { synthetic: true, coverage: "complete", unread: 1, items: [item] };
   const client = new BarkApiClient(origin, async () => json(page));
   assert.deepEqual(await client.request("GET /notifications/inbox", {}), page);
   const badClient = new BarkApiClient(origin, async () => json({ ...page, items: [{ ...item, address }] }));

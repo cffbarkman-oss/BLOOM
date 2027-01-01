@@ -1,4 +1,5 @@
-// Synthetic ledgers, accounts and payment evidence. No wallet, RPC or clock.
+// Synthetic ledgers, accounts, accruals and payment evidence. No wallet, RPC or clock.
+// The launch is a healthy one throughout. What happens when it is not is in claim-readiness-proof.synthetic.test.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -10,16 +11,40 @@ const VAULT = "CreatorVault";
 const OTHER = "StrangerVault";
 const NOTICE = "Outcome unknown. Don't retry.";
 const BEYOND_DOUBLE = 9_007_199_254_740_993n;
+const LAUNCH = { network: "devnet", launchId: "synthetic-launch", mint: "SyntheticMint", synthetic: true } as const;
+const READ_THROUGH = 400;
+const ON_CURVE = {
+  launch: { ...LAUNCH, phase: "on-curve" }, recorded: { ...LAUNCH, state: "curve-trading", createdSlot: 100, migration: null },
+} as const;
+const GRADUATED = {
+  launch: { ...LAUNCH, phase: "graduated" },
+  recorded: { ...LAUNCH, state: "graduated", createdSlot: 100, migration: { slot: 200 } },
+} as const;
 
 /** A stand-in with the shape of a signature. It is no real transaction. */
 function signature(seed: number): string {
   return "123456789"[seed % 9] + "ABCDEFGH"[seed % 8] + "z".repeat(86);
 }
 
+/** Counts a new finalized event. Each has its own position in one synthetic transaction. */
+let events = 0;
+function accrue(ledger: ClaimLedger, bucket: FeeBucket, amount: bigint): void {
+  assert.deepEqual(ledger.accrueObserved(bucket, {
+    network: "devnet", mint: LAUNCH.mint, synthetic: true, slot: 300, commitment: "finalized", outcome: "succeeded",
+    signature: signature(8), eventIndex: events++, amount,
+  }), { ok: true, counted: true });
+}
+function read(ledger: ClaimLedger, bucket: FeeBucket): void {
+  assert.deepEqual(ledger.markRead(bucket, {
+    network: "devnet", mint: LAUNCH.mint, synthetic: true, slot: READ_THROUGH, commitment: "finalized",
+  }), { ok: true });
+}
+
 function creatorLedger(accrued = 0n, permissionless = true): ClaimLedger {
-  const ledger = new ClaimLedger();
+  const ledger = new ClaimLedger(LAUNCH);
   ledger.setPolicy("creator", { claimer: "CreatorWallet", permissionless, canonicalDestination: VAULT });
-  ledger.accrue("creator", accrued);
+  if (accrued > 0n) accrue(ledger, "creator", accrued);
+  read(ledger, "creator");
   return ledger;
 }
 
@@ -33,26 +58,27 @@ function release(ledger: ClaimLedger, amount?: bigint): number {
 function proof(amount: bigint, change: Partial<ClaimPaymentEvidence> = {}): ClaimPaymentEvidence {
   return {
     network: "devnet", signature: signature(0), slot: 420, commitment: "finalized", outcome: "succeeded",
-    destination: VAULT, amount, ...change,
+    destination: VAULT, amount, synthetic: true, ...change,
   };
 }
 
 function view(ledger: ClaimLedger, claim: number, change: Partial<LaunchClaimRequest> = {}): LaunchClaimReadiness {
-  return viewLaunchClaimReadiness(ledger, { network: "devnet", bucket: "creator", claim, ...change });
+  return viewLaunchClaimReadiness(ledger, { network: "devnet", bucket: "creator", claim, ...ON_CURVE, ...change });
 }
 
 function terms(claim: number) {
-  return { ok: true, network: "devnet", bucket: "creator", claim, destination: VAULT, barkFeeBps: 0 } as const;
+  return { ok: true, ...LAUNCH, bucket: "creator", claim, destination: VAULT, barkFeeBps: 0 } as const;
 }
 const ready = (claim: number, amount: bigint) =>
-  ({ ...terms(claim), status: "ready", amount, triggerableBy: "anyone" }) as const;
+  ({ ...terms(claim), status: "ready", amount, readThroughSlot: READ_THROUGH, triggerableBy: "anyone" }) as const;
 const paid = (claim: number, amount: bigint, change: Partial<ClaimPaymentEvidence> = {}) => {
   const { network, signature: id, slot } = proof(amount, change);
   return { ...terms(claim), status: "paid", amount, payment: { network, signature: id, slot } } as const;
 };
 const unknown = (claim: number, amount: bigint | null, unresolvedClaim = claim) =>
-  ({ ...terms(claim), status: "unknown", amount, unresolvedClaim, notice: NOTICE }) as const;
-const empty = (claim: number) => ({ ...terms(claim), status: "not-yet-claimable", amount: 0n }) as const;
+  ({ ...terms(claim), status: "unknown", cause: "payment-not-proven", amount, unresolvedClaim, notice: NOTICE }) as const;
+const empty = (claim: number) =>
+  ({ ...terms(claim), status: "not-yet-claimable", amount: 0n, readThroughSlot: READ_THROUGH }) as const;
 const refused = (reason: string) => ({ ok: false, reason });
 
 test("a ready claim names the policy destination", () => {
@@ -74,9 +100,11 @@ test("a holder pool goes from ready through unknown to paid", () => {
     { id: "protocol", bps: 0, destination: { kind: "wallet", address: "Treasury" }, permissionless: false, bucket: "protocol" },
     { id: "holders", bps: 10_000, destination: { kind: "pda", seeds: ["holders", "mint"] }, permissionless: true, bucket: "holders" },
   ];
-  const ledger = new ClaimLedger();
+  const ledger = new ClaimLedger(LAUNCH);
   for (const [bucket, policy] of toClaimPolicies(routes)) ledger.setPolicy(bucket, policy);
-  ledger.accrue("holders", 77n);
+  accrue(ledger, "holders", 77n);
+  read(ledger, "holders");
+  read(ledger, "protocol");
   const pool = "pda:7:holders,4:mint";
   const shared = { ...terms(1), bucket: "holders", destination: pool };
   assert.deepEqual(view(ledger, 1, { bucket: "holders" }), { ...ready(1, 77n), ...shared });
@@ -100,14 +128,14 @@ test("a paid claim shows paid and is never ready again", () => {
   for (const [change, reason] of [
     [{ outcome: "unknown" }, "payment-not-proven"], [{ outcome: "failed" }, "payment-not-proven"],
     [{ commitment: "confirmed" }, "payment-not-proven"], [{ signature: signature(1) }, "already-paid"],
-    [{ slot: 421 }, "already-paid"], [{ network: "localnet" }, "already-paid"],
+    [{ slot: 421 }, "already-paid"], [{ network: "localnet" }, "wrong-network"],
   ] as const) {
     assert.deepEqual(ledger.recordPayment("creator", 1, proof(1_000n, change)), refused(reason));
     assert.deepEqual(view(ledger, 1), paid(1, 1_000n));
   }
 
   // New fees belong to the next claim, even when the amount is the same.
-  ledger.accrue("creator", 1_000n);
+  accrue(ledger, "creator", 1_000n);
   assert.deepEqual(view(ledger, 1), paid(1, 1_000n));
   assert.deepEqual(view(ledger, 2), ready(2, 1_000n));
   assert.equal(release(ledger, 1n), 2);
@@ -122,7 +150,7 @@ test("an unknown payment outcome shows unknown", () => {
   assert.equal(ledger.balance("creator"), 0n);
   assert.deepEqual(view(ledger, 1), unknown(1, 1_000n));
   assert.deepEqual(view(ledger, 2), unknown(2, null, 1));
-  ledger.accrue("creator", 9n);
+  accrue(ledger, "creator", 9n);
 
   const missing = [null, undefined, {}, [], "finalized", 7];
   const changes: Record<string, unknown>[] = [
@@ -152,7 +180,8 @@ test("each refusal of payment evidence says why", () => {
   const ledger = creatorLedger(10n);
   release(ledger);
   for (const [change, reason] of [
-    [{ network: "mainnet-beta" }, "network-not-allowed"], [{ outcome: "unknown" }, "payment-not-proven"],
+    [{ network: "mainnet-beta" }, "network-not-allowed"], [{ network: "localnet" }, "wrong-network"],
+    [{ synthetic: undefined }, "wrong-origin"], [{ outcome: "unknown" }, "payment-not-proven"],
     [{ commitment: "confirmed" }, "payment-not-proven"], [{ signature: "short" }, "malformed-evidence"],
     [{ slot: 0 }, "malformed-evidence"], [{ destination: OTHER }, "destination-not-canonical"],
     [{ amount: 9n }, "amount-mismatch"],
@@ -198,14 +227,14 @@ test("a claim with nothing accrued is not yet claimable", () => {
   ledger.setPolicy("creator", { claimer: "CreatorWallet", permissionless: true, canonicalDestination: OTHER });
   assert.deepEqual(view(ledger, 1), { ...empty(1), destination: OTHER });
   assert.deepEqual(view(ledger, 1, { destination: VAULT }), refused("destination-not-canonical"));
-  ledger.accrue("creator", 1n);
+  accrue(ledger, "creator", 1n);
   assert.deepEqual(view(ledger, 1), { ...ready(1, 1n), destination: OTHER });
 });
 
 test("the open claim waits for every earlier claim, in any order of proof", () => {
   const ledger = creatorLedger(6n);
   for (const amount of [1n, 2n, 3n]) release(ledger, amount);
-  ledger.accrue("creator", 4n);
+  accrue(ledger, "creator", 4n);
   assert.deepEqual(view(ledger, 4), unknown(4, null, 1));
   ledger.recordPayment("creator", 3, proof(3n, { signature: signature(3) }));
   ledger.recordPayment("creator", 1, proof(1n, { signature: signature(1) }));
@@ -219,7 +248,7 @@ test("the open claim waits for every earlier claim, in any order of proof", () =
 test("one transaction proves one claim only, in any bucket", () => {
   const ledger = creatorLedger(20n);
   ledger.setPolicy("surplusCreator", { claimer: "CreatorWallet", permissionless: true, canonicalDestination: VAULT });
-  ledger.accrue("surplusCreator", 10n);
+  accrue(ledger, "surplusCreator", 10n);
   release(ledger, 10n);
   release(ledger, 10n);
   assert.equal(ledger.claim("surplusCreator", "AnyPayer", VAULT).ok, true);
@@ -236,11 +265,22 @@ test("mainnet is refused and a localnet payment proves nothing on devnet", () =>
     assert.deepEqual(view(ledger, 1, { network: network as "devnet" }), refused("network-not-allowed"));
   }
   release(ledger, 5n);
-  assert.deepEqual(ledger.recordPayment("creator", 1, proof(5n, { network: "localnet" })), { ok: true });
+  assert.deepEqual(ledger.recordPayment("creator", 1, proof(5n, { network: "localnet" })), refused("wrong-network"));
   assert.deepEqual(view(ledger, 1), unknown(1, 5n));
   assert.deepEqual(view(ledger, 2), unknown(2, null, 1));
-  assert.deepEqual(view(ledger, 1, { network: "localnet" }), { ...paid(1, 5n, { network: "localnet" }), network: "localnet" });
-  assert.deepEqual(view(ledger, 2, { network: "localnet" }), { ...ready(2, 3n), network: "localnet" });
+
+  // A ledger without a binding still takes payments of both networks. It names no launch, so nothing is ready or paid.
+  const unbound = new ClaimLedger();
+  unbound.setPolicy("creator", { claimer: "CreatorWallet", permissionless: true, canonicalDestination: VAULT });
+  unbound.accrue("creator", 8n);
+  release(unbound, 5n);
+  assert.deepEqual(unbound.recordPayment("creator", 1, proof(5n, { network: "localnet" })), { ok: true });
+  const unnamed = { launchId: null, mint: null };
+  assert.deepEqual(view(unbound, 1), { ...unknown(1, 5n), ...unnamed });
+  const elsewhere = { network: "localnet", launch: null, recorded: null } as const;
+  const { synthetic: _, ...unlabelled } = { ...unknown(1, 5n), ...unnamed, network: "localnet", cause: "launch-not-verified" };
+  assert.deepEqual(view(unbound, 1, elsewhere), unlabelled);
+  assert.deepEqual(view(unbound, 2, elsewhere), { ...unlabelled, claim: 2, amount: null });
 });
 
 test("a bucket without an owner or a claim that does not exist is refused", () => {
@@ -275,11 +315,24 @@ test("caller fields are read once and never inherited", () => {
   const evidence = flipping(Object.fromEntries(Object.entries(good).map(([name, value]) => [name, [value, OTHER]])));
   assert.deepEqual(ledger.recordPayment("creator", 1, evidence.source as ClaimPaymentEvidence), { ok: true });
   assert.deepEqual(evidence.reads, Object.keys(good));
-  const asked = flipping({ network: ["devnet", "mainnet"], bucket: ["creator", "leftover"], claim: [1, 2], destination: [VAULT, OTHER] });
+  const launch = flipping({
+    network: ["devnet", "localnet"], launchId: [LAUNCH.launchId, OTHER], mint: [LAUNCH.mint, OTHER], synthetic: [true, undefined],
+    phase: ["on-curve", "review"],
+  });
+  const recorded = flipping({
+    network: ["devnet", "localnet"], launchId: [LAUNCH.launchId, OTHER], mint: [LAUNCH.mint, OTHER], synthetic: [true, undefined],
+    state: ["curve-trading", "failed"], createdSlot: [100, 999], migration: [null, { slot: 1 }],
+  });
+  const asked = flipping({
+    network: ["devnet", "mainnet"], bucket: ["creator", "leftover"], claim: [1, 2], destination: [VAULT, OTHER],
+    launch: [launch.source, null], recorded: [recorded.source, null],
+  });
   assert.deepEqual(viewLaunchClaimReadiness(ledger, asked.source as LaunchClaimRequest), paid(1, 6n));
-  assert.deepEqual(asked.reads, ["network", "bucket", "claim", "destination"]);
+  assert.deepEqual(asked.reads, ["network", "bucket", "claim", "destination", "launch", "recorded"]);
+  assert.deepEqual(launch.reads, ["network", "launchId", "mint", "synthetic", "phase"]);
+  assert.deepEqual(recorded.reads, ["network", "launchId", "mint", "synthetic", "state", "createdSlot", "migration"]);
 
-  ledger.accrue("creator", 6n);
+  accrue(ledger, "creator", 6n);
   release(ledger);
   const inherited = Object.create(proof(6n, { signature: signature(1) })) as ClaimPaymentEvidence;
   assert.deepEqual(ledger.recordPayment("creator", 2, inherited), refused("network-not-allowed"));
@@ -298,14 +351,15 @@ test("the view changes nothing and every result is frozen", () => {
   assert.deepEqual(before, { amount: 5n, payment: null });
   release(ledger, 4n);
   const books = () => [ledger.balance("creator"), ledger.total(), ledger.openClaim("creator"),
-    ledger.releasedClaim("creator", 1), ledger.releasedClaim("creator", 2), ledger.policy("creator")];
+    ledger.releasedClaim("creator", 1), ledger.releasedClaim("creator", 2), ledger.policy("creator"), ledger.accruals("creator")];
   const expected = books();
   const views = [1, 2, 3, 4].map(claim => view(ledger, claim));
   assert.deepEqual(views, [paid(1, 5n), unknown(2, 4n), unknown(3, null, 2), refused("unknown-claim")]);
   assert.deepEqual(books(), expected);
   const [first] = views;
   assert.ok(first.ok && first.status === "paid");
-  for (const value of [...views, first.payment, ledger.policy("creator"), ledger.releasedClaim("creator", 1), before]) {
+  for (const value of [...views, first.payment, ledger.policy("creator"), ledger.releasedClaim("creator", 1), before,
+    ledger.binding, ledger.accruals("creator"), ledger.accruals("leftover")]) {
     assert.ok(Object.isFrozen(value));
   }
 });
@@ -315,10 +369,11 @@ test("over long histories every unit is ready, paid or unknown and paid never ch
   const buckets: FeeBucket[] = ["creator", "holders", "leftover"];
   let state = 20_261_230;
   const next = (limit: number) => { state = (state * 48_271) % 2_147_483_647; return state % limit; };
-  const ledger = new ClaimLedger();
+  const ledger = new ClaimLedger(LAUNCH);
   const books = buckets.map(bucket => ({ bucket, open: 0n, accrued: 0n, claims: [] as { amount: bigint; slot: number }[] }));
   for (const { bucket } of books) {
     ledger.setPolicy(bucket, { claimer: bucket, permissionless: true, canonicalDestination: "vault-" + bucket });
+    read(ledger, bucket);
   }
   const digits = "123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   const seen = { ready: 0, paid: 0, "not-yet-claimable": 0, unknown: 0 };
@@ -328,7 +383,7 @@ test("over long histories every unit is ready, paid or unknown and paid never ch
     const action = next(4);
     if (action === 0) {
       const amount = BEYOND_DOUBLE + BigInt(next(1_000));
-      ledger.accrue(book.bucket, amount);
+      accrue(ledger, book.bucket, amount);
       book.open += amount;
       book.accrued += amount;
     } else if (action === 1 && book.open > 0n) {
@@ -341,17 +396,17 @@ test("over long histories every unit is ready, paid or unknown and paid never ch
       const claim = book.claims[index];
       const proven = next(3) > 0;
       const result = ledger.recordPayment(book.bucket, index + 1, proof(claim.amount, {
-        destination: vault, slot: step, outcome: proven ? "succeeded" : "unknown",
+        destination: vault, slot: READ_THROUGH + step, outcome: proven ? "succeeded" : "unknown",
         signature: digits[step % 33] + digits[Math.floor(step / 33)] + "z".repeat(86),
       }));
       assert.equal(result.ok, proven && claim.slot === 0);
-      if (result.ok) claim.slot = step;
+      if (result.ok) claim.slot = READ_THROUGH + step;
     }
 
     let sum = 0n;
     const waiting = book.claims.findIndex(claim => claim.slot === 0);
     for (let claim = 1; claim <= book.claims.length + 1; claim++) {
-      const shown = view(ledger, claim, { bucket: book.bucket });
+      const shown = view(ledger, claim, { bucket: book.bucket, ...GRADUATED });
       assert.ok(shown.ok);
       assert.equal(shown.destination, vault);
       seen[shown.status]++;

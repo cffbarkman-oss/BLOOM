@@ -1,15 +1,19 @@
 import { requireReconCompliance } from "@bark/compliance";
 import { buildEmbed, buildWatchlist, conditionalEvidence, recordedDefaultListing, type R2Mode, type R2State,
   type WatchedList, type WatchedProject } from "@bark/api";
-import type { MarketService, PrivateWatchlistStore } from "@bark/market";
+import type { AccountWatchlists, MarketService } from "@bark/market";
 import type { AccountReference } from "@bark/project";
+import type { createLiveWatchlists, LiveWatchlistSource } from "../../server-live-watchlist.js";
 import { R2ReadError } from "./errors.js";
 
 export interface R2WatchlistPorts {
   /** The host binds a credential to exactly one synthetic account and its permitted mode/event. */
   bind(credentialId: string): { readonly synthetic: true; readonly account: AccountReference } | null;
-  readonly store: { forAccount(account: AccountReference): Pick<ReturnType<PrivateWatchlistStore["forAccount"]>, "list"> };
+  /** The live form also needs `allSaved`. */
+  readonly store: { forAccount(account: AccountReference): Pick<AccountWatchlists, "list"> & Partial<Pick<AccountWatchlists, "allSaved">> };
   readonly projects?: Pick<MarketService, "project">;
+  /** Default off. Serves this route as LIVE_WATCHLIST_TYPE. The plain JSON never reads it. */
+  readonly live?: LiveWatchlistSource;
 }
 
 export interface R2EmbedPorts {
@@ -28,7 +32,8 @@ function usableAccount(account: AccountReference | undefined, mode: R2Mode): acc
     (account.mode !== "event" || typeof account.eventId === "string" && account.eventId.trim() !== "");
 }
 
-export function readWatchlist(ports: R2WatchlistPorts | undefined, mode: R2Mode, principalId: string) {
+/** The list and account are selected by the host, never a caller query or account ID. */
+function boundLists(ports: R2WatchlistPorts | undefined, mode: R2Mode, principalId: string) {
   // A half-built port is as unconfigured as a missing one.
   if (typeof ports?.bind !== "function" || typeof ports.store?.forAccount !== "function")
     throw new R2ReadError("not_implemented");
@@ -36,8 +41,21 @@ export function readWatchlist(ports: R2WatchlistPorts | undefined, mode: R2Mode,
   // Read the account once, so the store receives exactly the object that was checked.
   const account = binding?.synthetic === true ? binding.account : undefined;
   if (!usableAccount(account, mode)) throw new R2ReadError("unauthorized");
-  // The list and account are selected by the host, never a caller query or account ID.
-  const source = ports.store.forAccount(account).list();
+  return { ports, account, lists: ports.store.forAccount(account) };
+}
+
+/** Every saved list, with the facts of one live source. Unlike the plain form below, it has no limit on lists or tokens. */
+export function readLiveWatchlists(configured: R2WatchlistPorts | undefined, live: ReturnType<typeof createLiveWatchlists>,
+  mode: R2Mode, principalId: string, asOf: number) {
+  const { account, lists } = boundLists(configured, mode, principalId);
+  const saved = lists.allSaved?.();
+  if (saved === undefined) throw new R2ReadError("not_implemented");
+  return live(saved, account, asOf);
+}
+
+export function readWatchlist(configured: R2WatchlistPorts | undefined, mode: R2Mode, principalId: string) {
+  const { ports, lists: watched } = boundLists(configured, mode, principalId);
+  const source = watched.list();
   let partial = source.length > limit;
   let stale = false;
   const lists: WatchedList[] = source.slice(0, limit).map(list => {
