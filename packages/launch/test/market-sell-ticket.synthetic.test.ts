@@ -1,9 +1,11 @@
 // Offline synthetic observations. No wallet, RPC or wall clock.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as launch from "@bark/launch";
 import {
   previewMarketSell,
   type MarketSellBalance,
+  type MarketSellLimits,
   type MarketSellPreview,
   type MarketSellQuote,
   type MarketSellRefusal,
@@ -26,7 +28,7 @@ const quote = {
   quotedAt: NOW - 5, expiresAt: NOW + 10,
 } as const satisfies MarketSellQuote;
 const balance = {
-  state: "observed", network: "devnet", tokenMint: TOKEN, available: AMOUNT,
+  state: "observed", network: "devnet", tokenMint: TOKEN, available: AMOUNT, observedAt: quote.quotedAt,
 } as const satisfies MarketSellBalance;
 
 function review(intent: MarketSellRequest = request, observation: MarketSellQuote = quote, now = NOW) {
@@ -43,6 +45,99 @@ function denied(reason: MarketSellRefusal) {
 function check(intent: unknown, observation: unknown, now: unknown = NOW) {
   return previewMarketSell(intent as MarketSellRequest, observation as MarketSellQuote, now as number);
 }
+
+test("the launch package exports the sell preview", () => {
+  assert.equal(launch.previewMarketSell, previewMarketSell);
+});
+
+test("quote lifetime starts at issuance and includes thirty seconds", () => {
+  const { quotedAt } = quote;
+  for (const expiresAt of [quotedAt + 31, quote.expiresAt * 1000]) {
+    assert.deepEqual(check(request, { ...quote, expiresAt }), denied("quote-unknown"));
+  }
+  const { preview, prepareTicket } = review(request, { ...quote, expiresAt: quotedAt + 30 });
+  assert.equal(prepareTicket(preview, balance, quotedAt + 29).ok, true);
+});
+
+test("expiry survives clock rollback within one review", () => {
+  const { preview, prepareTicket } = review();
+  const last = quote.expiresAt - 1;
+  assert.deepEqual(prepareTicket(preview, balance, quote.expiresAt), denied("quote-expired"));
+  assert.deepEqual(prepareTicket(preview, balance, last), denied("quote-expired"));
+  assert.deepEqual(prepareTicket(preview, null, NOW - 1), denied("quote-expired"));
+  const replacement = review(request, { ...quote, quoteId: "replacement" }, last);
+  assert.deepEqual(replacement.prepareTicket(preview, balance, last), denied("preview-mismatch"));
+  assert.equal(replacement.prepareTicket(replacement.preview, balance, last).ok, true);
+});
+
+test("expiry during balance inspection closes the outer preparation", () => {
+  const { preview, prepareTicket } = review();
+  let nested: ReturnType<typeof prepareTicket> | undefined;
+  const reading = new Proxy(balance, {
+    ownKeys(target) {
+      nested = prepareTicket(preview, null, quote.expiresAt);
+      return Reflect.ownKeys(target);
+    },
+  });
+  assert.deepEqual(prepareTicket(preview, reading, NOW), denied("quote-expired"));
+  assert.deepEqual(nested, denied("quote-expired"));
+  assert.deepEqual(prepareTicket(preview, balance, NOW), denied("quote-expired"));
+});
+
+test("balance age is measured at preparation with an inclusive limit", () => {
+  const { preview, prepareTicket } = review();
+  const current = NOW + 1;
+  const sell = (observedAt: number) => prepareTicket(preview, { ...balance, observedAt }, current);
+  assert.equal(sell(current - 30).ok, true);
+  assert.deepEqual(sell(current - 31), denied("balance-unknown"));
+  assert.deepEqual(sell(current + 1), denied("balance-unknown"));
+  assert.equal(sell(current).ok, true);
+});
+
+test("missing and malformed observation times give no balance evidence", () => {
+  const { preview, prepareTicket } = review();
+  const sell = (reading: unknown) => prepareTicket(preview, reading as MarketSellBalance, NOW);
+  const { observedAt: omitted, ...undated } = balance;
+  assert.deepEqual(sell(undated), denied("balance-unknown"));
+  for (const observedAt of [null, undefined, 0.5, NOW - 0.5, -1, NaN, Infinity, 2 ** 53, String(NOW), BigInt(NOW)]) {
+    assert.deepEqual(sell({ ...balance, observedAt }), denied("balance-unknown"));
+  }
+});
+
+test("a clock rollback cannot make stale funds appear fresh", () => {
+  const { preview, prepareTicket } = review();
+  const stale = { ...balance, observedAt: NOW - 30 };
+  assert.deepEqual(prepareTicket(preview, stale, NOW + 1), denied("balance-unknown"));
+  assert.deepEqual(prepareTicket(preview, stale, NOW), denied("invalid-clock"));
+  assert.equal(prepareTicket(preview, balance, NOW + 1).ok, true);
+});
+
+test("each review captures independent quote and balance limits", () => {
+  assert.deepEqual(previewMarketSell(request, quote, NOW, { maxQuoteLifetimeSeconds: 14 }), denied("quote-unknown"));
+  const limits = { maxQuoteLifetimeSeconds: 31, maxBalanceAgeSeconds: 0 };
+  const longer = { ...quote, expiresAt: quote.quotedAt + 31 };
+  const result = previewMarketSell(request, longer, NOW, limits);
+  assert.equal(result.ok, true);
+  limits.maxBalanceAgeSeconds = 30;
+  assert.deepEqual(result.prepareTicket(result.preview, { ...balance, observedAt: NOW - 1 }, NOW), denied("balance-unknown"));
+  assert.equal(result.prepareTicket(result.preview, { ...balance, observedAt: NOW }, NOW).ok, true);
+  assert.deepEqual(check(request, longer), denied("quote-unknown"));
+});
+
+test("invalid limits cannot silently fall back to defaults", () => {
+  const configured = (limits: unknown) => previewMarketSell(request, quote, NOW, limits as MarketSellLimits);
+  for (const value of [null, undefined, -1, 0.5, NaN, Infinity, 2 ** 53, "30", 30n]) {
+    assert.deepEqual(configured({ maxQuoteLifetimeSeconds: value }), denied("quote-unknown"));
+    assert.deepEqual(configured({ maxBalanceAgeSeconds: value }), denied("balance-unknown"));
+  }
+  for (const limits of [null, { maxAge: 2 }, Object.create({ maxBalanceAgeSeconds: 1 })]) {
+    assert.deepEqual(configured(limits), denied("invalid-request"));
+  }
+  let reads = 0;
+  const accessor = { get maxQuoteLifetimeSeconds() { reads++; return 30; } };
+  assert.deepEqual(configured(accessor), denied("invalid-request"));
+  assert.equal(reads, 0);
+});
 
 test("a full balance sell preserves exact terms and stays unsigned", () => {
   const { preview, prepareTicket } = review();
@@ -121,12 +216,13 @@ test("mutating the source cannot rewrite reviewed terms or extend expiry", () =>
   assert.equal(Reflect.set(preview, "amount", "1"), false);
   assert.equal(Reflect.set(preview.quote, "expiresAt", NOW + 999), false);
   assert.deepEqual(prepareTicket(preview, { ...balance, available: 1n }, NOW), denied("insufficient-balance"));
-  assert.deepEqual(prepareTicket(preview, balance, quote.expiresAt), denied("quote-expired"));
   const result = prepareTicket(preview, balance, NOW);
   assert.equal(result.ok, true);
   assert.deepEqual(result.ticket.preview, review().preview);
   assert.equal(result.ticket.amount, String(AMOUNT));
   assert.equal(result.ticket.quote.worstOutput, "990000");
+  assert.deepEqual(prepareTicket(preview, balance, quote.expiresAt), denied("quote-expired"));
+  assert.deepEqual(prepareTicket(preview, balance, NOW), denied("quote-expired"));
 });
 
 test("a one-unit shortfall fails even beyond safe number precision", () => {
@@ -240,6 +336,7 @@ test("extra authority fields, inherited values and accessors cannot enter ticket
   assert.deepEqual(check(Object.defineProperty({ ...request }, "barkFeeBps", { get: getter }), quote), denied("invalid-request"));
   assert.deepEqual(check(request, Object.defineProperty({ ...quote }, "barkFeeBps", { get: getter })), denied("quote-unknown"));
   assert.deepEqual(sell(Object.defineProperty({ ...balance }, "available", { get: getter })), denied("balance-unknown"));
+  assert.deepEqual(sell(Object.defineProperty({ ...balance }, "observedAt", { get: getter })), denied("balance-unknown"));
   assert.deepEqual(check({ ...request, signed: true }, quote), denied("invalid-request"));
   assert.deepEqual(check(request, { ...quote, sign: getter }), denied("quote-unknown"));
   assert.deepEqual(check(request, { ...quote, barkFeeAmount: 1n }), denied("quote-unknown"));
