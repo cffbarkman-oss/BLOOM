@@ -40,14 +40,18 @@
  * remain: such a finalized copy shows the trade again, and such a dead fork's copy looks like a new trade. There are
  * at most maxSubscribers subscribers with at most maxQueuedUpdates waiting updates each.
  *
- * Freshness. freshness(maxAgeMs) labels the tape live, stale, empty, awaiting or rolled-back. liveTapeLabels labels
- * each transaction. See stream-tape-freshness-label.ts. No update carries the label, because it changes with time
- * alone. It covers one revision only, so send it in the same message as the read, or the rows read stale in between.
- * Repeat both, take() and label, once a second or so.
+ * Freshness. freshness(maxAgeMs, gaps) labels the tape live, partial, stale, awaiting, rolled-back, empty or unknown.
+ * liveTapeLabels labels each transaction. See stream-tape-freshness-label.ts. No update carries the label, because it
+ * changes with time alone. It covers one revision only, so send it in the same message as the read, or the rows read
+ * stale in between. Repeat both, take() and label, once a second or so.
  *
  * A host must pass on clock notices: subscribe to slots too, and call notice({ kind: "clock", observedSlot }) for
  * each new one. Only they show that a block is recent, and only they expire old transactions. No tape is live unless a
  * higher slot came in within maxAgeMs, however many trades come in.
+ *
+ * It must also say which slots its feed did not read, because the tape cannot see a lost message. `gaps` is what
+ * createGapDetector() lists in openRanges(source), with { from, to: null } while a subscription is down. A host that
+ * cannot tell passes "unknown", and then no tape is live.
  *
  * Subscribers. The first read is a snapshot, and later reads are updates for applyLiveTapeUpdate. A subscriber
  * that falls behind loses its queue, not its place: its next read is a fresh snapshot with `resync: true`.
@@ -56,7 +60,7 @@
  *     await subscription.ready();
  *     const read = subscription.take();
  *     if (read.status === "ended") break;
- *     const label = tape.freshness(maxAgeMs);                // before any await, so it describes what was read
+ *     const label = tape.freshness(maxAgeMs, gaps);          // before any await, so it describes what was read
  *     if (read.status === "snapshot") await send(read, label);      // resync: replace everything shown so far
  *     if (read.status === "updates") await send(read.updates, label);
  *   }
@@ -69,6 +73,7 @@
  * privacy data map gate does not list the plain records and arrays that this and the other live modules here use.
  */
 
+import type { CoverageGap } from "./bar-coverage.js";
 import {
   stepCommitment, expireCommitment,
   type CommitmentNotice, type CommitmentPolicy, type CommitmentStatusNotice, type CommitmentTrack,
@@ -80,12 +85,18 @@ import { createFanoutHub, type FanoutSubscription } from "./fanout-hub.js";
 import { mergeReplayOccurrence } from "./replay-merge.js";
 import { applyRollback, type CommittedEvent, type RollbackNotice, type StreamCommitment } from "./rollback.js";
 import {
-  createDepartedTransactions, labelLiveTape, lacksProof, type LiveTapeFreshness, type LiveTapeProof,
+  createDepartedTransactions, labelLiveTape, lacksProof, lastGapSlot, type LiveTapeFreshness, type LiveTapeProof,
 } from "./stream-tape-freshness-label.js";
 import { tradeFactsFromEvent, type TradeFacts } from "./trades.js";
 
 /** Where the trades happened. Every snapshot says so. Mainnet is refused. */
 export type LiveTapeNetwork = "devnet" | "localnet" | "synthetic";
+
+/**
+ * The slots that the feed of a tape did not read, whatever the reason. An empty list says that nothing is known to be
+ * missing. A null `to` says that the gap has no end yet. "unknown": the host cannot tell.
+ */
+export type LiveTapeGaps = readonly CoverageGap[] | "unknown";
 
 /** Every limit is a positive safe integer. */
 export interface LiveTapePolicy {
@@ -282,9 +293,10 @@ export interface LiveTape {
   awaiting(): string[];
   /**
    * The label of the tape at this moment. It is stale when the newest update or the last new slot is older than
-   * maxAgeMs. Throws RangeError unless maxAgeMs is a positive safe integer.
+   * maxAgeMs, and partial when a gap can hide what belongs on it. Throws RangeError unless maxAgeMs is a positive safe
+   * integer. Throws TypeError or RangeError when `gaps` is missing or malformed.
    */
-  freshness(maxAgeMs: number): LiveTapeFreshness;
+  freshness(maxAgeMs: number, gaps: LiveTapeGaps): LiveTapeFreshness;
   subscribe(): LiveTapeSubscribe;
   /** Ends every subscription and refuses new ones. The tape can still be read. False when already closed. */
   close(): boolean;
@@ -898,8 +910,11 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
 
     awaiting,
 
-    freshness(maxAgeMs) {
+    freshness(maxAgeMs, gaps) {
       checkPositive("maxAgeMs", maxAgeMs);
+      // Read the caller's list first. A getter in it can feed the tape, but the label must describe a single revision.
+      const gapSlot = lastGapSlot(gaps);
+      const awaited = awaiting();
       const shown = held.filter(({ rows }) => rows.length > 0);
       const proven = shown.filter(({ proof }) => proof === undefined);
       const update = proven.length > 0 ? newestOf(proven) : newest;
@@ -907,7 +922,8 @@ export function createLiveTape(policy: LiveTapePolicy): LiveTape {
       const atMs = now();
       const floorSlot = newsFloor();
       return labelLiveTape({
-        revision, maxAgeMs, hasRows: shown.length > 0, awaiting: awaiting(),
+        revision, maxAgeMs, gapSlot, hasRows: shown.length > 0, awaiting: awaited,
+        oldestSlot: shown.length + awaited.length > 0 ? held[0]!.track.slot : 0,
         sinceClockMs: atMs - (clockedAtMs ?? Number.NaN), sinceArrivalMs: atMs - arrivedAtMs,
         sinceBlockMs: wallNow() - blockTime * 1_000, isHistory: slot < floorSlot,
         rolledBack: [
