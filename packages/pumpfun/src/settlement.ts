@@ -149,7 +149,10 @@ export interface TradeSettlement {
   grossQuote: bigint;
   /** Native balance change across the transaction, or zero if unavailable. */
   userDelta: bigint;
-  /** Native cost residual for a single trade, or null when not individually reconciled. */
+  /**
+   * Native cost residual for a single trade, or null when not individually reconciled.
+   * Null unless the parse reports zero unread event frames.
+   */
   totalCosts: bigint | null;
   /** Accounts that gained lamports across the transaction, excluding the user. */
   credits: NativeFlow[];
@@ -210,7 +213,9 @@ export function reconcileTrade(
   const instructions = transaction.transaction.message.instructions.filter(
     (ix) => ix.programId !== "ComputeBudget111111111111111111111111111111",
   );
-  const canReconcile = trade.quoteMint === null && meta !== null && !evidence.failed &&
+  // An unread frame may be another trade. An absent count is not zero.
+  const canReconcile = evidence.unreadable === 0 &&
+    trade.quoteMint === null && meta !== null && !evidence.failed &&
     userIndex >= 0 && meta.preBalances[userIndex] !== undefined &&
     meta.postBalances[userIndex] !== undefined &&
     evidence.trades.length <= 1 && evidence.creates.length === 0 && evidence.completions.length === 0 &&
