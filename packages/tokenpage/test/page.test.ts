@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composeTokenPage, fairnessVerdict, type TokenPageInput } from "../src/page.js";
+import { composeTokenPage, fairnessVerdict, graduationPhase, launchPhase, type Phase, type TokenPageInput } from "../src/page.js";
 import { buildCandles, type Trade } from "@bark/chart";
 
 function trade(timestamp: number, price: number): Trade {
@@ -33,9 +33,9 @@ function input(overrides: Partial<TokenPageInput> = {}): TokenPageInput {
   };
 }
 
-test("the page composes and derives the graduated phase", () => {
+test("the page composes, and a full raise without evidence is target-reached", () => {
   const page = composeTokenPage(input());
-  assert.equal(page.phase, "graduated");
+  assert.equal(page.phase, "target-reached");
   assert.equal(page.identity.symbol, "BONK");
   assert.equal(page.generatedAt, 1_700_000_000);
 });
@@ -45,6 +45,50 @@ test("a launch below its target is still on the curve", () => {
     input({ launch: { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 } }),
   );
   assert.equal(page.phase, "curve");
+});
+
+test("one base unit decides between curve and target-reached, and no amount gives graduated", () => {
+  const u64Max = (1n << 64n) - 1n;
+  // The last two targets are above 2^53, where a float would lose the unit.
+  for (const targetLamports of [1n, 85_000_000_000n, 9_007_199_254_740_993n, u64Max]) {
+    for (const [raisedLamports, phase] of [
+      [0n, "curve"], [targetLamports - 1n, "curve"], [targetLamports, "target-reached"], [targetLamports + 1n, "target-reached"],
+      [targetLamports * 1_000n, "target-reached"],
+    ] as const) {
+      const launch = { targetLamports, raisedLamports, reservedReleasedBps: 10_000 };
+      const label = raisedLamports + " of " + targetLamports;
+      assert.equal(launchPhase(launch), phase, label);
+      assert.equal(composeTokenPage(input({ launch })).phase, phase, label);
+    }
+  }
+});
+
+test("the launch amounts are read once, so the compared values are the checked ones", () => {
+  const reads = { raisedLamports: 0, targetLamports: 0 };
+  // Each later read gives another value, which would flip the answer.
+  const launch = {
+    get raisedLamports() { reads.raisedLamports += 1; return reads.raisedLamports === 1 ? 99n : 100n; },
+    get targetLamports() { reads.targetLamports += 1; return reads.targetLamports === 1 ? 100n : 1n; },
+  };
+  assert.equal(launchPhase(launch), "curve");
+  assert.deepEqual(reads, { raisedLamports: 1, targetLamports: 1 });
+});
+
+test("a section gives its own phase, and graduated needs the migration beside it", () => {
+  const migration = { curve: "SyntheticCurve", pool: "SyntheticPool", signature: "synthetic", slot: 1, source: "synthetic" };
+  const expected = { "on-curve": "curve", "target-reached": "target-reached", graduated: "graduated", unknown: "unknown", refused: "unknown" } as const;
+  for (const [state, phase] of Object.entries(expected) as [keyof typeof expected, Phase][]) {
+    assert.equal(graduationPhase({ state, migration: state === "graduated" ? migration : null }), phase, state);
+  }
+  // A cached or edited section that claims a graduation but names no migration.
+  for (const missing of [null, undefined, true, "synthetic"]) {
+    assert.equal(graduationPhase({ state: "graduated", migration: missing } as never), "unknown", String(missing));
+  }
+  // A claim on the prototype is not part of the section.
+  for (const section of [Object.create({ state: "graduated", migration }), { state: "Graduated", migration }, { state: "toString", migration },
+    { state: ["graduated"], migration }, {}, [], null, undefined, "graduated"]) {
+    assert.equal(graduationPhase(section as never), "unknown");
+  }
 });
 
 test("markers are windowed to the candles and sorted", () => {

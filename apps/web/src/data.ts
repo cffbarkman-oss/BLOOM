@@ -88,6 +88,8 @@ const inWords = (codes: readonly unknown[], words: Readonly<Record<string, strin
     .filter((text, index, all) => all.indexOf(text) === index).join(" ");
 /** A Unix second that a Date can hold. */
 const isSecond = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= 8_640_000_000_000;
+/** A trade may be this far ahead of the answer, because two clocks differ. The server allows its feed the same. Beyond it the age is unknown. */
+const CLOCK_TOLERANCE_SECONDS = 5;
 const NO_AGE = {observedAt: null, asOf: null, ageSeconds: null, freshness: "unknown", limitSeconds: null};
 
 /**
@@ -108,7 +110,7 @@ function readLiveMarket(body: unknown): {readonly feed: LiveFeed; readonly list:
   return {feed: {state, reason: state === "live" ? null : inWords(staleReasons, STALE_REASONS), observedAt, asOf},
     list: {...list, total, state: "observed", results: items.map(item => {
       const {observedAt: latest, ...facts}: Readonly<Record<string, unknown>> = {...item as object};
-      const ageSeconds = typeof latest === "number" && latest <= asOf ? Math.floor(asOf - latest) : null;
+      const ageSeconds = typeof latest === "number" && latest <= asOf + CLOCK_TOLERANCE_SECONDS ? Math.max(0, Math.floor(asOf - latest)) : null;
       // The page reads neither the ages of fields nor a token's stream coverage. They stay unknown here.
       return {...facts, match: "browse", projectionAge: {...NO_AGE, observedAt: latest, asOf, ageSeconds},
         fieldAges: {name: NO_AGE, symbol: NO_AGE, address: NO_AGE, stage: NO_AGE, rankingInputs: {recency: NO_AGE, volume: NO_AGE, holders: NO_AGE, graduationProgress: NO_AGE}},
