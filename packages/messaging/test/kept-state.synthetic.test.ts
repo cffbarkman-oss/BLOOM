@@ -52,7 +52,7 @@ function world(overrides: Partial<MessagingOptions> = {}, journal?: Journal) {
   const clock = () => w.at;
   const blocked = new Set<string>(), hidden = new Set<string>();
   const options: MessagingOptions = {
-    retentionSeconds: RETENTION, windowSeconds: 1, accountMax: 50, roomMax: 50, requestMax: 20,
+    retentionSeconds: RETENTION, windowSeconds: 1, accountMax: 50, roomMax: 50, requestMax: 20, inviteMax: 50,
     relationship: (identity, peerId) => blocked.has(identity.principalId + " " + peerId) || blocked.has(peerId + " " + identity.principalId) ? "blocked" :
       [identity.principalId, peerId].every(id => id === ann.principalId || id === ben.principalId) ? "friends" : "others",
     eligibility: () => allowed, moderation: id => hidden.has(id), ...overrides,

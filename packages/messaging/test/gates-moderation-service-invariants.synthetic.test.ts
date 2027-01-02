@@ -266,7 +266,7 @@ const group = { kind: "group", title: "Synthetic group" } as const;
 const roomA = { kind: "room", id: "room-a" } as const, roomB = { kind: "room", id: "room-b" } as const;
 
 const settings = (overrides: Partial<MessagingOptions> = {}): MessagingOptions => ({
-  retentionSeconds: 10_000, windowSeconds: 100, accountMax: 100, roomMax: 100, requestMax: 5,
+  retentionSeconds: 10_000, windowSeconds: 100, accountMax: 100, roomMax: 100, requestMax: 5, inviteMax: 100,
   relationship: () => "others", eligibility: () => eligible, ...overrides,
 });
 
@@ -515,7 +515,7 @@ test("a retention overflow is refused at construction and never at send", () => 
 // Composed backend
 
 const backendOptions: MessagingBackendOptions = {
-  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2,
+  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2, inviteMax: 20,
   holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 20,
 };
 
