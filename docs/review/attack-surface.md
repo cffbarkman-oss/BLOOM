@@ -1233,11 +1233,10 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/community/src/help-seeds.ts](../../packages/community/src/help-seeds.ts) | `.decode`, `TextDecoder`, `URL`, `parseEnglishHelpSeed` |
 | [packages/community/src/moderation-rules.ts](../../packages/community/src/moderation-rules.ts) | `validateDecision`, `validateReversal` |
 | [packages/community/src/moderation-workspace.ts](../../packages/community/src/moderation-workspace.ts) | `JSON.stringify`, `validateEvent`, `validateHash` |
-| [packages/community/src/moderation.ts](../../packages/community/src/moderation.ts) | `URL`, `validateAction`, `validatePost` |
+| [packages/community/src/moderation.ts](../../packages/community/src/moderation.ts) | `JSON.stringify`, `URL`, `validateAction`, `validatePost` |
 | [packages/community/src/policy.ts](../../packages/community/src/policy.ts) | `JSON.parse`, `URL`, `parseChatPolicy` |
 | [packages/community/src/posting.ts](../../packages/community/src/posting.ts) | `JSON.stringify` |
 | [packages/community/src/preferences.ts](../../packages/community/src/preferences.ts) | `JSON.stringify` |
-| [packages/community/src/queries.ts](../../packages/community/src/queries.ts) | `JSON.stringify` |
 | [packages/community/src/sanitize.ts](../../packages/community/src/sanitize.ts) | `URL`, `sanitize`, `validateAllowedHosts` |
 | [packages/community/src/social-consent.ts](../../packages/community/src/social-consent.ts) | `JSON.stringify` |
 | [packages/community/src/social.ts](../../packages/community/src/social.ts) | `JSON.stringify`, `URL`, `text` |
