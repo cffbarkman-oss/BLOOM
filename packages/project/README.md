@@ -6,7 +6,17 @@ Define launchpad identity, modes, configuration and append-only versioned projec
 
 ## Public API
 
-The package root resolves to the [public source index](src/index.ts). Representative exports: `Project`, `ProjectConfiguration`, `validateProjectConfig`, `Repository`, `InMemoryRepository` and `FileRepository`; the test-kit subpath is fixture-only.
+The package root resolves to the [public source index](src/index.ts). Representative exports: `Project`, `ProjectConfiguration`, `validateProjectConfig`, `Repository`, `InMemoryRepository`, `FileRepository` and `createCreatorLaunchWorkflow`; the test-kit subpath is fixture-only.
+
+## Creator launch workflow
+
+`createCreatorLaunchWorkflow` ([source](src/creator-launch-workflow.ts)) connects an approved draft to the token that its creator launches, on devnet and localnet only:
+
+1. `finalize` approves one draft revision: `finalized` or `refused`.
+2. An external builder makes the transaction. The creator signs it and sends it elsewhere.
+3. `link` asks the host's `observeCreation` what the network shows: `launched`, `pending` or `refused`.
+
+It never holds a key, signs, sends or talks to a network itself. The reasons and errors are in [project-model.md](../../docs/project-model.md#creator-launch-workflow).
 
 ## Stability
 

@@ -38,16 +38,21 @@ the empty string" must not produce the same signature.
 
 | Failure | When |
 | --- | --- |
-| missing-field | mint, creator or name is empty |
+| missing-field | a required field is missing or a field is not of its type, or mint, creator or name is empty |
+| unsupported-version | version is not 1: no other payload has a defined meaning |
 | malformed-signature | not 64 bytes of base64 |
+| invalid-clock | the verifier's own now or maxAgeSeconds is not whole seconds, so the claim's age cannot be checked |
 | wrong-creator | the claim's creator is not the expected deployer |
 | bad-signature | the signature does not verify against the claim's own creator |
 | future-dated | signedAt more than a minute in the future |
 | expired | older than the max age, a year by default |
+| creator-unpinned | the signature and the dates are good, but the caller gave no expectedCreator |
+| unsigned-field | the claim is good, but it also holds a field that its signature does not cover; this is checked last |
 
 The signature is checked against the claim's **own** creator field, so a valid signature by the
-wrong wallet is a failure rather than a curiosity. Supplying expectedCreator pins the check to the
-mint's actual deployer, which is what a UI should do.
+wrong wallet is a failure rather than a curiosity. Anyone can write their own wallet into that field,
+so a claim is valid only if the caller supplies expectedCreator. Take it from the launch record of
+the mint, never from the claim itself.
 
 ---
 
