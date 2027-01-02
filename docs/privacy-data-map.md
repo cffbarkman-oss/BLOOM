@@ -284,6 +284,14 @@ program and slot of the finalized records in that snapshot. An entry goes
 away with its snapshot and reaches no store. The `projection` group row
 covers it.
 
+B74-L1-02 adds two weakly keyed maps to the live market rows
+(`packages/projection/src/live-market-rows.ts`), one for each commitment.
+An entry repeats one trade as a marketplace states it, with its trader
+and pool address, signature, amounts and evidence. The key is the trade
+object of the read model, and the entry goes away with it. So a trade that
+the feed drops or rolls back leaves no copy here. Nothing reaches a store or
+a log. The `projection` group row covers it.
+
 10WH spare reads (`packages/rpc/src/spare-read.ts`) are `nonstore`. The module holds the callbacks of the RPC reads
 now under way, counts of answers and spares, and one time. It keeps no response, signature or address after a read ends.
 
@@ -546,6 +554,7 @@ now under way, counts of answers and spares, and one time. It keeps no response,
 | `projection` | `packages/projection/src/accounts.ts` | `a06800faa8f13dcf-f5261eb4c384103f-b97678937e952777-4a67f2e6f173ae13` |
 | `projection` | `packages/projection/src/coverage.ts` | `6a5da59fe8073f81-f193fa422b945345-384c88a43247c924-c9d2f32e9c7e72b2` |
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
+| `projection` | `packages/projection/src/live-market-rows.ts` | `6c6670160b5bccf0-f52291164a4d367a-1e7caeec9bf3f3c3-68ea347e3555188b` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
 | `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
