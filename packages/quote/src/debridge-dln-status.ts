@@ -1,5 +1,5 @@
 import {
-  address, check, fields, prepare, readDln, requestFields, sourcePin, units,
+  address, check, checkAccounts, fields, prepare, readDln, requestFields, sourcePin, units,
   type DeBridgeDlnQuote, type DeBridgeDlnResult, type DeBridgeDlnTransport, type Lookup,
 } from "./debridge-dln-quote.js";
 
@@ -63,8 +63,13 @@ function expectedOrder(input: DeBridgeDlnStatusRequest, cluster: string, lookup:
   const quote = fields(request.quote, [
     ...requestFields, "dstChainTokenOutAmount", "allowedTaker", "barkFeeBps", "protocolFee",
     "fixedNativeFee", "solverMargin", "operatingExpenses", "recovery",
+    "srcChainTokenInDecimals", "dstChainTokenOutDecimals",
   ]);
-  const { request: route } = prepare(quote, cluster, lookup);
+  const { request: route, reserve } = prepare(quote, cluster, lookup);
+  // DLN offers carry integer units alone. Always require both host pins.
+  if ("srcChainTokenInDecimals" in quote || "dstChainTokenOutDecimals" in quote) {
+    check(quote.srcChainTokenInDecimals === reserve.decimals && quote.dstChainTokenOutDecimals === reserve.decimals);
+  }
   const recovery = fields(quote.recovery, [
     "escrow", "dstChainOrderAuthorityAddress", "srcAllowedCancelBeneficiary",
     "srcChainTokenRefund", "srcChainNativeRefund",
@@ -86,24 +91,34 @@ function expectedOrder(input: DeBridgeDlnStatusRequest, cluster: string, lookup:
   check(take > 0n && take + units(quote.solverMargin) + units(quote.operatingExpenses) === give);
   const taker = quote.allowedTaker === null ? null : address(quote.allowedTaker);
   if (taker !== null) check(lookup(route.dstChainId, taker) !== "bark");
-  return { orderId, route, escrow, pin, give, take, taker };
+  return { orderId, route, reserve, escrow, pin, give, take, taker, lookup };
 }
 
-type Expected = ReturnType<typeof expectedOrder>;
+type Expected = ReturnType<typeof expectedOrder> & { makerOrderNonce?: number };
 
 function checkOffer(value: unknown, chain: number, token: string, amount: bigint): void {
   const offer = fields(value, ["chainId", "tokenAddress", "amount"]);
   check(offer.chainId === String(chain) && address(offer.tokenAddress) === token && units(offer.amount) === amount);
 }
 
-function checkOrder(value: unknown, expected: Expected, lookup: Lookup): void {
-  const { route, give, take, taker, escrow, pin } = expected;
+// Query fresh evidence through the same lookup used before the GET.
+function recheck(expected: Expected): void {
+  const { route, reserve, escrow, pin, taker, lookup } = expected;
+  checkAccounts(route, lookup, reserve);
+  const current = sourcePin(escrow, route, lookup);
+  check(current.fixedNativeFee === pin.fixedNativeFee && current.protocolFeeBps === pin.protocolFeeBps);
+  if (taker !== null) check(lookup(route.dstChainId, taker) !== "bark");
+}
+
+function checkOrder(value: unknown, expected: Expected): void {
+  const { route, give, take, taker } = expected;
   const order = fields(value, [
     "makerOrderNonce", "makerSrc", "giveOffer", "receiverDst", "takeOffer", "givePatchAuthoritySrc",
     "orderAuthorityAddressDst", "allowedTakerDst", "allowedCancelBeneficiarySrc", "externalCall",
   ]);
   const { makerOrderNonce, allowedTakerDst } = order;
   check(typeof makerOrderNonce === "number" && Number.isSafeInteger(makerOrderNonce) && makerOrderNonce >= 0);
+  if (Object.hasOwn(expected, "makerOrderNonce")) check(makerOrderNonce === expected.makerOrderNonce);
   check(!("externalCall" in order) || order.externalCall === null || order.externalCall === "0x");
   const unrestricted = !("allowedTakerDst" in order) || allowedTakerDst === null || allowedTakerDst === "0x";
   check((unrestricted ? null : address(allowedTakerDst)) === taker);
@@ -115,29 +130,29 @@ function checkOrder(value: unknown, expected: Expected, lookup: Lookup): void {
   check(authority === route.dstChainTokenOutRecipient && address(order.receiverDst) === authority);
   check(beneficiary === route.srcChainOrderAuthorityAddress && address(order.givePatchAuthoritySrc) === beneficiary);
   check(address(order.makerSrc) === beneficiary);
-  // Recheck control and refund terms after the GET.
-  check(lookup(route.dstChainId, authority) === "user" && lookup(route.srcChainId, beneficiary) === "user");
-  if (taker !== null) check(lookup(route.dstChainId, taker) !== "bark");
-  const current = sourcePin(escrow, route, lookup);
-  check(current.fixedNativeFee === pin.fixedNativeFee && current.protocolFeeBps === pin.protocolFeeBps);
+  recheck(expected);
 }
 
 function claimReady(expected: Expected, evidence: DeBridgeDlnStatusEvidence): boolean {
-  if (evidence.claim === undefined) return false;
-  const proof = evidence.claim(expected.orderId);
-  if (proof === "unknown") return false;
-  const claim = fields(proof, ["status", "orderId", "srcChainId", "escrow", "beneficiary"]);
-  check(claim.status === "confirmed-unclaimed" && id(claim.orderId) === expected.orderId);
-  check(claim.srcChainId === expected.route.srcChainId && address(claim.escrow) === expected.escrow);
-  check(address(claim.beneficiary) === expected.route.srcChainOrderAuthorityAddress);
-  return true;
+  const { claim: readClaim } = evidence;
+  if (readClaim === undefined) return false;
+  const proof = Reflect.apply(readClaim, evidence, [expected.orderId]);
+  if (proof !== "unknown") {
+    const claim = fields(proof, ["status", "orderId", "srcChainId", "escrow", "beneficiary"]);
+    check(claim.status === "confirmed-unclaimed" && id(claim.orderId) === expected.orderId);
+    check(claim.srcChainId === expected.route.srcChainId && address(claim.escrow) === expected.escrow);
+    check(address(claim.beneficiary) === expected.route.srcChainOrderAuthorityAddress);
+  }
+  // The host may refresh account evidence while checking the claim.
+  recheck(expected);
+  return proof !== "unknown";
 }
 
 function observe(value: unknown, expected: Expected, evidence: DeBridgeDlnStatusEvidence): Observation {
   const body = fields(value, ["orderId", "status", "orderStruct", "externalCallState"]);
   check(id(body.orderId) === expected.orderId);
   check(!("externalCallState" in body) || body.externalCallState === "NoExtCall");
-  checkOrder(body.orderStruct, expected, evidence.account);
+  checkOrder(body.orderStruct, expected);
   const providerStatus = body.status;
   switch (providerStatus) {
     case "Created":
@@ -156,6 +171,9 @@ function observe(value: unknown, expected: Expected, evidence: DeBridgeDlnStatus
       throw new TypeError("Unknown DLN status");
   }
 }
+
+// The offline escrow reader checks the same full order without making a request.
+export { claimReady, expectedOrder, observe };
 
 /** Read the full order. The compact status endpoint omits recovery rights. */
 export async function readDeBridgeDlnStatus(
