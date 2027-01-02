@@ -21,7 +21,12 @@ type Status = Target & {
   statusAtMs: number; executedSize: string | null; originalSize: string | null;
 };
 export type Event = Page | Status | (Target & (
-  | { kind: "signed"; signedAtMs: number; expiresAtMs: number }
+  | {
+    kind: "signed";
+    /** Venue time no later than send. Subtract maximum skew when using a local clock. */
+    signedAtMs: number;
+    expiresAtMs: number;
+  }
   | { kind: "answer-lost" | "cancel-requested" }
   /** Only unknown-oid by client ID. Sample venue time BEFORE the lookup. */
   | { kind: "not-found"; venueMs: number }
@@ -211,7 +216,9 @@ export function view(input: Order) {
   // Empty pages cannot erase earlier evidence. A resting order may fill after expiry.
   const unmatched = (f: Fill) => !f.known && f.coin === d.coin && f.side === d.side && f.timeMs >= start;
   const ambiguous = history.filter(f => unmatched(f) && !belongs(f));
-  let absence = false;
+  const lookups = evidence.filter(e => e.kind === "not-found");
+  const ruledOut = lookups.reduce((ms, e) => e.venueMs > deadline ? Math.min(ms, e.venueMs) : ms, Infinity);
+  let expired = false;
   for (const p of pages) {
     if (p.status !== "complete") continue;
     const listed = Object.fromEntries(p.fills.filter(belongs).map(f => [String(f.tradeId), true]));
@@ -220,10 +227,9 @@ export function view(input: Order) {
     if (p.endMs >= end && (exact !== null || !ambiguous.some(f => f.timeMs <= end))) prove(sum);
     // Test each negative proof independently. Later bindings or ambiguity must
     // never hide a conflict between that proof and a positive execution.
-    if (p.endMs >= deadline && !p.fills.some(f => f.clientOrderId === clientOrderId || unmatched(f))) absence = true;
+    if (p.endMs >= ruledOut && !p.fills.some(f => f.clientOrderId === clientOrderId || unmatched(f))) expired = true;
   }
-  const gone = evidence.filter(e => e.kind === "not-found").reduce((ms, e) => Math.max(ms, e.venueMs), -1);
-  const expired = gone > deadline && absence;
+  const gone = lookups.reduce((ms, e) => Math.max(ms, e.venueMs), -1);
   const open = statuses.some(s => s.status === "open");
   if (amount > total || seen > end) conflict = true;
   if (rejected && (open || filled || cancelled || amount > 0n)) conflict = true;
@@ -256,7 +262,7 @@ export function view(input: Order) {
   return result("signed");
 }
 
-/** Supply the end of each account read at query time. */
+/** End each fill read at or after the lookup it supports. */
 export function resyncPlan(input: readonly Order[]) {
   const lookups: Target[] = [];
   const fillReads: (Account & { startMs: number; knownOrders: Id[] })[] = [];

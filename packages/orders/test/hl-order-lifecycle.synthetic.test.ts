@@ -9,6 +9,7 @@ const target = { network: draft.network, user, coin: draft.coin, clientOrderId: 
 const signed = { ...target, kind: "signed", signedAtMs: 100, expiresAtMs: 500 } as const;
 const lost = { ...target, kind: "answer-lost" } as const;
 const missing = { ...target, kind: "not-found", venueMs: 60_501 } as const;
+const pruned = { ...missing, venueMs: 400_000_000 };
 const request = { ...target, kind: "cancel-requested" } as const;
 const opened = {
   ...target, kind: "status", status: "open", orderId: 99n, statusAtMs: 120, originalSize: "1.00", executedSize: null,
@@ -22,7 +23,7 @@ const last = { ...first, tradeId: 124n, size: "0.6", timeMs: 200 } as const;
 const row = { ...first, known: true };
 const unmatched = { ...row, orderId: 88n, clientOrderId: null, known: false };
 
-function read(fills: readonly hl.Fill[] = [], startMs = 100, endMs = 60_500) {
+function read(fills: readonly hl.Fill[] = [], startMs = 100, endMs = 60_501) {
   return {
     network: draft.network, user, kind: "fills-read", status: "complete", startMs, endMs,
     covered: { fromMs: startMs, toMs: endMs }, fills, unmatchedFills: fills.filter(f => !f.known).length,
@@ -110,6 +111,34 @@ test("expiry requires a late client lookup and complete unambiguous coverage", (
   }
 });
 
+test("a pruned lookup cannot extend an earlier empty read", () => {
+  const pending = replay(signed, lost, read([], 100, 60_500), pruned);
+  checkUnknown(hl.view(pending), "answer-lost");
+  const late = { ...row, timeMs: 70_000, size: "1" };
+  const recovered = hl.view(hl.record(pending, read([late], 100, pruned.venueMs)));
+  assert.equal(recovered.state, "filled");
+  assert.equal(recovered.executedSize, "1");
+  assert.equal(recovered.canRetry, false);
+
+  const earlier = hl.record(pending, missing);
+  checkUnknown(hl.view(earlier), "answer-lost");
+  assert.equal(hl.view(hl.record(earlier, read())).state, "expired");
+});
+
+test("resync covers clock skew and the lookup boundary", () => {
+  const localMs = 100, maxSkewMs = 50;
+  const pending = replay({ ...signed, signedAtMs: localMs - maxSkewMs }, lost, pruned);
+  const [{ startMs }] = hl.resyncPlan([pending]).fillReads;
+  assert.equal(startMs, 50);
+  for (const page of [read([], localMs, pruned.venueMs), read([], startMs, pruned.venueMs - 1)]) {
+    checkUnknown(hl.view(hl.record(pending, page)), "answer-lost");
+  }
+  const quick = { ...row, timeMs: 50, size: "1" };
+  const recovered = hl.view(hl.record(pending, read([quick], startMs, pruned.venueMs)));
+  assert.equal(recovered.state, "filled");
+  assert.equal(recovered.canRetry, false);
+});
+
 test("a vanished venue order cannot expire or lose its partial execution", () => {
   checkUnknown(hl.view(replay(signed, opened, missing, read())), "venue-lost-order");
   const partial = hl.view(replay(signed, missing, read([row])));
@@ -181,17 +210,19 @@ test("reordered duplicates and JSON restarts converge without losing units", () 
 });
 
 test("synthetic venue loses answers and prunes history after execution", () => {
-  function venueHistory(keptFrom: number, includesClientId: boolean) {
-    const execution = includesClientId ? row : { ...row, clientOrderId: null, known: false };
-    const available = [execution].filter(f => f.timeMs >= keptFrom);
-    const page = read(available);
-    return keptFrom <= page.startMs ? page : {
-      ...page, covered: { fromMs: keptFrom, toMs: page.endMs }, status: "incomplete" as const,
-    };
-  }
   for (let seed = 0; seed < 64; seed++) {
-    const observations: hl.Event[] = [signed, lost, missing, missing, venueHistory(151, false)];
-    if (seed & 1) observations.push(first);
+    const lookup = seed & 32 ? pruned : missing;
+    const execution = { ...first, timeMs: seed & 32 ? 70_000 : first.timeMs };
+    function venueHistory(keptFrom: number, includesClientId: boolean) {
+      const fill = { ...execution, clientOrderId: includesClientId ? target.clientOrderId : null, known: includesClientId };
+      const page = read(fill.timeMs >= keptFrom ? [fill] : [], 100, lookup.venueMs);
+      return keptFrom <= page.startMs ? page : {
+        ...page, covered: { fromMs: keptFrom, toMs: page.endMs }, status: "incomplete" as const,
+      };
+    }
+    const observations: hl.Event[] = [signed, lost, lookup, lookup, venueHistory(execution.timeMs + 1, false)];
+    if (seed & 32) observations.push(read([], 100, 60_500));
+    if (seed & 1) observations.push(execution);
     if (seed & 2) observations.push(opened);
     if (seed & 4) observations.push(venueHistory(100, true));
     if (seed & 8) observations.push(venueHistory(100, false));
