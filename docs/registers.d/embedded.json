@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/embedded",
   "path": "packages/embedded",
-  "tests": 73,
+  "tests": 141,
   "readmeRow": "| [@bark/embedded](docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | none |",
-  "indexRow": "| [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 73 | - | #22 |",
+  "indexRow": "| [@bark/embedded](../docs/packages/embedded/README.md) | Requirements and selection for embedded wallet providers. | 141 | - | #22 |",
   "section": [
     "### @bark/embedded",
     "",
@@ -17,6 +17,7 @@
     "- `@bark/embedded` ([src/index.ts](../packages/embedded/src/index.ts))",
     "  - From [src/providers.ts](../packages/embedded/src/providers.ts): `Assessment`, `Custody`, `Failure`, `ProviderProfile`, `REQUIREMENTS`, `Recovery`, `assess`, `chooseProvider`, `describeFit`.",
     "  - From [src/cost.ts](../packages/embedded/src/cost.ts): `COST_TERMS`, `CostEstimate`, `CostTerms`, `Usage`, `estimateMonthlyCost`, `rankByCost`.",
+    "  - From [src/hyperliquid-testnet-status.ts](../packages/embedded/src/hyperliquid-testnet-status.ts): `HyperliquidFillLookup`, `HyperliquidOrderExecution`, `HyperliquidOrderLookup`, `HyperliquidTestnetFill`, `HyperliquidTestnetFills`, `HyperliquidTestnetOrderStatus`, `HyperliquidTestnetSource`, `readHyperliquidTestnetFills`, `readHyperliquidTestnetOrderStatus`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

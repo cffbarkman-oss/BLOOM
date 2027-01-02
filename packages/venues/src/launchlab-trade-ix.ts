@@ -1,5 +1,8 @@
-import { findProgramAddress, PublicKey, SPL_TOKEN_PROGRAM, SYSTEM_PROGRAM } from "@bark/solana";
+import { isProxy } from "node:util/types";
+import { findAssociatedTokenAddress, findProgramAddress, PublicKey, SPL_TOKEN_PROGRAM, SYSTEM_PROGRAM } from "@bark/solana";
 import type { ProgramAddress } from "@bark/solana";
+import type { LaunchLabBoundQuote } from "./launchlab-bound-quote.js";
+import { checkLaunchLabTradeAccounts } from "./launchlab-trade-account-guard.js";
 import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
 
 /**
@@ -38,7 +41,9 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  * Where each account comes from:
  *   - derived here from cited seeds: authority, pool_state, base_vault, quote_vault, event_authority, both fee vaults;
  *   - read from the PoolState account bytes: global_config, platform_config, both mints, the creator seed;
- *   - from the caller: payer, user_base_token, user_quote_token;
+ *   - from the caller: payer;
+ *   - from the caller, but only as the payer's associated token accounts for the two mints: user_base_token and
+ *     user_quote_token, checked by launchlab-trade-account-guard.ts;
  *   - fixed: both token programs, LaunchLab itself and the system program.
  *
  * The derived pool_state must equal the pool address the caller read, and the derived vaults must equal the
@@ -47,7 +52,8 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  * Evidence: the three finalized devnet trades recorded in packages/frontier-solana/test/fixtures/recorded/devnet/,
  * two buy_exact_in and one sell_exact_in. The builders reproduce the data bytes and every recorded account address,
  * with one exception. The third trade, a buy inside a launch transaction, passed legacy fee vaults. The program still
- * accepted those then. Trades from after the upgrade are in launchlab-devnet-layout-535460444.json.
+ * accepted those then. Trades from after the upgrade are in launchlab-devnet-layout-535460444.json. Those keep the
+ * payer and both user accounts too. The builders reproduce them whole.
  * Devnet program evidence, not a qualification of the mainnet program.
  *
  * Refused on purpose (fail closed):
@@ -57,7 +63,12 @@ import { decodeRaydiumLaunchPool } from "./raydium-launchlab.js";
  *   - pools that are not funding (status 1 or 2, or an unknown status);
  *   - any token_program_flag but 0: Token-2022 mints are unqualified, as no recorded trade covers them and
  *     launchlab-quote.ts does not apply their transfer fees;
+ *   - a user token account that is not the payer's associated token account for that mint (user-account-mismatch).
+ *     In another person's account, the bought tokens or the sale's SOL would be theirs. Temporary wrapped SOL accounts
+ *     are refused too, because their address does not show whose they are;
  *   - an account in two roles: the base and quote token programs are the only allowed repeat.
+ *
+ * Consent. isConfirmedLaunchLabTrade compares an instruction with the one rebuilt from the terms the payer confirmed.
  */
 
 /** The devnet LaunchLab program id, from the devnet table of Raydium's program-address list. */
@@ -226,6 +237,8 @@ export type LaunchLabTradeIxErrorCode =
   | "vault-mismatch"
   /** The pool's auth_bump is not the bump of the authority PDA. */
   | "authority-mismatch"
+  /** userBaseToken or userQuoteToken is not the payer's associated token account for that mint. */
+  | "user-account-mismatch"
   /** One account in two roles, apart from the token program repeat. */
   | "duplicate-account";
 
@@ -246,9 +259,9 @@ export interface LaunchLabTradeIxRequest {
   pool: string;
   /** That account's data, 429 bytes, as read. */
   poolData: Uint8Array;
-  /** The trader's token account for the pool's base mint. */
+  /** The payer's associated token account for the pool's base mint. Any other account is refused. */
   userBaseToken: string;
-  /** The trader's token account for the pool's quote mint. */
+  /** The payer's associated token account for the pool's quote mint. Any other account is refused. */
   userQuoteToken: string;
   /** Buy: the quote offered. Sell: the base sold. In token base units, a u64 above 0. */
   amountIn: bigint;
@@ -284,6 +297,67 @@ export function buildLaunchLabSellExactIn(request: LaunchLabTradeIxRequest): Lau
   return tradeInstruction(SELL_EXACT_IN, request);
 }
 
+/**
+ * The part of a bound quote that decides the instruction: side, market, wallet, amount in and minimum out.
+ * A whole LaunchLabBoundQuote is accepted as it is.
+ */
+export type LaunchLabConfirmedTradeTerms =
+  Pick<LaunchLabBoundQuote, "kind" | "market" | "recipient" | "amountIn" | "minimumAmountOut">;
+
+/**
+ * Whether an instruction is exactly the trade the payer confirmed. "Confirmed" means the terms a person agreed to. It
+ * says nothing about a transaction on chain: a true answer does not mean that anything was sent, landed or finalized.
+ *
+ * The instruction is rebuilt from the terms and has to match in full: the program, all 18 accounts in order, every
+ * flag and every data byte. The terms name no token accounts: both are derived from the recipient, who also pays. The
+ * share fee is always 0. Terms the builders refuse give false, as does a closed curve. It never throws.
+ *
+ * Only plain data matches. An extra field, a hidden (non-enumerable) one, a getter, a proxy or a subclass gives false,
+ * because a message compiler could read something else from it later. The check runs no code of the object it compares.
+ * After a true answer, compile that same object before anything can change it.
+ *
+ * Not checked here: expiry, reuse and the digest. Take the terms from checkBoundQuote, which checks all three.
+ * poolData is the PoolState account of terms.market.pool, as read.
+ */
+export function isConfirmedLaunchLabTrade(
+  instruction: LaunchLabTradeInstruction, terms: LaunchLabConfirmedTradeTerms, poolData: Uint8Array,
+): boolean {
+  try {
+    const { kind, market, recipient, amountIn, minimumAmountOut } = terms;
+    const { programId, pool, baseMint, quoteMint } = market;
+    if (kind !== "buy-exact-in" && kind !== "sell-exact-in") return false;
+    const wallet = addressOf("recipient", recipient);
+    // Derived from the confirmed mints, so a pool that trades other ones is refused.
+    const accountFor = (name: string, mint: string): string =>
+      findAssociatedTokenAddress(wallet, addressOf(name, mint), SPL_TOKEN_PROGRAM).address.toBase58();
+    const expected = tradeInstruction(kind === "buy-exact-in" ? BUY_EXACT_IN : SELL_EXACT_IN, {
+      programId, payer: recipient, pool, poolData, amountIn, minimumAmountOut, shareFeeRate: 0n,
+      userBaseToken: accountFor("baseMint", baseMint), userQuoteToken: accountFor("quoteMint", quoteMint),
+    });
+    // The copy leaves out hidden fields and has the real type of every object. So a Map, or an array-like object with a
+    // borrowed prototype, differs there.
+    return identical(instruction, expected) && identical(structuredClone(instruction), expected);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Same prototype, own keys and values, all the way down. A getter or a proxy never matches, because its next answer may
+ * differ. Both are refused before they can run.
+ */
+function identical(actual: unknown, expected: unknown): boolean {
+  if (typeof expected !== "object" || expected === null) return actual === expected;
+  if (typeof actual !== "object" || actual === null || isProxy(actual)) return false;
+  const keys = Reflect.ownKeys(expected);
+  if (Reflect.ownKeys(actual).length !== keys.length) return false;
+  if (Object.getPrototypeOf(actual) !== Object.getPrototypeOf(expected)) return false;
+  return keys.every(key => {
+    const field = Object.getOwnPropertyDescriptor(actual, key);
+    return field !== undefined && "value" in field && identical(field.value, Reflect.get(expected, key));
+  });
+}
+
 function refusal(code: LaunchLabTradeIxErrorCode, message: string): LaunchLabTradeIxError {
   return new LaunchLabTradeIxError(code, message);
 }
@@ -315,8 +389,22 @@ interface PoolAccounts {
   authBump: number;
 }
 
-function poolAccounts(data: unknown): PoolAccounts {
-  if (!(data instanceof Uint8Array)) throw refusal("invalid-pool", "poolData must be the PoolState account bytes");
+/**
+ * One copy of the pool bytes, from the array's own memory: a subclass with its own length or iterator changes nothing.
+ * Copying throws a TypeError when the buffer is detached. That is refused here too.
+ */
+function poolBytes(data: unknown): Uint8Array {
+  if (!ArrayBuffer.isView(data) || !(data instanceof Uint8Array)) {
+    throw refusal("invalid-pool", "poolData must be the PoolState account bytes");
+  }
+  try {
+    return new Uint8Array(data);
+  } catch {
+    throw refusal("invalid-pool", "poolData could not be copied: its buffer may be detached");
+  }
+}
+
+function poolAccounts(data: Uint8Array): PoolAccounts {
   let pool;
   try {
     pool = decodeRaydiumLaunchPool(data);
@@ -379,7 +467,8 @@ function tradeInstruction(discriminator: readonly number[], request: LaunchLabTr
   const poolAddress = addressOf("pool", request.pool);
   const userBaseToken = addressOf("userBaseToken", request.userBaseToken);
   const userQuoteToken = addressOf("userQuoteToken", request.userQuoteToken);
-  const pool = poolAccounts(request.poolData);
+  const poolData = poolBytes(request.poolData);
+  const pool = poolAccounts(poolData);
 
   const inputs = {
     base_mint: pool.baseMint,
@@ -400,6 +489,17 @@ function tradeInstruction(discriminator: readonly number[], request: LaunchLabTr
   if (authority.bump !== pool.authBump) {
     throw refusal("authority-mismatch", "the pool's auth_bump is not the LaunchLab authority PDA bump");
   }
+  // After the pool checks, so a closed curve or a foreign pool is still named as such. The guard gets the values read
+  // above, never the request again.
+  const owned = checkLaunchLabTradeAccounts({
+    programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
+    payer: payer.toBase58(),
+    pool: poolAddress.toBase58(),
+    poolData,
+    userBaseToken: userBaseToken.toBase58(),
+    userQuoteToken: userQuoteToken.toBase58(),
+  });
+  if (!owned.ok) throw refusal(owned.error.code, owned.error.message);
 
   const byRole: Readonly<Record<LaunchLabTradeRoleName, PublicKey>> = {
     payer,

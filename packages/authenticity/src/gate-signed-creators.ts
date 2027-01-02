@@ -74,7 +74,7 @@ export interface SignedCreatorPins {
 
 /** A reason shared with `verifyClaim` means the same here. */
 export type SignedCreatorFailure =
-  | ClaimFailure
+  | Exclude<ClaimFailure, "unsigned-field">
   /** The label and genesis hash, in the pins or in the claim, are not a network of `ClaimNetwork`. */
   | "unsupported-network"
   /** The claim is for another supported network than the pinned one. */

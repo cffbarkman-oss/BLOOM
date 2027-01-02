@@ -97,3 +97,39 @@ test("AUD-136: a missing finite spread is not always missing price coverage", ()
   assert.match(renderVenueSpread({ ...input, spread: null }), /not measurable: no comparable finite spread/);
   assert.match(renderVenueSpread({ ...input, spread: { low: 10, high: 10, lowVenue: "orca", highVenue: "raydium", ratio: 1 } }), /spread {4}0\.00% between orca \(low 10\) and raydium/);
 });
+
+test("basis and page print a venue's missing totals as unknown, and a published zero as 0", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-venues-page-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const fixture = join(dir, "pairs.json");
+  const store = join(dir, "events.jsonl");
+  const html = join(dir, "page.html");
+  const identity = { synthetic: true, chainId: "solana", baseToken: { address: MINT }, quoteToken: { address: OTHER }, priceUsd: "0.1" };
+  writeFileSync(fixture, JSON.stringify({ pairs: [
+    // A bonding-curve pair: DEX Screener publishes no liquidity key for it.
+    { ...identity, dexId: "pumpfun", pairAddress: "p1", volume: { h24: 134_616 } },
+    { ...identity, dexId: "meteora", pairAddress: "p2", liquidity: { usd: 300 }, volume: {} },
+    { ...identity, dexId: "orca", pairAddress: "p3", liquidity: { usd: 0 }, volume: { h24: 0 } },
+    { ...identity, dexId: "raydium", pairAddress: "p4", liquidity: { usd: 100 }, volume: { h24: 100 } },
+    { ...identity, dexId: "raydium", pairAddress: "p5" },
+  ] }));
+  writeFileSync(store, "");
+  const run = (...args: string[]) => {
+    const result = spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", timeout: 10_000, env: {} });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  const table = run("basis", MINT, "--venues-file", fixture);
+  assert.match(table, /^ {2}pumpfun +1 +unknown +134,616$/m);
+  assert.match(table, /^ {2}meteora +1 +300 +unknown$/m);
+  assert.match(table, /^ {2}orca +1 +0 +0$/m);
+  assert.match(table, /^ {2}raydium +2 +>= 100 +>= 100$/m);
+
+  run("page", MINT, "--store", store, "--venues-file", fixture, "--html", html);
+  const page = readFileSync(html, "utf8");
+  assert.match(page, /<th>pumpfun<\/th><td>1 pair\(s\), liquidity unknown, 134,616 USD 24h<\/td>/);
+  assert.match(page, /<th>meteora<\/th><td>1 pair\(s\), 300 USD liquidity, 24h volume unknown<\/td>/);
+  assert.match(page, /<th>orca<\/th><td>1 pair\(s\), 0 USD liquidity, 0 USD 24h<\/td>/);
+  assert.match(page, /<th>raydium<\/th><td>2 pair\(s\), at least 100 USD liquidity \(1 pair\(s\) unknown\), at least 100 USD 24h \(1 pair\(s\) unknown\)<\/td>/);
+});

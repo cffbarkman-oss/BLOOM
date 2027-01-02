@@ -186,11 +186,11 @@ test("the bytes depend on the seven fields and on nothing else about the object"
   const { website: _website, ...bare } = UNSIGNED;
   assert.equal(hex(claimMessage({ ...bare, website: undefined })), hex(claimMessage(bare)), "undefined is absent");
 
-  // Current behaviour: an unknown property is neither signed nor refused. A page must not
-  // show one as something the creator attested.
+  // The bytes do not show an unknown property, so the signature is as good as before. The verifier
+  // has to refuse it by name, or a page could show it as something the creator attested.
   const extra = { ...SIGNED, telegram: "https://example.invalid/not-signed" };
   assert.equal(hex(claimMessage(extra)), expected, "extra property");
-  accepts(extra, "extra property");
+  refuses(extra, "unsigned-field", "extra property");
 });
 
 test("a value that only writes the same bytes as the signed one is refused by its type", () => {
@@ -426,9 +426,9 @@ test("faults are reported in one fixed order until none is left", () => {
   // The claim starts with every fault at once. Each step names the reason given, then repairs
   // that one fault. An early success, or a skipped check, breaks the chain.
   const sibling = signClaim({ ...UNSIGNED, name: "Another Hound" }, SEED);
-  let claim: Record<string, unknown> = { ...SIGNED, version: 2, mint: "", signature: "short" };
+  let claim: Record<string, unknown> = { ...SIGNED, version: 2, mint: "", signature: "short", telegram: "not signed" };
   let options: Record<string, unknown> = { now: NaN, expectedCreator: OTHER_CREATOR };
-  const REPAIRS: { [Reason in ClaimFailure]: { claim?: object; options?: object } } = {
+  const REPAIRS: { [Reason in ClaimFailure]: { claim?: object; options?: object; drop?: string } } = {
     "missing-field": { claim: { mint: MINT } },
     "unsupported-version": { claim: { version: 1 } },
     "malformed-signature": { claim: { signature: sibling.signature } },
@@ -438,11 +438,13 @@ test("faults are reported in one fixed order until none is left", () => {
     "future-dated": { options: { now: SIGNED_AT + YEAR + 1 } },
     "expired": { options: { now: NOW } },
     "creator-unpinned": { options: { expectedCreator: CREATOR } },
+    "unsigned-field": { drop: "telegram" },
   };
   for (const [reason, repair] of Object.entries(REPAIRS)) {
     refuses(claim, reason as ClaimFailure, "before the repair of " + reason, options);
     claim = { ...claim, ...repair.claim };
     options = { ...options, ...repair.options };
+    if (repair.drop !== undefined) delete claim[repair.drop];
   }
   accepts(claim, "every fault repaired", options);
 

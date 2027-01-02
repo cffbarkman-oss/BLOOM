@@ -28,7 +28,11 @@ const SIDES = ["buy", "sell", "unknown"] as const;
 const FILLED = ["partial", "full", "unknown"] as const;
 const LANDED = ["processed", "confirmed", "finalized"] as const;
 const STATUSES = [...LANDED, "stale", "rolled-back"] as const;
-const TAPE_LABELS = ["live", "stale", "empty", "awaiting", "rolled-back"] as const;
+/** Under these labels the tape still runs, so it vouches for the status of each fill. */
+const CURRENT_TAPE_LABELS = ["live", "partial", "awaiting", "rolled-back"] as const;
+/** - `partial`: the feed has a gap. The fills that the gap leaves in doubt read stale on the tape itself.
+ * - `empty`: no trades. `unknown`: no fills either, but nobody can say whether there were trades. */
+const TAPE_LABELS = [...CURRENT_TAPE_LABELS, "stale", "empty", "unknown"] as const;
 
 /** One fill as the tape gives it. Null always means unknown. */
 export interface MarketplaceTapeFill {
@@ -54,9 +58,14 @@ export interface MarketplaceTapeFill {
   readonly simulated: boolean;
 }
 
-/** What this view needs of a fill tape, with the oldest fill first. The tape of the stream package fits as it is. */
+/** The slot ranges that the feed of the tape did not read, ends included. A null side is open. An empty list says that
+ * nothing is known to be missing. "unknown" says that the host cannot tell. */
+export type MarketplaceTapeGaps = readonly { readonly from: number | null; readonly to: number | null }[] | "unknown";
+
+/** What this view needs of a fill tape, with the oldest fill first. The tape of the stream package fits as it is. A type
+ * check in the tests keeps it so. The tape judges the gaps, so it has to throw on a range that it cannot read. */
 export interface MarketplaceFillReader {
-  fills(maxAgeMs: number): {
+  fills(maxAgeMs: number, gaps: MarketplaceTapeGaps): {
     readonly network: string;
     readonly freshness: { readonly label: (typeof TAPE_LABELS)[number]; readonly ageMs: number | null };
     readonly fills: readonly MarketplaceTapeFill[];
@@ -65,7 +74,7 @@ export interface MarketplaceFillReader {
 
 /** - `processed`, `confirmed`: the block that holds the trade can still be rolled back.
  * - `finalized`: the tape or the tracking store has the trade as final.
- * - `stale`: the tape is too old to say. A rollback may have been missed.
+ * - `stale`: the tape is too old, or its feed has a gap at or after the trade. A rollback may have been missed.
  * - `rolled-back`: the block was abandoned. The amounts say what was undone. It is no completed trade.
  * - `unknown`: the tape, the source and the store contradict each other. */
 export type WalletMarketplaceFillStatus = MarketplaceTapeFill["status"] | Unknown;
@@ -106,7 +115,7 @@ export interface WalletMarketplaceFill {
 export interface WalletMarketplaceFillPage {
   readonly synthetic: true;
   readonly network: (typeof NETWORKS)[number];
-  /** The tape as a whole. Show it with the list: an empty list on a stale tape says nothing. */
+  /** The tape as a whole. Show it with the list: an empty list on a stale, partial or unknown tape tells the user nothing. */
   readonly tape: { readonly label: (typeof TAPE_LABELS)[number]; readonly ageMs: number | Unknown };
   /** Latest first, in the order of the tape. */
   readonly fills: readonly WalletMarketplaceFill[];
@@ -151,10 +160,11 @@ function checkedFill(value: unknown): MarketplaceTapeFill {
 }
 
 /** One checked and detached read of the tape, with each fill once. Two versions of one fill make it disputed. */
-function tapeRead(tape: MarketplaceFillReader, chain: TrackingChain, { maxAgeSeconds }: WalletFeedClock):
+function tapeRead(tape: MarketplaceFillReader, gaps: MarketplaceTapeGaps, chain: TrackingChain,
+  { maxAgeSeconds }: WalletFeedClock):
   Pick<WalletMarketplaceFillPage, "network" | "tape"> & { readonly fills: readonly MarketplaceTapeFill[] } {
   // The tape takes no limit of zero.
-  const read: unknown = structuredClone(tape.fills(Math.max(1, maxAgeSeconds * 1000)));
+  const read: unknown = structuredClone(tape.fills(Math.max(1, maxAgeSeconds * 1000), gaps));
   if (!plainObject(read) || !plainObject(read.freshness) || !Array.isArray(read.fills)) fail("Invalid marketplace fill tape");
   const { network, freshness: { label, ageMs } } = read;
   if (!oneOf(NETWORKS, network) || chain !== "solana-" + network) fail("The marketplace fill tape is of another network");
@@ -246,17 +256,19 @@ function fillRow(fill: MarketplaceTapeFill, evidence: TradeEvidence, wallet: Tra
 }
 
 /** The marketplace buys and sells on the tape by wallets on the user's own list, latest first. Null for a deleted subject.
- * Pass the source that the tracking store was refreshed from, and the reader's clock and age limit. A malformed fill
- * refuses the whole request. So does a tape of another network. */
+ * Pass the source that the tracking store was refreshed from, the reader's clock and age limit, and the gaps in the feed
+ * of the tape. Missing gaps are refused, because they must not pass for none. A malformed fill refuses the whole request.
+ * So does a tape of another network. */
 export function walletMarketplaceFills(portfolio: PortfolioStore, userId: string, source: EventSource,
-  tape: MarketplaceFillReader, freshness: WalletFeedClock): WalletMarketplaceFillPage | null {
+  tape: MarketplaceFillReader, freshness: WalletFeedClock, gaps: MarketplaceTapeGaps): WalletMarketplaceFillPage | null {
   if (!(portfolio instanceof PortfolioStore)) throw new TypeError("Expected a portfolio store");
   if (readableWallets(portfolio, userId) === null) return null;
   const { clock } = pageRequest({ freshness });
   if (clock === null) fail("Marketplace fills need the reader's clock");
+  if (gaps !== "unknown" && !Array.isArray(gaps)) fail("Marketplace fills need the gaps of the tape, or \"unknown\"");
   const { tracking } = portfolio;
   const observed = chainEvents(tracking.chain, source);
-  const { network, tape: tapeSummary, fills } = tapeRead(tape, tracking.chain, clock);
+  const { network, tape: tapeSummary, fills } = tapeRead(tape, gaps, tracking.chain, clock);
   // The source and the tape are the host's code. So whether the user may still read is asked again after they ran.
   const wallets = readableWallets(portfolio, userId);
   if (wallets === null) return null;
@@ -275,7 +287,7 @@ export function walletMarketplaceFills(portfolio: PortfolioStore, userId: string
   const factsOf = ({ id }: TrackedWallet) => ({ listed: listedTrades(tracking, userId, id, fromSlot),
     holdings: portfolio.view(userId, id, clock.asOf)?.holdings ?? [] });
   const facts: Record<string, ReturnType<typeof factsOf> | undefined> = Object.create(null);
-  const tapeIsCurrent = tapeSummary.label !== "stale" && tapeSummary.label !== "empty";
+  const tapeIsCurrent = oneOf(CURRENT_TAPE_LABELS, tapeSummary.label);
   const latestFirst = traded.reverse().map(({ fill, evidence, wallet }) => {
     const { listed, holdings } = facts[wallet.id] ??= factsOf(wallet);
     const holding = holdings.find(({ mint }) => mint === evidence.event.mint);

@@ -7,7 +7,7 @@ import { assertTime, requireRead } from "./moderation.js";
 import { assertReason } from "./moderation-rules.js";
 import { assessAbuse, parseAbusePolicy, validateAbuseAssessment, abuseMetrics, abuseReviewExport,
   pendingAbuseAppeal, type AbuseAssessment, type AbuseEvidence, type AbusePolicy, type AbusePrior } from "./abuse.js";
-import { conservativeContentDecision } from "./policy.js";
+import { comparableText, conservativeContentDecision } from "./policy.js";
 import type { PageOptions } from "./queries.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
@@ -45,6 +45,8 @@ interface State {
   readonly wallets: ReadonlyMap<string, Extract<SocialRecord, { kind: "wallet" }>>;
   readonly follows: ReadonlyMap<string, Follow>;
   readonly friendships: ReadonlyMap<string, Friendship>;
+  /** Every pair that was ever friends. A revoked or renewed request does not tell. */
+  readonly onceFriends: ReadonlySet<string>;
   readonly preferences: ReadonlyMap<string, Preference>;
   readonly posts: ReadonlyMap<string, PostEntry>;
   /** The newest post id on each list, by list key. PostEntry.older leads on from there. */
@@ -210,6 +212,18 @@ const blocked = (s: State, left: string, right: string) =>
   s.preferences.get(preferenceKey(right, left, "block"))?.enabled === true;
 const muted = (s: State, viewer: string, target: string) => s.preferences.get(preferenceKey(viewer, target, "mute"))?.enabled === true;
 const current = (s: State, postId: string) => s.posts.get(postId)?.revisions.at(-1);
+/** What a reader sees of a post, as a key. Two posts have the same key if they show the same words.
+ * Where a link leads does not count: another address must not bring hidden words back. */
+const shownText = (post: Post) => comparableText(post.content.map(node => node.text).join(""));
+/** Could a feed ever have listed this post for the viewer? That takes a relation and a
+ * visibility on record, each from any time. A held revision was never listed, and it is
+ * always the last one. What is hidden, muted, blocked or private now changes nothing. */
+function everListed(s: State, viewer: string, { revisions }: PostEntry, home: boolean): boolean {
+  const { id, authorId } = revisions[0]!, followed = s.follows.has(directed(viewer, authorId));
+  return (!home || followed) && (s.holds.has(id) ? revisions.slice(0, -1) : revisions).some(({ visibility }) =>
+    viewer === authorId || visibility === "public" || (visibility === "followers" && followed) ||
+    (visibility === "friends" && s.onceFriends.has(pair(viewer, authorId))));
+}
 /** List keys. The kind is part of a key: an author, an asset and a project may share one id. */
 const everyPost = "all";
 const byAuthor = (id: string) => JSON.stringify(["author", id]);
@@ -251,7 +265,8 @@ function replay(records: readonly SocialRecord[], from?: State): State {
   const state = {
     ids: new Set(from?.ids), lastId: from?.lastId ?? "",
     profiles: new Map(from?.profiles), wallets: new Map(from?.wallets), follows: new Map(from?.follows),
-    friendships: new Map(from?.friendships), preferences: new Map(from?.preferences), posts: new Map(from?.posts), newest: new Map(from?.newest),
+    friendships: new Map(from?.friendships), onceFriends: new Set(from?.onceFriends), preferences: new Map(from?.preferences),
+    posts: new Map(from?.posts), newest: new Map(from?.newest),
     holds: new Map(from?.holds), abuseAppeals: new Map(from?.abuseAppeals), guarded: from?.guarded ?? false, lastAt: from?.lastAt ?? 0,
   };
   for (const record of records) {
@@ -296,6 +311,7 @@ function replay(records: readonly SocialRecord[], from?: State): State {
         if (next === friendship(state, actorId, targetId)) invalid();
         canonical = { ...base, kind: "friendship", actorId, targetId, action, friendship: next };
         state.friendships.set(pair(actorId, targetId), next);
+        if (next.state === "accepted") state.onceFriends.add(pair(actorId, targetId));
         break;
       }
       case "preference": {
@@ -499,6 +515,23 @@ export class SocialService {
     return assessAbuse({ now: post.updatedAt, authorId: post.authorId, accountCreatedAt: null,
       prior, content: post.content, room: false }, policy);
   }
+  /** A hide covers every text that its post has had, and holds until it is reversed or overturned. Until
+   * then the author cannot show such a text in the same thread again, in another post or by an edit.
+   * Moderation is asked only about posts with this text. An unknown answer refuses, like a hide. A
+   * heuristic hold is no hide: nothing can lift one, and the guard assesses each repeat anew. */
+  private refuseHiddenText(s: State, post: Post): void {
+    const text = shownText(post), thread = onLink(post.link);
+    let view: SocialVisibility | undefined;
+    for (let id = s.newest.get(byAuthor(post.authorId)); id !== undefined;) {
+      const { revisions, older } = s.posts.get(id)!;
+      // Its own hide stays in force whatever an edit says, so a hidden post may still be edited.
+      if (id !== post.id && onLink(revisions[0]!.link) === thread && revisions.some(revision => shownText(revision) === text) &&
+          (view ??= this.moderationView()).isHidden({ kind: "post", id }) !== false) {
+        throw new SocialDeniedError("Moderation hides a post with this text");
+      }
+      id = older.author;
+    }
+  }
   private evidence(s: State): AbuseEvidence[] {
     return [...s.holds.values()].map(item => item.evidence);
   }
@@ -643,6 +676,7 @@ export class SocialService {
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
     requireReconCompliance("publication");
     const abuse = this.assess(s, post);
+    this.refuseHiddenText(s, post);
     this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
@@ -656,6 +690,8 @@ export class SocialService {
     const post = editData(previous, input, base.at, this.hosts);
     requireReconCompliance("publication");
     const abuse = this.assess(s, post);
+    // An author can always take a post back to private. With its text unchanged, that shows nothing new.
+    if (post.visibility !== "private" || shownText(post) !== shownText(previous)) this.refuseHiddenText(s, post);
     this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
@@ -705,31 +741,33 @@ export class SocialService {
     // do not reorder old posts. A profile or asset feed walks only its own list.
     const [list, key] = kind === "home" ? ["all", everyPost] as const :
       kind === "profile" ? ["author", byAuthor(targetId!)] as const : ["link", onLink({ kind: "asset", id: targetId! })] as const;
-    const listed = (post: Post) => (kind === "home" ? follows(s, viewer, post.authorId) :
-      kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
+    const onList = ({ authorId, link }: Post) => kind === "home" ||
+      (kind === "profile" ? authorId === targetId : link.kind === "asset" && link.id === targetId);
+    const listed = (post: Post) => onList(post) && (kind !== "home" || follows(s, viewer, post.authorId)) &&
       reconCompliance("publication").state === "allow" &&
       this.postVisible(s, viewer, post, moderation) &&
       moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
       moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true;
+    // The page starts right behind its cursor's post, also when this feed no longer
+    // shows that post. So nothing repeats, nothing is skipped, and the page does not
+    // tell that the post was hidden. Cursors are not signed: anyone can write one for
+    // an id they know. If this feed can never have listed that post for this viewer,
+    // the page starts at the newest post, as it does for an unknown id.
+    const from = last === undefined ? undefined : s.posts.get(last);
+    let next = from && onList(from.revisions[0]!) && everListed(s, viewer, from, kind === "home") ? from.older[list] : s.newest.get(key);
     // Walk only as far as this page needs: its own posts and one more, which
-    // tells paginate() that a next page exists. The walk starts at the cursor's
-    // post while this feed still shows it. Otherwise it starts at the newest
-    // post, as paginate() does for an unknown cursor.
-    const found: Post[] = [];
-    const visit = (id: string): string | undefined => {
-      const { revisions, older } = s.posts.get(id)!, post = revisions.at(-1)!;
+    // tells paginate() that a next page exists.
+    const found: Post[] = [], enough = clampLimit(limit) + 1;
+    while (next !== undefined && found.length < enough) {
+      const { revisions, older } = s.posts.get(next)!, post = revisions.at(-1)!;
       if (listed(post)) found.push(post);
-      return older[list];
-    };
-    const resume = last !== undefined && s.posts.has(last) ? visit(last) : undefined;
-    const enough = found.length + clampLimit(limit) + 1;
-    let next = found.length ? resume : s.newest.get(key);
-    while (next !== undefined && found.length < enough) next = visit(next);
-    const page = paginate(found, limit, cursor, scope);
+      next = older[list];
+    }
+    const page = paginate(found, limit, undefined, scope);
     const items = page.items.map(post => this.postView(post, moderation));
     // Host projection callbacks cannot restore an earlier permitted view.
     return reconCompliance("publication").state === "allow" ? { ...page, items } :
-      paginate([], limit, cursor, scope);
+      paginate([], limit, undefined, scope);
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */

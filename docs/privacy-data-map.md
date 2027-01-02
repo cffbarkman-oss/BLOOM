@@ -63,7 +63,7 @@ lawfully indefinite archive.
 | `indexer` | `retention.indexer.seconds` | review-required | Indexer input/output batches (no independent deployed DB), decoder projections, RPC cursor/pending fetch state and the resumable checkpoint text (last slot, its processed signatures) in a host-injected store or one owner-only FileCheckpointStore file (write then rename) | Trader/creator/wallet/account addresses, transaction signature/slot, prices/amounts, swap and source provenance, decode failure IDs; outputs persist in runner/stream/projection stores below | TODO(Q05) |
 | `labels` | `retention.labels.seconds` | review-required | FileLabelStore JSONL plus in-memory address lookup, CLI imports/observations/capture, provider-derived wallet labels | Address, label/kind, source or manual reviewer, confidence, evidence signature/link, observation time; public/third-party assertions and subject linking require separate basis/accuracy review | TODO(Q05) |
 | `launch-claims` | `retention.launch-claims.seconds` | retain-history | Protected ClaimLedger and claim/entitlement history/ports | Claimant/wallet/account/beneficiary references, mint, entitlement/amount, signature/receipt, claim time/status; preserve claims and accounting, no protected adapter changes | TODO(Q05) |
-| `ledger` | `retention.ledger.seconds` | retain-history | InMemoryLedgerStore and FileLedgerStore, immutable ledger_records and migrations ledger_journal_entries, ledger_entitlements, ledger_accrual_periods, ledger_claim_receipts | Debit/credit accounts, beneficiary IDs, beneficiary instruction/destination references, evidence IDs, idempotency/claim/receipt IDs, assets/amounts/time. Retain financial records; no deletion of ledger history or in-place pseudonymization of immutable originals | TODO(Q05) |
+| `ledger` | `retention.ledger.seconds` | retain-history | InMemoryLedgerStore and FileLedgerStore, FileTradeJournal of own devnet trades, immutable ledger_records and migrations ledger_journal_entries, ledger_entitlements, ledger_accrual_periods, ledger_claim_receipts | Debit/credit accounts, beneficiary IDs, beneficiary instruction/destination references, evidence IDs, idempotency/claim/receipt IDs, assets/amounts/time; own-trade wallet address, request ID, side, mints, transaction signature, slot, exact amounts, zero Bark fee and row time. Retain financial records; no deletion of ledger history or in-place pseudonymization of immutable originals | TODO(Q05) |
 | `lifecycle` | `retention.lifecycle.seconds` | retain-history | InMemoryEventLog and FileEventLog, lifecycle_events SQL, lifecycle provider/projection state | Actor, project/creator/authority/position references, evidence IDs/sources, receipt/signature and observed events/time; preserve state/order/reconciliation continuity | TODO(Q05) |
 | `market-listings` | `retention.market-listings.seconds` | retain-history | ListingService and ListingWorkflow, versioned project repositories/events/state, SQL market_listing_revisions and market_records | Applicant/requester/actor/reviewer/appeal roles and IDs, reasons, evidence refs, project and asset IDs, submit/review/delist times; retained independent audit distinct from public notices | TODO(Q05) |
 | `market-search` | `retention.market-search.seconds` | purge | MarketSearchIndex and MarketSearchStore snapshots, market_search_revisions SQL/market_records migration | Project/token name/symbol/address, project and ranking inputs, creator-linked history; purge/rebuild personal projection rather than edit authoritative listing/financial history | TODO(Q05) |
@@ -284,6 +284,14 @@ program and slot of the finalized records in that snapshot. An entry goes
 away with its snapshot and reaches no store. The `projection` group row
 covers it.
 
+B74-L1-02 adds two weakly keyed maps to the live market rows
+(`packages/projection/src/live-market-rows.ts`), one for each commitment.
+An entry repeats one trade as a marketplace states it, with its trader
+and pool address, signature, amounts and evidence. The key is the trade
+object of the read model, and the entry goes away with it. So a trade that
+the feed drops or rolls back leaves no copy here. Nothing reaches a store or
+a log. The `projection` group row covers it.
+
 10WH spare reads (`packages/rpc/src/spare-read.ts`) are `nonstore`. The module holds the callbacks of the RPC reads
 now under way, counts of answers and spares, and one time. It keeps no response, signature or address after a read ends.
 
@@ -467,6 +475,7 @@ now under way, counts of answers and spares, and one time. It keeps no response,
 | `ledger` | `packages/ledger/src/config.ts` | `cc7e07031c5a437e-ade23f39572ccfd9-9ac6725bc2807846-871caec2eea30396` |
 | `ledger` | `packages/ledger/src/harness.ts` | `c72b8aab8e8b3aee-b9b6a14a758ed095-e6a3d6822043bee7-0478d60d931cf8f0` |
 | `ledger` | `packages/ledger/src/store.ts` | `d5935b84221c3434-158ce395d86e9709-d286add97ecb0841-bbfc911ca0e770f3` |
+| `ledger` | `packages/ledger/src/trade-journal.ts` | `b7aff628b370807f-2fb7b8a1e9814c95-30ac80ab839dd931-07677caf49eb68d7` |
 | `nonstore` | `packages/ledger/test-kit/repository.ts` | `8171014031f793d3-dedf31a5aeda5b64-bd104e31a39f905e-a0ec503b17d84c72` |
 | `lifecycle` | `packages/lifecycle/sql/0001_lifecycle_log.sql` | `8a27e03ee7a86b37-caf9b7590238eae0-011293340a7aad72-135fa4927a193f83` |
 | `lifecycle` | `packages/lifecycle/src/codec.ts` | `391b3e18e9617057-9c3c695c3a117ce5-b060bf916a7058fc-153dac7657526f70` |
@@ -545,6 +554,7 @@ now under way, counts of answers and spares, and one time. It keeps no response,
 | `projection` | `packages/projection/src/accounts.ts` | `a06800faa8f13dcf-f5261eb4c384103f-b97678937e952777-4a67f2e6f173ae13` |
 | `projection` | `packages/projection/src/coverage.ts` | `6a5da59fe8073f81-f193fa422b945345-384c88a43247c924-c9d2f32e9c7e72b2` |
 | `projection` | `packages/projection/src/holders.ts` | `0ba7a8a9374c860a-97deb5bffe693975-2efff2c80030ef99-8700656846b8909f` |
+| `projection` | `packages/projection/src/live-market-rows.ts` | `6c6670160b5bccf0-f52291164a4d367a-1e7caeec9bf3f3c3-68ea347e3555188b` |
 | `projection` | `packages/projection/src/pipeline-observer.ts` | `1b49cf0a0ef49671-2e836d88d901ec1c-261a6a4296113c7a-fb7390ce35779a1d` |
 | `projection` | `packages/projection/src/pipeline-store.ts` | `4d824df23f847e47-460998269d62431e-87b8c1f5b9d2bf82-1dad30051477009c` |
 | `projection` | `packages/projection/src/pipeline.ts` | `de21d55d97a51409-cc748ac4c6acf980-8888706dc036cae7-6f7953ad0ec776de` |
