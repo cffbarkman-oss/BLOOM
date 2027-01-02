@@ -15,6 +15,10 @@
     "./test": {
       "types": "./dist/src/harness.localnet.d.ts",
       "default": "./dist/src/harness.localnet.js"
+    },
+    "./m2-capped-transport": {
+      "types": "./dist/src/m2-capped-transport.d.ts",
+      "default": "./dist/src/m2-capped-transport.js"
     }
   },
   "files": [
