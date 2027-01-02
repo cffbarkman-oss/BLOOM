@@ -129,8 +129,26 @@ export function hexToDiscriminator(hex: string): Uint8Array {
 }
 
 /**
+ * Every listed discriminator as bytes, parsed once when the module loads. The
+ * decoders compare several of them with each event, so the hex is not read again.
+ * A malformed value stops the load instead of becoming bytes that match nothing.
+ *
+ * The table is fixed: only DISCRIMINATORS values are keys, so a string passed in
+ * by a caller is never kept. It has no prototype, so an inherited name such as
+ * "constructor" finds nothing and is refused as malformed hex.
+ */
+const DISCRIMINATOR_BYTES: Readonly<Record<string, Uint8Array | undefined>> = Object.freeze(
+  Object.assign(
+    Object.create(null) as Record<string, Uint8Array | undefined>,
+    Object.fromEntries(Object.values(DISCRIMINATORS).map((hex) => [hex, hexToDiscriminator(hex)])),
+  ),
+);
+
+/**
  * True when `data` starts with the 8 bytes that `hex` encodes. Data shorter
- * than 8 bytes never matches. Bytes after the first 8 are ignored.
+ * than 8 bytes never matches. Bytes after the first 8 are ignored. A
+ * DISCRIMINATORS value is compared with its pre-parsed bytes; any other
+ * well-formed value is parsed on each call.
  *
  * Both arguments are checked before the length, so a malformed discriminator
  * throws even for data too short to compare.
@@ -142,12 +160,13 @@ export function matchesDiscriminator(data: Uint8Array, hex: string): boolean {
   if (!(data instanceof Uint8Array)) {
     throw new TypeError("pump.fun discriminator data must be a Uint8Array, got " + kindOf(data));
   }
-  const valid = requireDiscriminatorHex(hex);
+  // Only a real string is looked up: an array holding a listed value would turn into its key.
+  const expected = (typeof hex === "string" ? DISCRIMINATOR_BYTES[hex] : undefined) ?? hexToDiscriminator(hex);
   if (data.length < 8) {
     return false;
   }
   for (let i = 0; i < 8; i += 1) {
-    if (data[i] !== Number.parseInt(valid.slice(i * 2, i * 2 + 2), 16)) {
+    if (data[i] !== expected[i]) {
       return false;
     }
   }
