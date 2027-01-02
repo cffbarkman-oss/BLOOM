@@ -12,6 +12,21 @@ export function disallowedName(name: string): boolean {
   return DISALLOWED_NAMES.includes(name.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, ""));
 }
 
+/** Returns `disallowedName` with a memory, for one answer that repeats its field names in every row.
+ * It remembers at most 1,000 names, and only names that passed. So a refused name is refused every time. A full
+ * memory costs time, but it never changes an answer. Make a new one for each answer: nothing is kept after it.
+ * `marketCopy` has its own memory, because it must see each inherited name every time.
+ */
+export function createFieldNameCheck(): (name: string) => boolean {
+  const allowed = new Set<string>();
+  return name => {
+    if (allowed.has(name)) return false;
+    if (disallowedName(name)) return true;
+    if (allowed.size < MAX_ALLOWED_NAMES) allowed.add(name);
+    return false;
+  };
+}
+
 /** Marketplace DTOs must not publish approval badges or unchecked provider fields.
  *
  * One walk checks the input and copies it. The check reads the input, never a

@@ -10,7 +10,8 @@ import {
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Verification } from "@bark/auth";
-import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, MarketCandleResult, ObservedCandle } from "@bark/market";
+import { createFieldNameCheck, type MarketService, type MarketSort, type RouteQuoteRequest, type DelistReason, type MarketInterval,
+  type MarketCandleQuery, type MarketCandleResult, type ObservedCandle } from "@bark/market";
 import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
@@ -263,11 +264,13 @@ function delistReason(value: unknown): DelistReason {
 
 /** Serialize exact bigint units and refuse disallowed field names, including on
  * injected responses or idempotency replays. The domain service owns DTO selection.
+ * The marketplace package owns the name rule. It judges each passing name only once in a body.
  */
 function checkedBody(body: unknown): unknown {
-  return JSON.parse(JSON.stringify(body, (key, value: unknown) => {
-    if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
-      throw new Error("market response contains a disallowed field");
+  const disallowed = createFieldNameCheck();
+  return JSON.parse(JSON.stringify(body, function (this: unknown, key, value: unknown) {
+    // The keys of a list are only 0, 1, 2 and so on. They are no field names, so the check never sees them.
+    if (!Array.isArray(this) && disallowed(key)) throw new Error("market response contains a disallowed field");
     if (typeof value === "number" && !Number.isFinite(value))
       throw new Error("market response contains a non-finite number");
     return typeof value === "bigint" ? value.toString() : value;
