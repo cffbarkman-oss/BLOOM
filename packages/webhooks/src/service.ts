@@ -30,6 +30,15 @@ function bounded(value: number, min: number, max: number): number {
 function clone(subscription: WebhookSubscription): WebhookSubscription {
   return { ...subscription, scopes: [...subscription.scopes] };
 }
+/** Whether storing `next` would change nothing. Both sides are normalized, and the scopes are a set: their order has no
+ * meaning. The type names every input field: a new one does not compile until it is compared here. */
+function unchanged(stored: WebhookSubscription, next: SubscriptionInput): boolean {
+  const same: Record<keyof SubscriptionInput, boolean> = {
+    url: next.url === stored.url,
+    scopes: next.scopes.length === stored.scopes.length && next.scopes.every(scope => stored.scopes.includes(scope)),
+  };
+  return Object.values(same).every(Boolean);
+}
 
 export interface WebhookServiceOptions {
   readonly synthetic: true;
@@ -138,12 +147,17 @@ export class WebhookService {
     return row?.ownerId === ownerId ? row : undefined;
   }
   #input(input: SubscriptionInput): SubscriptionInput {
-    need(input && typeof input.url === "string" && input.url.length <= 2048 && Array.isArray(input.scopes));
-    const scopes = Array.from(input.scopes);
+    need(input);
+    const { url, scopes: requested } = input; // Each field is read once, so what is checked is what is stored.
+    need(typeof url === "string" && url.length <= 2048 && Array.isArray(requested));
+    const scopes: WebhookScope[] = Array.from(requested);
     need(scopes.length > 0 && scopes.length <= WEBHOOK_SCOPES.length && scopes.every(validScope) && new Set(scopes).size === scopes.length);
     try {
-      const url = validateWebhookUrl(input.url, this.#syntheticLocal);
-      return { url: url.href, scopes };
+      const { href } = validateWebhookUrl(url, this.#syntheticLocal);
+      // The stored href can be longer than the supplied text, and the transport checks it again before every attempt.
+      // So it must pass that same check now, or the subscription could never receive anything.
+      validateWebhookUrl(href, this.#syntheticLocal);
+      return { url: href, scopes };
     } catch { throw new WebhookInputError(); }
   }
   create(ownerId: string, input: SubscriptionInput): { subscription: WebhookSubscription; secret: string } {
@@ -180,11 +194,15 @@ export class WebhookService {
     const row = this.#find(ownerId, id);
     return row === undefined ? null : clone(row.subscription);
   }
+  /** Replace the URL and the scopes. A change of either starts a new version, which cancels the queued deliveries. An
+   * accepted update that changes neither leaves the version, the queue and the logs alone. */
   update(ownerId: string, id: string, input: SubscriptionInput): WebhookSubscription | null {
     const row = this.#find(ownerId, id);
     if (row === undefined) return null;
     need(!this.#checkingPermission && this.#activeSubscription !== id && row.version < Number.MAX_SAFE_INTEGER);
-    const subscription: WebhookSubscription = { synthetic: true, id, ...this.#input(input) };
+    const normalized = this.#input(input);
+    if (unchanged(row.subscription, normalized)) return clone(row.subscription);
+    const subscription: WebhookSubscription = { synthetic: true, id, ...normalized };
     // Old queues cannot silently deliver to a new URL or after revocation.
     this.#subscriptions.set(id, { ...row, subscription, version: row.version + 1 });
     // Both are canonical, so another spelling of the same URL is no change. Rows that have finished keep their outcome.
