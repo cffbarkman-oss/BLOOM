@@ -111,6 +111,32 @@ test("expiry requires a late client lookup and complete unambiguous coverage", (
   }
 });
 
+test("numeric fills prevent expiry on a stale order copy", () => {
+  const stale = replay(signed);
+  const current = hl.record(stale, opened);
+  const [{ knownOrders, startMs }] = hl.resyncPlan([stale, current]).fillReads;
+  assert.ok(knownOrders.includes(row.orderId));
+  for (const known of [false, true]) {
+    const numeric = read([{ ...row, size: "1", clientOrderId: null, known }], startMs);
+    const result = hl.view(hl.record(hl.record(stale, missing), numeric));
+    checkUnknown(result, "answer-lost");
+    assert.equal(result.executionKnown, false);
+    assert.equal(result.executedSize, null);
+  }
+});
+
+test("a matching open status binds numeric fills in either order", () => {
+  for (const known of [false, true]) {
+    const numeric = read([{ ...row, size: "1", clientOrderId: null, known }]);
+    const result = hl.view(replay(signed, opened, missing, numeric));
+    assert.equal(result.state, "filled");
+    assert.equal(result.executedSize, "1");
+    assert.equal(result.canRetry, false);
+    assert.equal(result.replacementSize, null);
+    assert.deepEqual(hl.view(replay(signed, missing, numeric, opened)), result);
+  }
+});
+
 test("a pruned lookup cannot extend an earlier empty read", () => {
   const pending = replay(signed, lost, read([], 100, 60_500), pruned);
   checkUnknown(hl.view(pending), "answer-lost");
@@ -210,11 +236,12 @@ test("reordered duplicates and JSON restarts converge without losing units", () 
 });
 
 test("synthetic venue loses answers and prunes history after execution", () => {
-  for (let seed = 0; seed < 64; seed++) {
+  for (let seed = 0; seed < 128; seed++) {
     const lookup = seed & 32 ? pruned : missing;
     const execution = { ...first, timeMs: seed & 32 ? 70_000 : first.timeMs };
     function venueHistory(keptFrom: number, includesClientId: boolean) {
-      const fill = { ...execution, clientOrderId: includesClientId ? target.clientOrderId : null, known: includesClientId };
+      const known = includesClientId || (seed & 64) !== 0;
+      const fill = { ...execution, clientOrderId: includesClientId ? target.clientOrderId : null, known };
       const page = read(fill.timeMs >= keptFrom ? [fill] : [], 100, lookup.venueMs);
       return keptFrom <= page.startMs ? page : {
         ...page, covered: { fromMs: keptFrom, toMs: page.endMs }, status: "incomplete" as const,
@@ -291,8 +318,6 @@ test("a mixed late page cannot overturn an earlier expiry proof", () => {
     checkUnknown(result, "contradictory-evidence");
     assert.equal(result.executedSize, "1");
   }
-  const numeric = read([{ ...row, size: "1", clientOrderId: null }]);
-  checkUnknown(hl.view(replay(signed, missing, numeric, opened)), "contradictory-evidence");
   const inconsistent = replay(signed, { ...cancelled, executedSize: "0.4" }, read());
   checkUnknown(hl.view(hl.record(inconsistent, read([unmatched]))), "contradictory-evidence");
 });

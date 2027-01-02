@@ -214,7 +214,7 @@ export function view(input: Order) {
     if (s.executedSize !== null) prove(units(s.executedSize));
   }
   // Empty pages cannot erase earlier evidence. A resting order may fill after expiry.
-  const unmatched = (f: Fill) => !f.known && f.coin === d.coin && f.side === d.side && f.timeMs >= start;
+  const unmatched = (f: Fill) => (!f.known || f.clientOrderId === null) && f.coin === d.coin && f.side === d.side && f.timeMs >= start;
   const ambiguous = history.filter(f => unmatched(f) && !belongs(f));
   const lookups = evidence.filter(e => e.kind === "not-found");
   const ruledOut = lookups.reduce((ms, e) => e.venueMs > deadline ? Math.min(ms, e.venueMs) : ms, Infinity);
