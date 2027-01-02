@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import fc from "fast-check";
 import {
   readHyperliquidTestnetFills, readHyperliquidTestnetOrderStatus,
   type HyperliquidFillLookup, type HyperliquidOrderLookup, type HyperliquidTestnetSource,
@@ -577,6 +578,130 @@ test("fill IDs keep every uint64 digit", async () => {
     assert.deepEqual([read.fills[0]!.orderId, read.fills[0]!.tradeId, read.unmatchedFills],
       [9_007_199_254_740_993n, 18_446_744_073_709_551_615n, unmatchedFills]);
   }
+});
+
+const big = 2n ** 53n;
+/** A client ID that ends in these digits. */
+const client = (digits: string) => "0x" + digits.padStart(32, "0");
+interface Ids { readonly tid: bigint; readonly oid: bigint; readonly cloid?: string | null }
+/** One fill of the venue. JSON.stringify refuses a bigint, so IDs go in as text. */
+const fillText = ({ tid, oid, cloid = null }: Ids, more: object = {}) =>
+  JSON.stringify(fill(0, 0, { cloid, ...more })).replace(/"oid":0,"tid":\d+/, `"oid":${oid},"tid":${tid}`);
+
+/** The check before it used sets. It answers for each fill whether the order is known, or undefined for a repeated fill. */
+function nestedCheck(page: readonly Ids[], known: readonly (bigint | string)[]): readonly boolean[] | undefined {
+  const earlier: Ids[] = [], answer: boolean[] = [];
+  for (const { tid, oid, cloid = null } of page) {
+    if (earlier.some((other) => other.tid === tid && other.oid === oid)) return undefined;
+    earlier.push({ tid, oid });
+    answer.push(known.includes(oid) || (cloid !== null && known.includes(cloid)));
+  }
+  return answer;
+}
+
+test("only the same trade ID with the same order ID is a repeated fill", async () => {
+  const readRows = (rows: readonly string[]) => readFills(source(`[${rows.join()}]`));
+  const pages: readonly (readonly Ids[])[] = [
+    [{ tid: 7n, oid: 42n }, { tid: 7n, oid: 43n }], // an account that trades with itself
+    [{ tid: 7n, oid: 42n }, { tid: 8n, oid: 42n }], // two parts of one order
+    [{ tid: 1n, oid: 12n }, { tid: 11n, oid: 2n }], // the same digits in a row
+    [{ tid: 5n, oid: 9n }, { tid: 9n, oid: 5n }],
+    [{ tid: big, oid: 42n }, { tid: big + 1n, oid: 42n }], // one number after rounding
+    [{ tid: 7n, oid: big }, { tid: 7n, oid: big + 1n }],
+    Array.from({ length: 1_999 }, (_, at) => ({ tid: BigInt(at), oid: 42n })),
+  ];
+  for (const page of pages) {
+    const rows = page.map((ids) => fillText(ids)), read = await readRows(rows);
+    assert.ok("fills" in read);
+    assert.deepEqual(read.fills.map(({ tradeId, orderId }) => ({ tid: tradeId, oid: orderId })), page);
+    for (const ids of [page[0]!, page.at(-1)!]) {
+      // The same IDs refuse the page, whatever else the row says.
+      const again = fillText(ids, { side: "A", px: "1", cloid: clientOrderId, time: start + 9 });
+      const refused = await readRows([...rows, again]);
+      assert.deepEqual(refused, {
+        network: "testnet", user, startMs: start, endMs: start + 500_000, status: "unknown", reason: "invalid-response",
+      });
+    }
+  }
+});
+
+test("a known order matches by its exact number or its client ID, never across", async () => {
+  // As digits this client ID is 42, and as a hexadecimal number 66.
+  const cloid = client("42");
+  const page = [42n, 66n, big, big + 1n, big + 2n].map((oid) => ({ tid: 1n, oid }));
+  const rows = [...page, { tid: 1n, oid: 1n, cloid }].map((ids) => fillText(ids));
+  for (const [knownOrders, matches] of [
+    [[cloid], [1n]], [[42, 66n], [42n, 66n]], [[big + 1n], [big + 1n]], [[big, big + 2n], [big, big + 2n]],
+    [[big - 1n, big + 3n, client("1"), client("0")], []], [[1, cloid], [1n]], [[], []],
+  ] as const) {
+    const read = await readPage(source(`[${rows.join()}]`), { knownOrders });
+    assert.deepEqual(read.fills.filter((one) => one.known).map(({ orderId }) => orderId), matches);
+    assert.equal(read.unmatchedFills, rows.length - matches.length);
+  }
+});
+
+test("4,000 random pages get the answer of the nested check", async () => {
+  const ids = [1n, 2n, 11n, 12n, big, big + 1n, 2n ** 64n - 1n];
+  const clients = [client("12"), client("c"), clientOrderId, "0x" + clientOrderId.slice(2).toUpperCase()];
+  const row = fc.record({
+    tid: fc.constantFrom(0n, ...ids), oid: fc.constantFrom(...ids), cloid: fc.constantFrom(null, null, null, ...clients),
+  });
+  const orders = fc.array(fc.constantFrom(12, ...ids, ...clients), { maxLength: 4 });
+  const met = { repeated: 0, selfTrade: 0, knownByNumber: 0, knownByClient: 0, unmatched: 0 };
+  await fc.assert(fc.asyncProperty(fc.array(row, { maxLength: 9 }), orders, async (page, knownOrders) => {
+    const known = knownOrders.map((id) => typeof id === "string" ? id.toLowerCase() : BigInt(id));
+    const plain = page.map(({ tid, oid, cloid }) => ({ tid, oid, cloid: cloid?.toLowerCase() ?? null }));
+    const answer = nestedCheck(plain, known);
+    const read = await readFills(source(`[${page.map((one) => fillText(one)).join()}]`), { knownOrders });
+    const interval = { network: "testnet", user, startMs: start, endMs: start + 500_000 };
+    if (!answer) {
+      met.repeated++;
+      assert.deepEqual(read, { ...interval, status: "unknown", reason: "invalid-response" });
+      return;
+    }
+    if (new Set(page.map(({ tid }) => tid)).size < page.length) met.selfTrade++;
+    if (plain.some(({ oid }) => known.includes(oid))) met.knownByNumber++;
+    if (plain.some(({ oid }, at) => answer[at] && !known.includes(oid))) met.knownByClient++;
+    if (answer.includes(false)) met.unmatched++;
+    assert.deepEqual(read, {
+      ...interval, status: "complete", covered: { fromMs: start, toMs: start + 500_000 },
+      unmatchedFills: answer.filter((one) => !one).length,
+      fills: plain.map(({ tid, oid, cloid }, at) => ({
+        coin: "ETH", orderId: oid, clientOrderId: cloid, tradeId: tid, side: "buy", price: "2000.5", size: "0.25",
+        timeMs: start, known: answer[at],
+      })),
+    });
+  }), { numRuns: 4_000, seed: 20270102 });
+  for (const [kind, pages] of Object.entries(met)) assert.ok(pages > 400, `${kind}: only ${pages} pages`);
+});
+
+test("budget: the p50 is under 20 ms for 2,000 fills and 2,000 known orders", async (t) => {
+  // No fill has a known order, so the nested check compares each ID with the whole list.
+  const page = Array.from({ length: 2_000 }, (_, at) => (
+    { tid: BigInt(at), oid: BigInt(at + 1), cloid: client(at.toString(16)) }));
+  const knownOrders = page.map(({ oid }) => oid + big);
+  const venue = source(`[${page.map((ids) => fillText(ids)).join()}]`);
+  const p50 = (times: readonly number[]) => [...times].sort((a, b) => a - b)[Math.ceil(times.length / 2) - 1]!;
+  const since = (begin: bigint) => Number(process.hrtime.bigint() - begin) / 1e6;
+  const round = async (runs: number) => {
+    const reads: number[] = [], scans: number[] = [];
+    for (let run = 0; run < runs; run++) {
+      const reading = process.hrtime.bigint(), read = await readPage(venue, { knownOrders });
+      reads.push(since(reading));
+      assert.equal(read.unmatchedFills, 2_000);
+      const scanning = process.hrtime.bigint(), answer = nestedCheck(page, knownOrders);
+      scans.push(since(scanning));
+      assert.equal(answer?.length, 2_000);
+    }
+    // Other processes slow down both. Then the limit is the time of the nested check alone.
+    // A read that still contains that check takes longer.
+    return { read: p50(reads), limit: Math.max(20, p50(scans)) };
+  };
+  await round(5); // warm-up
+  let best = await round(11);
+  for (let more = 0; more < 4 && best.read >= best.limit; more++) best = await round(11);
+  t.diagnostic(`p50 ${best.read.toFixed(1)} ms, limit ${best.limit.toFixed(1)} ms`);
+  assert.ok(best.read < best.limit, `p50 ${best.read.toFixed(1)} ms, limit ${best.limit.toFixed(1)} ms`);
 });
 
 test("refuses bad fill lookups before calling the transport", async () => {

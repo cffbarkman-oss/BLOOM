@@ -322,10 +322,11 @@ export async function readHyperliquidTestnetOrderStatus(
 
 /** Undefined when a fill is unreadable, out of order, repeated or too old. */
 function toFills(
-  page: unknown, startMs: number, known: readonly (bigint | string)[],
+  page: unknown, startMs: number, known: ReadonlySet<bigint | string>,
 ): readonly HyperliquidTestnetFill[] | undefined {
   if (!Array.isArray(page)) return undefined;
   const fills: HyperliquidTestnetFill[] = [];
+  const seen = new Set<string>();
   let newestMs = startMs;
   for (const value of page as readonly unknown[]) {
     const coin = field(value, "coin"), orderId = field(value, "oid"), tradeId = field(value, "tid");
@@ -335,11 +336,13 @@ function toFills(
       || typeof tradeId !== "bigint" || clientOrderId === undefined || timeMs === null || timeMs < newestMs
       || (side !== "B" && side !== "A") || price === null || size === null) return undefined;
     // Both sides of a trade share its ID when an account trades with itself.
-    if (fills.some((fill) => fill.tradeId === tradeId && fill.orderId === orderId)) return undefined;
+    const pair = `${tradeId}:${orderId}`;
+    if (seen.has(pair)) return undefined;
+    seen.add(pair);
     newestMs = timeMs;
     fills.push({
       coin, orderId, clientOrderId, tradeId, side: side === "B" ? "buy" : "sell", price, size, timeMs,
-      known: known.includes(orderId) || (clientOrderId !== null && known.includes(clientOrderId)),
+      known: known.has(orderId) || (clientOrderId !== null && known.has(clientOrderId)),
     });
   }
   return fills;
@@ -374,7 +377,7 @@ export async function readHyperliquidTestnetFills(
     source, `{"type":"userFillsByTime","user":${JSON.stringify(user)},"startTime":${startMs}}`, signal,
   );
   if ("reason" in reply) return { ...identity, status: "unknown", reason: reply.reason };
-  const page = toFills(reply.body, startMs, known);
+  const page = toFills(reply.body, startMs, new Set(known));
   if (page === undefined) return { ...identity, status: "unknown", reason: "invalid-response" };
 
   // A full page can split its first and its last moment.
