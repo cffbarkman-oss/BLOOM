@@ -1,8 +1,11 @@
 /** Reused work in MarketService searches must never show: every answer has to equal
  * that of a service that has served nothing before. All data here is synthetic. */
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { InMemoryRepository, type Repository, type VersionedRecord } from "@bark/project";
+import { FileRepository, InMemoryRepository, type Repository, type VersionedRecord } from "@bark/project";
 import { discover, emptyPipelineState, FixtureReplaySource, projectEvents, ProjectionPipelineFeed, createProgramRegistry,
   type FixtureEvent, type PipelineState } from "@bark/projection";
 import { ListingService, MarketSearchIndex, MarketService, MARKET_SORTS, type ListingRecord, type ListingStatus, type MarketProjectInputs } from "../src/index.js";
@@ -339,4 +342,146 @@ test("retry confirmation fails closed when managed workflow visibility turns fal
     },
   });
   assert.throws(() => service.search("", "recency", 1), /Market listing state changed during search/);
+});
+
+const observed = (projectId: string) => ({ projectId, origin });
+
+test("revision is the checked frozen listing, and storeRevision moves with every stored revision", t => {
+  const dir = mkdtempSync(join(tmpdir(), "bark-listing-revision-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const path = join(dir, "listings.synthetic.jsonl");
+  for (const repository of [new InMemoryRepository<ListingRecord>(() => at), new FileRepository<ListingRecord>(path, () => at)]) {
+    const listings = new ListingService(repository), outside = new ListingService(repository);
+    assert.deepEqual([listings.revision("p0"), listings.storeRevision], [undefined, 0], "nothing is stored yet");
+    outside.review(observed("p0"), actor, at);
+    const first = listings.revision("p0")!;
+    assert.equal(first, repository.stored("p0"), "the repository's own object, not a copy");
+    assert.deepEqual(first.value, listings.get("p0")!.record);
+    assert.throws(() => { (first.value as { status: ListingStatus }).status = "delisted"; }, TypeError);
+    assert.equal(listings.storeRevision, 1);
+    outside.review(observed("p1"), actor, at);
+    assert.equal(listings.revision("p0"), first, "another listing does not change this one");
+    assert.equal(listings.storeRevision, 2);
+    outside.delist("p0", "administrative", actor, at);
+    const second = listings.revision("p0")!;
+    assert.deepEqual([second.version, second.value.status, first.value.status], [2, "delisted", "listed"]);
+    assert.deepEqual([listings.storeRevision, listings.revision("unknown")], [3, undefined]);
+  }
+  const reopened = new ListingService(new FileRepository<ListingRecord>(path, () => at));
+  assert.deepEqual([reopened.storeRevision, reopened.revision("p0")?.version, reopened.status("p0")], [3, 2, "delisted"]);
+});
+
+test("revision runs the full get once per stored revision, and never hands out a listing that get refuses", t => {
+  const repository = new InMemoryRepository<ListingRecord>(() => at), listings = new ListingService(repository);
+  listings.review(observed("p0"), actor, at);
+  const reads = t.mock.method(ListingService.prototype, "get");
+  // A mocked class method is still the class method, so these reads are the service's own.
+  for (let i = 0; i < 3; i++) assert.ok(listings.revision("p0"));
+  assert.equal(reads.mock.callCount(), 1);
+  const { version, value } = repository.get("p0")!;
+  repository.append({ ...value, delistReason: "administrative" }, version);
+  for (let i = 0; i < 2; i++) assert.equal(listings.revision("p0"), undefined, "refused, not thrown");
+  assert.equal(reads.mock.callCount(), 3, "a refusal is not remembered as a pass");
+  assert.throws(() => listings.get("p0"), /Invalid listing admission history/);
+  assert.equal(listings.storeRevision, 2);
+  // A host that answers status itself has not checked the stored listing.
+  const answering = new ListingService(repository);
+  answering.status = () => "listed";
+  repository.append({ ...value, id: "p1" }, 0);
+  assert.equal(answering.revision("p1"), undefined);
+  assert.equal(listings.revision("p1")!.value.id, "p1");
+});
+
+test("any other repository, or a replaced get, offers no revision and answers as before", () => {
+  const plainRepository = () => {
+    const repository = new InMemoryRepository<ListingRecord>(() => at);
+    new ListingService(repository).review(observed("p0"), actor, at);
+    return repository;
+  };
+  class Same extends InMemoryRepository<ListingRecord> {}
+  const subclass = new Same(() => at);
+  new ListingService(subclass).review(observed("p0"), actor, at);
+  const replaced = plainRepository(), counting = plainRepository(), failing = plainRepository();
+  const all = replaced.all.bind(replaced);
+  replaced.all = () => all();
+  Object.defineProperty(counting, "revision", { value: 1 });
+  failing.stored = () => { throw new Error("synthetic stored failure"); };
+  const others: Record<string, Repository<ListingRecord>> = { subclass, replaced, counting, failing,
+    proxy: new Proxy(plainRepository(), {}), structural: copiesOnly(plainRepository()),
+    claiming: { ...copiesOnly(plainRepository()), stored: plainRepository().stored, revision: 1 } };
+  const reference = new ListingService(plainRepository());
+  assert.ok(reference.revision("p0"));
+  assert.equal(reference.storeRevision, 1);
+  for (const [name, repository] of Object.entries(others)) {
+    const listings = new ListingService(repository);
+    for (let i = 0; i < 2; i++) {
+      assert.deepEqual([listings.revision("p0"), listings.storeRevision], [undefined, undefined], name);
+      assert.deepEqual([listings.status("p0"), listings.get("p0")], ["listed", reference.get("p0")], name);
+    }
+  }
+  // The same when a host decides later, after a revision was handed out.
+  const read = reference.get.bind(reference);
+  reference.get = id => id === "p0" ? null : read(id);
+  assert.deepEqual([reference.revision("p0"), reference.storeRevision, reference.status("p0")], [undefined, undefined, undefined]);
+  Reflect.deleteProperty(reference, "get");
+  assert.equal(reference.revision("p0")?.value.status, "listed");
+});
+
+test("seeded: while revision or storeRevision stays the same, so does every full get", () => {
+  const pick = random(7), names = ["p0", "p1", "p2", "p3"];
+  const repository = new InMemoryRepository<ListingRecord>(() => at), listings = new ListingService(repository);
+  const writer = new ListingService(copiesOnly(repository));
+  const held = new Map<string, { revision: VersionedRecord<ListingRecord>; detail: unknown }>();
+  let store = { revision: listings.storeRevision!, details: names.map(id => writer.get(id)) };
+  let changed = 0, reused = 0;
+  for (let step = 0; step < 300; step++) {
+    const id = names[pick(names.length)]!, action = pick(12), status = writer.get(id)?.record.status;
+    if (action < 3 && status !== "delisted") writer.review(observed(id), actor, at);
+    else if (action === 3 && status === "listed" && id !== "p0") writer.delist(id, "administrative", actor, at);
+    const details = names.map(name => writer.get(name)), revision = listings.storeRevision!;
+    assert.ok(revision >= store.revision, "the count never goes back");
+    if (revision === store.revision) { assert.deepEqual(details, store.details); reused++; } else changed++;
+    store = { revision, details };
+    for (const [i, name] of names.entries()) {
+      const now = listings.revision(name), before = held.get(name);
+      assert.deepEqual(now?.value, details[i]?.record);
+      if (now === undefined) continue;
+      if (now === before?.revision) assert.deepEqual(details[i], before.detail);
+      held.set(name, { revision: now, detail: details[i] });
+    }
+  }
+  assert.ok(changed > 20 && reused > 20, `both cases happened: ${changed} and ${reused}`);
+});
+
+test("a stub listing service without revision still serves a marketplace", () => {
+  const repository = new InMemoryRepository<ListingRecord>(() => at), { service, listings } = small(repository);
+  const stub = { get: listings.get.bind(listings), status: listings.status.bind(listings),
+    review: listings.review.bind(listings), delist: listings.delist.bind(listings) };
+  assert.equal("revision" in stub || "storeRevision" in stub, false);
+  const events = ["p0", "p1", "p2"].map((id, i) => event(id, i + 1, { type: "stage", stage: "published" }));
+  const stubbed = new MarketService({ projection: projectEvents(new FixtureReplaySource(events), registry), discover,
+    commitment: "confirmed", tools, listings: stub as unknown as ListingService, inputs: inputsFor(3) });
+  for (const id of ["p0", "p1"]) stubbed.review(id, actor, at);
+  assert.deepEqual(ids(stubbed), ["p0", "p1"]);
+  assert.deepEqual(stubbed.project("p0"), service.project("p0"));
+  stubbed.delist("p0", "administrative", actor, at);
+  assert.deepEqual(ids(stubbed), ["p1"]);
+});
+
+test("a repeated revision read answers within 20 microseconds at p99 over 10,000 calls", t => {
+  const listings = new ListingService(new InMemoryRepository<ListingRecord>(() => at));
+  listings.review(observed("p0"), actor, at);
+  const expected = listings.revision("p0");
+  assert.ok(expected);
+  for (let i = 0; i < 2_000; i++) listings.revision("p0");
+  const times: bigint[] = [];
+  for (let i = 0; i < 10_000; i++) {
+    const start = process.hrtime.bigint();
+    const found = listings.revision("p0");
+    times.push(process.hrtime.bigint() - start);
+    assert.equal(found, expected);
+  }
+  const p99 = times.sort((a, b) => a < b ? -1 : a > b ? 1 : 0)[9_899]!;
+  t.diagnostic(`revision: p50 ${times[4_999]} ns, p99 ${p99} ns`);
+  assert.ok(p99 < 20_000n, `p99 was ${p99} ns`);
 });
