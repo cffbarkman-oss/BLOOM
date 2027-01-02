@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { ClusterNotAllowed } from "@bark/frontier-gates/cluster";
 import { encodeBase58 } from "@bark/solana";
@@ -240,40 +242,191 @@ test("a change during wallet approval withholds the signature", async () => {
   assert.equal(calls.length, 1);
 });
 
-test("the devnet profile admits only the CLI pin", () => {
-  // The CLI pin is module-private. Compare against its reviewed public declaration.
-  const source = readFileSync(new URL("../../../frontier-gates/src/keys.ts", import.meta.url), "utf8");
-  const pin = /const APPROVED_DEVNET_ADDRESS = "([^"]+)";/.exec(source)?.[1];
-  assert.ok(pin);
+test("the devnet profile opens no session without a wallet that the approved plan names", () => {
   const url = new URL("../src/devnet-signer-session.js", import.meta.url).href;
   const script = `
     import assert from "node:assert/strict";
-    const [url, pin, fixture] = process.argv.slice(1);
+    const [url, ...payers] = process.argv.slice(1);
     const { createDevnetSignerSession } = await import(url);
     const { publicBytes } = await import(new URL("./proof.js", url));
-    const { devnetGenesis } = await import(new URL("./transaction.js", url));
     const { transferCandidate } = await import(new URL("../test/scenario.synthetic.js", url));
     const recentHashHex = "ab".repeat(32);
+    const unused = new Proxy({}, { get() { throw Error("the cluster was read"); } });
+    for (const payer of payers) {
+      const preview = { chain: "solana:devnet", recentHashHex, networkFeeLamports: 5_000n,
+        message: transferCandidate(0, publicBytes(payer), recentHashHex, 1n).message };
+      const like = { address: payer, opened: {}, requireUnchanged() {}, budget() {}, async reserve() {}, requireReserved() {}, signed() {}, async settle() {} };
+      for (const wallet of [undefined, null, like, Object.freeze({ ...like }), payer])
+        assert.throws(() => createDevnetSignerSession(preview, unused, wallet), { message: "Devnet wallet binding required" });
+    }
+    console.log("checked " + payers.length);
+  `;
+  // The old pinned wallet has no way in any more, and neither has the offline fixture.
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", script, url, "FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv",
+    fixtureKey().key.publicKey], { encoding: "utf8", timeout: 60_000, env: { BARK_FRONTIER_PROFILE: "devnet" } });
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout, "checked 2\n");
+});
+
+test("a bound wallet is the only payer, and its budget is stored before its key is used", t => {
+  // In a process of its own, because the key path comes from its environment. The "key file" is a text.
+  const base = [realpathSync(tmpdir()), "/tmp"].find(at => (statSync(at).mode & 0o022) === 0 || (statSync(at).mode & 0o1000) !== 0);
+  assert.ok(base, "no temporary directory here is safe from other users");
+  const root = realpathSync(mkdtempSync(join(base, "bark-bound-session-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const name of ["bin", "keys", "home", "states"]) mkdirSync(join(root, name), { mode: 0o700 });
+  const path = join(root, "keys", "wallet.json");
+  writeFileSync(path, "synthetic text, not a key", { mode: 0o600 });
+  writeFileSync(join(root, "bin", "solana-keygen"), "#!/bin/sh\necho '" + fixtureKey(5).key.publicKey + "'\n", { mode: 0o700 });
+  const script = `
+    import assert from "node:assert/strict";
+    import { createHash, createPrivateKey, sign } from "node:crypto";
+    import fs, { readdirSync, rmSync } from "node:fs";
+    import { syncBuiltinESMExports } from "node:module";
+    import { join } from "node:path";
+    const [url, gates, root, path, address, fixture] = process.argv.slice(1);
+    const { openDevnetWalletForTest } = await import(new URL("./keys.js", gates));
+    const { WALLET_PLAN_SCHEMA, WALLET_TERMS } = await import(new URL("./devnet-wallet-binding.js", gates));
+    const { bindDevnetSignerTransport, createDevnetSignerSession } = await import(url);
+    const { publicBytes, verifies } = await import(new URL("./proof.js", url));
+    const { devnetGenesis, fixtureBlockhash } = await import(new URL("./transaction.js", url));
+    const { transferCandidate } = await import(new URL("../test/scenario.synthetic.js", url));
+    const { encodeBase58 } = await import("@bark/solana");
+    const secret = createPrivateKey({ format: "der", type: "pkcs8",
+      key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, 5)]) });
+    // Every slot has one block, apart from the first 300.
+    const history = [], now = { slot: 950 }, quoted = [];
+    const land = (signature, change, paid) => {
+      const before = history.at(-1)?.after ?? 0n;
+      history.push({ signature, slot: ++now.slot, err: null, paid, before, after: before + change });
+    };
     const cluster = {
       async getGenesisHash() { return devnetGenesis; },
-      async isBlockhashValid(hash) { return hash === recentHashHex; },
+      async isBlockhashValid() { return true; },
       async observeFee() { return 5_000n; },
+      async readWallet() { return { slot: now.slot, balance: history.at(-1)?.after ?? 0n, history: [...history] }; },
+      async readBlockhash() { return { valid: true, blockHeight: now.slot - 300, slot: now.slot }; },
+      async readFee(message) { quoted.push(Buffer.from(message)); return 5_000n; },
+      async readOutcome(query) {
+        const row = history.find(one => one.signature === query.signature);
+        return { ...query, blockHeight: now.slot - 300, slot: now.slot, statusSlot: now.slot, chain: await cluster.readWallet(),
+          status: query.signature === null ? undefined : row ? { slot: row.slot, confirmations: null, confirmationStatus: "finalized", err: null } : null };
+      },
     };
-    const preview = payer => ({
-      chain: "solana:devnet", recentHashHex, networkFeeLamports: 5_000n,
-      message: transferCandidate(0, publicBytes(payer), recentHashHex, 1n).message,
-    });
-    assert.throws(() => createDevnetSignerSession(preview(fixture), cluster), /preview/i);
-    const approved = preview(pin);
-    const start = () => createDevnetSignerSession(approved, cluster);
-    let prompts = 0;
-    const fake = { kind: "devnet-test", publicKey: fixture, sign() { prompts++; return new Uint8Array(64); } };
-    await assert.rejects(start().sign(approved.message, fake), /signer/i);
-    assert.equal(prompts, 0);
-    await assert.rejects(start().sign(approved.message, { ...fake, publicKey: pin }), /signer/i);
+    const settle = () => wallet.settle(wallet.budget().reservation);
+    const plan = Buffer.from(JSON.stringify({ schema: WALLET_PLAN_SCHEMA, wallet: { ...WALLET_TERMS, address } }, null, 2) + "\\n");
+    const open = () => openDevnetWalletForTest(plan, path, cluster, join(root, "bin"),
+      createHash("sha256").update(plan).digest("hex"), join(root, "home", "budgets"), join(root, "states"));
+    await open();
+    land(encodeBase58(new Uint8Array(64).fill(1)), 4_000_000_000n, false);
+    const wallet = await open();
+    const transfer = (amount, payer = address) => {
+      const { message, unsigned } = transferCandidate(0, publicBytes(payer), fixtureBlockhash, amount);
+      return { message, unsigned, preview: { chain: "solana:devnet", message, recentHashHex: fixtureBlockhash, networkFeeLamports: 5_000n } };
+    };
+    const start = ({ preview }) => createDevnetSignerSession(preview, cluster, wallet);
+    let prompts = 0, seen;
+    const key = { kind: "devnet-test", publicKey: address, sign(bytes) { prompts++; seen = wallet.budget(); return sign(null, bytes, secret); } };
+
+    for (const fake of [{ ...wallet }, new Proxy(wallet, {}), Object.create(wallet), null])
+      assert.throws(() => createDevnetSignerSession(transfer(1n).preview, cluster, fake), { message: "Devnet wallet binding required" });
+    assert.throws(() => start(transfer(1n, fixture)), { message: "Devnet preview refused" }, "another payer");
+    const half = transfer(499_995_000n);
+    await assert.rejects(start(half).sign(half.message, { ...key, publicKey: fixture }), { message: "Devnet signer refused" });
+    assert.deepEqual([prompts, wallet.budget().transactions], [0, 0], "another key reserves nothing");
+
+    // The case of the review: the caller's own endpoint confirms a fee that is too low, so the debit seems to fit in 0.5 SOL. The wallet asks for itself.
+    for (const [amount, networkFeeLamports] of [[499_999_999n, 1n], [499_995_001n, 4_999n]]) {
+      const cheap = transfer(amount), session = createDevnetSignerSession({ ...cheap.preview, networkFeeLamports }, { ...cluster, observeFee: async () => networkFeeLamports }, wallet);
+      await assert.rejects(session.sign(cheap.message, key), { name: "DevnetWalletRefused", message: "The network and priority fee are not what devnet quotes for this message" });
+      assert.ok(quoted.at(-1).equals(cheap.message), "the quote is for the message that would be signed");
+    }
+    assert.throws(() => start(transfer(499_995_001n)), { message: "Devnet preview refused" }, "with the real fee it is one lamport too much");
+    assert.deepEqual([prompts, wallet.budget().transactions], [0, 0], "nothing is reserved for a wrong fee");
+
+    // The reservation of exactly 0.5 SOL is stored when the key is asked. No outcome is known yet.
+    const first = start(half);
+    assert.equal((await bindDevnetSignerTransport(half.unsigned, first, cluster)).payer, address);
+    const signature = await first.sign(half.message, key);
+    assert.ok(verifies(address, half.message, signature));
+    const { reservation } = wallet.budget();
+    assert.deepEqual(seen, { funded: true, spent: 500_000_000n, transactions: 1, pending: true, reservation });
+    const stopped = () => assert.rejects(start(half).sign(half.message, key), /^DevnetWalletRefused: Outcome unknown\\. Don't retry\\./);
+    await stopped();
+    // A verdict without proof settles nothing, so the key is not asked again.
+    for (const word of ["not-executed", "executed", "landed-failed", undefined]) await assert.rejects(wallet.settle(word), { name: "DevnetWalletRefused" });
+    await assert.rejects(settle(), /The transaction can still land/);
+    await stopped();
     assert.equal(prompts, 1);
+
+    // A wallet error after the reservation keeps it, and the next session stays blocked.
+    land(encodeBase58(signature), -500_000_000n, true);
+    assert.equal(await settle(), "executed");
+    await assert.rejects(start(half).sign(half.message, { ...key, sign() { throw Error("wallet details"); } }), { message: "Devnet signer refused" });
+    const second = wallet.budget();
+    assert.deepEqual(second, { funded: true, spent: 1_000_000_000n, transactions: 2, pending: true, reservation: second.reservation });
+    assert.notEqual(second.reservation, reservation, "the same message again is another reservation");
+    await stopped();
+    // The failed signer may have kept a signature. Only the end of the message's life settles this.
+    await assert.rejects(settle(), /The transaction can still land/);
+    now.slot += 151; // One block more than the message can wait.
+    assert.equal(await settle(), "not-executed");
+
+    // 0.2 SOL is left of 1.2 SOL. One lamport more never reaches the key; exactly the rest does.
+    const over = transfer(199_995_001n), rest = transfer(199_995_000n);
+    await assert.rejects(start(over).sign(over.message, key), /cumulative spending limit/);
+    assert.equal(prompts, 1);
+    await start(rest).sign(rest.message, key);
+    assert.deepEqual([prompts, seen.spent], [2, 1_200_000_000n]);
+
+    // Without its last record the budget looks unused. The key is not asked, and no signature leaves.
+    now.slot += 151;
+    assert.equal(await settle(), "not-executed");
+    const records = join(root, "home", "budgets", address), latest = join(root, "states", address + ".json");
+    const last = join(records, readdirSync(records).sort().at(-1)), text = fs.readFileSync(last);
+    rmSync(last);
+    await assert.rejects(start(rest).sign(rest.message, key), { name: "DevnetWalletRefused", message: /latest state disagree/ });
+    assert.equal(prompts, 2);
+    fs.writeFileSync(last, text, { mode: 0o600 });
+    console.log("checked");
+    if (last !== undefined) await lostBeforeKey();
+
+    /** The reservation is on disk in both places. Then, before the session goes on, one of them loses it. The key must not be asked. */
+    async function lostBeforeKey() {
+      const { closeSync, openSync } = fs, tiny = transfer(1n);
+      for (const lose of ["the record", "the latest state", "all records"]) {
+        const room = join(root, lose.replaceAll(" ", "-")), home = join(room, "home"), states = join(room, "states");
+        for (const one of [room, home, states]) fs.mkdirSync(one, { mode: 0o700 });
+        history.length = 0;
+        const again = () => openDevnetWalletForTest(plan, path, cluster, join(root, "bin"), createHash("sha256").update(plan).digest("hex"), join(home, "budgets"), states);
+        await again();
+        land(encodeBase58(new Uint8Array(64).fill(1)), 4_000_000_000n, false);
+        const other = await again(), store = join(home, "budgets", address), file = join(store, "002.json");
+        let stored, asked = 0, final;
+        // The sync of the directory with the latest state is the last write of a reservation.
+        fs.openSync = (at, ...rest) => { const fd = openSync(at, ...rest); if (at === states) final = fd; return fd; };
+        fs.closeSync = fd => {
+          closeSync(fd);
+          if (fd !== final) return;
+          final = undefined;
+          stored = other.budget();
+          queueMicrotask(() => rmSync({ "the record": file, "the latest state": join(states, address + ".json"), "all records": store }[lose], { recursive: true }));
+        };
+        syncBuiltinESMExports();
+        const session = createDevnetSignerSession(tiny.preview, cluster, other);
+        await assert.rejects(session.sign(tiny.message, { ...key, sign(bytes) { asked++; return key.sign(bytes); } }), { name: "DevnetWalletRefused", message: /^The wallet budget / }, lose);
+        Object.assign(fs, { closeSync, openSync });
+        syncBuiltinESMExports();
+        assert.deepEqual([stored.pending, stored.transactions, stored.spent, asked], [true, 1, 5_001n, 0], lose + ": it was stored, and no signer was called");
+        await assert.rejects(again(), { name: "DevnetWalletRefused" }, lose);
+      }
+      console.log("checked");
+    }
   `;
-  const child = spawnSync(process.execPath, ["--input-type=module", "-e", script, url, pin, fixtureKey().key.publicKey],
-    { encoding: "utf8", env: { BARK_FRONTIER_PROFILE: "devnet" } });
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", script,
+    new URL("../src/devnet-signer-transport-bind.js", import.meta.url).href, import.meta.resolve("@bark/frontier-gates/keys"),
+    root, path, fixtureKey(5).key.publicKey, fixtureKey().key.publicKey],
+  { encoding: "utf8", timeout: 60_000, env: { BARK_FRONTIER_PROFILE: "test", BARK_DEVNET_KEYPAIR: path } });
   assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout, "checked\nchecked\n");
 });

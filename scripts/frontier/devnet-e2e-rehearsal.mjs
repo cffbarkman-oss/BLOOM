@@ -11,9 +11,13 @@
  *                  sendBlockers). The close-out that follows a refusal still makes read-only
  *                  devnet reads (genesis, balance, slot) for the summary.
  *
- * This file contains no signing code and no send call. The only key access is `loadDevnetSigner`
- * (packages/frontier-gates), used to compare the key file's address with the pinned address; it
- * signs off-chain messages only, so no devnet transaction can be signed until a reviewed signer
+ * A v2 plan names its own disposable wallet and limits (docs/frontier/devnet-signer.md). A v1 plan stays
+ * readable and keeps the read-only steps with the pinned wallet. It can never lead to a send.
+ * `--draft-wallet-plan --plan <file> [--wallet <address>]` prints a v2 draft and its digest, offline.
+ *
+ * This file contains no signing code and no send call. The only key access is `loadDevnetSigner` or
+ * `openDevnetWallet` (packages/frontier-gates), used to compare the key file's address with the pinned
+ * address or the plan's; neither signs a transaction, so no devnet transaction can be signed until a reviewed signer
  * and a reviewed venue message builder exist (spec section 6, B1 and B5). The guards a send must
  * pass (S2, S4, S5, S6, S7) are exported here so that item composes them and independently
  * written money checks can test them.
@@ -164,16 +168,18 @@ function lamports(value, name) {
  * `programs` holds the five standard programs and the venue's two, each with the owner, programdata
  * slot (null when the program is not upgradeable) and executable hash that D0 must observe again.
  * `migrate` is present exactly when `graduation` is. There is no claim step: D10 sends nothing.
+ * For a v2 plan `wallet` is what readWalletPlan returned. The plan then has a `wallet` member in place of
+ * `floorLamports` and `runTotalLamports`, and each transaction also has `tipLamports`.
  */
-export function validatePlan(json) {
-  shape(json, ["schema", "feeConfig", "floorLamports", "runTotalLamports", "venue", "graduation", "programs", "steps"], "the plan");
-  if (json.schema !== "bark.devnet-e2e-plan.v1") throw new Stop("S6", "process", "Plan: unknown schema");
+export function validatePlan(json, wallet) {
+  shape(json, ["schema", "feeConfig", ...(wallet ? ["wallet"] : ["floorLamports", "runTotalLamports"]), "venue", "graduation", "programs", "steps"], "the plan");
+  if (json.schema !== (wallet ? "bark.devnet-e2e-plan.v2" : "bark.devnet-e2e-plan.v1")) throw new Stop("S6", "process", "Plan: unknown schema");
   if (shape(json.feeConfig, ["barkFeeBps"], "feeConfig").barkFeeBps !== LIMITS.barkFeeBps)
     throw new Stop("S11", "evidence", "Plan: the fee configuration is not the approved 0% Bark fee");
-  if (json.floorLamports === undefined) throw new Stop("S7", "process", "Plan: no balance floor");
-  const floor = lamports(json.floorLamports, "floorLamports");
-  if (floor < LIMITS.floorMin) throw new Stop("S7", "process", "Plan: the floor is below " + sol(LIMITS.floorMin));
-  const runTotal = lamports(json.runTotalLamports, "runTotalLamports");
+  if (!wallet && json.floorLamports === undefined) throw new Stop("S7", "process", "Plan: no balance floor");
+  const floor = wallet ? wallet.limits.floor : lamports(json.floorLamports, "floorLamports");
+  if (!wallet && floor < LIMITS.floorMin) throw new Stop("S7", "process", "Plan: the floor is below " + sol(LIMITS.floorMin));
+  const runTotal = wallet ? wallet.limits.cumulative : lamports(json.runTotalLamports, "runTotalLamports");
   if (runTotal === 0n || runTotal > LIMITS.runTotalMax)
     throw new Stop("S6", "process", "Plan: the run total must be above 0 and at most " + sol(LIMITS.runTotalMax));
 
@@ -224,12 +230,12 @@ export function validatePlan(json) {
       throw new Stop("S6", "process", "Plan: steps." + name + " needs 1 to 16 transactions");
     const transactions = step.transactions.map((row, index) => {
       const at = "steps." + name + ".transactions[" + index + "]";
-      shape(row, ["amountLamports", "networkFeeLamports", "priorityFeeLamports", "rentLamports"], at);
+      shape(row, ["amountLamports", "networkFeeLamports", "priorityFeeLamports", "rentLamports", ...(wallet ? ["tipLamports"] : [])], at);
       const transaction = { amount: lamports(row.amountLamports, at + ".amountLamports"),
         networkFee: lamports(row.networkFeeLamports, at + ".networkFeeLamports"),
         priorityFee: lamports(row.priorityFeeLamports, at + ".priorityFeeLamports"),
-        rent: lamports(row.rentLamports, at + ".rentLamports") };
-      warnings.push(...checkPriorityPlusTip(transaction.priorityFee, at)); // S6 above the Money 15 A ceiling
+        rent: lamports(row.rentLamports, at + ".rentLamports"), tip: wallet ? lamports(row.tipLamports, at + ".tipLamports") : 0n };
+      warnings.push(...checkPriorityPlusTip(transaction.priorityFee + transaction.tip, at)); // S6 above the Money 15 A ceiling
       transaction.worstCase = worstCaseDebit(transaction);
       if (transaction.worstCase > LIMITS.transactionMax)
         throw new Stop("S6", "process", "Plan: " + at + " is above " + sol(LIMITS.transactionMax) + " for one transaction");
@@ -244,20 +250,31 @@ export function validatePlan(json) {
   return { floor, runTotal, venue: { name: venue.name, legalConfirmation }, graduation, programs, steps, warnings };
 }
 
-/** Reads the plan file and binds it to the SHA-256 of its exact bytes. */
-export function loadPlan(file) {
-  let bytes, json;
-  try { bytes = readFileSync(file); json = JSON.parse(bytes.toString("utf8")); }
+/** Reads the plan file and binds it to the SHA-256 of its exact bytes. A v2 plan also needs `rules`, the built wallet rules. */
+export function loadPlan(file, rules, bytes) {
+  let json;
+  try { bytes ??= readFileSync(file); json = JSON.parse(bytes.toString("utf8")); }
   catch { throw new Stop("S6", "process", "The plan file cannot be read as JSON"); }
   const digest = sha256(bytes);
-  return { ...validatePlan(json), sha256: digest, approved: APPROVED_PLAN_SHA256 !== null && digest === APPROVED_PLAN_SHA256 };
+  // A wallet rule of packages/frontier-gates refuses with a fixed text that holds no path.
+  const ruled = run => { try { return run(); } catch (error) {
+    throw error?.name === "DevnetWalletRefused" ? new Stop("S6", "process", "Plan: " + error.message) : error; } };
+  const wallet = rules && json?.schema === rules.WALLET_PLAN_SCHEMA ? ruled(() => rules.readWalletPlan(bytes)) : undefined;
+  if (wallet?.address === APPROVED_ADDRESS) throw new Stop("W2", "boundary", "Plan: the old pinned wallet is not a disposable wallet");
+  const plan = validatePlan(json, wallet);
+  // Every planned transaction must fit what the wallet has left: each one, their number, the total and the floor.
+  // `from` names the step that comes next. The steps before it are already part of what the wallet has spent.
+  const admit = (start, from = STEP_NAMES[0]) => ruled(() => STEP_NAMES.slice(Math.max(STEP_NAMES.indexOf(from), 0)).flatMap(name => plan.steps[name]?.transactions ?? [])
+    .reduce((at, transaction) => rules.admitDebit(wallet.limits, at, transaction), start));
+  if (wallet) admit({ balance: wallet.limits.funding, spent: 0n, transactions: 0n });
+  return { ...plan, wallet, admit, bytes, json, sha256: digest, approved: APPROVED_PLAN_SHA256 !== null && digest === APPROVED_PLAN_SHA256 };
 }
 
 // ---- Guards (spec sections 4.2 and 5) ----
 
 /** Spec 4.2: amount + network fee + priority fee + rent of the accounts created. */
-export function worstCaseDebit({ amount, networkFee, priorityFee, rent }) {
-  return amount + networkFee + priorityFee + rent;
+export function worstCaseDebit({ amount, networkFee, priorityFee, rent, tip = 0n }) {
+  return amount + networkFee + priorityFee + rent + tip;
 }
 
 /**
@@ -395,6 +412,7 @@ export function sendBlockers({ plan, send, keypairSet, phaseLPassed }) {
   if (plan && VENUES[plan.venue.name].legalConfirmation && !plan.venue.legalConfirmation)
     blockers.push("the plan records no legal confirmation that the deployed Meteora programs may be invoked (8 Dec R3, B9)");
   if (send) {
+    if (!plan?.wallet?.address) blockers.push("the plan names no disposable wallet: a v1 plan or an unbound draft can never lead to a send");
     if (!plan?.approved) blockers.push("the plan digest is not the one Charlie approved (none is recorded in this script)");
     if (!keypairSet) blockers.push("BARK_DEVNET_KEYPAIR is not set");
     if (!phaseLPassed) blockers.push("Phase L (L1, L2, L3) has not passed in this run");
@@ -462,18 +480,18 @@ export const STEPS = Object.freeze([
 ]);
 const WALLET_CHECKS = Object.freeze([
   ["W1", "cluster", "getGenesisHash from the fixed endpoint is the devnet hash, through requireCluster; mainnet and testnet are refused"],
-  ["W2", "address", "the key file's address, from loadDevnetSigner(BARK_DEVNET_KEYPAIR), equals the full pinned address " + APPROVED_ADDRESS],
-  ["W3", "balance cap", "balance <= " + sol(LIMITS.balanceCap)],
-  ["W4", "room for the plan", "balance - plan total >= floor (floor >= " + sol(LIMITS.floorMin) + ")"],
+  ["W2", "address", "the key file's address, read through BARK_DEVNET_KEYPAIR, equals the approved v2 plan's wallet, or for a v1 plan the full pinned address " + APPROVED_ADDRESS],
+  ["W3", "balance cap", "balance <= " + sol(LIMITS.balanceCap) + ", or for a v2 plan its one funding of 4 SOL"],
+  ["W4", "room for the plan", "balance - plan total >= floor (floor >= " + sol(LIMITS.floorMin) + "); for a v2 plan the verified balance - (plan total - spent) >= its own floor, and all planned debits still fit the wallet's budget"],
   ["W5", "no airdrop", "this script has no airdrop or faucet call; its RPC client refuses every method outside a read-only list"],
   ["W6", "no mainnet", "BARK_MAINNET_READ unset or 0; BARK_RPC_URL and BARK_DEVNET_RPC unset; endpoint fixed to " + ENDPOINT],
 ]);
-const HARD_STOPS = Object.freeze([
+const hardStops = (priorityPlusTip, source) => Object.freeze([
   ["S1", "boundary", "wrong cluster or RPC host"], ["S2", "boundary", "unknown program ID in a message or a landed transaction"],
   ["S3", "evidence", "detected program change (slot, hash or IDL)"], ["S4", "boundary", "unexpected signer"],
   ["S5", "evidence", "outcome unknown without both proofs; expiry alone is not proof"],
-  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(PRIORITY_PLUS_TIP.max) + " in one transaction (Money 15 A)"],
-  ["S7", "process", "balance below the floor, or above 10 SOL"], ["S8", "boundary", "any airdrop or replenish attempt"],
+  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(priorityPlusTip) + " in one transaction (" + source + ")"],
+  ["S7", "process", "balance below the floor, or above 10 SOL (4 SOL for a v2 plan)"], ["S8", "boundary", "any airdrop or replenish attempt"],
   ["S9", "boundary", "any mainnet endpoint, genesis or BARK_MAINNET_READ"], ["S10", "process", "evidence cannot be written"],
   ["S11", "evidence", "a non-zero Bark fee leg, or a fee configuration other than 0%"],
   ["S12", "decision", "a required owner decision, flag or assumption is missing"],
@@ -481,14 +499,15 @@ const HARD_STOPS = Object.freeze([
 
 function describe(options, plan) {
   const lines = ["Devnet end-to-end rehearsal: offline plan. No network is contacted, nothing is signed or sent, no file is written.",
-    "Label: " + LABELS.devnet, "Endpoint (fixed): " + ENDPOINT, "Approved wallet (pinned): " + APPROVED_ADDRESS,
+    "Label: " + LABELS.devnet, "Endpoint (fixed): " + ENDPOINT, ...(plan?.wallet ? walletLines(plan.wallet) : ["Approved wallet (pinned): " + APPROVED_ADDRESS,
     "Owner limits: start 5 SOL, cap " + sol(LIMITS.balanceCap) + ", no top-up; run total <= " + sol(LIMITS.runTotalMax)
       + "; one transaction <= " + sol(LIMITS.transactionMax) + "; floor >= " + sol(LIMITS.floorMin) + "; Bark fees 0% (configuration only)"
-      + "; priority fee plus tip <= " + sol(PRIORITY_PLUS_TIP.max) + " per transaction, with a warning above " + sol(PRIORITY_PLUS_TIP.warnAbove) + " (owner decision Money 15 A)",
+      + "; priority fee plus tip <= " + sol(PRIORITY_PLUS_TIP.max) + " per transaction, with a warning above " + sol(PRIORITY_PLUS_TIP.warnAbove) + " (owner decision Money 15 A)"]),
     "Approved plan digest: " + (APPROVED_PLAN_SHA256 ?? "none recorded, so --send is refused")];
   lines.push(...planLines(plan), "", "Pre-send checks (D0, and again immediately before every send):");
   for (const [id, name, rule] of WALLET_CHECKS) lines.push("  " + id + " " + name + ": " + rule);
-  lines.push("  Before each send: worst case = amount + network fee + priority fee + rent; stop if it exceeds the step budget, "
+  // Only a v2 plan states tips. Its own limits replace the older ceiling of Money 15 A.
+  lines.push("  Before each send: worst case = amount + network fee + priority fee + " + (plan?.wallet ? "tip + " : "") + "rent; stop if it exceeds the step budget, "
     + "the per-transaction limit or the plan total (S6), or leaves the balance below the floor (S7).",
     "  Before each send: only admitted programs in the message (S2), exactly the expected signers (S4), programs unchanged since D0 (S3).",
     "", "Planned steps:");
@@ -498,7 +517,8 @@ function describe(options, plan) {
       "      " + step.what, "      evidence: " + step.file + "." + step.target + ".json; stops: " + step.stops);
   }
   lines.push("", "Hard stops (no retry, STOP record, close-out, exit 3):");
-  for (const [id, stopClass, text] of HARD_STOPS) lines.push("  " + id + " [" + stopClass + "] " + text);
+  const stops = plan?.wallet ? hardStops(plan.wallet.limits.priorityPlusTip, "the plan's own limit") : hardStops(PRIORITY_PLUS_TIP.max, "Money 15 A");
+  for (const [id, stopClass, text] of stops) lines.push("  " + id + " [" + stopClass + "] " + text);
   lines.push("", "Send path today: blocked.");
   for (const reason of sendBlockers({ plan, send: true, keypairSet: false, phaseLPassed: false })) lines.push("  - " + reason);
   lines.push("", "Dry run only. Devnet only, capped wallet, no key material read or printed; same-model review is not an audit.");
@@ -553,8 +573,8 @@ async function verifyCluster(context) {
   return hash;
 }
 
-async function readBalance() {
-  const result = await rpc("getBalance", [APPROVED_ADDRESS, { commitment: "finalized" }]);
+async function readBalance(address = APPROVED_ADDRESS) {
+  const result = await rpc("getBalance", [address, { commitment: "finalized" }]);
   if (!Number.isSafeInteger(result?.value) || result.value < 0 || !Number.isSafeInteger(result?.context?.slot))
     throw new Stop("READ", "evidence", "The balance is unreadable; it stays unknown, never 0");
   return { lamports: BigInt(result.value), slot: result.context.slot };
@@ -662,35 +682,77 @@ async function preflight(context, step) {
     pass("W6");
     pass("W5", { readOnlyMethods: READ_METHODS });
     pass("W1", { genesis: await verifyCluster(context) });
-    const balance = await readBalance();
-    if (balance.lamports > LIMITS.balanceCap) throw new Stop("S7", "process", "The balance is above the 10 SOL cap; ask Charlie");
+    const { wallet } = context.plan;
+    if (wallet?.address === null) throw new Blocked("decision", "W2 not checked: the plan is an unbound draft and names no wallet");
+    let balance = await readBalance(wallet?.address);
+    if (balance.lamports > (wallet?.limits.funding ?? LIMITS.balanceCap))
+      throw new Stop("S7", "process", "The balance is above the " + (wallet ? "one funding of 4 SOL" : "10 SOL cap") + "; ask Charlie");
     pass("W3", { balanceLamports: balance.lamports, balanceSlot: balance.slot });
-    if (balance.lamports - context.plan.runTotal < context.plan.floor)
+    if (!wallet && balance.lamports - context.plan.runTotal < context.plan.floor)
       throw new Stop("S7", "process", "W4 failed: balance - plan total is below the floor");
-    pass("W4", { planTotalLamports: context.plan.runTotal, floorLamports: context.plan.floor });
+    if (!wallet) pass("W4", { planTotalLamports: context.plan.runTotal, floorLamports: context.plan.floor });
     const programs = await observePrograms(context.plan.programs.map(row => row.id));
     context.programs = programs;
     checkPrograms(context.plan.programs, programs);
-    // W2 last: the key file is opened only on the verified cluster. Only its public address is used.
-    if (!context.keypair) throw new Blocked("decision", "W2 not checked: BARK_DEVNET_KEYPAIR is not set");
-    if (!existsSync(SIGNER_CLI)) throw new Blocked("toolchain", "W2 not checked: the signer's Solana CLI is not installed (docs/frontier/devnet-signer.md)");
-    const { loadDevnetSigner } = await import("@bark/frontier-gates/keys");
+    requireKeyAccess(context); // W2 last: the key file is opened only on the verified cluster. Only its public address is used.
     let address;
-    try {
-      const signer = loadDevnetSigner(context.keypair);
-      address = signer.publicKey;
-      signer.close();
-    } catch { /* refused below */ }
-    if (address !== APPROVED_ADDRESS) throw new Stop("W2", "boundary", "W2 failed: the key file was refused or is not the approved wallet");
+    if (wallet) {
+      balance = await preflightWallet(context, pass, { first: balance.lamports });
+      address = wallet.address;
+    } else {
+      const { loadDevnetSigner } = await import("@bark/frontier-gates/keys");
+      try {
+        const signer = loadDevnetSigner(context.keypair);
+        address = signer.publicKey;
+        signer.close();
+      } catch { /* refused below */ }
+      if (address !== APPROVED_ADDRESS) throw new Stop("W2", "boundary", "W2 failed: the key file was refused or is not the approved wallet");
+    }
     pass("W2", { address });
     console.log("D0 preflight passed. Address " + address + "; balance " + balance.lamports + " lamports; plan total "
       + context.plan.runTotal + "; floor " + context.plan.floor + "; programs " + programs.map(row => row.id).join(", ") + ". No signature was produced.");
     await record(context, "devnet", step.file, { step: step.id, status: "passed", address, openingBalanceLamports: balance.lamports,
-      balanceSlot: balance.slot, checks, programs });
+      balanceSlot: balance.slot, checks, programs, walletBudget: context.budget });
   } catch (error) {
     if (error instanceof Stop || error instanceof Blocked) Object.assign(error.facts, { checks, programs: context.programs });
     throw error;
   }
+}
+
+/** W2 cannot be checked, and the key file is not touched, without an approved plan, the path of the key file and the signer's CLI. */
+function requireKeyAccess({ plan, keypair }) {
+  if (plan.wallet && !plan.approved) throw new Blocked("decision", "W2 not checked: the digest of the plan is not the one Charlie approved");
+  if (!keypair) throw new Blocked("decision", "W2 not checked: BARK_DEVNET_KEYPAIR is not set");
+  if (!existsSync(SIGNER_CLI)) throw new Blocked("toolchain", "W2 not checked: the signer's Solana CLI is not installed (docs/frontier/devnet-signer.md)");
+}
+
+/**
+ * W2 to W4 for a v2 plan: in D0, and again before each later planned step. Opening the wallet proves that it is fresh and funded once,
+ * and that its budget is intact. One view decides everything here: the snapshot, and the budget that it was checked against.
+ * Returns its balance. `first` is D0's own earlier read and must agree. `from` is the step that comes next. D0 projects all of them.
+ */
+async function preflightWallet(context, pass, { first, from } = {}) {
+  const { bytes, runTotal, floor, admit } = context.plan;
+  const { openDevnetWallet } = await import("@bark/frontier-gates/keys");
+  const refused = error => new Stop("W2", "boundary", "W2 failed: " + (["DevnetWalletRefused", "ClusterNotAllowed"].includes(error?.name) ? error.message
+    : "the key file was refused or is not the plan's wallet"));
+  let bound;
+  context.budget = undefined; // Until the wallet is open again its spending is unknown.
+  try { bound = await openDevnetWallet(bytes, context.keypair); } catch (error) { throw refused(error); }
+  const { balance, slot, budget } = bound.opened, { funded, spent, transactions, pending } = budget;
+  context.budget = budget;
+  if (first !== undefined && balance !== first)
+    throw new Stop("READ", "evidence", "W4 failed: two finalized reads of the balance disagree, so nothing was projected");
+  if (!funded) throw new Blocked("decision", "the wallet is recorded as fresh and not funded: send exactly 4 SOL once, then start a new run id");
+  if (pending) throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The wallet's last reservation has no proven outcome");
+  // The plan total is the cumulative cap, so what is left of it is all that can still be debited.
+  if (balance - (runTotal - spent) < floor)
+    throw new Stop("S7", "process", "W4 failed: the balance less what is left of the plan total is below the floor");
+  admit({ balance, spent, transactions: BigInt(transactions) }, from);
+  // Another process may have spent since. Then this balance and this budget are out of date, so neither is shown.
+  try { bound.requireUnchanged(); } catch (error) { context.budget = undefined; throw refused(error); }
+  pass("W4", { balanceLamports: balance, balanceSlot: slot, planTotalLamports: runTotal, spentLamports: spent, floorLamports: floor });
+  return { lamports: balance, slot };
 }
 
 async function existing(context, step) {
@@ -770,8 +832,20 @@ async function effectful(context, step) {
   const baseline = context.programs ?? earlier(context, STEPS.find(row => row.id === "D0")).programs;
   checkPrograms(baseline, await observePrograms(context.plan.programs.map(row => row.id)));
   const facts = { step: step.id, checks: ["W1", "W6", "S3"] };
-  const planned = context.plan.steps[step.name];
-  if (planned) {
+  const planned = context.plan.steps[step.name], unchecked = [];
+  const note = "from the plan; nothing was built, signed or sent";
+  if (planned && context.plan.wallet) {
+    // What D0 saw may be out of date. Without this check the step stays blocked for that reason too.
+    try {
+      requireKeyAccess(context);
+      const balance = await preflightWallet(context, () => {}, { from: step.name });
+      Object.assign(facts, { checks: [...facts.checks, "W2", "W3", "W4", "S6", "S7"], balanceLamports: balance.lamports, balanceSlot: balance.slot, walletBudget: context.budget,
+        projection: { note, worstCaseLamports: planned.worstCase, balanceAfterLamports: balance.lamports - planned.worstCase } });
+    } catch (error) {
+      if (!(error instanceof Blocked)) throw error;
+      unchecked.push(...error.reasons);
+    }
+  } else if (planned) {
     const balance = await readBalance();
     let projected = balance.lamports, stepSpent = 0n;
     for (const transaction of planned.transactions) {
@@ -781,10 +855,10 @@ async function effectful(context, step) {
       stepSpent += transaction.worstCase;
     }
     Object.assign(facts, { checks: [...facts.checks, "W3", "S6", "S7"], balanceLamports: balance.lamports,
-      projection: { note: "from the plan; nothing was built, signed or sent", worstCaseLamports: stepSpent, balanceAfterLamports: projected } });
+      projection: { note, worstCaseLamports: stepSpent, balanceAfterLamports: projected } });
   }
-  throw new Blocked("decision", sendBlockers({ plan: context.plan, send: context.mode === "send",
-    keypairSet: Boolean(context.keypair), phaseLPassed: phaseLPassed(context) }), facts);
+  throw new Blocked("decision", [...unchecked, ...sendBlockers({ plan: context.plan, send: context.mode === "send",
+    keypairSet: Boolean(context.keypair), phaseLPassed: phaseLPassed(context) })], facts);
 }
 
 async function localnet(context, step) {
@@ -849,14 +923,16 @@ async function closeOut(context, target, outcome) {
     let closing = "unknown", opening = "unknown";
     try {
       await verifyCluster(context);
-      closing = (await readBalance()).lamports;
+      closing = (await readBalance(context.plan.wallet?.address)).lamports;
     } catch { /* unknown */ }
     try { opening = BigInt(earlier(context, STEPS.find(row => row.id === "D0")).openingBalanceLamports); } catch { /* unknown */ }
-    const known = typeof closing === "bigint" && typeof opening === "bigint";
+    // A balance difference hides spending behind proceeds, so a v2 plan counts the wallet's own budget instead.
+    const spend = context.plan.wallet ? context.budget?.spent ?? "unknown"
+      : typeof closing === "bigint" && typeof opening === "bigint" ? opening - closing : "unknown";
     Object.assign(body, { openingBalanceLamports: opening, closingBalanceLamports: closing,
-      cumulativeSpendLamports: known ? opening - closing : "unknown", planTotalLamports: context.plan.runTotal,
+      cumulativeSpendLamports: spend, planTotalLamports: context.plan.runTotal,
       floorLamports: context.plan.floor, floorHeld: typeof closing === "bigint" ? closing >= context.plan.floor : "unknown",
-      withinPlan: known ? opening - closing <= context.plan.runTotal : "unknown",
+      withinPlan: typeof spend === "bigint" ? spend <= context.plan.runTotal : "unknown",
       transactionsSent: 0 }); // This file has no send call; the count changes only with the send path.
     if (body.status === "passed") Object.assign(body, closeOutCheck(body)); // The figures above stay as observed.
   }
@@ -868,11 +944,12 @@ async function closeOut(context, target, outcome) {
 function parse(argv) {
   const options = { step: "all", send: false, dryRun: false };
   const values = { "--target": "target", "--step": "step", "--plan": "plan", "--run-id": "runId",
-    "--evidence-dir": "evidence", "--validator": "validator" };
+    "--evidence-dir": "evidence", "--validator": "validator", "--wallet": "wallet" };
   for (let index = 0; index < argv.length; index++) {
     const flag = argv[index];
     if (flag === "--send") options.send = true;
     else if (flag === "--dry-run") options.dryRun = true;
+    else if (flag === "--draft-wallet-plan") options.draft = true;
     else if (flag === "--preflight") options.step = "preflight";
     else if (Object.hasOwn(values, flag) && argv[index + 1] !== undefined) options[values[flag]] = argv[++index];
     else throw new Usage("unknown or incomplete option: " + flag);
@@ -884,6 +961,8 @@ function parse(argv) {
     throw new Usage("--target must be devnet or localnet; there is no mainnet target");
   if (options.dryRun && options.send) throw new Usage("--dry-run and --send exclude each other");
   if (options.send && !options.target) throw new Usage("--send needs --target");
+  if (options.draft ? !options.plan || options.target : options.wallet !== undefined)
+    throw new Usage("--draft-wallet-plan needs --plan <file> and no --target; --wallet only names the wallet of such a draft");
   return options;
 }
 
@@ -902,7 +981,10 @@ export async function main(argv, environment) {
   try {
     const options = parse(argv);
     checkEnvironment(environment);
-    const plan = options.plan === undefined ? undefined : loadPlan(options.plan);
+    // Without a build there are no wallet rules; a v1 plan still loads and a v2 plan is refused.
+    const rules = await import("@bark/frontier-gates/devnet-wallet-binding").catch(() => undefined);
+    const plan = options.plan === undefined ? undefined : loadPlan(options.plan, rules);
+    if (options.draft) return draftWalletPlan(plan, options.wallet ?? null, rules);
     if (options.dryRun || !options.target) {
       for (const line of describe(options, plan)) console.log(line);
       return 0;
@@ -1052,4 +1134,33 @@ function planLines(plan) {
     ...Object.entries(plan.steps).map(([name, step]) => "  " + name + ": budget " + sol(step.budget) + ", " + step.transactions.length
       + " transaction(s), worst case " + sol(step.worstCase)),
     ...plan.warnings.map(warning => "  Warning: " + warning)];
+}
+
+/** What replaces the pinned wallet and the owner limits above for a v2 plan. */
+function walletLines({ address, limits }) {
+  return ["Disposable wallet (from the plan): " + (address ?? "none: this unbound draft cannot sign"),
+    "Wallet limits: one funding of exactly " + sol(limits.funding) + ", no top-up; all spending together <= " + sol(limits.cumulative)
+      + ", proceeds never subtracted; one transaction <= " + sol(limits.transaction) + "; floor >= " + sol(limits.floor)
+      + "; priority fee plus tip <= " + sol(limits.priorityPlusTip) + "; at most " + limits.transactions + " transactions; Bark fees 0%"];
+}
+
+/**
+ * Makes a v2 plan from a v1 or v2 plan. Prints it on stdout and its digest on stderr. Offline. It creates no key
+ * and approves nothing: only APPROVED_PLAN_SHA256 does. A v1 plan has no tip, so its tips are 0. Its run total
+ * becomes the cumulative cap, lowered to the owner limit if it is higher. Its floor belongs to the old pinned
+ * wallet, so the draft states the owner's funding and floor of WALLET_TERMS. A v2 plan keeps its tighter limits.
+ * loadPlan refuses one with another funding or a lower floor.
+ */
+function draftWalletPlan(plan, address, rules) {
+  if (!rules) throw new Blocked("toolchain", "the workspace is not built: run npm ci && npm run build");
+  const { schema, floorLamports, runTotalLamports, wallet, steps, ...shared } = plan.json;
+  for (const step of Object.values(steps)) step.transactions = step.transactions.map(row => ({ ...row, tipLamports: row.tipLamports ?? 0 }));
+  const cap = runTotalLamports === undefined ? {}
+    : { cumulativeCapLamports: Math.min(runTotalLamports, rules.WALLET_TERMS.cumulativeCapLamports) };
+  const draft = { schema: rules.WALLET_PLAN_SCHEMA, wallet: { ...rules.WALLET_TERMS, ...cap, ...wallet, address }, ...shared, steps };
+  const text = JSON.stringify(draft, null, 2);
+  const { sha256: digest, approved } = loadPlan(undefined, rules, Buffer.from(text + "\n"));
+  console.log(text);
+  console.error("sha256 " + digest + (approved ? " (approved)" : " (not approved)") + (address === null ? "; unbound draft: it names no wallet and cannot sign" : ""));
+  return 0;
 }

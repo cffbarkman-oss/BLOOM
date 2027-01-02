@@ -1,14 +1,13 @@
 import { isUint8Array } from "node:util/types";
 import { requireCluster, type GenesisProvider } from "@bark/frontier-gates/cluster";
+import { isBoundDevnetWallet, type BoundDevnetWallet } from "@bark/frontier-gates/keys";
 import { profile } from "@bark/frontier-gates/profile";
 import { bytesEqual } from "@bark/solana";
 import { verifies } from "./proof.js";
 import { qualificationOnly } from "./session.js";
 import { fixtureBlockhash, inspectUnsigned } from "./transaction.js";
 
-// Public pin from frontier-gates/src/keys.ts (module-private there).
-// The offline profile has a separate, fixed synthetic payer.
-const devnetPayer = "FFJ3H7Dc1ardw88RuG9ErhQtBN5xvNmqJFuFYhjKRHpv";
+// The offline profile may use this fixed synthetic payer. On devnet only a bound wallet names the payer.
 const fixturePayer = "4zvwRjXUKGfvwnParsHAS3HuSVzV5cA4McphgmoCtajS";
 
 export interface DevnetPreview {
@@ -91,16 +90,20 @@ function snapshot(preview: DevnetPreview, payer: string) {
     // R1–R5 cap for one plain transfer. No priority fee, rent or Bark fee.
     if (typeof networkFeeLamports !== "bigint" || networkFeeLamports < 0n
         || amount === 0n || amount + networkFeeLamports > 500_000_000n) throw Error();
-    return { expected, recentHashHex, networkFeeLamports };
+    return { expected, recentHashHex, networkFeeLamports, amount };
   } catch {
     throw Error("Devnet preview refused");
   }
 }
 
-/** One reviewed transfer per session. Returns only a detached Ed25519 signature. */
-export function createDevnetSignerSession(preview: DevnetPreview, cluster: DevnetCluster): DevnetSignerSession {
+/**
+ * One reviewed transfer per session. Returns only a detached Ed25519 signature.
+ * openDevnetWallet made the wallet, so the owner-approved plan names the payer. Its budget is reserved before the key is used.
+ */
+export function createDevnetSignerSession(preview: DevnetPreview, cluster: DevnetCluster, wallet?: BoundDevnetWallet): DevnetSignerSession {
   qualificationOnly();
-  const payer = profile === "test" ? fixturePayer : devnetPayer;
+  if (wallet === undefined ? profile !== "test" : !isBoundDevnetWallet(wallet)) throw Error("Devnet wallet binding required");
+  const payer = wallet?.address ?? fixturePayer;
   let pending: ReturnType<typeof snapshot> | undefined = snapshot(preview, payer);
   const session: DevnetSignerSession = Object.freeze({
     [present]() {
@@ -110,7 +113,7 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
     },
     async sign(message: Uint8Array, key: DevnetTestKey): Promise<Uint8Array> {
       if (!pending) throw Error("Devnet preview consumed");
-      const { expected, recentHashHex, networkFeeLamports } = pending;
+      const { expected, recentHashHex, networkFeeLamports, amount } = pending;
       pending = undefined; // Consume before calling out, even on failure.
       const requireUnchanged = () => {
         if (!isUint8Array(message) || viewLength(message) !== expected.length
@@ -135,10 +138,20 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
       let signature: Uint8Array;
       try {
         if (key.kind !== "devnet-test" || key.publicKey !== payer) throw Error();
+      } catch {
+        throw Error("Devnet signer refused");
+      }
+      // Stored before the key is used. Any later failure leaves the reservation open and stops the wallet.
+      const reservation = await wallet?.reserve(expected, { amount, networkFee: networkFeeLamports, priorityFee: 0n, tip: 0n, rent: 0n });
+      requireUnchanged();
+      // The budget may have been lost since then. Nothing waits between this check and the call of the key.
+      wallet?.requireReserved(reservation!, expected);
+      try {
         const reply = await key.sign(expected.slice());
         if (!isUint8Array(reply) || reply.length !== 64) throw Error();
         signature = new Uint8Array(reply);
         if (!verifies(payer, expected, signature)) throw Error();
+        wallet?.signed(reservation!, expected, signature);
       } catch {
         // Wallet errors can contain private details. Never attach the cause.
         throw Error("Devnet signer refused");
