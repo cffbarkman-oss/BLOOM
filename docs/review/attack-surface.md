@@ -761,7 +761,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [scripts/seed.mjs](../../scripts/seed.mjs) | `mkdirSync(directory)`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW)`, `openSync(temp, flags: "wx")`, `renameSync(temp, target)`, `unlinkSync(temp)`, `writeFileSync(fd)` |
 | [scripts/selftest.mjs](../../scripts/selftest.mjs) | `mkdirSync(join(frontierFixture, dir))`, `mkdtempSync(join(tmpdir(), "bark-frontier-selftest-"))`, `rmSync(frontierFixture)`, `writeFileSync(join(ROOT, relative))`, `writeFileSync(join(frontierFixture, file))` |
 | [scripts/serve-doc.mjs](../../scripts/serve-doc.mjs) | `writeFileSync(join(ROOT, "docs/serve-flags.md"))` |
-| [scripts/serve.mjs](../../scripts/serve.mjs) | `mkdirSync(dataDir)`, `openSync(path, flags: constants.O_WRONLY &#124; constants.O_CREAT &#124; constants.O_EXCL &#124; constants.O_NOFOLLOW)`, `unlinkSync(path)`, `writeFileSync(fd)` |
+| [scripts/serve.mjs](../../scripts/serve.mjs) | `linkSync(sideFile("new", ownTag), keyFile)`, `mkdirSync(dataDir)`, `openSync(path, flags: constants.O_RDONLY &#124; constants.O_NOFOLLOW &#124; constants.O_NONBLOCK)`, `openSync(path, flags: constants.O_WRONLY &#124; constants.O_CREAT &#124; constants.O_EXCL &#124; constants.O_NOFOLLOW)`, `unlinkSync(keyFile)`, `unlinkSync(path)`, `writeFileSync(fd)` |
 | [scripts/sources-check.mjs](../../scripts/sources-check.mjs) | `writeFileSync(join(ROOT, MAP))` |
 | [scripts/supply-chain-inventory.mjs](../../scripts/supply-chain-inventory.mjs) | `writeFileSync(join(root, path))` |
 | [scripts/test-todos.mjs](../../scripts/test-todos.mjs) | `writeFileSync(join(root, TARGET))` |
