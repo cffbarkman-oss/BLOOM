@@ -1257,6 +1257,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/evidence/src/astrasol-contract.ts](../../packages/evidence/src/astrasol-contract.ts) | `parseAstraSolRequest`, `parseAstraSolResponse`, `text` |
 | [packages/evidence/src/astrasol-modelcard.ts](../../packages/evidence/src/astrasol-modelcard.ts) | `validateAstraSolModelCards` |
 | [packages/evidence/src/freshness.ts](../../packages/evidence/src/freshness.ts) | `JSON.parse`, `URL`, `parseFreshnessPolicy` |
+| [packages/evidence/src/m2-full-launch-cycle.ts](../../packages/evidence/src/m2-full-launch-cycle.ts) | `BigInt`, `JSON.stringify` |
 | [packages/evidence/src/m2-recorded-driver.ts](../../packages/evidence/src/m2-recorded-driver.ts) | `BigInt`, `Buffer.from`, `JSON.stringify` |
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `JSON.parse`, `URL`, `parseModelCardHoldoutReport` |
 | [packages/evidence/src/render.ts](../../packages/evidence/src/render.ts) | `JSON.stringify`, `json` |
