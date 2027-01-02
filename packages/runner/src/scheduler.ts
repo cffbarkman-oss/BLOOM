@@ -19,6 +19,7 @@ import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type Hi
 import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
+import { isDeepStrictEqual } from "node:util";
 import { isProxy } from "node:util/types";
 import { createLogger, newRequestId, observabilityMetrics, withRequestId } from "@bark/telemetry";
 
@@ -215,6 +216,15 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let pendingRejectedFetchGaps: HistoryGap[] = [];
   let unknownFetchFailureRecorded = false;
   let pendingMarkerRecorded = false;
+  /** Listed by the fetcher and not read yet. Not a gap: the next polls may still deliver them. */
+  let waitingGaps: HistoryGap[] = [];
+  let waitingRecorded = true;
+  /** Asks the fetcher what it learned after its last batch, or during the poll that a stop cut off. */
+  let outstanding: SchedulerBatch["outstanding"];
+  /** This loop wrote the marker that is on disk now. */
+  let ownMarker = false;
+  /** It has written one before. From then on, what the store keeps in the marker after a clear is no evidence of an earlier process. */
+  let tookOver = false;
   let pendingWrite: ReturnType<typeof prepareRun> | null = null;
   let pendingResult: RunResult | null = null;
   let pendingRequestId: string | null = null;
@@ -228,19 +238,70 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     })),
     ...pendingFetchGaps,
   ];
+  const recordMarker = (gaps: HistoryGap[]): void => {
+    if (tookOver) options.store.recordPendingBatch(gaps, true);
+    else options.store.recordPendingBatch(gaps);
+    tookOver = true;
+    ownMarker = true;
+  };
+  const clearMarker = (): void => {
+    if (!ownMarker) return;
+    options.store.clearPendingBatch();
+    ownMarker = false;
+  };
   const persistPendingMarker = (): void => {
     if (pendingMarkerRecorded) return;
     const gaps = pendingGaps();
     if (gaps.length === 0) return;
     // The marker precedes decoding and writes. A reopened store sees interrupted work even
     // when the provider's recent window has already advanced. It contains no transaction body.
-    options.store.recordPendingBatch(gaps);
+    recordMarker([...gaps, ...waitingGaps]);
     pendingMarkerRecorded = true;
+  };
+  const takeWaitingGaps = (from: unknown): void => {
+    outstanding = (from as SchedulerBatch | undefined)?.outstanding ?? outstanding;
+    // A poll that did not get as far as listing says nothing about the rows that waited before it.
+    if ((from as SchedulerBatch | undefined)?.waitingGaps === undefined) return;
+    waitingGaps = fetchEvidence(from, options.source, "waitingGaps");
+    waitingRecorded = false;
+  };
+  /** Waiting rows stay in the marker between polls, so a stop or a crash leaves them on record. */
+  const persistWaitingGaps = (): void => {
+    if (waitingRecorded) return;
+    if (waitingGaps.length > 0) recordMarker(waitingGaps);
+    else clearMarker();
+    waitingRecorded = true;
   };
   const persistRejectedFetchGaps = (): void => {
     if (pendingRejectedFetchGaps.length === 0) return;
-    options.store.recordHistoryGaps(pendingRejectedFetchGaps);
+    options.store.recordHistoryGaps(pendingRejectedFetchGaps, true);
     pendingRejectedFetchGaps = [];
+  };
+  /**
+   * A look back can end after its batch, with rows and losses that no batch has carried, and the stop can cut off a poll
+   * that has listed some. No poll follows, so ask now. False means that the deadline came first: what is missing is not known.
+   */
+  const takeOutstanding = async (): Promise<boolean> => {
+    if (outstanding === undefined) return true;
+    const deadline = stopDeadline;
+    let expire!: () => void;
+    // One turn later, so that an answer which is already there still counts.
+    const expired = new Promise<undefined>((resolve) => { expire = () => { setImmediate(resolve, undefined); }; });
+    if (deadline?.aborted) expire();
+    else deadline?.addEventListener("abort", expire, { once: true });
+    const evidence = await Promise.race([expired, Promise.resolve().then(outstanding)
+      .catch((): Pick<SchedulerBatch, "historyGaps" | "waitingGaps"> => ({ historyGaps: [{ slot: null, reason: "fetch-unavailable" }] }))]);
+    deadline?.removeEventListener("abort", expire);
+    if (evidence === undefined) return false;
+    pendingRejectedFetchGaps = pendingRejectedFetchGaps.concat(fetchEvidence(evidence, options.source));
+    const now = evidence.waitingGaps === undefined ? waitingGaps : fetchEvidence(evidence, options.source, "waitingGaps");
+    if (!isDeepStrictEqual(now, waitingGaps)) {
+      waitingGaps = now;
+      waitingRecorded = false;
+      // The marker of a batch that could not be written has to name these rows too.
+      pendingMarkerRecorded = false;
+    }
+    return true;
   };
 
   const status = (): SchedulerStatus => ({
@@ -255,7 +316,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     nextDelayMs,
     lastError,
     pendingTransactions: pendingBatch?.length ?? 0,
-    history: options.store.historyStatus([...pendingGaps(), ...pendingRejectedFetchGaps]),
+    history: options.store.historyStatus([...pendingGaps(), ...pendingRejectedFetchGaps, ...waitingGaps]),
     lastBatch,
   });
 
@@ -266,20 +327,25 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
         try {
           // Do not request new history until the currently known gap evidence is written.
           persistRejectedFetchGaps();
+          if (pendingBatch === null) persistWaitingGaps();
           // A fetcher may only deliver a transaction once. Retain the batch and its evidence until
           // preparation and persistence succeed. A failed append retries writes, not decoding.
           if (pendingBatch === null) {
             try {
               pendingBatch = await options.fetchBatch(controller.signal);
             } catch (error) {
+              pendingRejectedFetchGaps = fetchEvidence(error, options.source);
+              takeWaitingGaps(error);
+              // A cancelled poll is no failure, but it may have listed some rows. stop() asks for them and writes them.
               if (!controller.signal.aborted) {
-                const evidence = fetchEvidence(error, options.source);
-                if (evidence.length === 0 && !unknownFetchFailureRecorded) {
-                  evidence.push(unknownFetchGap(options.source));
+                if (pendingRejectedFetchGaps.length === 0 && !unknownFetchFailureRecorded) {
+                  pendingRejectedFetchGaps.push(unknownFetchGap(options.source));
                   unknownFetchFailureRecorded = true;
                 }
-                pendingRejectedFetchGaps = evidence;
-                try { persistRejectedFetchGaps(); } catch {
+                try {
+                  persistRejectedFetchGaps();
+                  persistWaitingGaps();
+                } catch {
                   // Retain gap evidence and retry before another poll. Keep the original fetch
                   // failure for the current diagnostic; a subsequent write failure is reported.
                 }
@@ -288,6 +354,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             }
             unknownFetchFailureRecorded = false;
             pendingFetchGaps = fetchEvidence(pendingBatch, options.source);
+            takeWaitingGaps(pendingBatch);
           }
           const batch = pendingBatch;
           if (stopDeadline?.aborted) {
@@ -302,8 +369,9 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
             });
             pendingResult ??= write();
           }
-          // Only remove the pending marker after successful event and gap persistence.
-          if (pendingMarkerRecorded) options.store.clearPendingBatch();
+          // Only take the batch out of the marker after successful event and gap persistence.
+          if (pendingMarkerRecorded) waitingRecorded = false;
+          persistWaitingGaps();
           if (pendingResult !== null) {
             const result = pendingResult;
             lastBatch = {
@@ -375,17 +443,19 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
       controller.abort();
       // awaiting the loop lets an in-flight batch finish writing before stop resolves
       await currentBatch;
+      const complete = await takeOutstanding();
       if (!stopDeadline?.aborted) {
         try {
           persistRejectedFetchGaps();
           persistPendingMarker();
+          if (pendingGaps().length === 0) persistWaitingGaps();
         } catch {
           // A store failure must not turn lost pending work into a successful shutdown.
           // Keep it in memory status even if the diagnostic cannot be persisted.
           throw new Error("indexer stopped with unpersisted history evidence");
         }
       }
-      if (pendingGaps().length > 0 || pendingRejectedFetchGaps.length > 0) {
+      if (!complete || pendingGaps().length > 0 || pendingRejectedFetchGaps.length > 0 || (!waitingRecorded && waitingGaps.length > 0)) {
         throw new Error("indexer stopped with unpersisted history");
       }
     },

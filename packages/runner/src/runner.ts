@@ -21,11 +21,16 @@ import type {
   RiskFactor,
   PageIdentity,
 } from "@bark/tokenpage";
-import type { DecodeFailure, FileEventStore, HistoryGap } from "./store.js";
+import type { DecodeFailure, FetchGap, FileEventStore, HistoryGap } from "./store.js";
+
+/** One row names at most this many transactions, which bounds the files that it is kept in. */
+const MAX_NAMED_ROWS = 100;
 
 /** A fetcher can attach evidence even when no transactions were available for delivery. */
 export interface FetchHistoryGap {
   signature?: string;
+  /** Instead of `signature`: all rows of this slot that the gap stands for. Without either, the store gives no positions to this slot. */
+  signatures?: readonly string[];
   slot: number | null;
   reason: "fetch-unavailable" | "fetch-expired";
   attempts?: number;
@@ -33,6 +38,18 @@ export interface FetchHistoryGap {
 
 export type HistoryBatch = RpcTransaction[] & {
   readonly historyGaps?: readonly FetchHistoryGap[];
+  readonly incompleteGaps?: readonly FetchHistoryGap[];
+  /** By slot, the one list that the transaction positions come from. The store compares it with what it has of the slot. */
+  readonly positionLists?: ReadonlyMap<number, ReadonlyMap<string, number>>;
+  /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
+  readonly waitingGaps?: readonly FetchHistoryGap[];
+  /** Slots where the fetcher was shown a row that it does not deliver, without a gap that names it. The store gives no positions there once it was opened again. */
+  readonly forgottenSlots?: ReadonlyArray<{ readonly from: number; readonly to: number }>;
+  /**
+   * What the fetcher learned after this batch, asked for once polling has stopped: losses, and the rows that wait now.
+   * The error of a poll can carry it too. For a poll that the stop itself cut off, it names the rows that were listed.
+   */
+  readonly outstanding?: () => Promise<Pick<HistoryBatch, "historyGaps" | "waitingGaps" | "forgottenSlots">>;
 };
 
 export function unknownFetchGap(source: EventSource): HistoryGap {
@@ -40,12 +57,20 @@ export function unknownFetchGap(source: EventSource): HistoryGap {
 }
 
 /** Only identity and stable reason codes may be persisted, never provider exception text. */
-export function fetchEvidence(value: unknown, source: EventSource): HistoryGap[] {
+export function fetchEvidence(value: unknown, source: EventSource, field: "historyGaps" | "waitingGaps" = "historyGaps"): FetchGap[] {
   if (typeof value !== "object" || value === null) return [];
-  const evidence = (value as { historyGaps?: unknown }).historyGaps;
-  if (evidence === undefined) return [];
-  if (!Array.isArray(evidence)) return [unknownFetchGap(source)];
-  return evidence.map((row: unknown): HistoryGap => {
+  const record = value as Record<string, unknown>;
+  const forgotten = field === "historyGaps" ? forgottenSlots(record.forgottenSlots, source) : [];
+  let evidence = record[field];
+  if (field === "historyGaps" && record.incompleteGaps !== undefined) {
+    const incomplete = record.incompleteGaps;
+    if (!Array.isArray(incomplete)) return [unknownFetchGap(source), ...forgotten];
+    if (evidence === undefined) evidence = incomplete;
+    else if (Array.isArray(evidence)) evidence = [...evidence, ...incomplete];
+  }
+  if (evidence === undefined) return forgotten;
+  if (!Array.isArray(evidence)) return [unknownFetchGap(source), ...forgotten];
+  return evidence.map((row: unknown): FetchGap => {
     if (typeof row !== "object" || row === null) return unknownFetchGap(source);
     const gap = row as Partial<FetchHistoryGap>;
     if ((gap.reason !== "fetch-unavailable" && gap.reason !== "fetch-expired") ||
@@ -54,13 +79,28 @@ export function fetchEvidence(value: unknown, source: EventSource): HistoryGap[]
       (gap.attempts !== undefined && (!Number.isSafeInteger(gap.attempts) || gap.attempts < 0))) {
       return unknownFetchGap(source);
     }
+    // Unusable names are no reason to drop the gap itself. It then counts as one that cannot name its rows.
+    const names = gap.slot !== null && Array.isArray(gap.signatures) && gap.signatures.length <= MAX_NAMED_ROWS
+      && gap.signatures.every((name: unknown) => typeof name === "string" && name.length > 0) ? [...gap.signatures] : undefined;
     return {
       source,
       ...(gap.signature === undefined ? {} : { signature: gap.signature }),
+      ...(names === undefined || gap.signature !== undefined ? {} : { signatures: names }),
       slot: gap.slot,
       reason: gap.reason,
       ...(gap.attempts === undefined ? {} : { attempts: gap.attempts }),
     };
+  }).concat(forgotten);
+}
+
+/** One row per range. The store keeps them apart from gaps. */
+function forgottenSlots(ranges: unknown, source: EventSource): FetchGap[] {
+  if (ranges === undefined) return [];
+  if (!Array.isArray(ranges)) return [unknownFetchGap(source)];
+  const isSlot = (slot: unknown): slot is number => typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0;
+  return ranges.map((range: unknown): FetchGap => {
+    const { from, to } = (typeof range === "object" && range !== null ? range : {}) as { from?: unknown; to?: unknown };
+    return isSlot(from) && isSlot(to) && from <= to ? { source, from, slot: to, reason: "fetch-expired" } : unknownFetchGap(source);
   });
 }
 
@@ -113,6 +153,7 @@ export function prepareRun(
     const failures: DecodeFailure[] = [];
     try {
       const fetchGaps = fetchEvidence(transactions, source);
+      const partial = new Map<string, RpcTransaction>();
       const { events, stats } = indexTransactions(transactions, {
         source,
         decode(tx) {
@@ -120,7 +161,13 @@ export function prepareRun(
           // unsupported record hold up the rest of the batch indefinitely.
           for (let attempt = 0; attempt < attempts; attempt += 1) {
             try {
-              return decode(tx);
+              const outcome = decode(tx);
+              const lost = outcome === null || Array.isArray(outcome) ? [] : [outcome.unreadable, outcome.unpriceable];
+              if (tx.meta?.err === null && (Array.isArray(tx.meta.logMessages) && tx.meta.logMessages.includes("Log truncated")
+                  || lost.some((count) => Number.isFinite(count) && count! > 0))) {
+                partial.set(tx.signature, tx);
+              }
+              return outcome;
             } catch {
               // Preserve only refetchable identity and a stable reason, not arbitrary exception text.
             }
@@ -129,6 +176,10 @@ export function prepareRun(
           return { trades: [], reason: "decode-error" };
         },
       });
+      // Keep the trades that were readable, and persist a gap for those that were not.
+      for (const tx of partial.values()) {
+        fetchGaps.push({ source, signature: tx.signature, slot: tx.slot, reason: "fetch-expired" });
+      }
       stage("legacy-decoded", stats.indexed);
       stage("legacy-deduplicated", stats.deduped);
       if (failures.length > 0) stage("legacy-quarantined", failures.length, "pipeline.quarantine", "warn");
@@ -139,14 +190,14 @@ export function prepareRun(
         try {
           // Do not acknowledge the fetched batch until both the gap evidence and events are written.
           if (!fetchGapsRecorded) {
-            if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps);
+            if (fetchGaps.length > 0) store.recordHistoryGaps(fetchGaps, true);
             fetchGapsRecorded = true;
           }
           if (!failuresRecorded) {
             store.recordDecodeFailures(failures);
             failuresRecorded = true;
           }
-          const appended = store.append(events);
+          const appended = store.append(events, transactions.positionLists ?? new Map());
           stage("legacy-persisted", appended.added);
           log("info", "pipeline.end", { stage: "legacy-persisted", count: appended.added });
           return { stats: { ...stats, stored: appended.added, duplicates: appended.duplicates } };

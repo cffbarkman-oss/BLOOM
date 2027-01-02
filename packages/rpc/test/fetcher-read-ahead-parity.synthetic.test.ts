@@ -222,6 +222,8 @@ function sequentialReference({ maxReadAttempts, maxUnresolved, versionSampleEver
   let waiting: Array<{ signature: string; slot: number; attempts: number }> = [];
   let expired: RpcHistoryGap[] = [];
   const done = new Set<string>();
+  /** Slots that already have a delivered record without a position. */
+  const unordered = new Set<number>();
   let samplesSoFar = 0;
   let afterRejection = false;
 
@@ -240,7 +242,7 @@ function sequentialReference({ maxReadAttempts, maxUnresolved, versionSampleEver
         const isSample = versionSampleEvery > 0 && samples % versionSampleEvery === 0;
         samples += 1;
         const inBlock = names(listed.filter((entry) => entry.slot === slot)).indexOf(signature);
-        batch.push({ signature, slot, version: isSample ? 1 : undefined, transactionIndex: hasBlock(slot) ? inBlock + 1 : undefined });
+        batch.push({ signature, slot, version: isSample ? 1 : undefined, transactionIndex: hasBlock(slot) && !unordered.has(slot) ? inBlock + 1 : undefined });
         continue;
       }
       const used = attempts.get(signature)! + 1;
@@ -256,6 +258,7 @@ function sequentialReference({ maxReadAttempts, maxUnresolved, versionSampleEver
     if (!rejected) {
       samplesSoFar = samples;
       for (const signature of names(batch)) done.add(signature);
+      for (const { slot, transactionIndex } of batch) if (transactionIndex === undefined) unordered.add(slot);
     }
     // A rejected poll delivers nothing, so the records it did read wait again.
     const settled = new Set([...names(lost), ...(rejected ? [] : names(batch))]);
@@ -340,7 +343,8 @@ test("generated histories match the sequential reference over many polls", async
       maxReadAttempts: 1 + below(4), maxUnresolved: [3, 8, 1_000][below(3)]!, versionSampleEvery: below(4),
     };
     const wire = createWire();
-    const fetcher = create(wire, limits);
+    // At most 40 rows are ever listed, so this node never has to cut a listing short.
+    const fetcher = create(wire, { ...limits, limit: 40 });
     const reference = sequentialReference(limits);
     const listed: Listed[] = [];
     // From a calm node to one that fails most reads.
