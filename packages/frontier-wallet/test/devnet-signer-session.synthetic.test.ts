@@ -255,7 +255,7 @@ test("the devnet profile opens no session without a wallet that the approved pla
     for (const payer of payers) {
       const preview = { chain: "solana:devnet", recentHashHex, networkFeeLamports: 5_000n,
         message: transferCandidate(0, publicBytes(payer), recentHashHex, 1n).message };
-      const like = { address: payer, opened: {}, budget() {}, async reserve() {}, signed() {}, async settle() {} };
+      const like = { address: payer, opened: {}, requireUnchanged() {}, budget() {}, async reserve() {}, signed() {}, async settle() {} };
       for (const wallet of [undefined, null, like, Object.freeze({ ...like }), payer])
         assert.throws(() => createDevnetSignerSession(preview, unused, wallet), { message: "Devnet wallet binding required" });
     }
@@ -293,20 +293,21 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     const { encodeBase58 } = await import("@bark/solana");
     const secret = createPrivateKey({ format: "der", type: "pkcs8",
       key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, 5)]) });
-    const history = [], height = { now: 1_000 };
+    // Every slot has one block, apart from the first 300.
+    const history = [], now = { slot: 950 };
     const land = (signature, change, paid) => {
       const before = history.at(-1)?.after ?? 0n;
-      history.push({ signature, slot: 100 + history.length, failed: false, paid, before, after: before + change });
+      history.push({ signature, slot: ++now.slot, err: null, paid, before, after: before + change });
     };
     const cluster = {
       async getGenesisHash() { return devnetGenesis; },
       async isBlockhashValid() { return true; },
       async observeFee() { return 5_000n; },
-      async readWallet() { return { slot: 9_000, balance: history.at(-1)?.after ?? 0n, history: [...history] }; },
-      async readBlockhash() { return { valid: true, blockHeight: height.now }; },
+      async readWallet() { return { slot: now.slot, balance: history.at(-1)?.after ?? 0n, history: [...history] }; },
+      async readBlockhash() { return { valid: true, blockHeight: now.slot - 300, slot: now.slot }; },
       async readOutcome(query) {
         const row = history.find(one => one.signature === query.signature);
-        return { ...query, blockHeight: height.now, slot: 9_000, statusSlot: 9_000, chain: await cluster.readWallet(),
+        return { ...query, blockHeight: now.slot - 300, slot: now.slot, statusSlot: now.slot, chain: await cluster.readWallet(),
           status: query.signature === null ? undefined : row ? { slot: row.slot, confirmationStatus: "finalized", err: null } : null };
       },
     };
@@ -357,7 +358,7 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     await stopped();
     // The failed signer may have kept a signature. Only the end of the message's life settles this.
     await assert.rejects(settle(), /The transaction can still land/);
-    height.now = 1_151;
+    now.slot += 151; // One block more than the message can wait.
     assert.equal(await settle(), "not-executed");
 
     // 0.2 SOL is left of 1.2 SOL. One lamport more never reaches the key; exactly the rest does.
@@ -368,7 +369,7 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     assert.deepEqual([prompts, seen.spent], [2, 1_200_000_000n]);
 
     // Without its last record the budget looks unused. The key is not asked, and no signature leaves.
-    height.now = 2_000;
+    now.slot += 151;
     assert.equal(await settle(), "not-executed");
     const records = join(root, "budgets", address);
     rmSync(join(records, readdirSync(records).sort().at(-1)));

@@ -4,12 +4,14 @@ import { closeSync, constants, fstatSync, fsyncSync, lstatSync, mkdirSync, openS
   renameSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { decodeBase58, encodeBase58, isBase58 } from "@bark/solana";
 import { requireCluster, type GenesisProvider } from "./cluster.js";
-import { addRecord, admitDebit, checkChain, isCount, isPending, latestRecord, NO_BUDGET, proveOutcome, readProof, readWalletPlan,
-  sealRecord, spentBy, storeProof, walletRefusal, type WalletChain, type WalletDebit, type WalletEvidence, type WalletOutcome,
-  type WalletQuery } from "./devnet-wallet-binding.js";
+import { addRecord, admitDebit, checkChain, continues, isCount, isPending, isTransactionError, latestRecord, NO_BUDGET, proveOutcome,
+  readChain, readProof, readWalletPlan, sealRecord, spentBy, storeChain, storeProof, walletRefusal, type WalletChain, type WalletDebit,
+  type WalletEvidence, type WalletHeight, type WalletOutcome, type WalletQuery, type WalletTransaction } from "./devnet-wallet-binding.js";
 import { profile } from "./profile.js";
 
 const repo = realpathSync(fileURLToPath(new URL("../../../../", import.meta.url)));
@@ -162,24 +164,124 @@ export function generateTestSigner() {
 
 /** Finalized reads from the one trusted devnet endpoint. */
 export interface DevnetWalletReader extends GenesisProvider {
-  readWallet(address: string): Promise<WalletChain>;
+  /** A snapshot of slot `minimum` or later. */
+  readWallet(address: string, minimum: number): Promise<WalletChain>;
   /** Whether a finalized block has this blockhash and it is still valid, and a finalized block height read after that. */
-  readBlockhash(blockhash: string): Promise<{ readonly valid: boolean; readonly blockHeight: number }>;
+  readBlockhash(blockhash: string): Promise<WalletHeight & { readonly valid: boolean }>;
   /** The evidence that settles one reservation. It repeats the query: an answer to another question is refused. */
   readOutcome(query: WalletQuery): Promise<WalletEvidence>;
 }
-// Solana accepts a blockhash for 150 blocks. Its block is no later than the finalized height read at the reservation.
-// So this height plus 150 is never below the real limit. The value of a durable nonce is not a valid blockhash and is refused.
-const BLOCKHASH_BLOCKS = 150;
 
+// ---- The reader that openDevnetWallet always uses: read-only calls to the fixed endpoint. A reply that is not exactly as expected throws. ----
+const DEVNET_ENDPOINT = "https://api.devnet.solana.com";
+const unreadable = () => new Error("The devnet reply is missing, malformed or contradicts itself");
+const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
+const isList = (value: unknown): value is unknown[] => Array.isArray(value);
+type ReadMethod = "getGenesisHash" | "getEpochInfo" | "isBlockhashValid" | "getSignatureStatuses" | "getBalance" | "getSignaturesForAddress" | "getTransaction";
+async function ask(method: ReadMethod, params: unknown[] = []): Promise<unknown> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(DEVNET_ENDPOINT, { method: "POST", redirect: "error", signal: AbortSignal.timeout(30_000),
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    // Reads only: the public endpoint limits bursts, so a refused read waits and asks again.
+    if (response.status === 429 && attempt < 3) { await delay(2000 * 2 ** attempt); continue; }
+    const reply: unknown = response.ok ? await response.json() : null;
+    if (!isRecord(reply) || reply.id !== 1 || reply.jsonrpc !== "2.0" || reply.error) throw unreadable();
+    return reply.result;
+  }
+}
+/** A value with the slot it was read at, never one before `minimum`. */
+async function askAt(method: ReadMethod, params: unknown[], minimum = 0) {
+  const found = await ask(method, params), slot = isRecord(found) && isRecord(found.context) ? found.context.slot : undefined;
+  if (!isCount(slot) || slot < minimum) throw unreadable();
+  return { value: (found as Record<string, unknown>).value, slot };
+}
+/** The error of a status, a listed row or a transaction: null for success. A missing one is never success. The older `status` must agree. */
+function readError({ err, status }: Record<string, unknown>): unknown {
+  if (err !== null && !isTransactionError(err) || status !== undefined && !isDeepStrictEqual(status, err === null ? { Ok: null } : { Err: err }))
+    throw unreadable();
+  return err;
+}
+/**
+ * The wallet's lamports around one transaction. Every account must have one address and two balances: before and after it. Another
+ * account, such as a faucet that funds the wallet, may hold more lamports than a JSON number states exactly. The wallet may not.
+ */
+function readBalances(address: string, message: unknown, meta: Record<string, unknown>) {
+  const loaded = meta.loadedAddresses ?? { writable: [], readonly: [] }, { preBalances, postBalances } = meta;
+  const lists = [isRecord(message) ? message.accountKeys : null, ...isRecord(loaded) ? [loaded.writable, loaded.readonly] : [null]];
+  if (!lists.every(isList) || !isList(preBalances) || !isList(postBalances)) throw unreadable();
+  const keys = lists.flat(), at = keys.indexOf(address), before = preBalances[at], after = postBalances[at];
+  if (!keys.every((key, index) => publicAddress(key) && keys.indexOf(key) === index) || !isCount(before) || !isCount(after)
+      || ![preBalances, postBalances].every(list => list.length === keys.length && list.every(one => Number.isInteger(one) && (one as number) >= 0)))
+    throw unreadable();
+  return { paid: at === 0, before: BigInt(before), after: BigInt(after) };
+}
+/** One finalized snapshot, the oldest transaction first. checkChain then follows the balances from zero. */
+async function readWallet(address: string, minimum: number): Promise<WalletChain> {
+  const commitment = "finalized";
+  const { value: balance, slot } = await askAt("getBalance", [address, { commitment, minContextSlot: minimum }], minimum);
+  const listed = await ask("getSignaturesForAddress", [address, { commitment, limit: 1000, minContextSlot: slot }]);
+  // A list of 1,000 may be cut off.
+  if (!isCount(balance) || !isList(listed) || listed.length >= 1000) throw unreadable();
+  const history: WalletTransaction[] = [];
+  for (const row of listed.reverse()) { // The RPC lists the newest first.
+    if (!isRecord(row) || row.confirmationStatus !== commitment || typeof row.signature !== "string" || !isCount(row.slot)) throw unreadable();
+    const { signature, slot: landed } = row, err = readError(row);
+    const found = await ask("getTransaction", [signature, { commitment, encoding: "json", maxSupportedTransactionVersion: 0 }]);
+    if (!isRecord(found) || found.slot !== landed || !isRecord(found.transaction) || !isRecord(found.meta)) throw unreadable();
+    const { transaction: { signatures, message }, meta } = found;
+    if (!isList(signatures) || signatures[0] !== signature || !isDeepStrictEqual(readError(meta), err)) throw unreadable();
+    history.push({ signature, slot: landed, err, ...readBalances(address, message, meta) });
+  }
+  return { slot, balance: BigInt(balance), history };
+}
+async function readHeight(minimum: number): Promise<WalletHeight> {
+  const found = await ask("getEpochInfo", [{ commitment: "finalized", minContextSlot: minimum }]);
+  if (!isRecord(found)) throw unreadable();
+  const { blockHeight, absoluteSlot: slot } = found;
+  if (!isCount(blockHeight) || !isCount(slot) || slot < minimum || blockHeight > slot) throw unreadable();
+  return { blockHeight, slot };
+}
+/** Takes no setting and no argument that names another endpoint. Every method only reads public data. */
+export const devnetWalletReader: DevnetWalletReader = Object.freeze({
+  getGenesisHash: () => ask("getGenesisHash") as Promise<string>, // requireCluster compares it.
+  readWallet,
+  /** The height comes second. The blockhash was valid in a finalized block. So its own block is no later than this height. */
+  async readBlockhash(blockhash: string) {
+    const { value: valid, slot } = await askAt("isBlockhashValid", [blockhash, { commitment: "finalized" }]);
+    if (typeof valid !== "boolean") throw unreadable();
+    return { valid, ...await readHeight(slot) };
+  },
+  /** The height comes first. A transaction that is past its limit by then, and absent from the later reads, can no longer land. */
+  async readOutcome({ reservation, wallet, message, signature }: WalletQuery) {
+    const { blockHeight, slot } = await readHeight(0);
+    let read: Pick<WalletEvidence, "status" | "statusSlot"> = {};
+    if (signature !== null) {
+      const { value, slot: statusSlot } = await askAt("getSignatureStatuses", [[signature], { searchTransactionHistory: true }], slot);
+      // One signature was asked for, so the answer has one entry. Only a null there says that the signature has no status.
+      if (!isList(value) || value.length !== 1) throw unreadable();
+      const [entry] = value;
+      if (entry === null) read = { status: null, statusSlot };
+      else if (isRecord(entry) && isCount(entry.slot) && typeof entry.confirmationStatus === "string")
+        read = { status: { slot: entry.slot, confirmationStatus: entry.confirmationStatus, err: readError(entry) }, statusSlot };
+      else throw unreadable();
+    }
+    return { reservation, wallet, message, signature, blockHeight, slot, ...read, chain: await readWallet(wallet, slot) };
+  },
+});
+
+/** `reservation` is the identifier of the open reservation, or null when none is open. */
+export interface WalletSpending {
+  readonly funded: boolean; readonly spent: bigint; readonly transactions: number; readonly pending: boolean; readonly reservation: string | null;
+}
 /** A disposable wallet named by the owner-approved plan. Only this module can make one. It holds no key. */
 export interface BoundDevnetWallet {
   readonly address: string;
-  /** The finalized snapshot that was checked when the wallet was opened. */
-  readonly opened: { readonly balance: bigint; readonly slot: number };
-  /** `reservation` is the identifier of the open reservation, or null when none is open. */
-  budget(): { readonly funded: boolean; readonly spent: bigint; readonly transactions: number; readonly pending: boolean;
-    readonly reservation: string | null };
+  /** What was checked together when the wallet was opened: one finalized snapshot, and the budget that it was checked against. */
+  readonly opened: { readonly balance: bigint; readonly slot: number; readonly budget: WalletSpending };
+  /** Refuses once the stored budget differs from the one of `opened`. It compares the number of records and the last seal. */
+  requireUnchanged(): void;
+  /** The budget as it is stored now. Never combine it with the balance of `opened`. */
+  budget(): WalletSpending;
   /** Stores this exact message's worst case before anything signs it, and returns its identifier. One is open at a time. */
   reserve(message: Uint8Array, debit: WalletDebit): Promise<string>;
   /** Stores the verified signature, so that the transaction can be found in finalized history. */
@@ -264,15 +366,19 @@ async function openWallet(planFile: Uint8Array, path: string, reader: DevnetWall
     await requireCluster(reader, "devnet");
     return found;
   };
-  const refresh = async (opening = false) => {
-    const chain = await observe(() => reader.readWallet(address), "The finalized wallet history is unavailable");
+  const refresh = async (minimum: number, opening = false) => {
+    const chain = await observe(async () => storeChain(await reader.readWallet(address, minimum)), "The finalized wallet history is unavailable");
     load(opening);
-    const { slot, balance, funding } = checkChain(limits, budget, chain);
-    if (budget.records === 0) append({ kind: "opened", address, plan: plan.sha256 });
-    else if (budget.funding === null && funding !== null) append({ kind: "funded", signature: funding });
-    return Object.freeze({ slot, balance });
+    const { slot, balance, funding } = checkChain(limits, budget, readChain(chain));
+    if (slot < minimum) throw walletRefusal("The finalized history is older than the block height");
+    if (budget.records === 0) append({ kind: "opened", address, plan: plan.sha256, chain });
+    else if (budget.funding === null && funding !== null) append({ kind: "funded", chain });
+    return { slot, balance, chain };
   };
-  const opened = await refresh(true);
+  const spending = (): WalletSpending => Object.freeze({ funded: budget.funding !== null, spent: spentBy(budget), transactions: budget.reserved.length,
+    pending: isPending(budget), reservation: isPending(budget) ? budget.reserved.at(-1)!.id : null });
+  const { slot, balance } = await refresh(0, true), { records, seal } = budget;
+  const opened = Object.freeze({ balance, slot, budget: spending() });
   /** The open reservation in the budget as it is stored now, if it is the one that the caller means. */
   const openReservation = (reservation: string) => {
     load();
@@ -285,10 +391,14 @@ async function openWallet(planFile: Uint8Array, path: string, reader: DevnetWall
   const wallet: BoundDevnetWallet = Object.freeze({
     address,
     opened,
+    requireUnchanged() {
+      load();
+      if (budget.records !== records || budget.seal !== seal)
+        throw walletRefusal("The wallet budget changed after the wallet was opened, so the balance checked then no longer belongs to it");
+    },
     budget() {
       load();
-      return { funded: budget.funding !== null, spent: spentBy(budget), transactions: budget.reserved.length, pending: isPending(budget),
-        reservation: isPending(budget) ? budget.reserved.at(-1)!.id : null };
+      return spending();
     },
     async reserve(message: Uint8Array, debit: WalletDebit) {
       const exact = new Uint8Array(message);
@@ -297,14 +407,15 @@ async function openWallet(planFile: Uint8Array, path: string, reader: DevnetWall
       const keys = exact[0] === 0x80 ? 5 : 4, count = exact[keys - 1]!, end = keys + count * 32 + 32;
       if (encodeBase58(exact.subarray(keys, keys + 32)) !== address) throw walletRefusal("The message has another fee payer");
       if (count > 127 || end > exact.length) throw walletRefusal("The message has no readable blockhash");
-      const { valid, blockHeight } = await observe(() => reader.readBlockhash(encodeBase58(exact.subarray(end - 32, end))), "The blockhash could not be checked");
-      if (valid !== true || !isCount(blockHeight)) throw walletRefusal("The blockhash is not finalized and valid, so the message has no known last block height");
-      const { balance } = await refresh();
+      const { valid, blockHeight, slot } = await observe(() => reader.readBlockhash(encodeBase58(exact.subarray(end - 32, end))), "The blockhash could not be checked");
+      if (valid !== true || !isCount(blockHeight) || !isCount(slot)) throw walletRefusal("The blockhash is not finalized and valid, so the message has no known last block height");
+      const { balance, chain } = await refresh(slot);
+      if (!continues(budget.height, { blockHeight, slot })) throw walletRefusal("The block height is impossible for its slot, or contradicts an earlier one");
       if (budget.funding === null) throw walletRefusal("The wallet is not funded yet");
       if (isPending(budget)) throw walletRefusal("Outcome unknown. Don't retry. The last reservation has no proven outcome");
       admitDebit(limits, { balance, spent: spentBy(budget), transactions: BigInt(budget.reserved.length) }, costs);
-      append({ kind: "reserved", message: createHash("sha256").update(exact).digest("hex"), lastBlockHeight: blockHeight + BLOCKHASH_BLOCKS,
-        ...Object.fromEntries(Object.entries(costs).map(([name, cost]) => [name, String(cost)])) });
+      append({ kind: "reserved", message: createHash("sha256").update(exact).digest("hex"), blockHeight, slot,
+        ...Object.fromEntries(Object.entries(costs).map(([name, cost]) => [name, String(cost)])), chain });
       return budget.reserved.at(-1)!.id;
     },
     signed(reservation: string, message: Uint8Array, signature: Uint8Array) {
@@ -325,10 +436,14 @@ async function openWallet(planFile: Uint8Array, path: string, reader: DevnetWall
   return wallet;
 }
 
-/** Opens the wallet that the approved plan names. Nothing in the arguments or the environment can name another. */
-export async function openDevnetWallet(planFile: Uint8Array, path: string, reader: DevnetWalletReader) {
+/**
+ * Opens the wallet that the approved plan names. Nothing in the arguments or the environment can name another.
+ * It believes only its own reader. A caller that passes one is refused, so it cannot take its own reader for the one in use.
+ */
+export async function openDevnetWallet(planFile: Uint8Array, path: string, ...others: never[]) {
   if (profile !== "devnet") throw new Error("Devnet profile required");
-  return openWallet(planFile, path, reader, SOLANA_CLI_DIRECTORY, approvedPlan(), join(userInfo().homedir, ".bark-devnet-wallets"));
+  if (others.length > 0) throw walletRefusal("The wallet reads finalized evidence itself. Another reader is not accepted");
+  return openWallet(planFile, path, devnetWalletReader, SOLANA_CLI_DIRECTORY, approvedPlan(), join(userInfo().homedir, ".bark-devnet-wallets"));
 }
 
 /** Test profile only: the same checks with stand-in binaries, a stand-in approval and another budget directory. */

@@ -42,6 +42,10 @@ constant in `scripts/frontier/devnet-e2e-rehearsal.mjs`. That value is `null` to
 option, environment variable or argument can name another wallet. `BARK_DEVNET_KEYPAIR` only says
 where the key file is, and that file must hold the key of the planned address.
 
+The wallet reads all its evidence itself: the cluster, block heights, signature statuses and balances. Its reader is
+`devnetWalletReader` in the same file. It makes read-only calls to `https://api.devnet.solana.com` and nothing else. A caller that
+passes a reader of its own is refused. Only the `test` profile accepts another reader, through `openDevnetWalletForTest`.
+
 ### Owner decision of 1 Jan 2027
 
 On 1 Jan 2027 at 22:24 CET Charlie chose the terms of this rehearsal:
@@ -91,7 +95,8 @@ Keep this order. A wallet funded before step 5 is refused for good.
 6. Charlie sends exactly 4 devnet SOL in one transaction and waits for its finalization. The script has no
    airdrop call.
 7. Run D0 again with a new run id. It passes only if the history shows that one funding, from 0 to 4 SOL, as the
-   wallet's first transaction. What is left of the plan total must fit above the plan's floor too (check W4).
+   wallet's first transaction. What is left of the plan total must fit above the plan's floor too (check W4). D0 is not
+   the last word: [every planned step checks the wallet again](#checks-before-a-step).
 8. Each transaction is reserved, signed and then settled. Nobody can tell the wallet an outcome: it reads the
    [evidence](#how-an-outcome-is-proven) itself. Until that proves an outcome, it stops with "Outcome unknown. Don't retry."
 9. Retire the wallet after the run. A second funding is refused, and so is another plan for the same wallet.
@@ -124,7 +129,9 @@ The budget is a directory named after the wallet, under `.bark-devnet-wallets` i
 account's passwd entry. Every process, run id and plan for that wallet therefore meets the same budget. Each step is
 one numbered file: `opened`, `funded`, then `reserved`, `signed` and `settled` for each transaction. A record
 is created exclusively and synced to disk before the key is used, so of two processes only one can win. Each
-file ends with a digest that also covers all files before it. They hold public facts only, and no key or path.
+file ends with a digest that covers it and all files before it. They hold public facts only, and no key or path. Each file except
+`signed` also keeps the finalized snapshot it was made from. A `reserved` file also keeps the block height and its slot.
+A budget whose files lack these is refused, such as one written in an earlier format.
 
 A second record lies outside that directory: `.bark-devnet-wallets-latest/ADDRESS.json`, in the same home directory. It
 states how many records there are and the digest of the last one. Each step is written and synced in both places
@@ -149,9 +156,21 @@ transaction that names it. The transactions must form one unbroken line:
 - every payment by the wallet and every change of its balance belongs to a recorded reservation.
 
 Net changes are not enough, because a funding from 5 to 9 SOL also adds 4. A list of 1,000 transactions may be cut off, so it is
-refused. So are duplicates, rows that are not finalized, unreadable balances and any snapshot that is older than the last proof.
-D0 also refuses when its own first balance read differs from this snapshot. Even a top-up of one lamport by a stranger
-ends the wallet for good.
+refused. So are duplicates, rows that are not finalized and unreadable balances. Each transaction must list every account once,
+with one balance before and one after. Its error must be the same in the list, in the transaction and in the signature status.
+
+What a stored snapshot showed is final. Every later one must repeat its transactions exactly, with the same slots, errors and
+balances, and may only add transactions of later slots. The wallet checks this on opening, at each reservation and at each settlement. If a provider revises its answer, or adds a transaction late, the wallet is refused until the answer fits again. D0 also refuses when its own first
+balance read differs from this snapshot. Even a top-up of one lamport by a stranger ends the wallet for good.
+
+### Checks before a step
+
+Opening the wallet gives one view: a snapshot, and the budget that was checked against it. D0 uses that pair only. It never
+combines the balance with a later budget read. If the number of records or the last seal has changed by the end, D0 stops.
+
+D5 to D8 and D11 open the wallet again and repeat these checks. They project the step itself and the steps after it. So a changed
+balance, an open reservation or too little room stops the step, whatever D0 recorded. If the wallet cannot be checked,
+that is one more reason why the step is blocked. All other send blockers stay.
 
 ### How an outcome is proven
 
@@ -167,6 +186,15 @@ reader. The answer must repeat the identifier, wallet, message and signature. Ev
 The limit is fixed at the reservation: the finalized block height at that time plus 150 blocks. The message's blockhash
 must be valid and finalized then, so the limit is never too low. The block height is read before the status and the
 balances. Otherwise a transaction could land between the two reads. At the limit itself it can still land.
+
+All these facts must also fit one order of events:
+
+- no read is older than the reservation;
+- a block height is never above its slot, never falls and grows by at most the slots that passed;
+- a status is not read before the slot in which it says that the transaction landed;
+- a transaction does not land after its last block.
+
+The status reply must hold exactly one entry, because one signature was asked for. Only a null there says that there is no status.
 
 A reservation without a stored signature may still have been signed. It settles as `not-executed` only above the same
 limit, and only if every payment in the history is recorded. Missing, stale, contradictory or unavailable

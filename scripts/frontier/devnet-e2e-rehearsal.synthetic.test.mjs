@@ -32,7 +32,7 @@ process.env.BARK_FRONTIER_PROFILE = "devnet";
 const {
   APPROVED_ADDRESS, APPROVED_PLAN_SHA256, ENDPOINT, LIMITS, PRIORITY_PLUS_TIP, STEPS, Stop, checkEnvironment, checkEvidenceDirectory,
   checkInvokedPrograms, checkKeypairLocation, checkMessage, checkPrograms, checkSpend, inspectMessage, insideGitWorktree,
-  loadPlan, main, recoveryVerdict, sendBlockers, summaryOutcome, validatePlan, walletReader, worstCaseDebit,
+  loadPlan, main, recoveryVerdict, sendBlockers, summaryOutcome, validatePlan, worstCaseDebit,
 } = await import("./devnet-e2e-rehearsal.mjs");
 
 const repo = realpathSync(fileURLToPath(new URL("../../", import.meta.url)));
@@ -46,8 +46,7 @@ const DEVNET_RPC = "https://api.devnet.solana.com";
 const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 const MAINNET_GENESIS = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
 const TESTNET_GENESIS = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
-const READ_ONLY = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo", "getSignaturesForAddress", "getTransaction",
-  "getEpochInfo", "isBlockhashValid", "getSignatureStatuses"];
+const READ_ONLY = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo"];
 // Spec section 5, S2: System, SPL Token, Token-2022, Associated Token and Compute Budget, plus the venue's two.
 const STANDARD_PROGRAMS = [
   "11111111111111111111111111111111", "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -840,7 +839,7 @@ test("W5 S8: the source has no airdrop, faucet, signing or send call, and a sing
   // The only URL in the file is the fixed devnet endpoint; no faucet or mainnet host.
   assert.deepEqual([...new Set([...SOURCE.matchAll(/\bhttps?:\/\/[^\s"'`)]+/g)].map(match => match[0]))], [DEVNET_RPC]);
   assert.match(SOURCE, /^export const ENDPOINT = "https:\/\/api\.devnet\.solana\.com";$/m);
-  // The RPC client allows these read methods and refuses everything else with S8.
+  // The RPC client allows four read methods and refuses everything else with S8.
   const list = /^const READ_METHODS = (\[[^\]]*\]);$/m.exec(SOURCE);
   assert.ok(list, "READ_METHODS is not a literal list");
   assert.deepEqual(JSON.parse(list[1]), READ_ONLY);
@@ -849,6 +848,16 @@ test("W5 S8: the source has no airdrop, faucet, signing or send call, and a sing
   // One fetch call: POST to the fixed endpoint, redirects refused.
   assert.equal((SOURCE.match(/\bfetch\(/g) ?? []).length, 1);
   assert.match(SOURCE, /fetch\(ENDPOINT, \{ method: "POST", redirect: "error",/);
+
+  // The disposable wallet of a v2 plan has its own reader in the protected gates package, under the same rules. No caller supplies it.
+  const gate = readFileSync(join(repo, "packages", "frontier-gates", "src", "keys.ts"), "utf8");
+  for (const banned of ["requestAirdrop", "sendTransaction", "sendRawTransaction", "simulateTransaction"]) assert.ok(!gate.includes(banned), banned);
+  assert.deepEqual([...gate.matchAll(/\bhttps?:\/\/[^\s"'`)]+/g)].map(match => match[0]), [DEVNET_RPC]);
+  assert.equal((gate.match(/\bfetch\(/g) ?? []).length, 1);
+  assert.match(gate, /fetch\(DEVNET_ENDPOINT, \{ method: "POST", redirect: "error",/);
+  assert.deepEqual([.../^type ReadMethod = (.*);$/m.exec(gate)[1].matchAll(/"(\w+)"/g)].map(match => match[1]).sort(),
+    ["getBalance", "getEpochInfo", "getGenesisHash", "getSignatureStatuses", "getSignaturesForAddress", "getTransaction", "isBlockhashValid"]);
+  assert.ok(!SOURCE.includes("walletReader") && /openDevnetWallet\(bytes, context\.keypair\)/.test(SOURCE), "the script passes no reader");
 });
 
 test("W2 W6: the environment is read once, by literal names, and no child process receives the keypair", () => {
@@ -1725,6 +1734,7 @@ test("Section 5: a hard stop before the run starts writes nothing and runs no cl
 // =====================================================================================
 
 const rules = await import("@bark/frontier-gates/devnet-wallet-binding");
+const { devnetWalletReader } = await import("@bark/frontier-gates/keys");
 // The address of a public test key with a fixed seed. Nobody funds it.
 const WALLET_SEED = Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, 9)]);
 const WALLET = b58encode(Buffer.from(createPublicKey(createPrivateKey({ format: "der", type: "pkcs8", key: WALLET_SEED }))
@@ -1901,6 +1911,7 @@ test("D0 with a v2 plan: a draft, an unapproved plan, too much balance and anoth
 
 // What an approved plan would do. None is approved, so these cases run a copy of the built files with a stand-in
 // approval in it, in processes whose CLI, home directory and devnet are fakes. The committed script stays as it is.
+const OTHER = account(11);
 const PRELOAD = `
   import childProcess from "node:child_process";
   import { createHash } from "node:crypto";
@@ -1908,7 +1919,7 @@ const PRELOAD = `
   import { syncBuiltinESMExports } from "node:module";
   import os from "node:os";
   const at = name => new URL("./" + name, import.meta.url);
-  const { appendFileSync, existsSync, lstatSync, readFileSync, realpathSync } = fs;
+  const { appendFileSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync } = fs;
   const { spawnSync } = childProcess, { userInfo } = os;
   const world = () => JSON.parse(readFileSync(at("world.json"), "utf8"));
   // The key check walks up through /opt, which is world-writable on some hosts, so that folder is a stand-in too.
@@ -1924,29 +1935,39 @@ const PRELOAD = `
     return { status: 0, stdout: world().key + "\\n" };
   };
   os.userInfo = () => ({ ...userInfo(), homedir: world().home });
+  // Another process changes the budget just before this one rereads it.
+  let budgetReads = 0;
+  fs.readdirSync = (path, ...rest) => {
+    const { home, later, wallet } = world();
+    if (String(path).endsWith("/" + wallet) && ++budgetReads === 2 && later) spawnSync("/bin/cp", ["-a", later + "/.", home]);
+    return readdirSync(path, ...rest);
+  };
   syncBuiltinESMExports();
   let balanceReads = 0;
   globalThis.fetch = async (url, init) => {
-    const { method, params } = JSON.parse(init.body), { genesis, history, bytes, owner, listed, found, balances, height, wallet, rowChange } = world();
+    const { method, params } = JSON.parse(init.body), { genesis, slot, history, bytes, owner, listed, only, balances, epoch, statuses, wallet, rowChange, ...rest } = world();
+    // A change to the transactions can be meant for one of them only.
+    const found = only === undefined || only === params?.[0] ? rest.found : undefined;
     if (url !== ${JSON.stringify(DEVNET_RPC)}) throw new Error("another endpoint");
     appendFileSync(at("calls.log"), method + "\\n");
     // Every transaction starts from the balance that the one before it left, unless the world says otherwise.
     let balance = 0;
-    const rows = history.map(({ signature, change, before = balance, failed, paid }, at) =>
-      ({ signature, slot: 100 + at, err: failed ? { InstructionError: [0, { Custom: 1 }] } : null, paid, before, after: balance = before + change }));
+    const rows = history.map(({ signature, change, before = balance, failed, paid, slot }, index) =>
+      ({ signature, slot: slot ?? 100 + index, err: failed ? { InstructionError: [0, { Custom: 1 }] } : null, paid, before, after: balance = before + change }));
     const row = rows.find(one => one.signature === params?.[0]), status = rows.find(one => one.signature === params?.[0]?.[0]);
     const entry = ({ signature, slot, err }) => ({ signature, slot, err, memo: null, blockTime: null, confirmationStatus: "finalized" });
-    const slotted = value => ({ context: { slot: 4242 }, value });
+    const slotted = value => ({ context: { slot }, value });
     const result = {
-      getGenesisHash: () => genesis, getSlot: () => 4242,
-      getEpochInfo: () => ({ absoluteSlot: 4242, blockHeight: height, epoch: 9, slotIndex: 1, slotsInEpoch: 432000, transactionCount: 1 }),
+      getGenesisHash: () => genesis, getSlot: () => slot,
+      // Every slot has one block, apart from the first 3,242.
+      getEpochInfo: () => ({ absoluteSlot: slot, blockHeight: slot - 3242, epoch: 9, slotIndex: 1, slotsInEpoch: 432000, transactionCount: 1, ...epoch }),
       isBlockhashValid: () => slotted(true),
-      getSignatureStatuses: () => slotted([status ? { slot: status.slot, confirmations: null, err: status.err, confirmationStatus: "finalized" } : null]),
+      getSignatureStatuses: () => slotted(statuses ?? [status ? { slot: status.slot, confirmations: null, err: status.err, confirmationStatus: "finalized" } : null]),
       getBalance: () => slotted(balances?.[balanceReads++] ?? balance),
       getAccountInfo: () => slotted({ owner, executable: true, lamports: 1, data: [Buffer.from(bytes + params[0]).toString("base64"), "base64"] }),
       getSignaturesForAddress: () => listed ?? rows.map(one => ({ ...entry(one), ...rowChange })).reverse(),
       // Where the wallet does not pay, it is the second account: another one comes first, as in a transfer that funds it.
-      getTransaction: () => found === null ? null : { slot: row.slot, version: 0, transaction: { signatures: [row.signature], message: { accountKeys: row.paid ? [wallet] : ["other"] } },
+      getTransaction: () => found === null ? null : { slot: row.slot, version: 0, transaction: { signatures: [row.signature], message: { accountKeys: [row.paid ? wallet : ${JSON.stringify(OTHER)}] } },
         meta: { err: row.err, preBalances: row.paid ? [row.before] : [7, row.before], postBalances: row.paid ? [row.after] : [7, row.after],
           loadedAddresses: { writable: row.paid ? [] : [wallet], readonly: [] }, ...found?.meta }, ...found?.top },
     }[method]();
@@ -1972,40 +1993,55 @@ function approvedTree(name, json = planV2()) {
   writeFileSync(keypair, "synthetic text, not a key", { mode: 0o600 });
   writeFileSync(join(base, "preload.mjs"), PRELOAD);
   writeFileSync(join(base, "calls.log"), "");
-  const world = { genesis: DEVNET_GENESIS, history: [], height: 1_000, key: WALLET, wallet: WALLET, home, owner: LOADER, bytes: "synthetic executable bytes for " };
+  const world = { genesis: DEVNET_GENESIS, slot: 4_242, history: [], key: WALLET, wallet: WALLET, home, owner: LOADER, bytes: "synthetic executable bytes for " };
   const start = (args, input) => {
     writeFileSync(join(base, "world.json"), JSON.stringify(world));
     return spawnSync(process.execPath, ["--import", pathToFileURL(join(base, "preload.mjs")).href, ...args], { cwd: tree, encoding: "utf8",
       input, timeout: 60_000, env: { BARK_FRONTIER_PROFILE: "devnet", BARK_DEVNET_KEYPAIR: keypair, PATH: emptyBin } });
   };
   let runs = 0;
+  const begin = () => {
+    const runId = "devnet-e2e-20261212T10" + String(++runs).padStart(2, "0") + "Z", evidence = join(base, "evidence", runId);
+    return { runId, evidence, run: (...args) => start([script, "--target", "devnet", "--plan", plan, "--run-id", runId, "--evidence-dir", evidence, ...args]) };
+  };
   return {
-    base, tree, keypair, world, plan, start, budget: join(home, ".bark-devnet-wallets", WALLET),
+    base, tree, keypair, world, plan, start, home,
+    /** A finalized transaction in the next slot. */
+    lands: row => { world.history.push({ slot: ++world.slot, ...row }); },
+    budget: join(home, ".bark-devnet-wallets", WALLET),
     latest: join(home, ".bark-devnet-wallets-latest", WALLET + ".json"),
     calls: () => readFileSync(join(base, "calls.log"), "utf8").split("\n"),
     /** D0 under a run id that was never used before, in a process of its own. */
     preflight() {
-      const runId = "devnet-e2e-20261212T10" + String(++runs).padStart(2, "0") + "Z", evidence = join(base, "evidence", runId);
-      const result = start([script, "--target", "devnet", "--plan", plan, "--run-id", runId, "--evidence-dir", evidence, "--preflight"]);
+      const { evidence, run } = begin(), result = run("--preflight");
       const d0 = existsSync(join(evidence, "D0-preflight.devnet.json")) ? record(evidence, "D0-preflight.devnet.json") : undefined;
       return { code: result.status, err: result.stderr, d0, summary: record(evidence, "summary.devnet.json") };
+    },
+    /** One planned step in a process of its own. The record of D0 is `d0`; those of the other earlier steps are test fixtures. */
+    step(name, id, d0) {
+      const { runId, evidence, run } = begin(), earlier = DEVNET_STEPS.slice(0, DEVNET_STEPS.indexOf(id));
+      mkdirSync(evidence, { recursive: true, mode: 0o700 });
+      for (const one of earlier) writeFileSync(join(evidence, RECORD_FILES[one] + ".devnet.json"), JSON.stringify(one === "D0" ? { ...d0, runId }
+        : { step: one, status: "passed", runId, planSha256: d0.planSha256, mode: "dry-run", synthetic: true, label: "test fixture: seeded record, not evidence" }));
+      const result = run("--step", name), found = file => existsSync(join(evidence, file)) ? record(evidence, file) : undefined;
+      return { code: result.status, err: result.stderr, blocked: found(RECORD_FILES[id] + ".devnet.json"), stopped: found("STOP-" + id + ".devnet.json"),
+        summary: record(evidence, "summary.devnet.json") };
     },
   };
 }
 
 // Signs one synthetic transfer with the public test key, through the real session and the devnet profile, or settles the last
-// one. Both use the reader of the script itself.
+// one. The wallet reads the fake devnet through its own reader. Nothing here hands it one.
 const SIGN = `
   import assert from "node:assert/strict";
   import { createPrivateKey, sign } from "node:crypto";
   import { readFileSync, writeFileSync } from "node:fs";
-  import { openDevnetWallet } from "@bark/frontier-gates/keys";
+  import { devnetWalletReader, openDevnetWallet } from "@bark/frontier-gates/keys";
   import { createDevnetSignerSession, bindDevnetSignerTransport } from "@bark/frontier-wallet/devnet-signer";
   import { decodeBase58, encodeBase58 } from "@bark/solana";
-  import { walletReader } from "./scripts/frontier/devnet-e2e-rehearsal.mjs";
   const [plan, keypair, seed, old, amount, out] = process.argv.slice(2);
-  const cluster = { getGenesisHash: walletReader.getGenesisHash, isBlockhashValid: async () => true, observeFee: async () => 5_000n };
-  const wallet = await openDevnetWallet(readFileSync(plan), keypair, walletReader);
+  const cluster = { getGenesisHash: devnetWalletReader.getGenesisHash, isBlockhashValid: async () => true, observeFee: async () => 5_000n };
+  const wallet = await openDevnetWallet(readFileSync(plan), keypair);
   if (amount === "settle") { console.log(await wallet.settle(wallet.budget().reservation)); process.exit(0); }
   const recentHashHex = "ab".repeat(32), lamports = Buffer.alloc(8);
   lamports.writeBigUInt64LE(BigInt(amount));
@@ -2029,7 +2065,7 @@ function signingTree(name, json) {
     return code === 0 ? result.stdout.trim() : result.stderr;
   };
   return { ...at, session, settle: code => session("settle", code),
-    land: (change, failed = false) => at.world.history.push({ signature: readFileSync(out, "utf8"), change, failed, paid: true }) };
+    land: (change, failed = false) => at.lands({ signature: readFileSync(out, "utf8"), change, failed, paid: true }) };
 }
 const FUNDING = { signature: b58encode(Buffer.alloc(64, 1)), change: 4_000_000_000 };
 const budgetOf = (spent, transactions) => ({ funded: true, spent, transactions, pending: false, reservation: null });
@@ -2047,7 +2083,7 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
 
   // The earlier amount, or the right one in two parts, is refused and leaves the wallet unfunded.
   for (const parts of [[2_000_000_000], [2_000_000_000, 2_000_000_000], [3_999_999_999]]) {
-    history.push(...parts.map((change, at) => ({ signature: b58encode(Buffer.alloc(64, at + 1)), change })));
+    for (const [index, change] of parts.entries()) at.lands({ signature: b58encode(Buffer.alloc(64, index + 1)), change });
     run = at.preflight();
     assert.equal(run.code, 3, run.err);
     assert.match(run.err, /^STOP W2 \[boundary\]: W2 failed: The wallet needs exactly one funding of 4 SOL/);
@@ -2055,7 +2091,7 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
     history.length = 0;
   }
   // The net change is 4 SOL and so is the reported balance, but the wallet held 5 SOL before it.
-  history.push({ ...FUNDING, before: 5_000_000_000 });
+  at.lands({ ...FUNDING, before: 5_000_000_000 });
   at.world.balances = [4_000_000_000, 4_000_000_000, 4_000_000_000];
   run = at.preflight();
   assert.equal(run.code, 3, run.err);
@@ -2063,7 +2099,8 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
   assert.deepEqual(files(at.budget), ["000.json"]);
   delete at.world.balances;
 
-  history[0] = FUNDING;
+  history.length = 0;
+  at.lands(FUNDING);
   run = at.preflight();
   assert.equal(run.d0?.status, "passed", run.err);
   assert.deepEqual([run.d0.address, run.d0.openingBalanceLamports], [WALLET, "4000000000"]);
@@ -2075,8 +2112,8 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
   assert.match(run.err, /^STOP S5 \[evidence\]: Outcome unknown\. Don't retry\./);
   assert.equal(run.summary.cumulativeSpendLamports, "500000000", "an unknown outcome counts in full");
   // It is absent, and it can still land up to its last block. Nothing else may be signed until then.
-  for (const height of [1_000, 1_150]) {
-    at.world.height = height;
+  for (const blocks of [0, 149]) {
+    at.world.slot += blocks;
     assert.match(at.settle(1), /Outcome unknown\. Don't retry\. The transaction can still land/);
   }
   assert.match(at.session(5, 1), /Outcome unknown\. Don't retry\. The last reservation has no proven outcome/);
@@ -2089,7 +2126,7 @@ test("an approved plan: D0 records the fresh wallet, accepts its one funding, an
   assert.equal(run.summary.cumulativeSpendLamports, "500000000");
 
   at.session(50_000_000);
-  at.world.height = 1_301;
+  at.world.slot += 151;
   assert.equal(at.settle(), "not-executed");
   assert.deepEqual(at.preflight().d0.walletBudget, budgetOf("550005000", 2));
   // The balance that D0 reads first is stale. The wallet's own snapshot differs, so nothing is projected from either.
@@ -2125,7 +2162,7 @@ test("W4 with a v2 plan: what is left of the plan total must fit above the plan'
   const funded = (name, floor) => {
     const at = signingTree(name, small(floor));
     assert.match(at.preflight().err, /recorded as fresh/);
-    at.world.history.push(FUNDING);
+    at.lands(FUNDING);
     return at;
   };
   // The case of the review: 4 SOL less 0.165 SOL leaves 3.835 SOL. A floor of 3.84 SOL fails, and so does one lamport too much.
@@ -2140,13 +2177,108 @@ test("W4 with a v2 plan: what is left of the plan total must fit above the plan'
     assert.equal(run.d0?.status, "passed", run.err);
     return run.d0.checks.find(row => row.check === "W4");
   };
-  const facts = { check: "W4", result: "passed", balanceSlot: 4242, planTotalLamports: "165000000", floorLamports: "3835000000" };
-  assert.deepEqual(w4(), { ...facts, balanceLamports: "4000000000", spentLamports: "0" });
+  const facts = { check: "W4", result: "passed", planTotalLamports: "165000000", floorLamports: "3835000000" };
+  assert.deepEqual(w4(), { ...facts, balanceSlot: 4_243, balanceLamports: "4000000000", spentLamports: "0" });
   // Spending 0.1 SOL leaves 0.065 SOL of the total and the same 3.835 SOL at the end.
   at.session(99_995_000);
   at.land(-100_000_000);
   assert.equal(at.settle(), "executed");
-  assert.deepEqual(w4(), { ...facts, balanceLamports: "3900000000", spentLamports: "100000000" });
+  assert.deepEqual(w4(), { ...facts, balanceSlot: 4_244, balanceLamports: "3900000000", spentLamports: "100000000" });
+});
+
+test("D0 with a v2 plan: a budget that another process changes during the preflight passes nothing", () => {
+  /** Keeps the home directory with both places of the budget, or puts it back. */
+  const copy = (from, to) => { mkdirSync(to, { recursive: true, mode: 0o700 }); assert.equal(spawnSync("/bin/cp", ["-a", from + "/.", to]).status, 0); };
+  // A floor of 3 SOL is the case of the review: 4 SOL with the 0.5 SOL spent later would pass it, and no coherent pair does. A floor of 2.8 SOL fits both pairs.
+  for (const [floor, alone] of [[3_000_000_000, /^STOP S7 \[process\]: W4 failed: the balance less what is left of the plan total is below the floor/], [2_800_000_000, undefined]]) {
+    const at = signingTree("concurrent-" + floor, planV2(WALLET, json => { json.wallet.floorLamports = floor; }));
+    assert.match(at.preflight().err, /recorded as fresh/);
+    at.lands(FUNDING);
+    const before = at.preflight();
+    if (alone) assert.match(before.err, alone); else assert.equal(before.d0?.status, "passed", before.err);
+    const unspent = join(at.base, "unspent"), later = join(at.base, "later"), { slot, history } = structuredClone(at.world);
+    copy(at.home, unspent);
+    at.session(499_995_000);
+    at.land(-500_000_000);
+    assert.equal(at.settle(), "executed");
+    copy(at.home, later);
+    // D0 reads 4 SOL and the unspent budget. Then the other process settles its payment.
+    for (const one of [".bark-devnet-wallets", ".bark-devnet-wallets-latest"]) rmSync(join(at.home, one), { recursive: true });
+    copy(unspent, at.home);
+    Object.assign(at.world, { slot, history, later });
+    const run = at.preflight();
+    assert.equal(run.code, 3, run.err);
+    assert.match(run.err, alone ?? /^STOP W2 \[boundary\]: W2 failed: The wallet budget changed after the wallet was opened/);
+    assert.equal(run.d0, undefined);
+    assert.equal(run.summary.cumulativeSpendLamports, alone ? "0" : "unknown", "a budget that is known to be out of date is not shown");
+  }
+});
+
+test("D5 and D6 with a v2 plan: the wallet is checked again right before the step, and the send stays refused", () => {
+  const at = signingTree("step-again"), { world } = at, plan = planV2();
+  assert.match(at.preflight().err, /recorded as fresh/);
+  at.lands(FUNDING);
+  const { d0 } = at.preflight();
+  assert.equal(d0.status, "passed");
+  /** The step ends at the send boundary. Exactly the standing blockers are left. */
+  const blocked = (name, id, worst, balance, spent, transactions) => {
+    const { code, err, blocked: found, summary } = at.step(name, id, d0);
+    assert.equal(code, 2, err);
+    assert.deepEqual([found.status, found.reasons.length, summary.transactionsSent], ["blocked", STANDING.length, 0]);
+    for (const [index, pattern] of STANDING.entries()) assert.match(found.reasons[index], pattern);
+    assert.deepEqual(found.checks, ["W1", "W6", "S3", "W2", "W3", "W4", "S6", "S7"]);
+    assert.deepEqual([found.balanceLamports, found.balanceSlot, found.walletBudget], [String(balance), world.slot, budgetOf(String(spent), transactions)]);
+    assert.deepEqual([found.projection.worstCaseLamports, found.projection.balanceAfterLamports], [String(worst), String(balance - worst)]);
+    assert.equal(summary.cumulativeSpendLamports, String(spent));
+  };
+  const stopped = (name, id, stop, text, spent) => {
+    const { code, err, blocked: found, stopped: kept, summary } = at.step(name, id, d0);
+    assert.equal(code, 3, err);
+    assert.match(err, text);
+    assert.deepEqual([found, kept.stop, summary.cumulativeSpendLamports, summary.transactionsSent], [undefined, stop, spent, 0]);
+  };
+  blocked("launch", "D5", LAUNCH_WORST, 4n * SOL, 0n, 0);
+
+  // D0 passed. Since then the wallet was topped up, or paid something that nobody recorded. D0's record says nothing about that.
+  const { slot, history } = structuredClone(world), payment = { signature: b58encode(Buffer.alloc(64, 7)) };
+  for (const change of [{ change: -5_000, paid: true }, { change: -1_900_000_000, paid: true }, { change: -5_000 }]) {
+    at.lands({ ...payment, ...change });
+    stopped("launch", "D5", "W2", /^STOP W2 \[boundary\]: W2 failed: The wallet needs exactly one funding of 4 SOL: a top-up, another amount and unrecorded spending/, "unknown");
+    Object.assign(world, structuredClone({ slot, history }));
+  }
+  at.lands({ ...payment, change: 1 });
+  stopped("launch", "D5", "W2", /^STOP W2 \[boundary\]: W2 failed: The balance is, or once was, above the one funding of 4 SOL/, "unknown");
+  Object.assign(world, structuredClone({ slot, history }));
+
+  // A reservation made since D0 has no outcome yet.
+  at.session(499_995_000);
+  for (const [name, id] of [["launch", "D5"], ["buy", "D6"]]) stopped(name, id, "S5", /^STOP S5 \[evidence\]: Outcome unknown\. Don't retry\. /, "500000000");
+  at.land(-500_000_000);
+  assert.equal(at.settle(), "executed");
+  // The rest of the plan still fits. With another 0.2 SOL spent the launch and all that follows do not. Without the launch they do.
+  blocked("launch", "D5", LAUNCH_WORST, 7n * SOL / 2n, SOL / 2n, 1);
+  at.session(199_995_000);
+  at.land(-200_000_000);
+  assert.equal(at.settle(), "executed");
+  stopped("launch", "D5", "S6", /^STOP S6 \[process\]: Plan: The wallet would exceed its cumulative spending limit/, "700000000");
+  blocked("buy", "D6", PLAN_V2_TOTAL - LAUNCH_WORST - 15_000n - DRILL_WORST, 33n * SOL / 10n, 7n * SOL / 10n, 2);
+  assert.equal(plan.steps.buy.transactions.length, 1);
+  // A lost budget record stops the step as well.
+  rmSync(at.latest);
+  stopped("buy", "D6", "W2", /^STOP W2 \[boundary\]: W2 failed: The wallet budget is missing, corrupt or not private/, "unknown");
+});
+
+test("D5 with a v2 plan whose wallet cannot be checked stays blocked for that reason too", async () => {
+  const s = scenario("v2-step-unchecked", { raw: planBytes(planV2()), plan: planV2() });
+  seed(s, throughStep("D4"));
+  const result = await run(s.args("--step", "launch"), { environment: { keypair: join(s.base, "absent.json") } });
+  assert.equal(result.code, 2, result.err);
+  const { reasons, checks, balanceLamports } = record(s.evidence, "D5-launch.devnet.json");
+  assert.deepEqual([reasons[0], reasons.length], ["W2 not checked: the digest of the plan is not the one Charlie approved", 1 + STANDING.length]);
+  for (const [index, pattern] of STANDING.entries()) assert.match(reasons[index + 1], pattern);
+  // Nothing was read about the wallet, so nothing about it is shown as checked.
+  assert.deepEqual([checks, balanceLamports], [["W1", "W6", "S3"], undefined]);
+  assertNotPassed(summaryOf(s), result.code);
 });
 
 test("an approved plan: a used wallet, unreadable history, another key and an exposed key file are refused", () => {
@@ -2166,16 +2298,16 @@ test("an approved plan: a used wallet, unreadable history, another key and an ex
     ["a row without err", { history: [fund], listed: [{ ...listed, err: undefined }] }, unavailable],
     ["a row without err for a transaction that failed", { history: [{ ...fund, failed: true }], listed: [{ ...listed, err: undefined }] }, unavailable],
     ["a failed row for a transaction without err", { history: [fund], rowChange: { err: "AccountInUse" }, found: { top: { meta: { preBalances: [7, 0], postBalances: [7, 4e9],
-      loadedAddresses: { writable: [WALLET] } } } } }, unavailable],
+      loadedAddresses: { writable: [WALLET], readonly: [] } } } } }, unavailable],
     ["a row that failed beside a transaction that did not", { history: [fund], rowChange: { err: "AccountInUse" } }, unavailable],
     ["a row of another slot", { history: [fund], rowChange: { slot: 101 } }, unavailable], ["a row without a slot", { history: [fund], listed: [{ ...listed, slot: undefined }] }, unavailable],
     ["a transaction newer than the balance", { history: [fund], rowChange: { slot: 4243 }, found: { top: { slot: 4243 } } }, incoherent],
-    ["another transaction", { history: [fund], found: { top: { transaction: { signatures: [other], message: { accountKeys: [WALLET] } } } } }, unavailable],
-    ["no transaction", { history: [fund], found: null }, unavailable], ["a transaction without err", { history: [fund], found: { top: { meta: { preBalances: [7, 0], postBalances: [7, 4e9], loadedAddresses: { writable: [WALLET] } } } } }, unavailable],
+    ["another transaction", { history: [fund], found: { top: { transaction: { signatures: [other], message: { accountKeys: [OTHER] } } } } }, unavailable],
+    ["no transaction", { history: [fund], found: null }, unavailable], ["a transaction without err", { history: [fund], found: { top: { meta: { preBalances: [7, 0], postBalances: [7, 4e9], loadedAddresses: { writable: [WALLET], readonly: [] } } } } }, unavailable],
     ["no balances", { history: [fund], found: { meta: { preBalances: [], postBalances: [] } } }, unavailable],
     ["a balance in text form", { history: [fund], found: { meta: { preBalances: [7, "0"], postBalances: [7, "4000000000"] } } }, unavailable],
-    ["a negative balance", { history: [fund], found: { meta: { preBalances: [7, -1] } } }, incoherent],
-    ["another account's row", { history: [fund], found: { meta: { loadedAddresses: { writable: ["another"], readonly: [] } } } }, unavailable],
+    ["a negative balance", { history: [fund], found: { meta: { preBalances: [7, -1] } } }, unavailable],
+    ["another account's row", { history: [fund], found: { meta: { loadedAddresses: { writable: [account(12)], readonly: [] } } } }, unavailable],
     ["funding from 5 to 9 SOL", { history: [{ ...fund, before: 5e9 }], balances: [4e9, 4e9] }, incoherent],
     ["a second transaction that starts elsewhere", { history: [fund, { ...second, before: 3e9 }], balances: [4e9 - 5_000, 4e9 - 5_000] }, incoherent],
     ["more than the funding in between", { history: [fund, { signature: other, change: 1 }, { ...second, change: -2 }] }, /W2 failed: The balance is, or once was, above the one funding of 4 SOL/],
@@ -2198,57 +2330,144 @@ test("an approved plan: a used wallet, unreadable history, another key and an ex
   assert.match(at.preflight().err, /recorded as fresh/);
 });
 
+// Tries every malformed answer in one process: on opening the wallet again, and on settling the open reservation of a wallet that is open.
+const MALFORMED = `
+  import { readFileSync, writeFileSync } from "node:fs";
+  import { openDevnetWallet } from "@bark/frontier-gates/keys";
+  const [plan, keypair, file, cases] = process.argv.slice(2), world = readFileSync(file, "utf8");
+  const open = () => openDevnetWallet(readFileSync(plan), keypair);
+  const told = async run => { try { return await run(); } catch (error) { return error.message; } };
+  const wallet = await open(), { reservation } = wallet.budget(), list = [];
+  for (const [name, change] of JSON.parse(readFileSync(cases, "utf8"))) {
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(world), ...change }));
+    list.push([name, await told(async () => (await open()).opened.balance.toString()), await told(() => wallet.settle(reservation)), wallet.budget().reservation === reservation]);
+  }
+  console.log(JSON.stringify(list));`;
+
+test("a malformed or contradictory devnet answer neither opens a wallet nor settles anything", () => {
+  const at = signingTree("malformed"), { world } = at;
+  writeFileSync(join(at.tree, "malformed.mjs"), MALFORMED);
+  assert.match(at.preflight().err, /recorded as fresh/);
+  at.lands(FUNDING);
+  const unavailable = "The finalized wallet history is unavailable", unknown = "Outcome unknown. Don't retry. ";
+  const unread = unknown + "The finalized evidence is unavailable";
+  /** Each case with what opening and settling say. A wallet that opens tells its balance. */
+  const tell = cases => {
+    const file = join(at.base, "cases.json");
+    writeFileSync(file, JSON.stringify(cases.map(([name, change]) => [name, change])));
+    const result = at.start([join(at.tree, "malformed.mjs"), at.plan, at.keypair, join(at.base, "world.json"), file]);
+    assert.equal(result.status, 0, result.stderr);
+    const list = JSON.parse(result.stdout);
+    assert.equal(list.length, cases.length);
+    for (const [index, [name, , opening = unavailable, settling = unread]] of cases.entries()) assert.deepEqual(list[index], [name, opening, settling, true]);
+  };
+
+  at.session(499_995_000);
+  at.land(-5_000, true);
+  const payment = world.history.at(-1), third = account(12), custom = code => ({ InstructionError: [0, { Custom: code }] });
+  const fund = (meta, accountKeys, top = {}) => ({ only: FUNDING.signature, found: { meta,
+    top: accountKeys === undefined ? top : { transaction: { signatures: [FUNDING.signature], message: { accountKeys } }, ...top } } });
+  const loaded = (writable, readonly = []) => ({ writable, readonly });
+  const status = { slot: payment.slot, confirmations: null, err: custom(1), confirmationStatus: "finalized" };
+  const left = String(4n * SOL - 5_000n), disagree = unknown + "Its status and the finalized balances disagree";
+  tell([
+    ["balances that are no list", fund({ preBalances: { 0: 7, 1: 0, length: 2 }, postBalances: { 0: 7, 1: 4e9, length: 2 } })],
+    ["balances before that are no list", fund({ preBalances: { 0: 7, 1: 0, length: 2 } })], ["balances after that are no list", fund({ postBalances: { 0: 7, 1: 4e9, length: 2 } })],
+    ["both lists cut off behind the wallet", fund({ loadedAddresses: loaded([WALLET], [third]) })],
+    ["the list before cut off", fund({ loadedAddresses: loaded([WALLET], [third]), postBalances: [7, 4e9, 1] })],
+    ["the list after cut off", fund({ loadedAddresses: loaded([WALLET], [third]), preBalances: [7, 0, 1] })],
+    ["a balance too many", fund({ preBalances: [7, 0, 1], postBalances: [7, 4e9, 1] })],
+    ["the wallet twice among the loaded accounts", fund({ loadedAddresses: loaded([WALLET], [WALLET]), preBalances: [7, 0, 5e9], postBalances: [7, 4e9, 9e9] })],
+    ["the wallet twice, once of its own", fund({ preBalances: [7, 0, 5e9], postBalances: [7, 4e9, 9e9] }, [OTHER, WALLET])],
+    ["another account twice", fund({ loadedAddresses: loaded([WALLET], [OTHER]), preBalances: [7, 0, 7], postBalances: [7, 4e9, 7] })],
+    ["a malformed account", fund({}, ["other"])], ["an account that is no text", fund({}, [7])], ["accounts that are no list", fund({}, { 0: OTHER, length: 1 })],
+    ["accounts as one text", fund({}, OTHER)], ["loaded accounts as one text", fund({ loadedAddresses: { writable: WALLET, readonly: [] } })],
+    ["no message", fund({}, undefined, { transaction: { signatures: [FUNDING.signature], message: null } })],
+    ["signatures that are no list", fund({}, undefined, { transaction: { signatures: { 0: FUNDING.signature }, message: { accountKeys: [OTHER] } } })],
+    ["loaded accounts that are no list", fund({ loadedAddresses: { writable: { 0: WALLET, length: 1 }, readonly: [] } })], ["half of the loaded accounts", fund({ loadedAddresses: { writable: [WALLET] } })],
+    ["loaded accounts as a list", fund({ loadedAddresses: [] })], ["no loaded accounts", fund({ loadedAddresses: null })],
+    ...[null, -1, "7", 0.5].map(other => ["another account with a balance of " + JSON.stringify(other), fund({ preBalances: [other, 0] })]),
+    ["a success whose older status says that it failed", fund({ status: { Err: "AccountInUse" } })], ["an older status without a meaning", fund({ status: null })],
+    ...[false, "", "no name", {}, [], { Custom: null }, { One: 1, Two: 2 }].map(err => ["an error of " + JSON.stringify(err), { rowChange: { err }, found: { meta: { err } } }]),
+    ["a list with another error than the transaction", { only: payment.signature, found: { meta: { err: custom(2) } } }],
+    ["a failure whose older status says that it succeeded", { only: payment.signature, found: { meta: { status: { Ok: null } } } }],
+    // The history is fine in these cases, so the wallet opens. It settles nothing.
+    ...[[], [null, null], [null, status], [status, null], [status, status], { 0: status, length: 1 }, "finalized", [[status]], [{ ...status, slot: String(status.slot) }], [{ ...status, slot: undefined }],
+      [{ ...status, err: undefined }], [{ ...status, err: {} }], [{ ...status, confirmationStatus: null }], [{ ...status, status: { Ok: null } }]]
+      .map(statuses => ["the statuses " + JSON.stringify(statuses), { statuses }, left]),
+    ["a status with another error", { statuses: [{ ...status, err: custom(2) }] }, left, disagree], ["a status of success", { statuses: [{ ...status, err: null }] }, left, disagree],
+    ["a status with an error of another kind", { statuses: [{ ...status, err: "AccountInUse" }] }, left, disagree], ["no status", { statuses: [null] }, left, disagree],
+    ...[{ blockHeight: world.slot + 1 }, { blockHeight: "1000" }, { blockHeight: null }, { absoluteSlot: null }, { absoluteSlot: -1 }].map(epoch => ["the height " + JSON.stringify(epoch), { epoch }, left]),
+  ]);
+  // The older status may be there when it agrees. Another account may hold more than a JSON number states exactly. Both are ordinary answers.
+  Object.assign(world, fund({ status: { Ok: null }, preBalances: [2 ** 60, 0], postBalances: [2 ** 60, 4e9] }));
+  assert.equal(at.settle(), "landed-failed");
+  for (const key of ["only", "found"]) delete world[key];
+
+  // The case of the review: the message is past its last block and absent. Two entries that begin with null do not prove that.
+  at.session(5);
+  world.slot += 151;
+  tell([...[[null, null], [null, status], [], { 0: null, length: 1 }, {}].map(statuses => ["the statuses " + JSON.stringify(statuses), { statuses }, left]),
+    ["a payment that no longer exists", { history: world.history.slice(0, 1) }, "The finalized history contradicts the last stored one: a proven transaction changed, is gone or was added later",
+      unknown + "The finalized history contradicts the last stored one: a proven transaction changed, is gone or was added later"]]);
+  assert.equal(at.settle(), "not-executed");
+});
+
 test("the wallet's reader asks for finalized data only, the height before the status and the balances last", async () => {
   const signature = b58encode(Buffer.alloc(64, 2)), query = { reservation: "ab".repeat(32), wallet: WALLET, message: "cd".repeat(32), signature };
-  const epoch = { absoluteSlot: 500, blockHeight: 1_151, epoch: 1, slotIndex: 1, slotsInEpoch: 432_000, transactionCount: 1 };
+  const epoch = { absoluteSlot: 1_500, blockHeight: 1_151, epoch: 1, slotIndex: 1, slotsInEpoch: 432_000, transactionCount: 1 };
   const row = (one, slot) => ({ signature: one, slot, err: null, memo: null, blockTime: null, confirmationStatus: "finalized" });
   const found = (one, slot, keys, before, after) => ({ slot, version: 0, transaction: { signatures: [one], message: { accountKeys: keys } },
-    meta: { err: null, preBalances: before, postBalances: after, loadedAddresses: { writable: [], readonly: [] } } });
-  const honest = { getEpochInfo: epoch, isBlockhashValid: { context: { slot: 499 }, value: true }, getBalance: { context: { slot: 501 }, value: 3_999_994_000 },
-    getSignatureStatuses: { context: { slot: 510 }, value: [{ slot: 400, confirmations: null, err: null, confirmationStatus: "finalized" }] },
+    meta: { err: null, status: { Ok: null }, preBalances: before, postBalances: after, loadedAddresses: { writable: [], readonly: [] } } });
+  const honest = { getGenesisHash: DEVNET_GENESIS, getEpochInfo: epoch, isBlockhashValid: { context: { slot: 1_499 }, value: true }, getBalance: { context: { slot: 1_501 }, value: 3_999_994_000 },
+    getSignatureStatuses: { context: { slot: 1_510 }, value: [{ slot: 400, confirmations: null, err: null, status: { Ok: null }, confirmationStatus: "finalized" }] },
     getSignaturesForAddress: [row(signature, 400), row(FUNDING.signature, 300)],
-    [FUNDING.signature]: found(FUNDING.signature, 300, ["other", WALLET], [5_000_000_000, 0], [1_000_000_000, 4_000_000_000]),
-    [signature]: found(signature, 400, [WALLET, "other"], [4_000_000_000, 0], [3_999_994_000, 1_000]) };
+    [FUNDING.signature]: found(FUNDING.signature, 300, [OTHER, WALLET], [5_000_000_000, 0], [1_000_000_000, 4_000_000_000]),
+    [signature]: found(signature, 400, [WALLET, OTHER], [4_000_000_000, 0], [3_999_994_000, 1_000]) };
   /** One read against these replies, and what it asked for. */
   const ask = async (read, change = {}) => {
     const replies = { ...honest, ...change }, calls = [], saved = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
       const { method, params } = JSON.parse(init.body);
-      assert.equal(url, DEVNET_RPC);
+      assert.deepEqual([url, init.method, init.redirect], [DEVNET_RPC, "POST", "error"]);
       calls.push([method, ...params]);
-      return { status: 200, ok: true, json: async () => structuredClone({ jsonrpc: "2.0", id: 1, result: replies[method === "getTransaction" ? params[0] : method] }) };
+      const result = replies[method === "getTransaction" ? params[0] : method];
+      return { status: 200, ok: true, json: async () => structuredClone({ jsonrpc: "2.0", id: 1, result, ...change.envelope }) };
     };
     try { return { calls, value: await read() }; } finally { globalThis.fetch = saved; }
   };
-  const outcome = change => ask(() => walletReader.readOutcome(query), change), commitment = "finalized";
+  const outcome = change => ask(() => devnetWalletReader.readOutcome(query), change), commitment = "finalized";
   const { calls, value } = await outcome();
   const detail = { commitment, encoding: "json", maxSupportedTransactionVersion: 0 };
   assert.deepEqual(calls, [["getEpochInfo", { commitment, minContextSlot: 0 }], ["getSignatureStatuses", [signature], { searchTransactionHistory: true }],
-    ["getBalance", WALLET, { commitment, minContextSlot: 500 }], ["getSignaturesForAddress", WALLET, { commitment, limit: 1000, minContextSlot: 501 }],
+    ["getBalance", WALLET, { commitment, minContextSlot: 1_500 }], ["getSignaturesForAddress", WALLET, { commitment, limit: 1000, minContextSlot: 1_501 }],
     ["getTransaction", FUNDING.signature, detail], ["getTransaction", signature, detail]]);
-  assert.deepEqual(value, { ...query, blockHeight: 1_151, slot: 500, statusSlot: 510, status: honest.getSignatureStatuses.value[0],
-    chain: { slot: 501, balance: 3_999_994_000n, history: [
-      { signature: FUNDING.signature, slot: 300, failed: false, paid: false, before: 0n, after: 4_000_000_000n },
-      { signature, slot: 400, failed: false, paid: true, before: 4_000_000_000n, after: 3_999_994_000n }] } });
-  // An entry that the RPC does not have is null. A reply without an entry is undefined: not read, never absent.
-  assert.equal((await outcome({ getSignatureStatuses: { context: { slot: 510 }, value: [null] } })).value.status, null);
-  for (const reply of [null, {}, { context: { slot: 510 }, value: [] }, { context: { slot: 510 } }])
-    assert.equal((await outcome({ getSignatureStatuses: reply })).value.status, undefined);
-  const unsigned = await ask(() => walletReader.readOutcome({ ...query, signature: null }));
+  assert.deepEqual(value, { ...query, blockHeight: 1_151, slot: 1_500, statusSlot: 1_510, status: { slot: 400, confirmationStatus: "finalized", err: null },
+    chain: { slot: 1_501, balance: 3_999_994_000n, history: [
+      { signature: FUNDING.signature, slot: 300, err: null, paid: false, before: 0n, after: 4_000_000_000n },
+      { signature, slot: 400, err: null, paid: true, before: 4_000_000_000n, after: 3_999_994_000n }] } });
+  // One entry was asked for. Null in it says that the RPC has none. Every other reply says nothing at all.
+  assert.equal((await outcome({ getSignatureStatuses: { context: { slot: 1_510 }, value: [null] } })).value.status, null);
+  const unreadable = { message: "The devnet reply is missing, malformed or contradicts itself" };
+  const refuses = async (read, changes) => { for (const change of changes) await assert.rejects(ask(read, change), unreadable, JSON.stringify(change)); };
+  const settles = () => devnetWalletReader.readOutcome(query);
+  await refuses(settles, [null, {}, { context: { slot: 1_510 }, value: [] }, { context: { slot: 1_510 } }, { context: { slot: 1_510 }, value: [null, null] },
+    { context: { slot: 1_499 }, value: [null] }, { context: { slot: "1510" }, value: [null] }, { value: [null] }].map(getSignatureStatuses => ({ getSignatureStatuses })));
+  const unsigned = await ask(() => devnetWalletReader.readOutcome({ ...query, signature: null }));
   assert.ok(unsigned.calls.every(([method]) => method !== "getSignatureStatuses"));
   assert.deepEqual([unsigned.value.signature, unsigned.value.status], [null, undefined]);
 
-  const unreadable = { name: "Stop", id: "READ" };
-  for (const reply of [null, {}, { ...epoch, blockHeight: undefined }, { ...epoch, blockHeight: "1151" }, { ...epoch, absoluteSlot: undefined }])
-    await assert.rejects(outcome({ getEpochInfo: reply }), unreadable, JSON.stringify(reply));
-  for (const reply of [{ context: { slot: 499 }, value: 1 }, { context: {}, value: 1 }, { context: { slot: 501 }, value: null }, { context: { slot: 501 }, value: -1 }])
-    await assert.rejects(outcome({ getBalance: reply }), unreadable, JSON.stringify(reply));
+  await refuses(settles, [null, {}, { ...epoch, blockHeight: undefined }, { ...epoch, blockHeight: "1151" }, { ...epoch, absoluteSlot: undefined }, { ...epoch, blockHeight: 1_501 }]
+    .map(getEpochInfo => ({ getEpochInfo })));
+  await refuses(settles, [{ context: { slot: 1_499 }, value: 1 }, { context: {}, value: 1 }, { context: { slot: 1_501 }, value: null }, { context: { slot: 1_501 }, value: -1 }]
+    .map(getBalance => ({ getBalance })));
+  await refuses(settles, [{ id: 2 }, { jsonrpc: "1.0" }, { error: { code: -32_000 } }].map(envelope => ({ envelope })));
 
-  const blockhash = account(7), check = change => ask(() => walletReader.readBlockhash(blockhash), change);
-  const valid = await check();
-  assert.deepEqual(valid, { value: { valid: true, blockHeight: 1_151 }, calls: [["isBlockhashValid", blockhash, { commitment }], ["getEpochInfo", { commitment, minContextSlot: 499 }]] });
-  assert.equal((await check({ isBlockhashValid: { context: { slot: 499 }, value: false } })).value.valid, false);
-  // Without its slot, or with an older height, the last block of the message would be unknown.
-  for (const change of [{ isBlockhashValid: { value: true } }, { isBlockhashValid: null }, { getEpochInfo: { ...epoch, absoluteSlot: 498 } }])
-    await assert.rejects(check(change), unreadable, JSON.stringify(change));
+  const blockhash = account(7), check = change => ask(() => devnetWalletReader.readBlockhash(blockhash), change);
+  assert.deepEqual(await check(), { value: { valid: true, blockHeight: 1_151, slot: 1_500 }, calls: [["isBlockhashValid", blockhash, { commitment }], ["getEpochInfo", { commitment, minContextSlot: 1_499 }]] });
+  assert.equal((await check({ isBlockhashValid: { context: { slot: 1_499 }, value: false } })).value.valid, false);
+  // Without its own slot, or with an older height, the message's last block would be unknown.
+  await refuses(() => devnetWalletReader.readBlockhash(blockhash), [{ isBlockhashValid: { value: true } }, { isBlockhashValid: null },
+    ...["1499", -1, 1.5, null].map(slot => ({ isBlockhashValid: { context: { slot }, value: true } })), { isBlockhashValid: { context: { slot: 1_499 }, value: "true" } },
+    { getEpochInfo: { ...epoch, absoluteSlot: 1_498 } }, { getEpochInfo: { ...epoch, blockHeight: 1_501 } }]);
 });
