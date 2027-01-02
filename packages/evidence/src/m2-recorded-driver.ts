@@ -167,7 +167,7 @@ export interface M2RehearsalReport {
 }
 
 type Facts = M2RecordedStep["facts"];
-type FactForm = "address" | "signature" | "amount";
+type FactForm = "address" | "signature" | "amount" | "digest";
 type FactSpec = readonly [form: FactForm, label: string];
 interface Condition {
   readonly id: string;
@@ -175,7 +175,7 @@ interface Condition {
   /** Facts without which the port's `held` is no proof. One transaction cannot prove two steps. */
   readonly needs?: readonly string[];
   /** Works the condition out from the facts. Null means a fact is missing. */
-  readonly measure?: (facts: Facts, earlier: readonly M2RecordedStep[]) => boolean | null;
+  readonly measure?: (facts: Facts, earlier: readonly Pick<M2RecordedStep, "facts">[]) => boolean | null;
 }
 interface StepSpec {
   readonly step: string | null;
@@ -343,7 +343,9 @@ function isKeyPair(bytes: Buffer): boolean {
 
 /** The recorded text of a fact, or null when the value does not have the form. */
 function factText(form: FactForm, value: unknown): string | null {
+  if (form === "digest") return typeof value === "string" && /^[a-f0-9]{64}$/.test(value) && value !== "0".repeat(64) ? value : null;
   if (form === "amount") {
+    if (typeof value === "bigint" && (value < 0n || value > U64_MAX)) return null;
     const text = typeof value === "bigint" ? String(value) : value;
     return typeof text === "string" && /^(?:0|[1-9]\d{0,19})$/.test(text) && BigInt(text) <= U64_MAX ? text : null;
   }
@@ -359,8 +361,10 @@ interface Answer {
   readonly facts: Facts;
 }
 const OUTCOMES: readonly M2Outcome[] = ["held", "failed", "unknown"];
+/** @internal Both drivers judge the same public facts. */
+export type M2Checks = Pick<StepSpec, "conditions" | "facts">;
 /** Keeps what has a listed name and form, so the signature of a sent transaction survives a bad answer. */
-function readAnswer(spec: StepSpec, value: unknown): Answer {
+function readAnswer(spec: M2Checks, value: unknown): Answer {
   const answer = fieldsOf(value), given = fieldsOf(answer.copy.conditions), observed = fieldsOf(answer.copy.facts);
   const reported = spec.conditions.filter(condition => condition.measure === undefined).map(condition => condition.id);
   const only = (copy: object, names: readonly string[]) => Object.keys(copy).every(name => names.includes(name));
@@ -412,6 +416,16 @@ function inputOf(run: Run, earlier: readonly M2RecordedStep[]): Readonly<Record<
 function settle(run: Run, earlier: readonly M2RecordedStep[], call: M2Call, observedAt: string | null, given?: Answer): M2RecordedStep {
   const spec = STEPS[earlier.length]!;
   const ran = (RAN as readonly M2Call[]).includes(call);
+  return Object.freeze({
+    step: spec.step, name: spec.name, cluster: ran ? run.target : "unknown", call,
+    inputsSha256: ran ? createHash("sha256").update(JSON.stringify(inputOf(run, earlier),
+      (_key, value: unknown) => typeof value === "bigint" ? String(value) : value)).digest("hex") : null,
+    observedAt: ran ? observedAt : null,
+    ...judge(spec, earlier, ran, call, given),
+  });
+}
+
+function judge(spec: M2Checks, earlier: readonly Pick<M2RecordedStep, "facts">[], ran: boolean, call: M2Call, given?: Answer) {
   // Only an answer that arrived can hold evidence.
   const answer = given && (call === "received" || call === "malformed") ? given : readAnswer(spec, { conditions: {}, facts: {} });
   const conditions: Record<string, M2Outcome> = {};
@@ -426,10 +440,6 @@ function settle(run: Run, earlier: readonly M2RecordedStep[], call: M2Call, obse
   const result = !ran ? "not-run" : outcomes.includes("failed") ? "failed" : outcomes.every(outcome => outcome === "held") ? "passed" : "unknown";
   const short = Object.entries(conditions).filter(([, outcome]) => outcome === "failed" || call === "received" && outcome === "unknown");
   return Object.freeze({
-    step: spec.step, name: spec.name, cluster: ran ? run.target : "unknown", call,
-    inputsSha256: ran ? createHash("sha256").update(JSON.stringify(inputOf(run, earlier),
-      (_key, value: unknown) => typeof value === "bigint" ? String(value) : value)).digest("hex") : null,
-    observedAt: ran ? observedAt : null,
     conditions: Object.freeze(conditions), facts: Object.freeze(answer.facts), result,
     reasons: Object.freeze([...(call === "received" ? [] : [call]), ...short.map(([id, outcome]) => id + ": " + outcome)]),
   });
@@ -464,6 +474,28 @@ async function bounded(limit: number, call: (signal: AbortSignal) => unknown): P
   finally { clearTimeout(timer); }
 }
 
+function expectedGenesis(run: Run, localGenesis: unknown) {
+  const expected = run.target === "devnet" ? DEVNET : localGenesis;
+  if (typeof expected !== "string" || run.target === "localnet" && (PUBLIC_CLUSTERS.includes(expected) || base58Bytes(expected, 32) === null))
+    throw new TypeError("M2 rehearsal: localnet needs the genesis hash of the operator's own validator");
+  return expected;
+}
+
+function checkSettings(run: Run, localGenesis: unknown, stepTimeoutMs: number, now: unknown) {
+  const expected = expectedGenesis(run, localGenesis);
+  if (!Number.isSafeInteger(stepTimeoutMs) || stepTimeoutMs < 1 || stepTimeoutMs > MAX_STEP_MS)
+    throw new TypeError("M2 rehearsal: stepTimeoutMs is a whole number from 1 to " + MAX_STEP_MS);
+  if (typeof now !== "function") throw new TypeError("M2 rehearsal: now is a function");
+  return expected;
+}
+
+/** @internal Shared driver rules. Kept off the package surface. */
+export const m2Driver = Object.freeze({
+  readRun, isInstant, expectedGenesis, checkSettings, bounded, readAnswer, judge, factText, compare,
+  launch: STEPS[LAUNCH]!, buy: STEPS[BUY]!, labels: LABELS, signOff: SIGN_OFF,
+  defaultTimeout: DEFAULT_STEP_MS, housekeeping: HOUSEKEEPING_MS, lastInstant: LAST_INSTANT,
+});
+
 const PORTS = ["genesisHash", "record", ...STEPS.map(spec => spec.port)] as const;
 type AnyPort = (...given: unknown[]) => unknown;
 /** Reads each port once, before anything runs. */
@@ -486,12 +518,7 @@ export async function runM2Rehearsal(options: M2RehearsalOptions): Promise<M2Reh
   const { runId, target, mode = "dry-run", localGenesis, stepTimeoutMs = DEFAULT_STEP_MS, now = Date.now } = options;
   const run = readRun(runId, target, mode);
   if (run.mode === "dry-run") return Object.freeze({ recording: recordingOf(run, []), saved: false });
-  const expected = run.target === "devnet" ? DEVNET : localGenesis;
-  if (typeof expected !== "string" || run.target === "localnet" && (PUBLIC_CLUSTERS.includes(expected) || base58Bytes(expected, 32) === null))
-    throw new TypeError("M2 rehearsal: localnet needs the genesis hash of the operator's own validator");
-  if (!Number.isSafeInteger(stepTimeoutMs) || stepTimeoutMs < 1 || stepTimeoutMs > MAX_STEP_MS)
-    throw new TypeError("M2 rehearsal: stepTimeoutMs is a whole number from 1 to " + MAX_STEP_MS);
-  if (typeof now !== "function") throw new TypeError("M2 rehearsal: now is a function");
+  const expected = checkSettings(run, localGenesis, stepTimeoutMs, now);
   const ports = readPorts(options.ports);
 
   let latest = run.start;

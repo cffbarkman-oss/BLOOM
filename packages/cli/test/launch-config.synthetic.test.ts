@@ -60,7 +60,7 @@ test("AUD-172: missing raised evidence is unavailable rather than a zero raise",
   const text = await runPage(config, false);
   assert.equal(text.status, 0, text.stderr);
   assert.match(text.stdout, /phase\s+unavailable/);
-  assert.doesNotMatch(text.stdout, /phase\s+(curve|graduated)/);
+  assert.doesNotMatch(text.stdout, /phase\s+(curve|target-reached|graduated|unknown)/);
 });
 
 test("AUD-172: malformed launch configurations are refused with a field-specific error", async () => {
@@ -92,8 +92,8 @@ test("AUD-172: canonical base-unit strings and safe integers retain ordinary lau
   for (const [targetLamports, raisedLamports, reservedReleasedBps, phase] of [
     ["100", "0", 0, "curve"],
     [100, 99, 10_000, "curve"],
-    [100, 100, 0, "graduated"],
-    ["9007199254740993", "9007199254740993", 0, "graduated"],
+    [100, 100, 0, "target-reached"],
+    ["9007199254740993", "9007199254740993", 0, "target-reached"],
   ] as const) {
     const result = await runPage(JSON.stringify({ synthetic: true, targetLamports, raisedLamports, reservedReleasedBps }));
     assert.equal(result.status, 0, result.stderr);

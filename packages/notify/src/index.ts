@@ -8,6 +8,10 @@ export {
 } from "./preserve-read-notifications.js";
 export * from "./sources.js";
 export {
+  LIFECYCLE_ALERT_COPY, lifecycleAlertEvent, lifecycleAlertKind, lifecycleAlertNotificationEvent, type LaunchCreatorBinding,
+  type LifecycleAlertCategory, type LifecycleAlertCopy, type LifecycleAlertEvent,
+} from "./lifecycle-kinds.js";
+export {
   ORDER_ALERT_COPY, ORDER_ALERT_TEST_LABEL, ORDER_FINAL_ALERT_COPY, latestOrderAlerts, latestOrderAlertsWithFinal, orderAlertHref,
   orderAlertText, orderAttemptClosableEvent, orderFinalEvent, orderOutcomeUnknownEvent, type OrderAlertSource, type OrderAlertText,
   type OrderAlertThread, type OrderAlertThreadWithFinal, type OrderFinalAlertSource, type OrderOwnerBinding,

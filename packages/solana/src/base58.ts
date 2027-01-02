@@ -6,11 +6,11 @@
  *   Leading zero bytes round-trip as leading "1" characters.
  *
  * Two paths give the same results. The BigInt path handles any length but does one
- * BigInt operation per character: about 5 microseconds per 32-byte key, so
- * 5 ms for 1,000 keys. Such keys dominate Solana traffic, so encode32 and
- * decode32 handle that size with plain numbers, which measured about 5 times
- * faster to encode and 10 times faster to decode. Neither path caches anything:
- * inputs and outputs can be key material.
+ * BigInt operation per byte or character. Solana traffic is mostly 32-byte keys and
+ * 64-byte signatures, so encodeFixed and decodeFixed handle those two sizes with
+ * plain numbers, several times faster. When a fixed path cannot give the answer it
+ * returns undefined and the BigInt path decides, so there is one source of errors.
+ * Neither path caches anything: inputs and outputs can be key material.
  *
  * Runtime types are checked, not trusted from the TypeScript signature, because
  * callers pass JSON-decoded and `as any` values:
@@ -24,7 +24,7 @@
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const BASE = 58n;
 
-/** Digit value by ASCII code, for decode32. Codes outside the alphabet hold NOT_A_DIGIT. */
+/** Digit value by ASCII code, for decodeFixed. Codes outside the alphabet hold NOT_A_DIGIT. */
 const NOT_A_DIGIT = 255;
 const DIGIT_BY_CODE = new Uint8Array(128).fill(NOT_A_DIGIT);
 
@@ -35,18 +35,17 @@ for (let i = 0; i < ALPHABET.length; i += 1) {
 }
 
 /*
- * encode32 and decode32 hold a 256-bit value as 16 limbs of 16 bits and move it
- * five base58 digits (one chunk, 58^5 values) at a time.
+ * encodeFixed and decodeFixed hold the value as limbs of 16 bits, 16 for a key and 32
+ * for a signature, and move it five base58 digits (one chunk, 58^5 values) at a time.
  *
  * Exactness: a limb is at most 2^16 - 1, and a remainder or carry is always below
- * CHUNK. So the largest intermediate is the same in both directions:
- *   encode32: (CHUNK - 1) * 2^16 + (2^16 - 1) = CHUNK * 2^16 - 1 < 2^46
- *   decode32: (2^16 - 1) * CHUNK + (CHUNK - 1) = CHUNK * 2^16 - 1 < 2^46
+ * CHUNK. So the largest intermediate is the same in both directions and for any number of limbs:
+ *   encodeFixed: (CHUNK - 1) * 2^16 + (2^16 - 1) = CHUNK * 2^16 - 1 < 2^46
+ *   decodeFixed: (2^16 - 1) * CHUNK + (CHUNK - 1) = CHUNK * 2^16 - 1 < 2^46
  * Number integers are exact up to 2^53. Math.floor(current / CHUNK) is exact too:
  * the true quotient is below 2^16, so rounding moves it by at most 2^-38, while a
  * quotient that is not whole lies at least 1 / CHUNK > 2^-30 below the next integer.
  */
-const LIMBS = 16;
 const LIMB_BASE = 65_536;
 const CHUNK_DIGITS = 5;
 const CHUNK = 656_356_768;
@@ -69,33 +68,43 @@ function receivedType(value: unknown): string {
   return Array.isArray(value) ? "array" : typeof value;
 }
 
-/** Encodes exactly 32 bytes, without the "1" characters that stand for leading zero bytes. */
-function encode32(bytes: Uint8Array): string {
+/**
+ * Encodes an even number of bytes, without the "1" characters that stand for leading zero
+ * bytes. Returns undefined when an element is not a byte, which happens when an array claims
+ * more bytes than it holds. Encoding those as zeros would name another key or transaction.
+ */
+function encodeFixed(bytes: Uint8Array, length: number): string | undefined {
   // Most significant limb first.
-  const limbs = new Uint16Array(LIMBS);
-  for (let i = 0; i < LIMBS; i += 1) {
-    limbs[i] = (bytes[i * 2] as number) * 256 + (bytes[i * 2 + 1] as number);
+  const limbCount = length / 2;
+  const limbs = new Uint16Array(limbCount);
+  for (let i = 0; i < limbCount; i += 1) {
+    const high = bytes[i * 2] as number;
+    const low = bytes[i * 2 + 1] as number;
+    if ((high & 0xff) !== high || (low & 0xff) !== low) {
+      return undefined;
+    }
+    limbs[i] = high * 256 + low;
   }
 
   let encoded = "";
   let top = 0;
-  while (top < LIMBS && limbs[top] === 0) {
+  while (top < limbCount && limbs[top] === 0) {
     top += 1;
   }
-  while (top < LIMBS) {
+  while (top < limbCount) {
     // Divide the whole value by CHUNK; the remainder is the next five digits.
     let remainder = 0;
-    for (let i = top; i < LIMBS; i += 1) {
+    for (let i = top; i < limbCount; i += 1) {
       const current = remainder * LIMB_BASE + (limbs[i] as number);
       const quotient = Math.floor(current / CHUNK);
       limbs[i] = quotient;
       remainder = current - quotient * CHUNK;
     }
-    while (top < LIMBS && limbs[top] === 0) {
+    while (top < limbCount && limbs[top] === 0) {
       top += 1;
     }
     // Only the most significant chunk drops its leading zero digits.
-    const isLastChunk = top === LIMBS;
+    const isLastChunk = top === limbCount;
     for (let i = 0; i < CHUNK_DIGITS && !(isLastChunk && remainder === 0); i += 1) {
       const quotient = Math.floor(remainder / 58);
       encoded = (ALPHABET[remainder - quotient * 58] as string) + encoded;
@@ -106,12 +115,12 @@ function encode32(bytes: Uint8Array): string {
 }
 
 /**
- * Decodes text whose value fits 32 bytes. Returns undefined when it does not fit
+ * Decodes text whose value fits the limbs. Returns undefined when it does not fit
  * or holds a character outside the alphabet, so the BigInt path decides both.
  */
-function decode32(value: string, leadingZeros: number): Uint8Array | undefined {
+function decodeFixed(value: string, leadingZeros: number, limbCount: number): Uint8Array | undefined {
   // Least significant limb first; limbs[used - 1] is the highest one that is not zero.
-  const limbs = new Uint16Array(LIMBS);
+  const limbs = new Uint16Array(limbCount);
   let used = 0;
 
   // The first chunk takes the odd digits (maybe none), so every later one is a full chunk.
@@ -132,7 +141,7 @@ function decode32(value: string, leadingZeros: number): Uint8Array | undefined {
       limbs[i] = current - carry * LIMB_BASE;
     }
     while (carry > 0) {
-      if (used === LIMBS) {
+      if (used === limbCount) {
         return undefined;
       }
       const high = Math.floor(carry / LIMB_BASE);
@@ -158,16 +167,20 @@ export function encodeBase58(bytes: Uint8Array): string {
   if (!(bytes instanceof Uint8Array)) {
     throw new TypeError("encodeBase58 expects a Uint8Array, received " + receivedType(bytes));
   }
+  const length = bytes.length;
   let leadingZeros = 0;
-  while (leadingZeros < bytes.length && bytes[leadingZeros] === 0) {
+  while (leadingZeros < length && bytes[leadingZeros] === 0) {
     leadingZeros += 1;
   }
-  if (bytes.length === 32) {
-    return "1".repeat(leadingZeros) + encode32(bytes);
+  if (length === 32 || length === 64) {
+    const fixed = encodeFixed(bytes, length);
+    if (fixed !== undefined) {
+      return "1".repeat(leadingZeros) + fixed;
+    }
   }
 
   let value = 0n;
-  for (let i = leadingZeros; i < bytes.length; i += 1) {
+  for (let i = leadingZeros; i < length; i += 1) {
     value = (value << 8n) | BigInt(bytes[i] as number);
   }
 
@@ -193,9 +206,10 @@ export function decodeBase58(value: string): Uint8Array {
   while (leadingZeros < value.length && value[leadingZeros] === "1") {
     leadingZeros += 1;
   }
-  // 32 bytes always encode to 32-44 characters, but such text can also decode to another length.
-  if (value.length >= 32 && value.length <= 44) {
-    const fixed = decode32(value, leadingZeros);
+  // 32 bytes encode to 32-44 characters, and 64 bytes to 64-88. Such text can also decode to another length.
+  const limbCount = value.length >= 32 && value.length <= 44 ? 16 : value.length >= 64 && value.length <= 88 ? 32 : 0;
+  if (limbCount !== 0) {
+    const fixed = decodeFixed(value, leadingZeros, limbCount);
     if (fixed !== undefined) {
       return fixed;
     }

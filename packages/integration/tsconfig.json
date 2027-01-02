@@ -123,6 +123,33 @@
     },
     {
       "path": "../alerts"
+    },
+    {
+      "path": "../costs"
+    },
+    {
+      "path": "../curve"
+    },
+    {
+      "path": "../embed"
+    },
+    {
+      "path": "../execution"
+    },
+    {
+      "path": "../i18n"
+    },
+    {
+      "path": "../launch"
+    },
+    {
+      "path": "../orderentry"
+    },
+    {
+      "path": "../series"
+    },
+    {
+      "path": "../simulate"
     }
   ]
 }

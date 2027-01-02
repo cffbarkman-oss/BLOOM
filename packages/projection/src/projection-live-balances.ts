@@ -19,7 +19,7 @@
  */
 
 import {
-  ByteReader, bytesEqual, decodeTokenAccount, isReadRecord, PublicKey, readToken2022Mint, SPL_TOKEN_PROGRAM,
+  ByteReader, bytesEqual, decodeBase58, decodeTokenAccount, isReadRecord, PUBLIC_KEY_LENGTH, readToken2022Mint, SPL_TOKEN_PROGRAM,
   TOKEN_2022_MINT_BASE_LENGTH, TOKEN_2022_PROGRAM, token2022TransferFeeAt, TOKEN_ACCOUNT_MIN_LENGTH,
   type Token2022Mint, type Token2022TransferFee,
 } from "@bark/solana";
@@ -193,10 +193,10 @@ export const ACCOUNT_SLICE = Object.freeze({ offset: 0, length: 4_096 });
 const MAX_BASE64_LENGTH = Math.ceil(ACCOUNT_SLICE.length / 3) * 4;
 const U64_MAX = (1n << 64n) - 1n;
 
-/** The base58 form of exactly 32 bytes. */
+/** The base58 form of exactly 32 bytes. Each byte value has only one such text, so a single decode is enough. */
 export function isPublicAddress(value: unknown): value is string {
   if (typeof value !== "string" || value.length > 44) return false;
-  try { return new PublicKey(value).toBase58() === value; } catch { return false; }
+  try { return decodeBase58(value).length === PUBLIC_KEY_LENGTH; } catch { return false; }
 }
 
 /** The admitted cluster behind a genesis hash. `loopback`: the endpoint is on this machine. */

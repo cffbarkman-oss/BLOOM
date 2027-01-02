@@ -11,7 +11,7 @@ import { SyntheticTermsReview, checkSyntheticAcceptance, retentionReview, type A
 import { matrixFixture } from "../test-kit/index.js";
 
 // Class C4 invariants: synthetic subjects and injected clocks only. Nothing here clears real use.
-// They pin what the source does today; the last three tests pin gaps left for a follow-up.
+// They pin what the source does today, including two gaps left open on purpose.
 const subject = "synthetic-subject", projectId = "synthetic-project", at = "2026-01-01T00:00:00.000Z";
 const terms: Terms = Object.freeze({ scope: "synthetic-quote", version: "V1", hash: "a".repeat(64) });
 const accepted: Acceptance = Object.freeze({ synthetic: true, lane: "synthetic", profile: "test", subject, ...terms, acceptedAt: 100n });
@@ -698,21 +698,20 @@ test("the host cannot rename the service it answers for, and a listed refusal st
   assert.deepEqual(calls, []);
 });
 
-// --- current behaviour worth a follow-up; a source fix should change these tests on purpose ---
+// --- the three former follow-ups; more cases are in acceptance-privacy-scope.synthetic.test.ts ---
 
-test("follow-up: the acceptance check trusts the caller's subject and grant time", () => {
-  // The store refuses a blank subject, but the exported check accepts one absent from both sides.
+test("the acceptance check refuses an unnamed subject and absent terms on its own", () => {
+  // Absent or blank on both sides, so agreement between record and caller must not be enough.
   const { subject: _absent, ...anonymous } = accepted;
-  checkSyntheticAcceptance(forced(anonymous), forced(undefined), terms, 100n);
-  checkSyntheticAcceptance({ ...accepted, subject: "" }, "", terms, 100n);
-  // A grant dated after the current clock passes, because only its order after acceptance is checked.
+  assert.throws(() => checkSyntheticAcceptance(forced(anonymous), forced(undefined), terms, 100n), refusal);
+  assert.throws(() => checkSyntheticAcceptance({ ...accepted, subject: "" }, "", terms, 100n), refusal);
+  assert.throws(() => checkSyntheticAcceptance(accepted, subject, forced(null), 100n), refusal);
+  // Still open: a grant dated after the current clock passes, because only its order after acceptance is checked.
   checkSyntheticAcceptance(accepted, subject, terms, 100n, 2n ** 64n);
-  // Null terms still fail closed, though as a TypeError and not the documented refusal.
-  assert.throws(() => checkSyntheticAcceptance(accepted, subject, forced(null), 100n), TypeError);
   assert.throws(() => retentionReview(schedule, forced(null), 130n, false, false), TypeError);
 });
 
-test("follow-up: the worker keeps the synthetic label read at construction", () => {
+test("the worker rereads the synthetic label exactly like the base service", () => {
   const statusAfterRelabel = (build: (options: PrivacyRequestsOptions) => PrivacyRequests) => {
     const trace: string[] = [], adapter = { ...tracedAdapter("alerts", trace) };
     const jobs = build({ synthetic: true, retention: { "retention.alerts.seconds": 0n }, adapters: [adapter] });
@@ -720,18 +719,22 @@ test("follow-up: the worker keeps the synthetic label read at construction", () 
     const result = jobs.run(jobs.create(subject, "delete", 101n).id, 101n);
     return [result?.stores.find(store => store.storeId === "alerts")?.status, trace.length];
   };
-  // The base service rereads the label and stops; the wrapper hands it the first value for good.
   assert.deepEqual(statusAfterRelabel(options => new PrivacyRequests(options)), ["unavailable", 0]);
-  assert.deepEqual(statusAfterRelabel(options => privacyWorker(options, permitPrivacy)), ["purged", 3]);
+  assert.deepEqual(statusAfterRelabel(options => privacyWorker(options, permitPrivacy)), ["unavailable", 0]);
 });
 
-test("follow-up: an evidence source can alter the arguments the domain receives", () => {
+test("an evidence source cannot alter the arguments the domain receives", () => {
   const grant = matrixFixture("listing-admit"), calls: DeskCall[] = [];
-  const handlers = publicationHooks((hook, scope) => {
-    (scope as unknown[])[1] = "synthetic-other-actor";
+  const admitUnder = (write: (scope: unknown) => void) => publicationHooks((hook, scope) => {
+    write(scope);
     return grant(hook, scope);
-  });
-  handlers.admit(recordingDesk(calls, () => undefined), "synthetic-listing", subject, at);
-  // The scope is the live argument array, so hosts must only read it.
-  assert.deepEqual(calls.map(call => call.args), [["synthetic-listing", "synthetic-other-actor", at]]);
+  }).admit(recordingDesk(calls, () => undefined), "synthetic-listing", subject, at);
+  // A plain write to the frozen list throws, so the source has failed and nothing is admitted.
+  assert.throws(() => admitUnder(scope => { (scope as unknown[])[1] = "synthetic-other-actor"; }), exactly("eligibility-unavailable"));
+  assert.equal(calls.length, 0);
+  // A write that fails in silence changes nothing either.
+  let written: boolean | undefined;
+  admitUnder(scope => { written = Reflect.set(scope as unknown[], 1, "synthetic-other-actor"); });
+  assert.equal(written, false);
+  assert.deepEqual(calls.map(call => call.args), [["synthetic-listing", subject, at]]);
 });
