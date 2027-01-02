@@ -268,10 +268,12 @@ test("T-W2: a requestId holding a code or confirmation is refused, live and on r
   for (const pasted of [issued.code, secret]) {
     const forged = rechain(h.store.eventLog().map(event => event.kind === "redeemed"
       ? { ...event, data: { ...event.data, requestId: pasted } } as AlphaAccessEvent : structuredClone(event)));
-    const replayed = AlphaAccessStore.fromEvents(forged, h.options);
-    assert.ok(!replayed.ok && replayed.reason === "invalid-event");
+    for (const anchor of [endOf(forged), "unanchored"] as const) {
+      const replayed = AlphaAccessStore.fromEvents(forged, h.options, anchor);
+      assert.ok(!replayed.ok && replayed.reason === "invalid-event");
+    }
   }
-  const honest = AlphaAccessStore.fromEvents(rechain(h.store.eventLog()), h.options);
+  const honest = AlphaAccessStore.fromEvents(rechain(h.store.eventLog()), h.options, h.store.anchor());
   assert.ok(honest.ok);
 });
 
@@ -970,7 +972,7 @@ test("T-W20: only a live invitation spends budget, and the port never sees a sec
   const seen = JSON.stringify(h.spends);
   assert.equal(seen.includes(live.code.slice(ALPHA_INVITE_PREFIX.length)) || seen.includes(done.secret), false);
   // rebuilding the store from its events spends nothing
-  assert.ok(AlphaAccessStore.fromEvents(h.store.eventLog(), h.options).ok);
+  assert.ok(AlphaAccessStore.fromEvents(h.store.eventLog(), h.options, h.store.anchor()).ok);
   assert.deepEqual(h.spends, expected);
 });
 
@@ -1004,7 +1006,7 @@ test("T-W20: a missing limits port throws at construction", () => {
   for (const options of [without, ...[undefined, null, {}, { consume: "3 per hour" }, () => ({ allowed: true, retryAfterSeconds: 0 })]
     .map(limits => ({ ...h.options, limits }))]) {
     assert.throws(() => new AlphaAccessStore(options as AlphaAccessOptions), { name: "TypeError", message: "the limits port is required" });
-    assert.throws(() => AlphaAccessStore.fromEvents([], options as AlphaAccessOptions), { name: "TypeError", message: "the limits port is required" });
+    assert.throws(() => AlphaAccessStore.fromEvents([], options as AlphaAccessOptions, h.store.anchor()), { name: "TypeError", message: "the limits port is required" });
   }
 });
 
@@ -1265,6 +1267,11 @@ function rechain(events: readonly AlphaAccessEvent[]): AlphaAccessEvent[] {
   });
 }
 
+/** The end of a log, worked out here from its events. */
+function endOf(events: readonly AlphaAccessEvent[]): { seq: number; head: string } {
+  return { seq: events.length, head: events.at(-1)?.hash ?? "0".repeat(64) };
+}
+
 function fullRun(): Harness {
   const h = harness("replay");
   openWave(h);
@@ -1299,8 +1306,8 @@ test("T-W22: a replay into a fresh store gives the same states", () => {
   const h = fullRun();
   const events = h.store.eventLog();
   assert.deepEqual(rechain(events), events, "the documented digest rule reproduces every hash");
-  const replayed = AlphaAccessStore.fromEvents(JSON.parse(JSON.stringify(events)) as unknown[], h.options);
-  assert.ok(replayed.ok);
+  const replayed = AlphaAccessStore.fromEvents(JSON.parse(JSON.stringify(events)) as unknown[], h.options, h.store.anchor());
+  assert.ok(replayed.ok && replayed.history === "anchored");
   assert.deepEqual(replayed.store.snapshot(), h.store.snapshot());
   assert.deepEqual(replayed.store.eventLog(), events);
   for (const person of h.store.snapshot().people) {
@@ -1313,26 +1320,34 @@ test("T-W22: a replay into a fresh store gives the same states", () => {
 test("T-W22: removing, reordering or editing an event fails the chain", () => {
   const h = fullRun();
   const events = h.store.eventLog();
+  const end = h.store.anchor();
+  assert.deepEqual(end, endOf(events));
   const middle = Math.floor(events.length / 2);
   const gap = [...events.slice(0, middle), ...events.slice(middle + 1)];
-  assert.deepEqual(AlphaAccessStore.fromEvents(gap, h.options), { ok: false, reason: "chain-broken", seq: middle + 1 });
+  assert.deepEqual(AlphaAccessStore.fromEvents(gap, h.options, end), { ok: false, reason: "chain-broken", seq: middle + 1 });
   const swapped = [...events];
   [swapped[middle], swapped[middle + 1]] = [swapped[middle + 1]!, swapped[middle]!];
-  assert.deepEqual(AlphaAccessStore.fromEvents(swapped, h.options), { ok: false, reason: "chain-broken", seq: middle + 1 });
+  assert.deepEqual(AlphaAccessStore.fromEvents(swapped, h.options, end), { ok: false, reason: "chain-broken", seq: middle + 1 });
   const edited = events.map(event => structuredClone(event)) as AlphaAccessEvent[];
   (edited[1]!.data as { reason?: string }).reason = "edited";
-  assert.deepEqual(AlphaAccessStore.fromEvents(edited, h.options), { ok: false, reason: "chain-broken", seq: 2 });
-  assert.deepEqual(AlphaAccessStore.fromEvents([{ ...events[0]!, extra: true }], h.options), { ok: false, reason: "chain-broken", seq: 1 });
-  // a truncated log replays, yet its head differs from the reported one
-  const truncated = AlphaAccessStore.fromEvents(events.slice(0, -1), h.options);
-  assert.ok(truncated.ok);
-  assert.notEqual(truncated.store.snapshot().head, h.store.snapshot().head);
+  assert.deepEqual(AlphaAccessStore.fromEvents(edited, h.options, end), { ok: false, reason: "chain-broken", seq: 2 });
+  assert.deepEqual(AlphaAccessStore.fromEvents([{ ...events[0]!, extra: true }], h.options, end), { ok: false, reason: "chain-broken", seq: 1 });
+  // the links of a cut-off log hold, so only the anchor shows that its end is missing
+  const truncated = events.slice(0, -1);
+  assert.deepEqual(AlphaAccessStore.fromEvents(truncated, h.options, end), { ok: false, reason: "chain-broken", seq: events.length });
+  const unconfirmed = AlphaAccessStore.fromEvents(truncated, h.options, "unanchored");
+  assert.ok(unconfirmed.ok && unconfirmed.history === "unanchored");
+  assert.notEqual(unconfirmed.snapshot.head, h.store.snapshot().head);
 });
 
 test("T-W22: a re-hashed event that breaks a rule fails replay", () => {
   const h = fullRun();
   const events = h.store.eventLog().map(event => structuredClone(event)) as AlphaAccessEvent[];
-  const forge = (mutate: (copy: AlphaAccessEvent[]) => AlphaAccessEvent[]) => AlphaAccessStore.fromEvents(rechain(mutate(events.map(e => structuredClone(e)))), h.options);
+  // the forger also gives the end of the forged log as the anchor, so only the rules can refuse it
+  const forge = (mutate: (copy: AlphaAccessEvent[]) => AlphaAccessEvent[]) => {
+    const forged = rechain(mutate(events.map(e => structuredClone(e))));
+    return AlphaAccessStore.fromEvents(forged, h.options, endOf(forged));
+  };
   const restoreLeaver = forge(copy => {
     const left = copy.findIndex(event => event.kind === "left");
     const personId = (copy[left]!.data as { personId: string }).personId;

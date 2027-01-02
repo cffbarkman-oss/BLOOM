@@ -89,7 +89,7 @@ test("deletion hides stale search and survives source rebuild", t => {
     const roomsRepo = new FileCommunityRepository<MessagingRecord>(roomPath, iso);
     const social = new SocialService(socialRepo, clock);
     const messaging = new MessagingService(roomsRepo, clock, {
-      retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2,
+      retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 10,
       relationship: () => "others", eligibility: () => ({ eligible: true, reason: "eligible" }),
     });
     const index = new SearchIndex(), projection = replay();
@@ -193,7 +193,7 @@ test("non-test direct search privacy adapter effects refuse before reading or mu
     const projection = replay();
     const social = new SocialService(new InMemoryCommunityRepository<SocialRecord>(iso), clock);
     const messaging = new MessagingService(new InMemoryCommunityRepository<MessagingRecord>(iso), clock, {
-      retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2,
+      retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 10,
       relationship: () => "others", eligibility: () => ({ eligible: true, reason: "eligible" }),
     });
     const sources = new SearchSources(index, {

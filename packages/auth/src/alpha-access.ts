@@ -29,6 +29,9 @@
  *    So guesses spend nothing, and a refused request sends nothing and writes no event. If the limits
  *    port throws or gives an unclear answer, the request is refused as `limits-unavailable`.
  * 8. The refusal log keeps the newest entries only and counts the ones it dropped.
+ * 9. The chain alone cannot show that its end is missing, or that someone changed it and hashed it
+ *    again. So a replay needs an anchor: the last sequence number and head, which the host saved apart
+ *    from the log. A caller without one must say `unanchored`, and then gets a marked snapshot but no store.
  *
  * In-memory only, for the devnet and localnet alpha; it holds no contact detail (W37) and no real
  * personal data may enter it before W38 is met. Same-model review is not an audit.
@@ -360,11 +363,37 @@ export interface AlphaAccessSnapshot {
   readonly people: readonly { readonly personId: string; readonly role: AlphaRole; readonly access: AccessState; readonly noticeVersion: string | null; readonly pauseScope: string | null }[];
   readonly invitations: readonly InvitationView[];
   readonly head: string;
+  readonly history: AlphaHistory;
 }
 
+/**
+ * The end of a log: the number and the hash of its last event. `AlphaAccessStore.anchor()`
+ * gives it, also for an empty log. The host saves it after every operation, where nobody who can
+ * change the log can change it. An anchor taken from the log that is replayed proves nothing, and an
+ * old log still fits its own old anchor, so the host keeps the newest one.
+ */
+export interface AlphaLogAnchor {
+  readonly seq: number;
+  readonly head: string;
+}
+
+/**
+ * `anchored`: this store wrote every event, or an anchor confirmed the log that it was built from.
+ * `unanchored`: nothing confirmed the log, so its end may be missing and its events may be rewritten.
+ */
+export type AlphaHistory = "anchored" | "unanchored";
+
+/**
+ * Only an anchored replay gives a store. A cut-off log can show a removed person as active. So an
+ * unanchored replay gives a marked snapshot, which can be read but opens no session and takes no write.
+ * `anchor-required`: the anchor is missing or malformed. `chain-broken`: the log is not the recorded one,
+ * and `seq` is the first event that does not fit, or the last one when only the head differs.
+ * `invalid-event`: the chain holds, but the event at `seq` breaks a rule of this module or roster.
+ */
 export type ReplayResult =
-  | { readonly ok: true; readonly store: AlphaAccessStore }
-  | { readonly ok: false; readonly reason: "chain-broken" | "invalid-event"; readonly seq: number };
+  | { readonly ok: true; readonly history: "anchored"; readonly store: AlphaAccessStore }
+  | { readonly ok: true; readonly history: "unanchored"; readonly snapshot: AlphaAccessSnapshot & { readonly history: "unanchored" } }
+  | { readonly ok: false; readonly reason: "anchor-required" | "chain-broken" | "invalid-event"; readonly seq: number };
 
 // ---------------------------------------------------------------------------------------------
 // Helpers
@@ -625,6 +654,45 @@ function copyEvent(event: AlphaAccessEvent): AlphaAccessEvent {
   return freezeDeep(structuredClone(event));
 }
 
+/** The caller's anchor as a private copy, so each field is read once. Undefined when it is missing or malformed. */
+function readAnchor(value: unknown): AlphaLogAnchor | undefined {
+  try {
+    const anchor: unknown = structuredClone(value);
+    if (!exactKeys(anchor, ["seq", "head"])) return undefined;
+    const { seq, head } = anchor;
+    return isSafeTime(seq) && typeof head === "string" && HEX64.test(head) ? { seq, head } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Copies the log and checks every number, link and hash, then its end against the anchor. No rule runs
+ * here, so a log that is not the recorded one is never judged by its content. Returns the copies, or the
+ * number of the event that does not fit.
+ */
+function readChain(events: unknown, anchor: AlphaLogAnchor | null): readonly AlphaAccessEvent[] | number {
+  if (!Array.isArray(events)) return 0;
+  const chain: AlphaAccessEvent[] = [];
+  const length = events.length;
+  let head = GENESIS;
+  for (let seq = 1; seq <= length; seq++) {
+    if (anchor !== null && seq > anchor.seq) return seq;
+    try {
+      const event = structuredClone(events[seq - 1]) as AlphaAccessEvent;
+      if (!exactKeys(event, ["seq", "at", "kind", "actor", "data", "prevHash", "hash"]) || event.seq !== seq
+        || event.prevHash !== head || event.hash !== eventHash(event)) return seq;
+      chain.push(freezeDeep(event));
+      head = event.hash;
+    } catch {
+      // an event that cannot be copied or hashed was never in the chain
+      return seq;
+    }
+  }
+  if (anchor === null || (chain.length === anchor.seq && head === anchor.head)) return chain;
+  return Math.min(chain.length + 1, anchor.seq);
+}
+
 // ---------------------------------------------------------------------------------------------
 // The store
 
@@ -680,37 +748,36 @@ export class AlphaAccessStore {
   }
 
   /**
-   * Rebuilds a store from an exported event log (T-W22). Every event's link and hash are checked,
-   * then the same reducer that wrote it applies it again, so a removed, reordered, edited or
-   * rule-breaking event fails. The access log of refusals is diagnostic and is not replayed.
+   * Replays an exported event log (T-W22). First the whole chain is checked, and its end against
+   * `anchor`. So a removed, reordered or edited event fails, and so do a cut-off end, an extra event
+   * and a rewrite with new hashes. Then the reducer that wrote the events applies them again, so an
+   * event that breaks a rule fails too. The word `unanchored` skips only the check of the end, and
+   * the result then carries that mark. The refusal log is not replayed.
    */
-  static fromEvents(events: readonly unknown[], options: AlphaAccessOptions): ReplayResult {
+  static fromEvents(events: readonly unknown[], options: AlphaAccessOptions, anchor: AlphaLogAnchor | "unanchored"): ReplayResult {
     const store = new AlphaAccessStore(options);
-    if (!Array.isArray(events)) return { ok: false, reason: "chain-broken", seq: 0 };
-    for (let index = 0; index < events.length; index++) {
-      const event = events[index] as AlphaAccessEvent;
-      if (!exactKeys(event, ["seq", "at", "kind", "actor", "data", "prevHash", "hash"]) || event.seq !== index + 1
-        || event.prevHash !== store.head || typeof event.hash !== "string" || !HEX64.test(event.hash)) {
-        return { ok: false, reason: "chain-broken", seq: index + 1 };
-      }
-      let expected: string;
-      try {
-        expected = eventHash(event);
-      } catch {
-        return { ok: false, reason: "invalid-event", seq: index + 1 };
-      }
-      if (expected !== event.hash) return { ok: false, reason: "chain-broken", seq: index + 1 };
+    const expected = anchor === "unanchored" ? null : readAnchor(anchor);
+    if (expected === undefined) return { ok: false, reason: "anchor-required", seq: 0 };
+    const chain = readChain(events, expected);
+    if (typeof chain === "number") return { ok: false, reason: "chain-broken", seq: chain };
+    for (const event of chain) {
       try {
         store.validateEvent(event);
         store.apply(event);
       } catch (error) {
-        if (error instanceof Refusal) return { ok: false, reason: "invalid-event", seq: index + 1 };
+        if (error instanceof Refusal) return { ok: false, reason: "invalid-event", seq: event.seq };
         throw error;
       }
-      store.events.push(copyEvent(event));
+      store.events.push(event);
       store.head = event.hash;
     }
-    return { ok: true, store };
+    if (expected !== null) return { ok: true, history: "anchored", store };
+    return { ok: true, history: "unanchored", snapshot: Object.freeze({ ...store.snapshot(), history: "unanchored" }) };
+  }
+
+  /** Where the log ends now. The host saves it after every operation, apart from the log itself, for `fromEvents`. */
+  anchor(): AlphaLogAnchor {
+    return Object.freeze({ seq: this.events.length, head: this.head });
   }
 
   // -------------------------------------------------------------------------------------------
@@ -1076,7 +1143,10 @@ export class AlphaAccessStore {
     return this.dropped;
   }
 
-  /** The derived state as plain data, for review and replay comparison. Holds no code or secret. */
+  /**
+   * The derived state as plain data, for review and replay comparison. Holds no code or secret.
+   * Its `history` is `anchored`, because an unanchored replay gives no store.
+   */
   snapshot(): AlphaAccessSnapshot {
     const now = this.time() ?? this.lastAt();
     return freezeDeep({
@@ -1084,6 +1154,7 @@ export class AlphaAccessStore {
       people: [...this.people.values()].map(p => ({ personId: p.personId, role: p.role, access: p.access, noticeVersion: p.noticeVersion, pauseScope: p.pauseScope })),
       invitations: [...this.invitations.values()].map(i => viewOf(i, now)),
       head: this.head,
+      history: "anchored",
     });
   }
 
