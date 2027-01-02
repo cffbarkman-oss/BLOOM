@@ -77,9 +77,10 @@ response is also retained when the block lookup is unavailable. If an available 
 that index, omits the signature or lists its signatures in a malformed way (a duplicate, or an entry that is no
 signature), every position of that slot in the poll is unknown rather than guessed. A poll never delivers a slot with
 only some of its positions, because a replay would put those first. The same holds across polls: after a success without
-a position, nothing that comes later for its slot claims one. A slot with a delivered transaction that the fetcher no longer
-remembers (5,000 by default) is treated the same way, because nothing could be compared with it. The fetcher remembers the
-last 5,000 such slots, and treats every slot up to the newest forgotten one like them. Stored positions stay. So a late trade
+a position, nothing that comes later for that same slot may claim one. A slot with a listed transaction that the fetcher no longer
+remembers is treated the same way, whether it was delivered (5,000 by default) or given up, because nothing could be compared
+with it. The fetcher remembers the last 5,000 such slots, and treats every slot up to the newest forgotten one in the same way.
+What only a cancelled poll had listed counts like any other listed row. Stored positions stay. So a late trade
 that alone has none is replayed last, and the order of its mint counts as uncertain.
 
 **A new process starts without this memory, so the store checks again.** Each batch carries `positionLists`: by slot, the one
@@ -172,10 +173,12 @@ calls it reverted and another does not, neither is believed, and the transaction
 If it cannot be read, it gets a gap after `maxReadAttempts`. Until then the later one of two different slots names it.
 
 **That also holds after the delivery.** The fetcher remembers which transactions it delivered as reverted without a read, for
-as long as it remembers the delivery. If any later list does not call such a row reverted, the row is read after all: at once
-when the page has room for it, otherwise in its turn with the rows of the extra list. A whole block counts as such a list for
+as long as it remembers the delivery or its last listing has the row, however small its caches are. If any later list does not
+call such a row reverted, the row is read after all: at once when the page has room for it, otherwise in its turn with the
+rows of the extra list. A whole block counts as such a list for
 every row of its slot that it shows with another outcome, also for rows that were listed as reverted in the same poll. If it
-shows the success with its logs and time, that is delivered without another read. A success is then delivered as a second
+shows the success with its logs and time, that is delivered without another read. It counts as soon as the block has arrived,
+also when another block of that poll fails or the poll is cancelled. A success is then delivered as a second
 transaction of the same signature, with its logs. A confirmed revert is not delivered again. A failed read is retried and ends
 in a gap like any other. At most 1,000 such rows wait. The slot of one more gets a loss row. A row that waits
 is in `waitingGaps`, which every later batch then carries with any options. A transaction that was read is not read again,
@@ -209,17 +212,21 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
 
 - The poll lists the missing rows (one request, up to 1,000 rows). If single reads fit, nothing else changes. If not,
   the slots with the most rows are read as **whole blocks**, one request each. The body is taken apart while it
-  arrives, and only transactions that mention the address are parsed. A block is megabytes, so three are in
-  flight at most, and reading stops at 16 MiB.
+  arrives, and its transactions are parsed one by one. Kept are those with the address among their accounts, the
+  loaded ones included, and those that were listed, however the block may write the address. A block is megabytes, so three
+  are in flight at most, and reading stops at 16 MiB.
 - Only the objects directly in `result.transactions` count as transactions. Anything else in that list refuses
   the block, and so do the same objects under another name.
 - The first block of a poll has 2 seconds, the others 5 together. If the first one fails or is not in order,
   or if the time runs out with fewer than `3 * limit` rows read, blocks are left alone for 5 minutes (10
-  seconds if they worked before), doubling up to an hour. The poll goes on with single reads, and lists
-  older rows only if it can read some.
-- **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time, or
-  with an error, is read alone. If that answer has no logs or time either, the read counts as failed: it is
-  retried, and after `maxReadAttempts` there is a gap. It is never taken as seen. Only cut logs are final.
+  seconds if they worked before), doubling up to an hour. After a failure no more blocks are asked for, but those
+  under way are still used. The poll goes on with single reads, and lists older rows only if it can read some.
+- **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time,
+  without the address among its accounts, or with an error, is read alone. If that answer has no logs or time either,
+  the read counts as failed: it is retried, and leaves a gap after `maxReadAttempts`. It is never taken as seen.
+  Only cut logs are final.
+  A block can also show a success for the address that no list has, or that the fetcher has forgotten. It is
+  taken as if it were listed.
 - **Positions of a slot come from one list**, with catch-up on or off. If that list lacks a signature that the
   fetcher knows to be in the slot, or has one at another position than it was delivered with or says itself, all its
   positions are dropped. A complete signature list replaces those of a whole block if a row of the slot is read alone in

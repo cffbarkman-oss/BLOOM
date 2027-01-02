@@ -2,8 +2,10 @@
  * Some transactions of one slot in one request: the whole block, taken apart while it arrives.
  *
  * A block is megabytes of JSON, nearly all of it about other programs. Parsing it in one go would
- * hold up every web request of the process, so the body is split at its transactions chunk by chunk,
- * and only a transaction that mentions the watched address is parsed. Nothing else is kept.
+ * hold up every web request of the process, so the body is split at its transactions chunk by chunk, and
+ * each is parsed alone. Its bytes cannot say whom it concerns: JSON may escape any character of an address,
+ * and a node can omit a loaded one. So a transaction is kept if its accounts include the watched address
+ * or if the caller asks for its signature. Of the others, only the signature and the position are kept.
  *
  * Any doubt is an error, and the caller then reads the transactions one by one.
  */
@@ -26,8 +28,10 @@ export interface BlockTransaction {
 
 export interface BlockRead {
   blockTime: unknown;
-  /** By signature. Only transactions that mention the address. */
+  /** By signature. Only transactions with the address among their accounts, or that the caller wanted. */
   transactions: Map<string, BlockTransaction>;
+  /** Where each transaction of the block stands, by signature. */
+  positions: Map<string, number>;
 }
 
 const QUOTE = 0x22;
@@ -121,16 +125,26 @@ function createSplitter(onTransaction: (text: Buffer, index: number) => void) {
   };
 }
 
+/** Whether the address is one of the accounts, loaded ones included: then a listing for it has the transaction too. */
+function concerns({ transaction, meta }: Record<string, unknown>, address: string): boolean {
+  const message = isReadRecord(transaction) ? transaction.message : undefined;
+  const loaded = isReadRecord(meta) ? meta.loadedAddresses : undefined;
+  return [isReadRecord(message) ? message.accountKeys : undefined, ...isReadRecord(loaded) ? [loaded.writable, loaded.readonly] : []]
+    .some((accounts) => Array.isArray(accounts) && accounts.includes(address));
+}
+
 export async function readBlock(options: {
   url: string;
   fetchImpl: FetchLike;
   address: string;
   slot: number;
   signal: AbortSignal;
+  /** Signatures to return even if the accounts of their transactions lack the address. */
+  wanted?: (signature: string) => boolean;
   /** The provider sent this HTTP status or RPC error code instead of a block. */
   onFailure?: (code: number) => void;
 }): Promise<BlockRead> {
-  const { url, fetchImpl, address, slot, signal, onFailure } = options;
+  const { url, fetchImpl, address, slot, signal, wanted, onFailure } = options;
   const response = await fetchImpl(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -156,15 +170,18 @@ export async function readBlock(options: {
   try {
     if (!response.ok) throw new Error("block refused");
     const transactions = new Map<string, BlockTransaction>();
+    const positions = new Map<string, number>();
     const splitter = createSplitter((text, index) => {
-      if (!text.includes(address)) return;
       const record = JSON.parse(text.toString("utf8")) as Record<string, unknown>;
       const signatures = isReadRecord(record.transaction) ? record.transaction.signatures : undefined;
       const signature: unknown = Array.isArray(signatures) ? signatures[0] : undefined;
-      if (typeof signature !== "string" || signature.length === 0 || transactions.has(signature)) {
+      if (typeof signature !== "string" || signature.length === 0) throw new Error("block has an unnamed transaction");
+      const kept = wanted?.(signature) === true || concerns(record, address);
+      if (transactions.has(signature) || (kept && positions.has(signature))) {
         throw new Error("block has a contradictory transaction");
       }
-      transactions.set(signature, { index, record });
+      positions.set(signature, index);
+      if (kept) transactions.set(signature, { index, record });
     });
     let bytes = 0;
     let turn = BYTES_PER_TURN;
@@ -189,7 +206,7 @@ export async function readBlock(options: {
     if (!isReadRecord(block) || !Array.isArray(list) || list.length !== count || !list.every((entry) => entry === 0)) {
       throw new Error("block is not a list of transactions");
     }
-    return { blockTime: block.blockTime, transactions };
+    return { blockTime: block.blockTime, transactions, positions };
   } finally {
     signal.removeEventListener("abort", cancel);
     cancel();

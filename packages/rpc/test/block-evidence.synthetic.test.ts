@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import { inspect } from "node:util";
 import { encodeBase58 } from "@bark/solana";
 import { readBlockEvidence, type BlockEvidence, type BlockEvidenceRequest } from "../src/block-evidence.js";
+import { readBlock } from "../src/block-read.js";
 import { createHedgedLanes, type LaneRead } from "../src/hedged-lanes.js";
 import * as rpc from "../src/index.js";
 import { createRpcFetcher, readRpc, type FetchLike } from "../src/index.js";
@@ -370,5 +371,59 @@ describe("block evidence beside the history fetcher", () => {
   test("the package does not export the module yet", () => {
     assert.ok(Object.hasOwn(rpc, "readRpc"));
     assert.equal(Object.hasOwn(rpc, "readBlockEvidence"), false);
+  });
+});
+
+describe("transactions taken out of a whole block", () => {
+  const ADDRESS = hash(7);
+  const other = hash(8);
+  const escape = (text: string) => "\\u" + text.charCodeAt(0).toString(16).padStart(4, "0") + text.slice(1);
+  const row = (signature: string, accounts: string[], loaded: { writable: string[]; readonly: string[] } = { writable: [], readonly: [] }) => ({
+    transaction: { signatures: [signature], message: { accountKeys: accounts } }, meta: { err: null, loadedAddresses: loaded, logMessages: ["log of " + signature] }, version: 0,
+  });
+  const taken = async (rows: unknown[], wanted?: (signature: string) => boolean, change = (text: string) => text) => {
+    const text = change(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { blockTime: 5, transactions: rows } }));
+    return readBlock({
+      url: "https://rpc.test", address: ADDRESS, slot: SLOT, signal: new AbortController().signal, ...wanted === undefined ? {} : { wanted },
+      fetchImpl: async () => ({ ok: true, status: 200, text: async () => text, body: new Response(text).body }),
+    });
+  };
+  const rows = [
+    row("vote", [other]), row("static", [other, ADDRESS]), row("writable", [other], { writable: [ADDRESS], readonly: [] }),
+    row("readonly", [other], { writable: [], readonly: [other, ADDRESS] }), row("listed", [other]), row("remembered", [other]),
+  ];
+  const kept = ({ transactions }: Awaited<ReturnType<typeof taken>>) => [...transactions].map(([signature, { index, record }]) => {
+    assert.deepEqual(record, rows[index], "as the provider sent it");
+    return [signature, index];
+  });
+  const all = [["vote", 0], ["static", 1], ["writable", 2], ["readonly", 3], ["listed", 4], ["remembered", 5]];
+
+  test("listed and remembered signatures come whatever the bytes of their accounts are, and the others only for the address", async () => {
+    const wanted = (signature: string) => signature === "listed" || signature === "remembered";
+    for (const change of [
+      (text: string) => text,
+      (text: string) => text.replaceAll(ADDRESS, escape(ADDRESS)),
+      (text: string) => text.replaceAll('"listed"', '"' + escape("listed") + '"').replaceAll('"remembered"', '"' + escape("remembered") + '"').replaceAll(ADDRESS, escape(ADDRESS)),
+    ]) {
+      const block = await taken(rows, wanted, change);
+      assert.deepEqual(kept(block), all.slice(1));
+      assert.deepEqual([...block.positions], all, "and the position of every transaction");
+      assert.deepEqual(kept(await taken(rows, undefined, change)), all.slice(1, 4));
+    }
+  });
+
+  test("an address in a log or in the data of another program is none of the accounts", async () => {
+    const memo = { ...row("memo", [other]), meta: { err: null, loadedAddresses: { writable: [], readonly: [] }, logMessages: ["Program log: " + ADDRESS] } };
+    const block = await taken([memo]);
+    assert.deepEqual([[...block.transactions], [...block.positions]], [[], [["memo", 0]]]);
+  });
+
+  test("a block is refused if a transaction has no name, or if one that matters comes twice", async () => {
+    const wanted = (signature: string) => signature === "listed";
+    const nameless = [{ ...row("a", [other]), transaction: { message: { accountKeys: [other] } } }, row("", [other]), { meta: null }, {}];
+    for (const list of [...nameless.map((entry) => [rows[1], entry]), [rows[1], rows[1]], [rows[4], rows[4]], [row("static", [other]), rows[1]], [rows[1], row("static", [other])]]) {
+      await assert.rejects(taken(list, wanted), { message: /^block has (an unnamed|a contradictory) transaction$/u }, JSON.stringify(list));
+    }
+    assert.deepEqual([...(await taken([rows[0], rows[1], rows[0]], wanted)).transactions.keys()], ["static"], "the same stranger twice says nothing about the others");
   });
 });

@@ -1,7 +1,7 @@
 // Synthetic and offline: more new rows than the fetcher can list or read must reach the health history.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -836,6 +836,239 @@ for (const [name, target, shownBefore] of [["in the same poll", "t25", false], [
       await poll();
       assert.equal(new FileEventStore(file).size(), events, "and nothing comes twice");
     }
+  });
+}
+
+/** Answers that the test gives itself, over a stream as `fetch` has it. */
+const streamedReply = (result: unknown, change: (text: string) => string = (text) => text) => {
+  const text = change(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  return { ok: true, status: 200, text: async () => text, body: new Response(text).body };
+};
+const refusal = { ok: false, status: 503, text: async () => "synthetic: refused" };
+type RpcCall = { method: string; params: [string | number, { limit: number; before?: string; until?: string; transactionDetails?: string }] };
+/** Everything that the fetcher did so far has had its effect. */
+const settle = async () => { for (let count = 0; count < 20; count += 1) await new Promise<void>((resolve) => { setImmediate(resolve); }); };
+
+for (const catchUp of [false, true]) {
+  // Three trades are read one by one. Thirty are read as a whole block, if that is allowed.
+  for (const count of catchUp ? [3, 30] : [3]) {
+    test("a trade that only a cancelled poll had listed keeps the others of its slot from claiming any, across restarts of the store, " + count + " trades, catchUp " + catchUp, async (t) => {
+      const dir = mkdtempSync(join(tmpdir(), "bark-fetch-cancelled-order-synthetic-"));
+      t.after(() => rmSync(dir, { recursive: true, force: true }));
+      const file = join(dir, "events.jsonl");
+      const own = Array.from({ length: count }, (_, at) => "t" + String(at + 1).padStart(2, "0"));
+      const missing = own.at(-2)!;
+      let listed: readonly string[] = [];
+      let block: readonly string[] = ["x", ...own];
+      let blocks = 0;
+      let hold: (() => void) | undefined;
+      const record = (signature: string) => ({
+        transaction: { signatures: [signature], message: { accountKeys: [signature === "x" ? "V" : "fixture-address"] } }, meta: { err: null, logMessages: ["log"], innerInstructions: [] },
+      });
+      const fetchImpl: FetchLike = async (_url, init) => {
+        const { method, params: [target, options] } = JSON.parse(init.body) as RpcCall;
+        if (method === "getSignaturesForAddress") {
+          const end = options.before === undefined ? listed.length : listed.indexOf(options.before);
+          return streamedReply(listed.slice(Math.max(0, end - options.limit), end).reverse().map((signature) => listedRow(signature, 9)));
+        }
+        const full = options.transactionDetails === "full";
+        if (hold !== undefined && (full || method === "getTransaction")) {
+          hold();
+          return new Promise((_resolve, reject) => { init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true }); });
+        }
+        if (method === "getTransaction") return streamedReply({ slot: 9, blockTime: 1, ...record(String(target)) });
+        blocks += Number(full);
+        return streamedReply(full ? { blockTime: 1, transactions: block.map(record) } : { signatures: block });
+      };
+      const start = (limit: number) => {
+        const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", limit, catchUp, fetchImpl });
+        return { fetcher, poll: async () => runOnce(new FileEventStore(file), await fetcher.fetchBatch(), "pumpfun", buyOf, quiet) };
+      };
+      const stored = () => {
+        const store = new FileEventStore(file);
+        const positions = new Map(store.all().map((event) => [event.signature, event.transactionIndex]));
+        return {
+          prices: store.tradesFor("A").map(({ price }) => price), positions: [...positions].sort().map(([, position]) => position),
+          uncertain: store.orderingUncertainFor("A"), unknown: store.historyStatus().unknownIntervals, conflicts: store.historyStatus().conflicts,
+        };
+      };
+      const { fetcher, poll } = start(10);
+      await poll();
+      listed = own;
+      const caller = new AbortController();
+      const reading = new Promise<void>((resolve) => { hold = resolve; });
+      const cancelled = fetcher.fetchBatch(caller.signal);
+      await reading;
+      caller.abort();
+      await assert.rejects(cancelled);
+      hold = undefined;
+      assert.equal(existsSync(file), false, "a cancelled poll stores nothing");
+
+      // The next answers all lack one trade that the cancelled poll was shown, so they count the later ones wrong.
+      const others = own.filter((signature) => signature !== missing);
+      listed = others;
+      block = ["x", ...others];
+      await poll();
+      const gap = [{ from: 9, to: 9, status: "unknown" }];
+      const priced = (signatures: readonly string[]) => signatures.map((signature) => Number(signature.slice(1)));
+      assert.deepEqual(stored(), { prices: priced(others), positions: others.map(() => undefined), uncertain: true, unknown: gap, conflicts: 0 });
+      assert.equal(blocks, count > 3 ? 1 : 0, "the block was compared");
+
+      // The trade is listed again, and the whole block with it. What is stored has no position, so it gets none either.
+      // The replay then goes by signature, and says that this order is uncertain.
+      listed = own;
+      block = ["x", ...own];
+      await poll();
+      assert.deepEqual(stored(), { prices: priced(own), positions: own.map(() => undefined), uncertain: true, unknown: gap, conflicts: 0 });
+
+      // Only a process that reads the whole slot once more can order it.
+      await start(30).poll();
+      assert.deepEqual(stored(), { prices: priced(own), positions: own.map((_, at) => at + 1), uncertain: false, unknown: gap, conflicts: 0 });
+    });
+  }
+}
+
+// What scripts/fetcher-rpc.mjs makes of the setting, here with caches so small that they forget.
+for (const setting of ["0", "1"]) {
+  test("BARK_RPC_CATCH_UP=" + setting + ": blocks out of order, a refused one, forgotten rows and a stop hide no trade and give no false position to any", async (t) => {
+    const catchUp = setting === "1";
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-combined-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    /** The trades of each slot in chain order, always behind a stranger's transaction. */
+    const chain: Array<{ signature: string; slot: number; position: number }> = [];
+    const grow = (slots: number, perSlot: number) => {
+      const from = (chain.at(-1)?.slot ?? 0) + 1;
+      for (let slot = from; slot < from + slots; slot += 1) {
+        for (let position = 1; position <= perSlot; position += 1) chain.push({ signature: "t" + chain.length, slot, position });
+      }
+    };
+    const own = (slot: number) => chain.filter((trade) => trade.slot === slot).map(({ signature }) => signature);
+    const record = (signature: string) => ({
+      transaction: { signatures: [signature], message: { accountKeys: [signature.startsWith("x") ? "V" : "fixture-address", "K" + signature] } },
+      meta: { err: null, logMessages: ["log"], innerInstructions: [] },
+    });
+    /** Every trade is a success. These are listed as reverted. */
+    const libelled = new Set<string>();
+    const hidden = new Set<string>();
+    /** What the lists said of a trade so far. One success is enough. */
+    const said = new Map<string, "success" | "reverted">();
+    let top = Infinity;
+    let requests = 0;
+    let hold: (() => void) | undefined;
+    let onBlock: ((slot: number) => Promise<"refused" | "escaped" | "plain">) | undefined;
+    const fetchImpl: FetchLike = async (_url, init) => {
+      requests += 1;
+      const { method, params: [target, options] } = JSON.parse(init.body) as RpcCall;
+      if (method === "getSignaturesForAddress") {
+        const rows = chain.filter(({ signature, slot }) => slot <= top && !hidden.has(signature));
+        const find = (signature: string) => rows.findIndex((row) => row.signature === signature);
+        const end = options.before === undefined ? rows.length : find(options.before);
+        const from = options.until === undefined ? 0 : find(options.until) + 1;
+        const answer = rows.slice(Math.max(from, end - options.limit), end).reverse();
+        for (const { signature } of answer) if (said.get(signature) !== "success") said.set(signature, libelled.has(signature) ? "reverted" : "success");
+        return streamedReply(answer.map(({ signature, slot }) => listedRow(signature, slot, libelled.has(signature) ? "AccountInUse" : null)));
+      }
+      if (method === "getTransaction") {
+        if (hold !== undefined) {
+          hold();
+          return new Promise((_resolve, reject) => { init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true }); });
+        }
+        return streamedReply({ slot: chain.find(({ signature }) => signature === target)!.slot, blockTime: 1, ...record(String(target)) });
+      }
+      const signatures = ["x" + target, ...own(Number(target)).filter((signature) => !hidden.has(signature))];
+      if (options.transactionDetails !== "full") return streamedReply({ signatures });
+      const how = await onBlock?.(Number(target)) ?? "plain";
+      if (how === "refused") return refusal;
+      return streamedReply({ blockTime: 1, transactions: signatures.map(record) }, (text) => how === "plain" ? text : text.replaceAll("fixture-address", "fixture\\u002daddress"));
+    };
+    const fetcher = createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", limit: 10, remember: 4, maxUnresolved: 4, catchUp, fetchImpl });
+    const check = () => {
+      const store = new FileEventStore(file);
+      const { unknownIntervals, unknownExtent } = store.historyStatus();
+      const stored = new Map(store.all().map((event) => [event.signature, event.transactionIndex]));
+      const waits = new Set(waiting);
+      for (const { signature, slot, position } of chain) {
+        if (stored.has(signature)) {
+          const claimed = stored.get(signature);
+          assert.ok(claimed === undefined || claimed === position, signature + " stands at " + position + ", not at " + claimed);
+        } else if (said.get(signature) === "success") {
+          assert.ok(waits.has(slot) || unknownIntervals.some(({ from, to }) => slot >= from && slot <= to), signature + " of slot " + slot + " is on no record");
+        } else assert.ok(said.has(signature) || hidden.has(signature) || unknownExtent, signature + " was never listed, and nothing says so");
+      }
+      // A replay keeps the order of the chain wherever it claims to know it.
+      const placed = store.tradesFor("A").map(({ price }) => "t" + price).filter((signature) => stored.get(signature) !== undefined);
+      assert.deepEqual(placed, chain.map(({ signature }) => signature).filter((signature) => stored.get(signature) !== undefined));
+      return { stored, unknownIntervals, uncertain: store.orderingUncertainFor("A") };
+    };
+    let waiting: number[] = [];
+    const poll = async () => {
+      const ceiling = 21 + 2 * fetcher.status().unresolved;
+      requests = 0;
+      const batch = await fetcher.fetchBatch();
+      assert.ok(requests <= ceiling, requests + " requests");
+      waiting = (batch.waitingGaps ?? []).map(({ slot }) => slot);
+      runOnce(new FileEventStore(file), batch, "pumpfun", buyOf, quiet);
+      return check();
+    };
+
+    // A first page. One of its trades is listed as reverted, and the caches soon forget that it ever came.
+    grow(10, 1);
+    libelled.add("t5");
+    assert.equal((await poll()).stored.has("t5"), false);
+    libelled.delete("t5");
+    grow(11, 1);
+    // Later lists call it a success: the second one of this poll, or the page of a lagging node.
+    await poll();
+    top = 10;
+    await poll();
+    top = Infinity;
+    assert.equal((await poll()).stored.has("t5"), true);
+
+    // Three trades in one slot. A stop cuts off the poll that lists them, and then the second one is nowhere to be seen.
+    grow(1, 3);
+    const slot = chain.at(-1)!.slot;
+    const caller = new AbortController();
+    const reading = new Promise<void>((resolve) => { hold = resolve; });
+    const cancelled = fetcher.fetchBatch(caller.signal);
+    await reading;
+    caller.abort();
+    await assert.rejects(cancelled);
+    hold = undefined;
+    hidden.add(own(slot)[1]!);
+    const partial = await poll();
+    assert.deepEqual(own(slot).map((signature) => partial.stored.has(signature)), [true, false, true]);
+    assert.ok(partial.uncertain);
+    assert.ok(partial.unknownIntervals.some(({ from, to }) => from <= slot && to >= slot));
+    hidden.clear();
+    const whole = await poll();
+    assert.deepEqual(own(slot).map((signature) => [whole.stored.has(signature), whole.stored.get(signature)]), own(slot).map(() => [true, undefined]));
+
+    // Five full slots. The newest block shows that there are blocks. Of the next three the newest is refused after the others have arrived.
+    grow(5, 29);
+    const [e, d, c, b, a] = Array.from({ length: 5 }, (_, at) => chain.at(-1)!.slot - at) as [number, number, number, number, number];
+    const target = own(b)[14]!;
+    libelled.add(target);
+    const asked: number[] = [];
+    onBlock = async (at) => {
+      asked.push(at);
+      if (at !== d) return at === b ? "escaped" : "plain";
+      await settle();
+      return asked.length === 4 ? "refused" : "plain";
+    };
+    const burst = await poll();
+    assert.deepEqual(asked, catchUp ? [e, d, c, b] : [], "nothing is asked for after the refusal");
+    const complete = (at: number) => own(at).every((signature) => burst.stored.get(signature) === chain.find((trade) => trade.signature === signature)!.position);
+    assert.deepEqual([e, d, c, b, a].map(complete), catchUp ? [true, false, true, true, false] : [false, false, false, false, false]);
+    assert.equal(burst.stored.has(target), catchUp, "its block has the trade, whatever the listing says");
+    for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+      assert.ok(round < 10, "it settles");
+      await poll();
+    }
+    const last = check();
+    assert.equal(waiting.length, 0);
+    assert.equal(new FileEventStore(file).historyStatus().conflicts, 0);
+    assert.ok(catchUp ? last.unknownIntervals.some(({ from, to }) => from <= a && to >= a) : new FileEventStore(file).historyStatus().unknownExtent);
   });
 }
 

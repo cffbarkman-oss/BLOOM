@@ -1517,6 +1517,25 @@ for (const catchUp of [false, true]) {
     assert.deepEqual(historyGaps, [{ slot: late!.slot, reason: "fetch-expired" }], "rows from before the first page are none of it");
   });
 
+  test("a slot with a late row that only a look back shows gives no position to a row that comes after it, catchUp " + catchUp, async (t) => {
+    const { batch, fetcher } = await afterSpare(t, catchUp, () => {
+      const rows = api!.rows.slice(20);
+      rows.splice(6, 0, { ...rows[5]!, signature: "late" });
+      return reply(json(rows.reverse().map((entry) => ({ ...entry, blockTime: entry.slot + 5 }))));
+    });
+    const { slot } = api!.rows[25]!;
+    assert.deepEqual((await batch.outstanding!()).historyGaps, [{ slot, reason: "fetch-expired" }]);
+    // A page then shows one more row of that slot. The signature list of the slot has this one, but it still lacks the late one.
+    const after = { signature: "s" + api!.rows.length, slot, err: null };
+    api!.rows.push(after);
+    const answer = api!.answer.bind(api);
+    api!.answer = (call) => call.method === "getBlock" && call.target === String(slot) ? reply(json({ signatures: ["vote", "s25", after.signature] })) : answer(call);
+    api!.grow(1);
+    const next = await fetcher.fetchBatch();
+    const positionOf = (wanted: string) => next.filter(({ signature }) => signature === wanted).map(({ transactionIndex }) => transactionIndex);
+    assert.deepEqual([positionOf(after.signature), positionOf(api!.rows.at(-1)!.signature)], [[undefined], [1]]);
+  });
+
   test("a look back still owed at a stop leaves the same gap, catchUp " + catchUp, async (t) => {
     const { batch, longLists } = await afterSpare(t, catchUp, () => undefined, 3);
     assert.equal(longLists(), 0, "the provider was not fast for long enough yet");
@@ -2179,6 +2198,393 @@ for (const before of [false, true]) {
       });
     }
   }
+}
+
+/** `answer`, and what to do once its body has been read to the end. */
+const thenRun = (answer: Answer, done: () => void): Answer => ({ ...answer, body: answer.body!.pipeThrough(new TransformStream({ flush: done })) });
+
+for (const remembered of [false, true]) {
+  const when = remembered ? "in an earlier poll" : "just now";
+  for (const trouble of ["is refused", "is cut off by a stop"]) {
+    test("blocks that arrived before a newer one " + trouble + " are believed over the listing that called a row reverted " + when, async (t) => {
+      // It is in the fourth of the five slots that follow the single rows. All listings call this row reverted, and it is a success.
+      const target = remembered ? "s58" : "s60";
+      const asked: number[] = [];
+      let arrived = 0;
+      let bothArrived!: () => void;
+      const both = new Promise<void>((resolve) => { bothArrived = resolve; });
+      let refuseBlocks = false;
+      const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+        if (call.method === "getSignaturesForAddress") {
+          return reply(json(world.list(call).map((row) => ({ ...row, err: row.signature === target ? REVERTED : null, blockTime: row.slot + 5 }))));
+        }
+        if (!call.full) return undefined;
+        if (refuseBlocks) return reply("no", 400);
+        asked.push(Number(call.target));
+        // The newest block shows that there are blocks. Three are then under way, and the newest of these answers last of all.
+        if (asked.length === 1 || asked.length > 4) return undefined;
+        const signal = signals.at(-1)!;
+        if (asked.length === 2) return both.then(turns).then(() => trouble === "is refused" ? reply("no", 503) : untilAborted(signal));
+        return thenRun(world.answer(call), () => {
+          arrived += 1;
+          if (arrived === 2) bothArrived();
+        });
+      });
+      chain.grow(29);
+      chain.grow(5 * 29, 29);
+      const slots = [...new Set(chain.rows.slice(29).map((row) => row.slot))].reverse();
+      const first = remembered ? 59 : 29;
+      const rest = chain.rows.splice(first);
+      const page = await poll();
+      assert.deepEqual(page.batch.filter((row) => row.signature === target).map((row) => row.meta), remembered ? [{ err: REVERTED, logMessages: null }] : []);
+      chain.rows.push(...rest);
+      const got: RpcTransactionLike[] = [];
+      if (trouble === "is refused") {
+        const { batch, calls, error } = await poll();
+        assert.equal(error, undefined);
+        assert.ok(calls.length <= FULL_PAGE_COST, calls.length + " requests");
+        assert.equal(fullReads(calls), 4, "no block is asked for after the failure");
+        assert.ok(chain.rows.slice(first).every((row) => ![slots[0], slots[2], slots[3]].includes(row.slot) || names(batch).includes(row.signature)), "the other three count");
+        assert.ok(names(batch).includes(target));
+        got.push(...batch);
+      } else {
+        const { outstanding } = await cutOffAt(fetcher, both.then(turns).then(turns));
+        assert.ok((await outstanding!()).waitingGaps.some(({ slot }) => slot === slots[3]));
+        // From here on, only the fetcher's memory of that block speaks for the row.
+        refuseBlocks = true;
+      }
+      assert.deepEqual(asked, slots.slice(0, 4));
+      for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+        assert.ok(round < 40, "it settles");
+        const before = fetcher.status().unresolved;
+        const { batch, calls } = await poll();
+        assert.ok(calls.length <= FULL_PAGE_COST + 2 * Math.min(5, before), calls.length + " requests");
+        assert.deepEqual([lossOf(batch), namedGaps(batch)], [[], []]);
+        got.push(...batch);
+      }
+      assert.deepEqual(names(got).sort(), names(chain.rows.slice(first)).concat(remembered ? [target] : []).sort(), "each once");
+      assert.ok(got.every((row) => row.meta!.err === null && row.meta!.logMessages !== null), "and all as the successes that they are");
+      knownPositions(chain, Object.assign(got, {}));
+    });
+  }
+
+  const escaped = (text: string, signature: string) => text.replace(`"K${signature}","ADDR"`, `"K${signature}","\\u0041DDR"`);
+  for (const [name, spoil, alone] of [
+    ["spells the address with an escape", escaped, false],
+    ["spells the address and the signature with escapes", (text: string, signature: string) =>
+      escaped(text, signature).replace(`["${signature}"]`, `["\\u0073${signature.slice(1)}"]`), false],
+    ["leaves out the loaded address", (text: string, signature: string) => text.replace(`"K${signature}","ADDR"`, `"K${signature}"`), true],
+  ] as const) {
+    test("a block that " + name + " still shows that a row succeeded, whether listed like that or as reverted " + when, async (t) => {
+      for (const available of [true, false]) {
+        const reverted = remembered ? "s28" : "s55";
+        const spoiled = [reverted, "s60"];
+        const { chain, poll, fetcher } = setup(t, (call, world) => {
+          if (call.method === "getSignaturesForAddress") {
+            return reply(json(world.list(call).map((row) => ({ ...row, err: row.signature === reverted ? REVERTED : null, blockTime: row.slot + 5 }))));
+          }
+          if (call.full) {
+            return streamed(spoiled.reduce((text, signature) => {
+              const other = spoil(text, signature);
+              assert.notEqual(other, text);
+              return other;
+            }, json(world.block(Number(call.target)))));
+          }
+          return !available && spoiled.includes(call.target) ? reply(json(null)) : undefined;
+        });
+        chain.grow(20);
+        chain.grow(50, 50);
+        const rest = chain.rows.splice(30);
+        await poll();
+        chain.rows.push(...rest);
+        const got: RpcTransactionLike[] = [];
+        const expired: string[] = [];
+        let reads = 0;
+        for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+          assert.ok(round < 8, "it settles");
+          const before = fetcher.status().unresolved;
+          const { batch, calls, error } = await poll();
+          assert.equal(error, undefined);
+          assert.ok(calls.length <= FULL_PAGE_COST + 2 * before, calls.length + " requests");
+          if (round === 0) assert.equal(fullReads(calls), 1);
+          reads += calls.filter((call) => spoiled.includes(call.target) && call.params[1].encoding === "json").length;
+          assert.deepEqual(lossOf(batch), []);
+          got.push(...batch);
+          expired.push(...names(namedGaps(batch).filter((entry) => entry.reason === "fetch-expired")));
+        }
+        const lost = alone && !available ? spoiled : [];
+        assert.deepEqual(expired.sort(), [...lost].sort(), "what cannot be read has its gap");
+        assert.deepEqual(names(got).sort(), names(rest).concat(remembered ? [reverted] : []).filter((signature) => !lost.includes(signature)).sort(), "each once");
+        assert.ok(got.every((row) => row.meta!.err === null && row.meta!.logMessages !== null && row.transaction.message.accountKeys.includes(ADDRESS)));
+        assert.equal(reads, !alone ? 0 : available ? 2 : 6, "only what the block lacks is read alone");
+        // The signature list of the slot has every row, and so has the block.
+        if (lost.length === 0) assert.equal(knownPositions(chain, Object.assign(got, {})), got.length);
+      }
+    });
+  }
+}
+
+test("a row that a listing called reverted is read after all if a second listing says otherwise, also when smaller caches have let go of it", async (t) => {
+  for (const caches of [{ remember: 4, maxUnresolved: 4 }, { remember: 0, maxUnresolved: 1 }, {}]) {
+    for (const truth of [null, REVERTED]) {
+      const target = "s5";
+      let said: unknown = REVERTED;
+      const { chain, poll, fetcher } = setup(t, (call, world) => call.method !== "getSignaturesForAddress" ? undefined
+        : reply(json(world.list(call).map((row) => ({ ...row, err: row.signature === target ? said : null, blockTime: row.slot + 5 })))), true, caches);
+      chain.grow(PAGE, 1, (at) => "s" + at === target ? truth : null);
+      assert.deepEqual((await poll()).batch.filter((row) => row.signature === target).map((row) => row.meta), [{ err: REVERTED, logMessages: null }]);
+      said = null;
+      chain.grow(PAGE + 1);
+      const label = JSON.stringify({ caches, truth });
+      const got: RpcTransactionLike[] = [];
+      for (let round = 0; round < 4; round += 1) {
+        const before = fetcher.status().unresolved;
+        const { batch, calls } = await poll();
+        if (round === 0) assert.ok(calls.some((call) => call.params[1].before !== undefined), "a second listing shows it");
+        assert.ok(calls.length <= FULL_PAGE_COST + 2 * Math.min(5, before), calls.length + " requests");
+        assert.deepEqual([lossOf(batch), namedGaps(batch)], [[], []], label);
+        got.push(...batch);
+      }
+      assert.equal(fetcher.status().unresolved, 0, label);
+      assert.deepEqual(chain.rows.slice(PAGE).filter((row) => !names(got).includes(row.signature)), [], label);
+      assert.deepEqual(got.filter((row) => row.signature === target && row.meta!.err === null).map((row) => row.meta!.logMessages),
+        truth === null ? [chain.record(chain.rows[5]!).meta.logMessages] : [], label);
+    }
+  }
+});
+
+for (const catchUp of [false, true]) {
+  test("a look back is heard about a row that a listing called reverted, also when smaller caches have let go of it, catchUp " + catchUp, async (t) => {
+    const target = "s32";
+    let stall = false;
+    let release: (() => void) | undefined;
+    const { chain, poll, fetcher, pass } = setup(t, (call, world) => {
+      if (call.method !== "getSignaturesForAddress") return undefined;
+      const listedAs = (err: unknown) => reply(json(world.list(call).map((row) => ({ ...row, err: row.signature === target ? err : null, blockTime: row.slot + 5 }))));
+      if (call.params[1].limit === 1_000 && call.params[1].before === undefined) return new Promise((resolve) => { release = () => resolve(listedAs(null)); });
+      if (!stall) return listedAs(REVERTED);
+      stall = false;
+      return nothing();
+    }, catchUp, { remember: 4, maxUnresolved: 4, spareAfterMs: 25_000 });
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    chain.grow(30);
+    await poll();
+    chain.grow(4);
+    stall = true;
+    const late = poll();
+    await turns();
+    pass(25_000);
+    t.mock.timers.tick(25_000);
+    const got = [...(await late).batch];
+    // Enough new rows that no page and no cache has the row any more when the look back ends.
+    for (let round = 0; release === undefined || round < 6; round += 1) {
+      assert.ok(round < 12, "a look back follows");
+      chain.grow(4);
+      got.push(...(await poll()).batch);
+    }
+    // With caches as small as these, a page can bring it more than once. Each time it is only the word of the listing.
+    const own = () => got.filter((row) => row.signature === target).map((row) => [row.meta!.err, row.meta!.logMessages]);
+    assert.ok(own().length > 0 && own().every(([err, logs]) => err === REVERTED && logs === null));
+    release();
+    await turns();
+    for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+      assert.ok(round < 6, "it settles");
+      got.push(...(await poll()).batch);
+    }
+    assert.deepEqual(own().filter(([err]) => err === null), [[null, chain.record(chain.rows[32]!).meta.logMessages]]);
+  });
+
+  test("a slot with a listed row that is given up and then forgotten has no order any more, catchUp " + catchUp, async () => {
+    for (const how of ["cancelled", "cancelled often", "dropped", "expired", "expired long ago"]) {
+      // With catch-up, a page drops nothing.
+      if (how === "dropped" && catchUp) continue;
+      const row = (signature: string, slot: number) => ({ signature, slot, blockTime: 1, err: null });
+      const filler = (from: number, count: number) => Array.from({ length: count }, (_, at) => row("f" + (from + at), from + at)).reverse();
+      let rows = filler(1, 1);
+      let hold: (() => void) | undefined;
+      const fetcher = createRpcFetcher({
+        url, address: ADDRESS, limit: 3, maxUnresolved: 2, remember: 2, maxReadAttempts: 1, catchUp,
+        fetchImpl: async (_url, init) => {
+          const { method, params } = JSON.parse(init.body) as { method: string; params: [string | number, Record<string, unknown>] };
+          const target = String(params[0]);
+          if (method === "getSignaturesForAddress") return params[1].before === undefined ? reply(json(rows)) : reply("no", 400);
+          if (params[1].transactionDetails === "full") return reply("no", 400);
+          // Slot 9 has three rows, and its list lacks the first of them.
+          if (method === "getBlock") return reply(json({ signatures: target === "9" ? ["b", "c"] : ["f" + target] }));
+          if (hold !== undefined) {
+            hold();
+            return untilAborted(init.signal!);
+          }
+          // More rows are given up after it than the fetcher remembers.
+          const unread = how === "expired" ? ["a", "f20", "f21", "f30", "f31"] : how === "expired long ago" ? ["a", "f30", "f31"] : [];
+          if (unread.includes(target)) return reply(json(null));
+          const slot = target.startsWith("f") ? Number(target.slice(1)) : target.startsWith("many") ? 10 : 9;
+          return reply(json({ slot, blockTime: 1, transaction: { message: { accountKeys: [ADDRESS] } }, meta: { err: null, logMessages: ["log"] } }));
+        },
+      });
+      const gaps: Array<number | null> = [];
+      const poll = async () => {
+        const batch = await fetcher.fetchBatch();
+        gaps.push(...(batch.historyGaps ?? []).map(({ slot }) => slot));
+        return batch;
+      };
+      await poll();
+      // A page of four rows has room for three, so the last one is the one that it drops.
+      rows = how === "dropped" ? [...filler(10, 3), row("a", 9)] : [row("a", 9), ...filler(1, 1)];
+      if (how.startsWith("cancelled")) await cutOffAt(fetcher, new Promise<void>((resolve) => { hold = resolve; }));
+      else await poll();
+      // Each of these polls is shown four more rows. At most 2,001 rows are kept in all.
+      for (let at = 0; how === "cancelled often" && at < 510; at += 1) {
+        rows = [0, 1, 2, 3].map((place) => row("many" + (4 * at + place), 10));
+        await cutOffAt(fetcher, new Promise<void>((resolve) => { hold = resolve; }));
+      }
+      hold = undefined;
+      for (const from of [20, 30, 40]) {
+        // Each page ends with a row that the last one had, and no page shows the first row of slot 9 again.
+        rows = [...filler(from, 3), rows.find(({ slot }) => slot !== 9)!];
+        await poll();
+      }
+      rows = [rows[0]!, row("c", 9), row("b", 9)];
+      const late = (await poll()).filter(({ signature }) => signature === "b" || signature === "c");
+      // Another row that waits can take its turn.
+      if (late.length === 1) late.push(...(await poll()).filter(({ signature }) => signature === "b"));
+      assert.deepEqual(late.map(({ signature, transactionIndex }) => [signature, transactionIndex]).sort(), [["b", undefined], ["c", undefined]],
+        how + ": nobody can tell what the list lacks");
+      assert.ok(gaps.includes(how === "cancelled often" ? null : 9), how + ": the row has its gap");
+    }
+  });
+}
+
+test("a block is one more list of its slot: a success that no list names any more, or not yet, comes with it", async (t) => {
+  // Forgotten: smaller caches have let go of a row that was delivered as reverted, and of others that were read or given up.
+  let refused = true;
+  const target = "s35";
+  const { chain, poll, fetcher, pass } = setup(t, (call, world) => {
+    if (call.full && refused) return reply("no", 400);
+    return call.method !== "getSignaturesForAddress" ? undefined
+      : reply(json(world.list(call).map((row) => ({ ...row, err: row.signature === target ? REVERTED : row.err, blockTime: row.slot + 5 }))));
+  }, true, { remember: 0, maxUnresolved: 20 });
+  chain.grow(30);
+  await poll();
+  chain.grow(60, 60);
+  chain.grow(31, 31, () => REVERTED);
+  const first = await poll();
+  assert.deepEqual(first.batch.filter((row) => row.signature === target).map((row) => row.meta), [{ err: REVERTED, logMessages: null }]);
+  assert.deepEqual([fetcher.status().unresolved, lossOf(first.batch).length], [20, 2], "some wait, and the rest was given up with a gap");
+  refused = false;
+  pass(300_000);
+  const { batch, calls } = await poll();
+  assert.equal(fullReads(calls), 1);
+  assert.ok(calls.length <= FULL_PAGE_COST, calls.length + " requests");
+  assert.deepEqual(names(chain.rows.slice(30, 90)).filter((signature) => !names(batch).includes(signature)), names(chain.rows.slice(53, 73)),
+    "the whole slot, except for the last twenty: they were given up: these are remembered, and have their gap");
+  assert.ok(names(batch).includes(target));
+  assert.ok(batch.every((row) => row.meta!.err === null && row.meta!.logMessages !== null && row.transactionIndex === undefined), "without an order");
+  assert.equal(fetcher.status().unresolved, 0);
+
+  // Not listed yet: the block has it first. When a list has it as well, it does not come a second time.
+  const late = "s33";
+  let hidden = true;
+  const other = setup(t, (call, world) => call.method !== "getSignaturesForAddress" ? undefined
+    : reply(json(world.list(call).filter((row) => !hidden || row.signature !== late).map((row) => ({ ...row, blockTime: row.slot + 5 })))));
+  other.chain.grow(30);
+  await other.poll();
+  other.chain.grow(60, 60);
+  const whole = await other.poll();
+  assert.deepEqual(names(whole.batch).sort(), names(other.chain.rows.slice(30)).sort());
+  assert.equal(knownPositions(other.chain, whole.batch), 60);
+  hidden = false;
+  other.chain.grow(PAGE + 1);
+  assert.deepEqual(names((await other.poll()).batch).sort(), names(other.chain.rows.slice(90)).sort());
+});
+
+test("a success that only a block of a cancelled poll showed stays on record, and its slot gets no positions from a list without it", async (t) => {
+  const late = "s53";
+  let held: (() => void) | undefined;
+  let blocks = 0;
+  const { chain, poll, fetcher, signals } = setup(t, (call, world) => {
+    if (call.method === "getSignaturesForAddress") {
+      return reply(json(world.list(call).filter((row) => row.signature !== late).map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+    }
+    if (!call.full) {
+      return call.method !== "getBlock" ? undefined
+        : reply(json({ signatures: world.block(Number(call.target)).transactions.map((row) => row.transaction.signatures[0]!).filter((signature) => signature !== late) }));
+    }
+    blocks += 1;
+    if (blocks === 1) return undefined;
+    if (held === undefined) return reply("no", 400);
+    held();
+    return untilAborted(signals.at(-1)!);
+  });
+  chain.grow(30);
+  await poll();
+  chain.grow(20, 20);
+  chain.grow(40, 40);
+  const { slot } = chain.rows.at(-1)!;
+  // The newest block comes first. It has been read when the other one is asked for.
+  await cutOffAt(fetcher, new Promise<void>((resolve) => { held = resolve; }));
+  held = undefined;
+  assert.equal(blocks, 2);
+  const got: RpcTransactionLike[] = [];
+  const lost: Array<number | null> = [];
+  for (let round = 0; round === 0 || fetcher.status().unresolved > 0; round += 1) {
+    assert.ok(round < 12, "it settles");
+    const { batch } = await poll();
+    got.push(...batch);
+    lost.push(...lossOf(batch));
+  }
+  assert.deepEqual(names(got).sort(), names(chain.rows.slice(30)).filter((signature) => signature !== late).sort());
+  assert.ok(lost.includes(slot), "no listing has it, so its slot is a gap");
+  assert.deepEqual([...new Set(got.map((row) => [row.slot - slot, row.transactionIndex === undefined].join()))].sort(), ["-1,false", "0,true"]);
+});
+
+for (const catchUp of [false, true]) {
+  test("a look back that shows one more row of a slot while its signature list is under way takes the positions back, catchUp " + catchUp, async (t) => {
+    let stall = false;
+    let hidden = "";
+    let release: (() => void) | undefined;
+    let during = false;
+    const { chain, poll, fetcher, pass } = setup(t, (call, world) => {
+      if (call.method === "getSignaturesForAddress") {
+        const answer = (without: string) => reply(json(world.list(call).filter((row) => row.signature !== without).map((row) => ({ ...row, blockTime: row.slot + 5 }))));
+        if (call.params[1].limit === 1_000 && call.params[1].before === undefined) return new Promise((resolve) => { release = () => resolve(answer("")); });
+        if (!stall) return answer(hidden);
+        stall = false;
+        return nothing();
+      }
+      if (call.method !== "getBlock" || hidden === "") return undefined;
+      // Like the page, the signature list lacks the row.
+      const signatures = world.block(Number(call.target)).transactions.map((row) => row.transaction.signatures[0]!).filter((signature) => signature !== hidden);
+      if (!during) return reply(json({ signatures }));
+      during = false;
+      release!();
+      return turns().then(() => reply(json({ signatures })));
+    }, catchUp, { spareAfterMs: 25_000 });
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    chain.grow(30);
+    await poll();
+    chain.grow(4);
+    stall = true;
+    const late = poll();
+    await turns();
+    pass(25_000);
+    t.mock.timers.tick(25_000);
+    await late;
+    for (let round = 0; release === undefined; round += 1) {
+      assert.ok(round < 6, "a look back follows");
+      chain.grow(4);
+      await poll();
+    }
+    chain.grow(3, 3);
+    hidden = chain.rows.at(-2)!.signature;
+    during = true;
+    const { batch } = await poll();
+    assert.equal(during, false);
+    assert.deepEqual(batch.map((row) => [row.signature, row.transactionIndex]), [[chain.rows.at(-3)!.signature, undefined], [chain.rows.at(-1)!.signature, undefined]]);
+    assert.equal(batch.positionLists?.has(chain.rows.at(-1)!.slot), false, "nor does a store get that list");
+    assert.equal(fetcher.status().unresolved, 1, "the third one waits");
+    assert.deepEqual((await poll()).batch.map((row) => [row.signature, row.transactionIndex]), [[hidden, undefined]]);
+  });
 }
 
 test("a row that waits since a failed poll had it in hand, and is listed as reverted once more, comes once if a block has it too", async (t) => {
