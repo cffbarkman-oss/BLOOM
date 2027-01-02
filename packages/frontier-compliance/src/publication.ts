@@ -12,31 +12,39 @@ function isBlank(name: string): boolean {
   return UNREADABLE.test(name);
 }
 
+/**
+ * The list a source judges. A source cannot use it to swap, add or drop an argument of the domain call. The objects
+ * in the list stay the caller's own. The host judges the very objects that the domain gets, so it must only read them.
+ */
+function frozenCopy(args: readonly unknown[]): readonly unknown[] {
+  return Object.freeze([...args]);
+}
+
 /** Private frontier composition. All arguments reach the underlying domain checks intact. */
 export function publicationHooks(matrix?: MatrixSource) {
   return {
     review(service: Pick<ListingService, "review">, ...args: Parameters<ListingService["review"]>) {
-      requireHook("listing-admit", args, matrix);
+      requireHook("listing-admit", frozenCopy(args), matrix);
       return service.review(...args);
     },
     delist(service: Pick<ListingService, "delist">, ...args: Parameters<ListingService["delist"]>) {
-      requireHook("listing-remove", args, matrix);
+      requireHook("listing-remove", frozenCopy(args), matrix);
       return service.delist(...args);
     },
     admit(workflow: Pick<ListingWorkflow, "decide">, ...args: Parameters<ListingWorkflow["decide"]>) {
-      requireHook("listing-admit", args, matrix);
+      requireHook("listing-admit", frozenCopy(args), matrix);
       return workflow.decide(...args);
     },
     remove(workflow: Pick<ListingWorkflow, "remove">, ...args: Parameters<ListingWorkflow["remove"]>) {
-      requireHook("listing-remove", args, matrix);
+      requireHook("listing-remove", frozenCopy(args), matrix);
       return workflow.remove(...args);
     },
     post(service: Pick<PostingService, "post">, ...args: Parameters<PostingService["post"]>) {
-      requireHook("community-post", args, matrix);
+      requireHook("community-post", frozenCopy(args), matrix);
       return service.post(...args);
     },
     publish(service: Pick<AnnouncementScheduler, "publish">, ...args: Parameters<AnnouncementScheduler["publish"]>) {
-      requireHook("publication", args, matrix);
+      requireHook("publication", frozenCopy(args), matrix);
       return service.publish(...args);
     },
     visible<T>(items: readonly T[], audience: string, channel: string): T[] {

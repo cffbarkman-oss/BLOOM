@@ -22,9 +22,13 @@ export interface Acceptance extends Terms {
   readonly acceptedAt: bigint;
 }
 
+/** One rule for a subject, scope or version, so the check refuses whatever the store would refuse to record. */
+function named(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 function valid(terms: Terms): boolean {
-  return typeof terms.scope === "string" && terms.scope.trim().length > 0
-    && typeof terms.version === "string" && terms.version.trim().length > 0
+  return typeof terms === "object" && terms !== null && named(terms.scope) && named(terms.version)
     && typeof terms.hash === "string" && /^[a-f0-9]{64}$/.test(terms.hash);
 }
 
@@ -32,7 +36,7 @@ function valid(terms: Terms): boolean {
 export function checkSyntheticAcceptance(record: Acceptance | undefined, subject: string, current: Terms, now: bigint, grantedAt?: bigint): void {
   testProfile();
   if (!record || record.synthetic !== true || record.profile !== "test" || record.lane !== "synthetic"
-    || !valid(current) || record.subject !== subject || record.scope !== current.scope
+    || !named(subject) || !valid(current) || record.subject !== subject || record.scope !== current.scope
     || record.version !== current.version || record.hash !== current.hash
     || typeof now !== "bigint" || (grantedAt !== undefined && typeof grantedAt !== "bigint")
     || typeof record.acceptedAt !== "bigint" || record.acceptedAt < 0n || record.acceptedAt > now
@@ -54,7 +58,7 @@ export class SyntheticTermsReview {
 
   accept(subject: string, presented: Terms, current: Terms): Acceptance {
     testProfile();
-    if (typeof subject !== "string" || !subject.trim() || !valid(current)
+    if (!named(subject) || !valid(current)
       || presented.scope !== current.scope || presented.version !== current.version
       || presented.hash !== current.hash) throw Error("terms-mismatch");
     const { scope, version, hash } = current;
@@ -64,7 +68,8 @@ export class SyntheticTermsReview {
   }
 
   requireBeforeConsent(subject: string, current: Terms, grantedAt?: bigint): void {
-    const record = this.#records.get(JSON.stringify([subject, current.scope]));
+    // Absent terms match no record. The check then gives its documented refusal.
+    const record = this.#records.get(JSON.stringify([subject, current?.scope]));
     checkSyntheticAcceptance(record, subject, current, this.#now(), grantedAt);
   }
 }
