@@ -51803,7 +51803,9 @@
                 "type": "string",
                 "enum": [
                   "curve",
-                  "graduated"
+                  "target-reached",
+                  "graduated",
+                  "unknown"
                 ]
               },
               "candles": {

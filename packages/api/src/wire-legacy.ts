@@ -53,7 +53,7 @@ export const legacySchemas = {
   LegacyCandle: obj({ time: num, open: num, high: num, low: num, close: num,
     volumeBase: units, volumeQuote: units, quoteMint: str, quoteDecimals: nullable(nonnegative), trades: nonnegative }, ["quoteMint", "quoteDecimals"]),
   LegacyTokenPage: obj({ page: obj({
-    identity: obj({ mint: str, symbol: str, name: str, decimals: nonnegative }), phase: choices("curve", "graduated"),
+    identity: obj({ mint: str, symbol: str, name: str, decimals: nonnegative }), phase: choices("curve", "target-reached", "graduated", "unknown"),
     candles: array(ref("LegacyCandle")), markers: array(marker),
     cost: obj({ platformFeeBps: nonnegative, priorityLamports: lamports, rentLamports: lamports, totalLamports: lamports }),
     risks: array(risk), highestRisk: nullable(risk), concentration: obj({ holders: nonnegative, top10Bps: num, hhi: num }),
