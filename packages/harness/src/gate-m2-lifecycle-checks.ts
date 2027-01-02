@@ -360,7 +360,9 @@ export function assessM2Lifecycle(runId: string, recording: unknown, evidence?: 
   let issue: Issue | null;
   try {
     const report = replayM2Rehearsal(snapshot(recording));
-    issue = check(report, runId, evidence === undefined ? undefined : snapshot(evidence));
+    // Only a full-cycle report has a plan. Its steps differ, so the v1 rules must not judge it.
+    issue = "plan" in report ? unknown("A full-cycle recording is not a v1 recording")
+      : check(report, runId, evidence === undefined ? undefined : snapshot(evidence));
   } catch {
     issue = unknown("Malformed recording or missing lifecycle facts");
   }

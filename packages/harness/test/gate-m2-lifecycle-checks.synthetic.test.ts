@@ -438,3 +438,13 @@ test("malformed evidence cannot execute readers or substitute an array view", as
   assert.equal(harness.assessM2Lifecycle(RUN, { ...recording, steps: proxy }, evidence()).allPassed, false);
   assert.equal(calls, 0);
 });
+
+test("a full-cycle recording is refused instead of judged by the v1 rules", async t => {
+  const options = { cycle: "full-launch", runId: RUN, target: "devnet" } as const;
+  const { recording } = await runM2Rehearsal(options);
+  if (String(recording.schema) !== "bark.m2-full-launch-cycle.v1") return t.skip("the full-cycle API is not on this trunk");
+  const result = harness.assessM2Lifecycle(RUN, recording);
+  assert.equal(result.allPassed, false);
+  assert.equal(result.status, "unknown");
+  assert.equal(result.reason, "A full-cycle recording is not a v1 recording");
+});
