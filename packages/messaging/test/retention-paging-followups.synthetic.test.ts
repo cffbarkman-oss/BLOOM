@@ -31,7 +31,7 @@ const LISTS = ["messages", "events"] as const;
 type List = typeof LISTS[number];
 
 const settings = (overrides: Partial<MessagingOptions> = {}): MessagingOptions => ({
-  retentionSeconds: 1_000, windowSeconds: 10, accountMax: 500, roomMax: 500, requestMax: 5,
+  retentionSeconds: 1_000, windowSeconds: 10, accountMax: 500, roomMax: 500, requestMax: 5, inviteMax: 500,
   relationship: () => "others", eligibility: () => ({ eligible: true, reason: "eligible" }), ...overrides,
 });
 
@@ -118,7 +118,7 @@ test("the widest retention gives an exact deadline up to the last clock second",
 });
 
 const backendOptions: MessagingBackendOptions = {
-  retentionSeconds: 1_000, windowSeconds: 10, accountMax: 50, roomMax: 50, requestMax: 2,
+  retentionSeconds: 1_000, windowSeconds: 10, accountMax: 50, roomMax: 50, requestMax: 2, inviteMax: 50,
   holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10,
 };
 

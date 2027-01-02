@@ -34,7 +34,7 @@ function setup(overrides: Partial<MessagingOptions> = {}) {
   const repo = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
   const clock = () => at;
   const options: MessagingOptions = {
-    retentionSeconds: 120, windowSeconds: 20, accountMax: 100, roomMax: 100, requestMax: 2,
+    retentionSeconds: 120, windowSeconds: 20, accountMax: 100, roomMax: 100, requestMax: 2, inviteMax: 100,
     abuse: fixture.policy, allowedHosts: ["fixture-short.invalid", "fixture-safe.invalid", "fixture-safee.invalid"],
     relationship: (_identity, peerId) => blocked.has(peerId) ? "blocked" : "others",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
@@ -219,6 +219,9 @@ test("room abuse backend remains synthetic-only", t => {
   const f = setup();
   // Exercise the trusted backend option, not request-provided state.
   const social = SocialBackend.memory(f.clock);
+  // An invite needs two known people.
+  for (const person of [owner, member, third])
+    social.service.upsertProfile(person, { handle: person.principalId.replace("fixture-", ""), displayName: "Fixture person", bio: "Fixture bio" });
   const options = { ...f.options, holderFreshnessSeconds: 60, subscriptionFreshnessSeconds: 60 };
   const composed = MessagingBackend.memory(social, f.clock, options);
   const scope = room(composed.service);

@@ -54,6 +54,21 @@ not necessarily unsubscribed. Subscription never grants chat in an ordinary
 project room, room ownership, moderation, trading capabilities or financial
 eligibility. The same holds for holder status.
 
+### Invites and consent
+
+An invite needs consent from both sides. It is refused if either person blocked
+the other or if one of them is unknown. All three cases give the same denial, so
+the inviter does not learn which one applies. An open invite is listed only
+while it is allowed:
+
+| Who looks | While a block lasts, or while the inviter is unknown |
+| --- | --- |
+| Invited person | The invite is hidden. The room list omits it, and the room, its memberships, its eligibility and joining answer as for a missing room. Declining still works. After the unblock the invite is back. |
+| Owner | The owner's membership list keeps the state `invited`. Inviting the same person again returns that state, writes nothing and costs nothing. |
+
+Active members stay members after a block. Their rooms stay listed, and
+messages by the other person are hidden as before.
+
 ## DM and request privacy
 
 Only known local principals with an accepted mutual friendship may open a
@@ -69,8 +84,13 @@ A declined request does not admit a DM. Duplicate requests/conversations
 are not silently created. A previously accepted request preserves DM
 permission independently of friendship; a pure friend conversation requires
 current friendship. Live bilateral social blocks deny both reads and sends,
-even after an earlier invitation or accepted request. Relationship checks
-use the very same `SocialBackend` as profiles and posts.
+even after an earlier invitation or accepted request. A pending request
+is hidden from its recipient while a block lasts or the sender is unknown.
+The recipient cannot accept it then, but can still decline or block it. The
+sender keeps seeing their own request as `pending`, and a repeat gives the same
+conflict as before the block. Only the person who blocked a request sees it
+with the state `blocked`. For the other person it is no longer listed.
+Relationship checks use the very same `SocialBackend` as profiles and posts.
 
 Only conversation participants with current access can pull the messages,
 event metadata or conversation list. There is no staff lookup by
@@ -104,11 +124,14 @@ and admission is not link safety or destination endorsement.
 
 Explicit trusted `MessagingBackendOptions` supplies positive integer
 `retentionSeconds` (TODO(Q05): approved schedule), sliding rate-window
-`windowSeconds`, per-principal `accountMax`, aggregate `roomMax`, and harder per-principal
-`requestMax` (strictly smaller than `accountMax`); no implicit production
+`windowSeconds`, per-principal `accountMax`, aggregate `roomMax`, harder per-principal
+`requestMax` (strictly smaller than `accountMax`) and per-inviter `inviteMax`; no implicit production
 defaults. Send, edit, edit reversion, restore and request costs share the account budget,
 room content mutations share the room budget, and unsolicited requests have
-their own additional budget. Budgets depend on stable principal and durable
+their own additional budget. Room invites have only the `inviteMax` budget. It
+counts every new invite by one owner over all their rooms, also a new invite
+after the person left. Refused and repeated invites, joining and leaving cost
+nothing. Budgets depend on stable principal and durable
 event time rather than credential rotation. All HTTP writes also consume
 the existing matched route window for the bound stable principal, before input or idempotency
 reservation. Verified unbound credentials use a separate fallback quota

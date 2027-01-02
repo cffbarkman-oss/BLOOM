@@ -46,7 +46,7 @@ function setup(workflow?: Pick<ListingWorkflow, "lookup">) {
   const moderation: SocialModerationService = new SocialModerationService(moderationRepo, target => social.ownerOf(target), clock);
   let eligibility: Eligibility = { eligible: true, reason: "eligible" };
   const messaging = new MessagingService(messagingRepo, clock, {
-    retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2,
+    retentionSeconds: 60, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 10,
     relationship: (identity, other) => {
       const relation = social.relationshipForMessaging(identity, other);
       return !relation.known ? "unknown" : relation.blocked ? "blocked" : relation.friends ? "friends" : "others";

@@ -20,7 +20,7 @@ function setup(overrides: Partial<MessagingOptions> = {}) {
   let at: number = fixture.start;
   let reading: (() => unknown) | undefined;
   const options: MessagingOptions = {
-    retentionSeconds: 100, windowSeconds: 10, accountMax: 10, roomMax: 10, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 10, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 10,
     relationship: () => "others",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
     ...overrides,
@@ -207,7 +207,7 @@ test("an invalid clock reading is a host fault, never caller input, and consumes
 });
 
 test("expire() at retentionSeconds frees the quota once retention reaches the rate window edge", () => {
-  const f = setup({ retentionSeconds: 10, accountMax: 2, requestMax: 1 }), s = f.service, scope = room(s, []);
+  const f = setup({ retentionSeconds: 10, accountMax: 2, requestMax: 1, inviteMax: 2 }), s = f.service, scope = room(s, []);
   s.send(alice, scope, "Fixture retained one");
   s.send(alice, scope, "Fixture retained two");
   f.at(9);
@@ -224,7 +224,7 @@ test("expire() at retentionSeconds frees the quota once retention reaches the ra
 });
 
 test("expiry or deletion inside the window never refunds a charge", () => {
-  const f = setup({ retentionSeconds: 4, accountMax: 2, requestMax: 1 }), s = f.service, scope = room(s, []);
+  const f = setup({ retentionSeconds: 4, accountMax: 2, requestMax: 1, inviteMax: 2 }), s = f.service, scope = room(s, []);
   s.send(alice, scope, "Fixture expiring one");
   const withdrawn = s.send(alice, scope, "Fixture expiring two");
   f.at(1);

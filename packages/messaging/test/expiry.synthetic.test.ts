@@ -13,7 +13,7 @@ const user = (principalId: string): CommunityIdentity => ({
   principalId, credential: { id: "synthetic-credential-" + principalId, scopes: ["read"] }, roles: [], chatProjects: [],
 });
 const config: MessagingBackendOptions = {
-  retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+  retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
   holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10,
 };
 
@@ -321,7 +321,7 @@ test("detached repository snapshots do not force a second replay after clock sam
   let at = START;
   const eligibilityAt: number[] = [];
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: (_room, identity, now) => {
       eligibilityAt.push(now);
@@ -374,7 +374,7 @@ test("sweep uses CommunityRepository.since() after clock sampling without a seco
     since: (count, last) => { sinceCalls++; return inner.since(count, last, inner.all); },
   };
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });
@@ -422,7 +422,7 @@ test("non-since repository mutations during expiry append are reconciled before 
     all: () => inner.all(),
   };
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });
@@ -439,7 +439,7 @@ test("non-since repository mutations during expiry append are reconciled before 
   assert.throws(() => service.messages(bob, scope), MessagingDenied);
   assert.ok(injected);
   const reopened = new MessagingService(inner, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });
@@ -463,7 +463,7 @@ test("sweep re-evaluates newly visible due messages discovered during append rec
     },
   };
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });
@@ -497,7 +497,7 @@ test("stale fallback snapshots that drop validated history are refused", () => {
     },
   };
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });
@@ -539,7 +539,7 @@ test("sweep refuses to persist a backdated expiry when an intervening record at 
       ...(withSince ? { since: (count, last) => inner.since(count, last, inner.all) } : {}),
     };
     const service = new MessagingService(repo, () => at, {
-      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
       relationship: () => "friends",
       eligibility: () => ({ eligible: true, reason: "eligible" }),
     });
@@ -554,7 +554,7 @@ test("sweep refuses to persist a backdated expiry when an intervening record at 
     assert.ok(bumped);
     at = m1.expiresAt + 1;
     const reopened = new MessagingService(inner, () => at, {
-      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+      retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
       relationship: () => "friends",
       eligibility: () => ({ eligible: true, reason: "eligible" }),
     });
@@ -595,7 +595,7 @@ test("sweep accepts fallback repository records with reordered keys while reject
     },
   };
   const service = new MessagingService(repo, () => at, {
-    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 1, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "friends",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
   });

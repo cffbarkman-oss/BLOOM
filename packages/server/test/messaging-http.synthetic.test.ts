@@ -44,7 +44,7 @@ function fixture(t: TestContext, config: {
   } satisfies SocialPrincipalBinding]));
   const backend = SocialBackend.memory(clock);
   const messaging = MessagingBackend.memory(config.messaging === "different-social" ? SocialBackend.memory(clock) : backend, clock, {
-    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3,
+    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3, inviteMax: 15,
     holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10, allowedHosts: ["example.org"],
     reviewers: { isAssigned: id => id === principal("reviewer") },
     ...config.domain,
@@ -353,6 +353,36 @@ test("HTTP maps domain account, room and stricter request limits to 429 independ
   check(await h.post(secondRoom + "/messages/send", "owner", { text: "Synthetic third charged write" }), 200);
   const thirdRoom = roomPath(await h.group());
   check(await h.post(thirdRoom + "/messages/send", "rotated", { text: "Synthetic over account budget" }), 429, "rate_limited");
+});
+
+test("an invite to a blocker and to an unknown person gets one response, and the invite limit maps to 429", async t => {
+  const h = fixture(t, { domain: { inviteMax: 1 } });
+  for (const name of ["owner", "member", "stranger"] as const) await h.profile(name);
+  const path = roomPath(await h.group());
+  const invite = (name: string) => h.post(path + "/memberships/" + principal(name as "member"), "owner", { active: true });
+  const block = async (enabled: boolean) =>
+    void check(await h.post("/social/preferences/" + principal("owner"), "member", { kind: "block", enabled }), 200);
+  const shown = ({ status, body }: Reply) => {
+    const { requestId: _unique, ...error } = (body as { error: Record<string, unknown> }).error;
+    return { status, error };
+  };
+  await block(true);
+  const unknown = await invite("nobody"), blocked = await invite("member");
+  check(blocked, 403, "unauthorized");
+  assert.deepEqual(shown(blocked), shown(unknown));
+  await block(false);
+  check(await invite("member"), 200);
+  const limited = await invite("stranger");
+  check(limited, 429, "rate_limited");
+  assert.equal(limited.headers["Retry-After"], "60");
+  // The invite is hidden from the person who blocked, and a repeat tells the owner nothing.
+  await block(true);
+  assert.deepEqual(check(await h.get("/social/rooms/list", "member"), 200), []);
+  for (const read of ["", "/memberships", "/eligibility"]) check(await h.get(path + read, "member"), 403, "unauthorized");
+  check(await h.post(path + "/memberships/" + principal("member"), "member", { active: true }), 403, "unauthorized");
+  check(await invite("member"), 200);
+  await block(false);
+  check(await h.post(path + "/memberships/" + principal("member"), "member", { active: true }), 200);
 });
 
 test("recorded domain denial retains retry timing without re-executing the key", async t => {
