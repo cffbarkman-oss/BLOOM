@@ -3,8 +3,9 @@
 `openDevnetWallet` in `keys.ts` now writes files. They are the budget of the one disposable test wallet that an
 approved rehearsal plan names. They lie outside the repository, in `.bark-devnet-wallets` in the home directory of
 the account running the rehearsal. The directory has mode 700 and each file has mode 600. A file is created once
-and never rewritten. Beside it, `.bark-devnet-wallets-latest` holds one file for each wallet, with the same modes. It states
-the public address, the number of records and the digest of the last one. Each step replaces it.
+and never rewritten. Outside the home directory, `/var/lib/bark-devnet-wallets` holds one file for each wallet, with the same modes. It states
+the public address, the number of records and the digest of the last one. Each step replaces it. An `observed` record keeps a snapshot
+that shows a new transaction. It holds the same kind of data as the other snapshots.
 
 A record holds the wallet's public address, the plan digest, lamport amounts, a block height, a message digest, a public
 transaction signature or an outcome. Every record except a signature also holds the finalized snapshot it was made from: the
@@ -17,7 +18,7 @@ files about Bark's own test wallet, not a product store with a retention key. Th
 wallet can sign, because without them it is refused. Their retention after that is not covered by this map.
 
 `keys.ts` reads the finalized history of that wallet from the fixed public devnet endpoint. It sends the wallet's address, its
-transaction signatures and a blockhash. All three are public. It keeps nothing in memory after the wallet is dropped.
+transaction signatures, a blockhash and, for a fee quote, the unsigned message of this test wallet. None of them is secret. It keeps nothing in memory after the wallet is dropped.
 The rehearsal script no longer reads that history. Its records of D0 and of the planned steps show the budget totals. They
 hold no new kind of user data.
 

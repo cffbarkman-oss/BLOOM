@@ -144,6 +144,8 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
       // Stored before the key is used. Any later failure leaves the reservation open and stops the wallet.
       const reservation = await wallet?.reserve(expected, { amount, networkFee: networkFeeLamports, priorityFee: 0n, tip: 0n, rent: 0n });
       requireUnchanged();
+      // The budget may have been lost since then. Nothing waits between this check and the call of the key.
+      wallet?.requireReserved(reservation!, expected);
       try {
         const reply = await key.sign(expected.slice());
         if (!isUint8Array(reply) || reply.length !== 64) throw Error();

@@ -42,6 +42,8 @@ export interface WalletBudget {
   readonly records: number; readonly seal: string; readonly funding: string | null; readonly reserved: readonly WalletReservation[];
   /** The last snapshot and the last block height in the records. Every later read must continue both. */
   readonly chain: WalletChain; readonly height: WalletHeight;
+  /** The slots at which the records were read. Each one holds a finalized block. */
+  readonly blocks: readonly number[];
 }
 /**
  * One finalized transaction that names the wallet, and its lamports right before and after. `paid`: the wallet is the fee payer.
@@ -55,8 +57,8 @@ export interface WalletChain { readonly slot: number; readonly balance: bigint; 
 export type WalletQuery = Pick<WalletReservation, "message" | "signature"> & { readonly reservation: string; readonly wallet: string };
 /** What the trusted reader found for one reservation: first a finalized block height and its slot, the balances last. */
 export interface WalletEvidence extends WalletQuery, WalletHeight {
-  /** The RPC's entry for the signature, searched in all history. Null: it has none. Undefined: this was not read. */
-  readonly status?: { readonly slot: number; readonly confirmationStatus: string; readonly err: unknown } | null | undefined;
+  /** The RPC's entry for the signature, searched in all history. Null: it has none. Undefined: this was not read. `confirmations` is null once it is final. */
+  readonly status?: { readonly slot: number; readonly confirmations: number | null; readonly confirmationStatus: string; readonly err: unknown } | null | undefined;
   readonly statusSlot?: number | undefined;
   readonly chain: WalletChain;
 }
@@ -69,16 +71,54 @@ const isText = (value: unknown, bytes: number): value is string => typeof value 
 const copyRows = (history: readonly WalletTransaction[]): WalletTransaction[] =>
   Array.from(history, ({ signature, slot, err, paid, before, after }) => ({ signature, slot, err, paid, before, after }));
 export const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
-/** A transaction error as Solana encodes it: a name, or one name with its details. */
+// The names of Solana's transaction and instruction errors without details, as the RPC gives them. Any other is refused until it is added here.
+const TRANSACTION_ERRORS = ("AccountInUse AccountLoadedTwice AccountNotFound ProgramAccountNotFound InsufficientFundsForFee InvalidAccountForFee AlreadyProcessed "
+  + "BlockhashNotFound CallChainTooDeep MissingSignatureForFee InvalidAccountIndex SignatureFailure InvalidProgramForExecution SanitizeFailure ClusterMaintenance "
+  + "AccountBorrowOutstanding WouldExceedMaxBlockCostLimit UnsupportedVersion InvalidWritableAccount WouldExceedMaxAccountCostLimit WouldExceedAccountDataBlockLimit "
+  + "TooManyAccountLocks AddressLookupTableNotFound InvalidAddressLookupTableOwner InvalidAddressLookupTableData InvalidAddressLookupTableIndex "
+  + "InvalidRentPayingAccount WouldExceedMaxVoteCostLimit WouldExceedAccountDataTotalLimit MaxLoadedAccountsDataSizeExceeded "
+  + "InvalidLoadedAccountsDataSizeLimit ResanitizationNeeded UnbalancedTransaction ProgramCacheHitMaxLimit CommitCancelled").split(" ");
+const INSTRUCTION_ERRORS = ("GenericError InvalidArgument InvalidInstructionData InvalidAccountData AccountDataTooSmall InsufficientFunds IncorrectProgramId "
+  + "MissingRequiredSignature AccountAlreadyInitialized UninitializedAccount UnbalancedInstruction ModifiedProgramId ExternalAccountLamportSpend "
+  + "ExternalAccountDataModified ReadonlyLamportChange ReadonlyDataModified DuplicateAccountIndex ExecutableModified RentEpochModified NotEnoughAccountKeys "
+  + "AccountDataSizeChanged AccountNotExecutable AccountBorrowFailed AccountBorrowOutstanding DuplicateAccountOutOfSync InvalidError ExecutableDataModified "
+  + "ExecutableLamportChange ExecutableAccountNotRentExempt UnsupportedProgramId CallDepth MissingAccount ReentrancyNotAllowed MaxSeedLengthExceeded InvalidSeeds "
+  + "InvalidRealloc ComputationalBudgetExceeded PrivilegeEscalation ProgramEnvironmentSetupFailure ProgramFailedToComplete ProgramFailedToCompile Immutable "
+  + "IncorrectAuthority BorshIoError AccountNotRentExempt InvalidAccountOwner ArithmeticOverflow UnsupportedSysvar IllegalOwner "
+  + "MaxAccountsDataAllocationsExceeded MaxAccountsExceeded MaxInstructionTraceLengthExceeded BuiltinProgramsMustConsumeComputeUnits").split(" ");
+/** The name and the details of an error that has details. */
+const detailed = (err: unknown): [string, unknown] | [] => {
+  const entries = err !== null && typeof err === "object" && !Array.isArray(err) ? Object.entries(err) : [];
+  return entries.length === 1 ? entries[0]! : [];
+};
+/** A transaction error exactly as Solana encodes it: a known name, or a known name with its own kind of details. */
 export function isTransactionError(err: unknown): boolean {
-  const isName = (text: unknown) => typeof text === "string" && /^[A-Z][A-Za-z0-9]*$/.test(text);
-  if (err === null || typeof err !== "object" || Array.isArray(err)) return isName(err);
-  const [entry, ...rest] = Object.entries(err);
-  return entry !== undefined && rest.length === 0 && isName(entry[0]) && entry[1] !== null && entry[1] !== undefined;
+  const upTo = (value: unknown, most: number) => isCount(value) && value <= most;
+  if (typeof err === "string") return TRANSACTION_ERRORS.includes(err);
+  const [name, details] = detailed(err);
+  if (name === "DuplicateInstruction") return upTo(details, 255);
+  if (name === "InsufficientFundsForRent" || name === "ProgramExecutionTemporarilyRestricted") {
+    const [field, index] = detailed(details);
+    return field === "account_index" && upTo(index, 255);
+  }
+  if (name !== "InstructionError" || !Array.isArray(details) || details.length !== 2 || !upTo(details[0], 255)) return false;
+  const cause: unknown = details[1], [kind, value] = detailed(cause);
+  return typeof cause === "string" ? INSTRUCTION_ERRORS.includes(cause) : kind === "Custom" ? upTo(value, 0xffff_ffff) : kind === "BorshIoError" && typeof value === "string";
 }
-/** Each block has a slot of its own. So from one read to a later one the height never falls, and never grows by more than the slots. */
-export const continues = (early: WalletHeight, late: WalletHeight) => isCount(late.blockHeight) && isCount(late.slot)
-  && late.blockHeight >= early.blockHeight && late.blockHeight - early.blockHeight <= late.slot - early.slot;
+/** How many different blocks are known in the slots after `from`, up to `to`. `known` may name a slot more than once. */
+const blocksIn = (known: readonly number[], from: number, to: number) =>
+  known.filter((slot, at) => slot > from && slot <= to && known.indexOf(slot) === at).length;
+/** Every slot that holds a finalized block, as far as the budget and this snapshot show. */
+const knownBlocks = (budget: WalletBudget, chain: WalletChain) => [...budget.blocks, chain.slot, ...chain.history.map(row => row.slot)];
+/**
+ * Each block has a slot of its own. So from one read to a later one the height grows by at most the slots in between, and by at least the blocks
+ * that are known in them. The slot of the later read holds one too.
+ */
+export function continues(budget: WalletBudget, late: WalletHeight, chain: WalletChain): boolean {
+  const early = budget.height, grown = late.blockHeight - early.blockHeight;
+  return isCount(late.blockHeight) && isCount(late.slot) && grown <= late.slot - early.slot
+    && grown >= blocksIn([...knownBlocks(budget, chain), late.slot], early.slot, late.slot);
+}
 // Solana accepts a blockhash for 150 blocks. Its block is no later than the finalized height read at the reservation.
 // So this height plus 150 is never below the real limit. The value of a durable nonce is not a valid blockhash and is refused.
 const BLOCKHASH_BLOCKS = 150;
@@ -132,7 +172,7 @@ export function admitDebit(limits: WalletLimits, at: WalletPosition, debit: Wall
 }
 
 export const NO_BUDGET: WalletBudget = Object.freeze({ records: 0, seal: "", funding: null, reserved: Object.freeze([]),
-  chain: Object.freeze({ slot: 0, balance: 0n, history: Object.freeze([]) }), height: Object.freeze({ blockHeight: 0, slot: 0 }) });
+  chain: Object.freeze({ slot: 0, balance: 0n, history: Object.freeze([]) }), height: Object.freeze({ blockHeight: 0, slot: 0 }), blocks: Object.freeze([]) });
 /** Everything ever reserved. Failed, unknown and never-sent transactions keep counting in full. */
 export const spentBy = (budget: WalletBudget) => budget.reserved.reduce((sum, row) => sum + row.total, 0n);
 /** True while the last reservation has no outcome: Outcome unknown. Don't retry. */
@@ -164,7 +204,7 @@ export function readChain(stored: unknown): WalletChain {
 /** Evidence as it is stored. */
 export const storeProof = ({ reservation, wallet, message, signature, blockHeight, slot, statusSlot, status, chain }: WalletEvidence) =>
   storable({ reservation, wallet, message, signature, blockHeight, slot, statusSlot,
-    status: status && { slot: status.slot, confirmationStatus: status.confirmationStatus, err: status.err }, chain: storeChain(chain) });
+    status: status && { slot: status.slot, confirmations: status.confirmations, confirmationStatus: status.confirmationStatus, err: status.err }, chain: storeChain(chain) });
 export const readProof = (proof: unknown): WalletEvidence => ({ ...proof as WalletEvidence, chain: readChain((proof as WalletEvidence).chain) });
 
 /**
@@ -187,9 +227,13 @@ export function addRecord(budget: WalletBudget, plan: WalletPlan, text: string):
   } else if (kind === "funded" && budget.records === 1) {
     ({ funding } = snapshot());
     if (funding === null) throw corrupt();
+  } else if (kind === "observed" && funding !== null) {
+    // Transactions that were seen before the next step. They are kept, so that no later answer takes them back.
+    snapshot();
+    if (!hasNews(budget, chain)) throw corrupt();
   } else if (kind === "reserved" && funding !== null && !open && typeof message === "string" && /^[0-9a-f]{64}$/.test(message)) {
     height = { blockHeight: record.blockHeight, slot: record.slot } as WalletHeight;
-    if (!continues(budget.height, height) || snapshot().slot < height.slot) throw corrupt();
+    if (snapshot().slot < height.slot || !continues(budget, height, chain)) throw corrupt();
     const costs = ["networkFee", "priorityFee", "amount", "tip", "rent"].map(name => record[name]);
     if (!costs.every(cost => typeof cost === "string" && /^\d{1,20}$/.test(cost))) throw corrupt();
     const sum = (list: unknown[]) => list.reduce<bigint>((all, cost) => all + BigInt(cost as string), 0n);
@@ -204,8 +248,10 @@ export function addRecord(budget: WalletBudget, plan: WalletPlan, text: string):
     chain = evidence.chain;
     height = { blockHeight: evidence.blockHeight, slot: evidence.slot };
   } else throw corrupt();
-  return { records: budget.records + 1, seal: text.slice(-65, -1), funding, reserved, chain, height };
+  return { records: budget.records + 1, seal: text.slice(-65, -1), funding, reserved, chain, height, blocks: [...budget.blocks, chain.slot, height.slot] };
 }
+/** True when a snapshot accepted by checkChain lists a transaction that no record holds so far. */
+export const hasNews = (budget: WalletBudget, chain: WalletChain) => chain.history.length > budget.chain.history.length;
 
 /**
  * Checks one finalized snapshot against the budget. Returns its balance and the funding transaction (null before that lands).
@@ -263,19 +309,22 @@ export function proveOutcome(plan: WalletPlan, budget: WalletBudget, evidence: W
   try { checkChain(plan.limits, budget, chain); } catch (error) { throw unknown((error as Error).message); }
   // Each read must be at least as new as the height. Otherwise the transaction could have landed between the two.
   if (!isCount(blockHeight) || !isCount(slot) || chain.slot < slot) throw unknown("The block height is missing, or newer than the balances");
-  if (slot < budget.chain.slot || !continues(budget.height, { blockHeight, slot }))
+  if (slot < budget.chain.slot || !continues(budget, { blockHeight, slot }, chain))
     throw unknown("The block height is older than the reservation, or impossible for its slot");
   const row = chain.history.find(one => one.signature === signature);
   if (signature !== null) {
     if (status === undefined || !isCount(statusSlot) || statusSlot < slot) throw unknown("The status of its signature was not read");
-    if (status !== null && (status.confirmationStatus !== "finalized" || status.err !== null && !isTransactionError(status.err)))
+    // The RPC counts confirmations only until a transaction is final. A count beside "finalized" contradicts it.
+    if (status !== null && (status.confirmationStatus !== "finalized" || status.confirmations !== null || status.err !== null && !isTransactionError(status.err)))
       throw unknown("Its status is not finalized, or it does not say whether it failed");
     if (status === null ? row !== undefined : row === undefined || row.slot !== status.slot || !isDeepStrictEqual(row.err, status.err))
       throw unknown("Its status and the finalized balances disagree");
     if (status !== null && row !== undefined) {
       if (row.slot > statusSlot) throw unknown("Its status was read before the slot in which it landed");
-      // The least height that its block can have, given the height that was read. The last block that can hold the message is one above the limit.
-      if (blockHeight - Math.max(slot - row.slot, -1) > open.lastBlockHeight + 1) throw unknown("It landed after its last block, which is impossible");
+      // The least height that its block can have, given the heights that were read and the blocks in between. The last block that can hold the message is one above the limit.
+      const blocks = knownBlocks(budget, chain), { height } = budget;
+      const least = Math.max(height.blockHeight + blocksIn(blocks, height.slot, row.slot), blockHeight + blocksIn(blocks, slot, row.slot) - Math.max(slot - row.slot, 0));
+      if (least > open.lastBlockHeight + 1) throw unknown("It landed after its last block, which is impossible");
       return row.err === null ? "executed" : "landed-failed";
     }
   }

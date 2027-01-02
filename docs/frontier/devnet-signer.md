@@ -42,7 +42,7 @@ constant in `scripts/frontier/devnet-e2e-rehearsal.mjs`. That value is `null` to
 option, environment variable or argument can name another wallet. `BARK_DEVNET_KEYPAIR` only says
 where the key file is, and that file must hold the key of the planned address.
 
-The wallet reads all its evidence itself: the cluster, block heights, signature statuses and balances. Its reader is
+The wallet reads all its evidence itself: the cluster, block heights, signature statuses, balances and the fee of each message. Its reader is
 `devnetWalletReader` in the same file. It makes read-only calls to `https://api.devnet.solana.com` and nothing else. A caller that
 passes a reader of its own is refused. Only the `test` profile accepts another reader, through `openDevnetWalletForTest`.
 
@@ -71,6 +71,12 @@ Keep this order. A wallet funded before step 5 is refused for good.
    /opt/bark/solana/bin/solana-keygen new --silent --no-bip39-passphrase --outfile ~/bark-devnet-wallet/wallet.json
    chmod 600 ~/bark-devnet-wallet/wallet.json
    /opt/bark/solana/bin/solana-keygen pubkey ~/bark-devnet-wallet/wallet.json
+   ```
+
+   Once per host, also make the directory for the [latest state of each budget](#budget-records). Only root can. Without it no wallet opens.
+
+   ```sh
+   sudo install -d -m 0700 -o "$(id -un)" -g "$(id -gn)" /var/lib/bark-devnet-wallets
    ```
 
 3. Put the address in a plan. The tool works offline, makes no key and records no approval. It prints the
@@ -123,21 +129,32 @@ The members keep this order. None may be missing or added. A plan may be tighter
 never looser. A debit is the amount, network fee, priority fee, tip and rent together. Proceeds are never
 subtracted. Failed transactions, unknown outcomes and reservations that were never sent count in full.
 
+The caller states these costs, but not the fee alone. Before a reservation the wallet asks its own reader what devnet charges for
+exactly this message. The network and priority fee must together be that amount. A missing or different quote is refused, and nothing is stored.
+
 ### Budget records
 
 The budget is a directory named after the wallet, under `.bark-devnet-wallets` in the home directory of the
 account's passwd entry. Every process, run id and plan for that wallet therefore meets the same budget. Each step is
-one numbered file: `opened`, `funded`, then `reserved`, `signed` and `settled` for each transaction. A record
+one numbered file: `opened`, `funded`, then `reserved`, `signed` and `settled` for each transaction. An `observed` file can come between
+them (see [Finalized history](#finalized-history)). A record
 is created exclusively and synced to disk before the key is used, so of two processes only one can win. Each
 file ends with a digest that covers it and all files before it. They hold public facts only, and no key or path. Each file except
 `signed` also keeps the finalized snapshot it was made from. A `reserved` file also keeps the block height and its slot.
 A budget whose files lack these is refused, such as one written in an earlier format.
 
-A second record lies outside that directory: `.bark-devnet-wallets-latest/ADDRESS.json`, in the same home directory. It
+A second record lies outside the home directory: `/var/lib/bark-devnet-wallets/ADDRESS.json`. It
 states how many records there are and the digest of the last one. Each step is written and synced in both places
 before anything can be signed. On every use the two must agree exactly. So a lost last record, a shorter copy, a deleted
 budget and a missing or changed second record all refuse the wallet, and a budget of the earlier format without
 a second record is refused too. Nothing is repaired or started again.
+
+An old copy of the whole home directory is refused too: its records fit each other, but not the second record. That only
+holds while one restore cannot reach both. So the path is a constant, and one inside the home directory is refused. It must
+belong to this user with mode 700, and nobody else may be able to replace it. The tool never makes it.
+
+Right before the key is used, the wallet reads both places once more. Both must still hold this exact reservation, open and with no signature stored.
+If either one lost it in the meantime, the key is not asked.
 
 A budget starts only when neither place knows the wallet and its finalized history is empty. If the process dies
 between the two writes, the wallet stays refused for good. That reservation then counts as unknown, and the rehearsal needs a fresh
@@ -157,7 +174,15 @@ transaction that names it. The transactions must form one unbroken line:
 
 Net changes are not enough, because a funding from 5 to 9 SOL also adds 4. A list of 1,000 transactions may be cut off, so it is
 refused. So are duplicates, rows that are not finalized and unreadable balances. Each transaction must list every account once,
-with one balance before and one after. Its error must be the same in the list, in the transaction and in the signature status.
+with one balance before and one after. Its error must be the same in the list, in the transaction and in the signature status. It must also be
+an error that Solana has, with details of its kind. An error that this code does not know is refused until a reviewed change adds it.
+
+The payer is the first account of the message itself. An account from a lookup table never signs, so it is never taken for the payer.
+A message that has fewer accounts of its own than signatures is refused.
+
+When a snapshot shows a transaction that no record holds yet, an `observed` record keeps it before anything else happens. That holds
+for opening the wallet, for a reservation and for a settlement, also when the settlement then proves nothing. So a payment that one process saw cannot
+disappear for the next one. A snapshot that is itself refused is not kept.
 
 What a stored snapshot showed is final. Every later one must repeat its transactions exactly, with the same slots, errors and
 balances, and may only add transactions of later slots. The wallet checks this on opening, at each reservation and at each settlement. If a provider revises its answer, or adds a transaction late, the wallet is refused until the answer fits again. D0 also refuses when its own first
@@ -191,10 +216,12 @@ All these facts must also fit one order of events:
 
 - no read is older than the reservation;
 - a block height is never above its slot, never falls and grows by at most the slots that passed;
+- it also grows by at least the finalized blocks that are known in between: one for every slot of a listed transaction or of an earlier read;
 - a status is not read before the slot in which it says that the transaction landed;
 - a transaction does not land after its last block.
 
-The status reply must hold exactly one entry, because one signature was asked for. Only a null there says that there is no status.
+The status reply must hold exactly one entry, because one signature was asked for. Only a null there says that there is no status. A finalized
+status has no count of confirmations. One that still states a count contradicts itself and proves nothing.
 
 A reservation without a stored signature may still have been signed. It settles as `not-executed` only above the same
 limit, and only if every payment in the history is recorded. Missing, stale, contradictory or unavailable
@@ -210,9 +237,9 @@ addresses in [denied-public-keys.json](denied-public-keys.json) are refused befo
 ### What this does not do
 
 - Nothing here sends a transaction. The rehearsal still lacks its transaction signer and its message builder.
-- Both places of the budget are ordinary files of this account. Losing or rolling back either one is refused, and a
-  wallet that is open also refuses old copies of both. Matching old copies of both that are put back between two runs, for
-  example with the whole home directory, are not noticed until the transaction shows in the finalized history. Never
+- Both places of the budget are ordinary files that this account can write. Losing or rolling back either one is refused, the whole home
+  directory included, and a wallet that is open also refuses old copies of both. Only a restore that reaches both places between two
+  runs, such as one of the whole disk, is not noticed until the transaction shows in the finalized history. Never
   restore, edit or delete these files.
 - Use one host and one account. A second host has no budget for the wallet, so it refuses a wallet with history.
 - The checks trust the answers of the one fixed devnet endpoint. Missing, unreadable or contradictory answers are refused.

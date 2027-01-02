@@ -6,11 +6,11 @@ import fs, { chmodSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync,
   symlinkSync, writeFileSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { test as register } from "node:test";
 import { fileURLToPath } from "node:url";
 import { encodeBase58, isOnCurve } from "@bark/solana";
-import { addRecord, admitDebit, checkChain, isPending, latestRecord, NO_BUDGET, proveOutcome, readProof, readWalletPlan, sealRecord, spentBy,
+import { addRecord, admitDebit, checkChain, isPending, isTransactionError, latestRecord, NO_BUDGET, proveOutcome, readProof, readWalletPlan, sealRecord, spentBy,
   storeChain, storeProof, WALLET_TERMS, type WalletBudget, type WalletChain, type WalletDebit, type WalletEvidence, type WalletQuery } from "../src/devnet-wallet-binding.js";
 import { generateTestSigner, isBoundDevnetWallet, openDevnetWallet, openDevnetWalletForTest, type DevnetWalletReader } from "../src/keys.js";
 
@@ -59,11 +59,11 @@ const snapshot = (list: readonly Landed[], slot = 950 + 100 * list.length) =>
 function evidence(query: WalletQuery, chain: WalletChain): WalletEvidence {
   const row = chain.history.find(one => one.signature === query.signature);
   return { ...query, blockHeight: chain.slot - SKIPPED, slot: chain.slot, chain, ...query.signature === null ? {} : { statusSlot: chain.slot,
-    status: row ? { slot: row.slot, confirmationStatus: "finalized", err: row.err } : null } };
+    status: row ? { slot: row.slot, confirmations: null, confirmationStatus: "finalized", err: row.err } : null } };
 }
-/** A debit of exactly `total` that uses every cost there is. */
-const costing = (total: bigint) =>
-  debit({ amount: total - 5_000n - 600_000n - 400_000n - 2_039_280n, priorityFee: 600_000n, tip: 400_000n, rent: 2_039_280n });
+/** A debit of exactly `total`. With a priority fee it uses every cost there is. The devnet fake below quotes the network fee alone. */
+const costing = (total: bigint, priorityFee = 0n) =>
+  debit({ amount: total - 5_000n - priorityFee - 400_000n - 2_039_280n, priorityFee, tip: 400_000n, rent: 2_039_280n });
 
 // ---- The plan format ----
 
@@ -136,7 +136,7 @@ const { limits } = read(planText(null));
 const START = { balance: 4n * SOL, spent: 0n, transactions: 0n };
 
 test("each limit admits its exact value and refuses one lamport more", () => {
-  const half = costing(SOL / 2n);
+  const half = costing(SOL / 2n, 600_000n);
   assert.equal(half.amount + half.networkFee + half.priorityFee + half.tip + half.rent, SOL / 2n);
   assert.deepEqual(admitDebit(limits, START, half), { balance: 7n * SOL / 2n, spent: SOL / 2n, transactions: 1n });
   // Each cost counts: one more lamport in any of them is over the limit.
@@ -267,11 +267,16 @@ test("a changed, dropped, repeated or reordered record is refused, and so is a s
     [{ ...OPENED, chain: undefined }], [{ ...OPENED, chain: FUNDED.chain }], [OPENED, { ...FUNDED, chain: undefined, signature: txid(1) }],
     [OPENED, { ...FUNDED, chain: OPENED.chain }],
     ...[{ amount: "-1" }, { tip: 0 }, { rent: undefined }, { message: "x" }, { chain: undefined }, { chain: OPENED.chain }, { blockHeight: undefined },
-      { blockHeight: "750" }, { slot: undefined }, { slot: "1050" }, { blockHeight: 1_051 }, { slot: 1_051 }, { blockHeight: -1 }, { slot: 749 }]
-      .map(change => [OPENED, FUNDED, reservation(1n, change)])])
+      { blockHeight: "750" }, { slot: undefined }, { slot: "1050" }, { blockHeight: 1_051 }, { slot: 1_051 }, { blockHeight: -1 }, { slot: 749 },
+      // Slots 950, 1,000 and 1,050 hold blocks that the records name. So the height is at least 3 there. Read one slot earlier, that slot holds the third.
+      { blockHeight: 0 }, { blockHeight: 2 }, { blockHeight: 2, slot: 1_049 }]
+      .map(change => [OPENED, FUNDED, reservation(1n, change)]),
+    // A snapshot is stored on its own only when it shows something new, never before the funding.
+    [{ kind: "observed", chain: OPENED.chain }], [OPENED, { ...FUNDED, kind: "observed" }], [OPENED, FUNDED, { ...FUNDED, kind: "observed" }],
+    [OPENED, FUNDED, { kind: "observed", chain: storeChain(snapshot([FUND], 2_000)) }], [OPENED, FUNDED, { kind: "observed" }]])
     assert.throws(() => replay(stored(...list)), corrupt, list.length + ": " + String(JSON.stringify(stored(...list).at(-1))));
   // A snapshot of the same slot or a later one is fine, and so is an older block height before a newer snapshot.
-  for (const change of [{}, { chain: storeChain(snapshot([FUND], 1_060)) }, { blockHeight: 749, slot: 1_049 }, { blockHeight: 0 }])
+  for (const change of [{}, { chain: storeChain(snapshot([FUND], 1_060)) }, { blockHeight: 749, slot: 1_049 }, { blockHeight: 3 }, { blockHeight: 3, slot: 1_049 }])
     assert.equal(replay(stored(OPENED, FUNDED, reservation(1n, change))).reserved.length, 1);
   assert.throws(() => replay(stored({ ...OPENED, plan: sha256("another plan") })), refused(/Another plan already used this wallet/));
 });
@@ -375,7 +380,7 @@ test("historical balances must run from zero to the finalized balance without a 
   gap("a negative balance", { ...whole, history: drained });
   for (const [name, values] of Object.entries({ before: [undefined, null, 4_000_000_000, "4000000000", -1n], after: [undefined, null, 3_999_994_900, "1", -1n],
     signature: [undefined, null, "x", txid(1), encodeBase58(new Uint8Array(32).fill(2))], slot: [undefined, null, "1100", -1, 1.5, 999, 1_151, NaN],
-    err: [undefined, false, 0, "", "no such name", {}, [], ["InstructionError"], { InstructionError: null }, { InstructionError: undefined }, { AccountInUse: 1, AccountLoadedTwice: 1 }, { "": 1 }],
+    err: [undefined, false, 0, "", "no such name", {}, [], ["InstructionError"], { InstructionError: null }, { InstructionError: undefined }, { InstructionError: false }, { AccountInUse: 1, AccountLoadedTwice: 1 }, { "": 1 }],
     paid: [undefined, null, 1] }))
     for (const value of values) gap(name + " " + String(value), { ...whole, history: [funding, { ...payment, [name]: value }] });
   for (const change of [{ balance: undefined }, { balance: 3_999_994_900 }, { balance: null }, { slot: undefined }, { slot: -1 }, { slot: 1.5 }, { slot: 1_099 }])
@@ -416,12 +421,14 @@ test("an outcome is proven only by finalized evidence about exactly the open res
   for (const budget of [replay(stored(OPENED, FUNDED)), replay(stored(OPENED, FUNDED, reservation(100n), SIGNED, settled("not-executed")))])
     assert.throws(() => proveOutcome(PLAN, budget, evidence(query, snapshot([FUND], 5_000))), refused(about));
 
-  const status = { slot: 1_100, confirmationStatus: "finalized", err: null };
+  const status = { slot: 1_100, confirmations: null, confirmationStatus: "finalized", err: null };
   for (const landed of [[], [PAID]]) {
     // Not read, read from an older slot, or not finalized.
     for (const change of [{ status: undefined }, { statusSlot: undefined }, { statusSlot: null }, { statusSlot: 1_149 }]) stays(/status of its signature was not read/, landed, change);
     for (const change of [{ confirmationStatus: "processed" }, { confirmationStatus: "confirmed" }, { confirmationStatus: undefined }, { err: undefined }, { err: false },
-      { err: "" }, { err: {} }, { err: [CUSTOM] }]) stays(/status is not finalized, or it does not say whether it failed/, landed, { status: { ...status, ...change } });
+      // The RPC counts confirmations only until a transaction is final.
+      { confirmations: -1 }, { confirmations: 0 }, { confirmations: 31 }, { confirmations: undefined }, { confirmations: "null" }, { confirmations: false },
+      { err: "" }, { err: {} }, { err: [CUSTOM] }, { err: { InstructionError: false } }]) stays(/status is not finalized, or it does not say whether it failed/, landed, { status: { ...status, ...change } });
     for (const change of [{ blockHeight: undefined }, { blockHeight: null }, { blockHeight: "9999" }, { blockHeight: 1e9 + 0.5 }, { blockHeight: NaN }, { slot: undefined }])
       stays(/block height is missing|status of its signature was not read/, landed, change);
   }
@@ -438,6 +445,8 @@ test("an outcome is proven only by finalized evidence about exactly the open res
   for (const err of ["AccountInUse", { InstructionError: [0, { Custom: 2 }] }, { InstructionError: [1, { Custom: 1 }] }]) stays(disagree, [FAILED], { status: { ...status, err } });
   stays(/history is incomplete/, [], { chain: { ...snapshot([FUND], 1_201), balance: 4n * SOL - 5_100n } });
   stays(/history is incomplete/, [PAID], { chain: { ...snapshot([FUND, PAID]), balance: 4n * SOL } });
+  // The case of the review: status, list and transaction all agree on an error that Solana does not have. It proves no failure.
+  for (const err of [{ InstructionError: false }, { InstructionError: [0] }, "Failed"]) stays(/history is incomplete/, [{ ...FAILED, err }], {});
   // Without a stored signature, a payment of this wallet that nobody recorded may be this very message, whatever it moved.
   for (const change of [-5_100n, 0n]) stays(/unrecorded spending/, [{ ...PAID, change }], {}, unsigned);
 });
@@ -458,6 +467,21 @@ test("heights, statuses and balances must fit one order of events, or nothing is
   for (const [wait, blockHeight] of [[150, 901], [0, 901], [0, 1_050], [151, 902], [151, 1_201], [151, 9_999], [5_000, 5_751]] as const)
     stays(impossible, { ...honest([], wait), blockHeight }, "not-executed");
   for (const blockHeight of [749, 0]) stays(impossible, { ...honest([PAID], 100), blockHeight }, "executed");
+  // The case of the review: the payment is in a block of slot 1,100, and the height was read in the block of slot 1,150. So it grew by two at least.
+  for (const blockHeight of [750, 751]) stays(impossible, { ...honest([PAID], 100), blockHeight }, "executed");
+  assert.equal(proveOutcome(PLAN, signed, { ...honest([PAID], 100), blockHeight: 752 }), "executed");
+  // Every other transaction that names the wallet shows a block too. Two in one slot show one, and those after the height was read do not count.
+  const strangers = (...slots: number[]) => slots.map((slot, at): Landed => ({ signature: txid(20 + at), change: 0n, slot }));
+  const among = [...strangers(1_060, 1_060, 1_070), PAID].map(row => ({ slot: 1_100, ...row }));
+  stays(impossible, { ...honest(among, 100), blockHeight: 753 }, "executed");
+  assert.equal(proveOutcome(PLAN, signed, { ...honest(among, 100), blockHeight: 754 }), "executed");
+  const after = honest([PAID, ...strangers(1_160, 1_170)], 200);
+  assert.equal(proveOutcome(PLAN, signed, { ...after, blockHeight: 752, slot: 1_150, statusSlot: 1_150 }), "executed");
+  // A snapshot that was stored since the reservation also came from a block.
+  const sighting = [...list, (budget: WalletBudget) => ({ kind: "observed", chain: storeChain(later(budget, strangers(1_060), 20)) })], sighted = replay(stored(...sighting));
+  const next = (blockHeight: number) => () => proveOutcome(PLAN, sighted, { ...evidence(queryOf(sighted), extend(sighted.chain, [{ ...PAID, slot: 1_100 }], 1_150)), blockHeight });
+  assert.throws(next(753), refused(impossible));
+  assert.equal(next(754)(), "executed");
   // A height from before the reservation says nothing about it, whatever the balances say.
   stays(impossible, { ...honest([], 200), slot: 1_049 }, "not-executed");
   // The same where the balances of the reservation are newer than its height: the evidence must be newer than both.
@@ -482,12 +506,58 @@ test("heights, statuses and balances must fit one order of events, or nothing is
   const passed = { blockHeight: 901, slot: 1_201 };
   stays(late, lands(1_202, 400, passed), "executed");
   assert.equal(proveOutcome(PLAN, signed, lands(1_202, 400, { blockHeight: 900, slot: 1_200 })), "executed", "the slot after the limit had no block");
+  // Here the heights leave room: 300 slots without a block may follow the payment. But 151 blocks with other transactions came before it, and its own is one more.
+  const crowd = (count: number) => {
+    const rows = Array.from({ length: count }, (_, at): Landed => ({ signature: encodeBase58(new Uint8Array(64).fill(3).fill(at + 1, 0, 1)), change: 0n, slot: 1_051 + at }));
+    return { ...honest([...rows, { ...PAID, slot: 1_210 }], 500), blockHeight: 950 };
+  };
+  assert.equal(proveOutcome(PLAN, signed, crowd(150)), "executed");
+  stays(late, crowd(151), "executed");
 
   // The next reservation continues the height of the last proof too.
   const first = [...list, settled("executed", PAID)], { height, chain } = replay(stored(...first));
   assert.deepEqual([height, chain.slot], [{ blockHeight: 850, slot: 1_150 }, 1_150]);
   for (const change of [{ blockHeight: 849 }, { blockHeight: 851 }, { blockHeight: 849, slot: 1_149 }])
     assert.throws(() => replay(stored(...first, reservation(7n, change))), refused(/missing, corrupt or out of order/), JSON.stringify(change));
+});
+
+test("an error counts only in a form that Solana has, with its own kind of details", () => {
+  const failing = (cause: unknown, index: unknown = 0) => ({ InstructionError: [index, cause] });
+  for (const err of ["AccountInUse", "ProgramAccountNotFound", "CommitCancelled", failing("GenericError"), failing("BorshIoError"), failing({ BorshIoError: "Unknown" }), failing("InvalidSeeds", 255),
+    CUSTOM, failing({ Custom: 0 }), failing({ Custom: 4_294_967_295 }), { DuplicateInstruction: 255 }, { InsufficientFundsForRent: { account_index: 0 } },
+    { ProgramExecutionTemporarilyRestricted: { account_index: 255 } }]) assert.equal(isTransactionError(err), true, JSON.stringify(err));
+  for (const err of [undefined, null, false, 0, 1, "", "accountInUse", "AccountInUse ", "SomethingNew", "InstructionError", "DuplicateInstruction", "InsufficientFundsForRent", "GenericError", "toString",
+    [], ["AccountInUse"], {}, { AccountInUse: null }, { AccountInUse: [] }, { SomethingNew: 1 }, { InstructionError: false }, { InstructionError: true }, { InstructionError: null }, { InstructionError: "GenericError" },
+    { InstructionError: {} }, { InstructionError: { 0: 0, 1: "GenericError", length: 2 } }, { InstructionError: [] }, { InstructionError: [0] }, { InstructionError: [0, "GenericError", 1] },
+    { ...CUSTOM, AccountInUse: 1 }, failing("GenericError", 256), failing("GenericError", -1), failing("GenericError", 0.5), failing("GenericError", "0"), failing("GenericError", null),
+    failing("SomethingNew"), failing("Custom"), failing("AccountInUse"), failing(null), failing(false), failing(6_000), failing({}), failing([]), failing({ Custom: null }), failing({ Custom: "1" }), failing({ Custom: -1 }),
+    failing({ Custom: 1.5 }), failing({ Custom: 4_294_967_296 }), failing({ Custom: 1, BorshIoError: "" }), failing({ GenericError: 1 }), failing({ GenericError: "text" }), failing({ BorshIoError: 1 }), { DuplicateInstruction: 256 }, { DuplicateInstruction: null },
+    { DuplicateInstruction: [1] }, ...["InsufficientFundsForRent", "ProgramExecutionTemporarilyRestricted"].flatMap(name =>
+      [null, 1, {}, [1], { account_index: 256 }, { account_index: -1 }, { account_index: "1" }, { accountIndex: 1 }, { account_index: 1, more: 1 }].map(details => ({ [name]: details })))])
+    assert.equal(isTransactionError(err), false, JSON.stringify(err));
+});
+
+test("what was seen as finalized before an outcome was proven is kept in the budget records", () => {
+  // The case of the review: the payment showed up while its reservation was open. A later answer has neither the payment nor a status.
+  const list = [OPENED, FUNDED, reservation(SOL / 2n - 5_000n), SIGNED], paid: Landed = { ...PAID, change: -6_000n };
+  const observed = (...landed: Landed[]) => (budget: WalletBudget) => ({ kind: "observed", chain: storeChain(later(budget, landed)) });
+  const seen = replay(stored(...list, observed(paid))), corrupt = refused(/missing, corrupt or out of order/);
+  assert.deepEqual([seen.chain.balance, isPending(seen), spentBy(seen), seen.records], [3_999_994_000n, true, SOL / 2n, 5]);
+  const gone = evidence(queryOf(seen), snapshot([FUND], 2_000));
+  assert.equal(proveOutcome(PLAN, replay(stored(...list)), { ...gone, reservation: queryOf(seen).reservation }), "not-executed", "without the record nothing contradicts it");
+  for (const history of [snapshot([FUND], 2_000), snapshot([FUND, { ...paid, change: -5_999n }], 2_000), snapshot([FUND, { ...paid, slot: 1_099 }], 2_000), snapshot([FUND, { ...paid, change: -5_000n, err: CUSTOM }], 2_000)]) {
+    const proof = evidence(queryOf(seen), history), outcome = proof.status ? proof.status.err ? "landed-failed" : "executed" : "not-executed";
+    assert.throws(() => proveOutcome(PLAN, seen, proof), refused(/^Outcome unknown\. Don't retry\. The finalized history contradicts the last stored one/));
+    assert.throws(() => replay(stored(...list, observed(paid), { kind: "settled", outcome, proof: storeProof(proof) })), corrupt);
+  }
+  // A snapshot that is stored on its own continues the one before it as well, and it is checked like every other.
+  const more: Landed = { signature: txid(9), change: 0n, slot: 1_500 };
+  for (const landed of [[FUND, { ...paid, change: -5_999n }, more], [FUND, more, { ...more, signature: txid(8) }], [FUND, paid, { ...more, change: 1n }], [FUND, paid, { ...more, paid: true }]])
+    assert.throws(() => replay(stored(...list, observed(paid), { kind: "observed", chain: storeChain(snapshot(landed, 2_000)) })), corrupt);
+  // The same payment still settles it. So does a further look at a later transaction in between.
+  const settles = (...more: Landed[]) => replay(stored(...list, observed(paid), ...more.map(row => observed(row)), (budget: WalletBudget) =>
+    ({ kind: "settled", outcome: "executed", proof: storeProof(evidence(queryOf(budget), extend(budget.chain, [], 3_000))) })));
+  for (const budget of [settles(), settles({ signature: txid(9), change: 0n })]) assert.deepEqual([isPending(budget), budget.reserved[0]!.outcome, spentBy(budget)], [false, "executed", SOL / 2n]);
 });
 
 test("a stored settlement without valid proof is refused on replay", () => {
@@ -507,7 +577,9 @@ test("a stored settlement without valid proof is refused on replay", () => {
     change(proof => { proof.status.confirmationStatus = "confirmed"; }, "executed", PAID), change(proof => { delete proof.status.err; }, "executed", PAID),
     change(proof => { proof.chain.history[1].before = "1"; }, "executed", PAID), change(proof => { proof.chain.balance = 3_999_994_900; }, "executed", PAID),
     change(proof => { proof.chain.balance = "-1"; }, "executed", PAID), change(proof => { proof.chain.history.pop(); }, "executed", PAID),
-    change(proof => { delete proof.chain; }, "executed", PAID)])
+    change(proof => { delete proof.chain; }, "executed", PAID), change(proof => { proof.status.confirmations = -1; }, "executed", PAID),
+    change(proof => { delete proof.status.confirmations; }, "executed", PAID), change(proof => { proof.blockHeight = 750; }, "executed", PAID),
+    change(proof => { for (const one of [proof.status, proof.chain.history[1]]) one.err = { InstructionError: false }; }, "landed-failed", FAILED)])
     assert.throws(() => replay(stored(...before, record)), corrupt);
   // Stored evidence reads back as the same evidence. A number that JSON cannot hold is refused, because it would become null.
   const proof = evidence(queryOf(replay(stored(...before))), snapshot([FUND, FAILED]));
@@ -529,21 +601,22 @@ class FakeChain implements DevnetWalletReader {
   async getGenesisHash() { this.reads++; if (this.genesis === undefined) throw Error("endpoint credential"); return this.genesis as string; }
   async readWallet() { return snapshot(this.history, this.slot); }
   async readBlockhash(_blockhash: string) { return { valid: true, blockHeight: this.slot - SKIPPED, slot: this.slot }; }
+  async readFee(_message: Uint8Array, _minimum: number) { return 5_000n; }
   async readOutcome(query: WalletQuery) { return evidence(query, await this.readWallet()); }
 }
 /** So many blocks after its reservation a message still has a chance to land. One block more and it has none. */
 const LIFE = 150;
 function place(root: string) {
   const signer = generateTestSigner();
-  const bin = join(root, "bin"), keys = join(root, "keys"), budgets = join(root, "budgets"), path = join(keys, "wallet.json"), ran = join(root, "ran");
-  for (const at of [bin, keys]) mkdirSync(at, { mode: 0o700 });
+  const bin = join(root, "bin"), keys = join(root, "keys"), home = join(root, "home"), budgets = join(home, "budgets"), heads = join(root, "states"), path = join(keys, "wallet.json"), ran = join(root, "ran");
+  for (const at of [bin, keys, home, heads]) mkdirSync(at, { mode: 0o700 });
   writeFileSync(path, canary, { mode: 0o600 });
   const prints = (address: string) => writeFileSync(join(bin, "solana-keygen"), `#!/bin/sh\necho x >> '${ran}'\necho '${address}'\n`, { mode: 0o700 });
   prints(signer.publicKey);
   const file = planText(signer.publicKey), store = join(budgets, signer.publicKey);
-  const heads = budgets + "-latest", latest = join(heads, signer.publicKey + ".json");
-  const open = (chain: DevnetWalletReader, plan = file, approved: string | null = sha256(plan), at = path) =>
-    openDevnetWalletForTest(Buffer.from(plan), at, chain, bin, approved, budgets);
+  const latest = join(heads, signer.publicKey + ".json");
+  const open = (chain: DevnetWalletReader, plan = file, approved: string | null = sha256(plan), at = path, states = heads) =>
+    openDevnetWalletForTest(Buffer.from(plan), at, chain, bin, approved, budgets, states);
   /** Starts of the stand-in CLI. No other program is ever handed the key file. */
   const keyUses = () => existsSync(ran) ? readFileSync(ran, "utf8").length / 2 : 0;
   /** A legacy message of this wallet. Each number gives another message. */
@@ -557,21 +630,21 @@ function place(root: string) {
     chain.land({ signature: encodeBase58(signature), change, err: outcome === "landed-failed" ? CUSTOM : null, paid: true });
     assert.equal(await wallet.settle(id), outcome);
   };
-  /** Keeps both places of the budget as they are now. Each call of the returned function puts them back. */
+  /** Keeps both places of the budget, or the home directory alone, as they are at this moment. Each call of the returned function puts them back. */
   let copies = 0;
-  const keep = () => {
-    const copy = join(root, "copy-" + copies++);
+  const keep = (...places: string[]) => {
+    const copy = join(root, "copy-" + copies++), kept = places.length > 0 ? places : [home, heads];
     mkdirSync(copy, { mode: 0o700 });
-    execFileSync("cp", ["-a", budgets, heads, copy]);
+    execFileSync("cp", ["-a", ...kept, copy]);
     return () => {
-      for (const one of [budgets, heads]) rmSync(one, { recursive: true, force: true });
-      execFileSync("cp", ["-a", join(copy, "budgets"), join(copy, "budgets-latest"), root]);
+      for (const one of kept) rmSync(one, { recursive: true, force: true });
+      execFileSync("cp", ["-a", ...kept.map(one => join(copy, basename(one))), root]);
     };
   };
   /** Every file of the budget with its content. */
   const contents = () => [budgets, heads].flatMap(one => existsSync(one) ? readdirSync(one, { recursive: true, withFileTypes: true }) : [])
     .map(entry => join(entry.parentPath, entry.name)).sort().map(one => [one, lstatSync(one).isFile() ? readFileSync(one, "utf8") : "directory"]);
-  return { signer, prints, keys, path, budgets, store, heads, latest, file, open, keyUses, message, spend, keep, contents };
+  return { signer, prints, keys, path, home, budgets, store, heads, latest, file, open, keyUses, message, spend, keep, contents };
 }
 function publicBytes(address: string): Uint8Array {
   let value = 0n;
@@ -585,7 +658,7 @@ const open2 = async (at: ReturnType<typeof place>, chain: FakeChain) => {
 };
 const STOPPED = refused(/^Outcome unknown\. Don't retry\./);
 /** One of the two places does not fit the other, or is itself broken. */
-const LOST = refused(/^The wallet budget (?:is missing, corrupt or not private|is missing, corrupt or out of order|and the record of its latest state disagree)/);
+const LOST = refused(/^The (?:wallet budget (?:is missing, corrupt or not private|is missing, corrupt or out of order|and the record of its latest state disagree)|directory for the latest state of the budget is missing)/);
 
 const cases: Record<string, (root: string) => Promise<void>> = {
   async "an approved plan binds its fresh wallet, and every other plan is refused before key use"(root) {
@@ -660,7 +733,7 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     const at = place(root);
     for (const used of [new FakeChain(4n * SOL), new FakeChain(0n), new FakeChain(SOL, -SOL)])
       await assert.rejects(at.open(used), refused(/not fresh, or its budget is missing/));
-    assert.deepEqual([existsSync(at.budgets), existsSync(at.heads)], [false, false], "a refused wallet gets no budget");
+    assert.deepEqual([existsSync(at.budgets), readdirSync(at.heads)], [false, []], "a refused wallet gets no budget");
     await at.open(new FakeChain());
     for (const [chain, reason] of [[new FakeChain(4n * SOL - 1n), /exactly one funding/], [new FakeChain(2n * SOL), /exactly one funding of 4 SOL/],
       [new FakeChain(2n * SOL, 2n * SOL), /exactly one funding/], [new FakeChain(4n * SOL + 1n), /above the one funding/],
@@ -766,6 +839,9 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     // More blocks than slots, then balances older than the height.
     answers({ blockHeight: slot + 1 });
     await assert.rejects(wallet.reserve(at.message(1), debit()), refused(/block height is impossible for its slot/));
+    // Slots 950 and 951 hold blocks that the budget names, so a height of 1 is too low.
+    answers({ blockHeight: 1 });
+    await assert.rejects(wallet.reserve(at.message(1), debit()), refused(/block height is impossible for its slot/));
     answers({ slot: slot + 1 });
     await assert.rejects(wallet.reserve(at.message(1), debit()), refused(/^The finalized history is older than the block height$/));
     chain.readBlockhash = async blockhash => { asked.push(blockhash); throw Error("endpoint credential"); };
@@ -777,8 +853,53 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     assert.deepEqual(at.contents(), before, "nothing was stored");
   },
 
-  async "only finalized evidence from the wallet's own reader settles its one open reservation"(root) {
+  async "the wallet's own reader states the fee of the exact message, and another fee reserves nothing"(root) {
+    const at = place(root), chain = new FakeChain(), wallet = await open2(at, chain), before = at.contents(), asked: [string, number][] = [];
+    const quotes = (reply: unknown) => { chain.readFee = async (message, minimum) => { asked.push([sha256(message), minimum]); if (reply === undefined) throw Error("endpoint credential"); return reply as bigint; }; };
+    const another = refused(/^The network and priority fee are not what devnet quotes for this message$/), cost = (networkFee: bigint, priorityFee = 0n) => debit({ amount: SOL / 2n - 5_000n, networkFee, priorityFee });
+    // The case of the review: the claimed fee keeps the debit within 0.5 SOL, and the real one does not.
+    quotes(5_000n);
+    for (const debits of [debit({ amount: 499_999_999n, networkFee: 1n }), debit({ amount: 499_995_001n, networkFee: 4_999n }), cost(4_999n), debit({ networkFee: 5_001n }), debit({ priorityFee: 1n }), debit({ networkFee: 4_999n, tip: 1n })])
+      await assert.rejects(wallet.reserve(at.message(1), debits), another);
+    for (const reply of [null, 5_000, "5000", 0n, -5_000n]) { quotes(reply); await assert.rejects(wallet.reserve(at.message(1), cost(5_000n)), another, String(reply)); }
+    quotes(undefined);
+    await assert.rejects(wallet.reserve(at.message(1), cost(5_000n)), refused(/^The fee of the message could not be read$/));
+    // A quote of 0 cannot make an unknown fee free.
+    quotes(0n);
+    await assert.rejects(wallet.reserve(at.message(1), debit({ networkFee: 0n })), refused(/network fee is unknown/));
+    assert.deepEqual(at.contents(), before, "nothing was stored");
+    assert.deepEqual(asked, asked.map(() => [sha256(at.message(1)), chain.slot]), "the quote is for the reserved message, no older than its block height");
+    // The quote covers the priority fee. Exactly 0.5 SOL with the quoted fee is accepted, and one lamport more is not.
+    quotes(605_000n);
+    await assert.rejects(wallet.reserve(at.message(1), costing(SOL / 2n + 1n, 600_000n)), refused(/One transaction would exceed/));
+    await at.spend(wallet, chain, 1, costing(SOL / 2n, 600_000n), -SOL / 2n);
+    quotes(5_000n);
+    await assert.rejects(wallet.reserve(at.message(2), costing(SOL / 2n, 600_000n)), another);
+    await wallet.reserve(at.message(2), cost(5_000n));
+    assert.equal(wallet.budget().spent, SOL);
+  },
+
+  async "a reservation is good for its key only while both places hold it, open and unsigned"(root) {
     const at = place(root), chain = new FakeChain(), wallet = await open2(at, chain);
+    assert.throws(() => wallet.requireReserved("", at.message(1)), refused(/names no open reservation/));
+    const id = await wallet.reserve(at.message(1), debit()), before = at.contents(), restore = at.keep();
+    wallet.requireReserved(id, at.message(1));
+    assert.throws(() => wallet.requireReserved(sha256("another"), at.message(1)), refused(/names no open reservation/));
+    assert.throws(() => wallet.requireReserved(id, at.message(2)), refused(/is for another message, or it was signed already/));
+    for (const lost of [join(at.store, "002.json"), at.latest, at.store]) {
+      rmSync(lost, { recursive: true });
+      assert.throws(() => wallet.requireReserved(id, at.message(1)), LOST, lost);
+      restore();
+    }
+    wallet.requireReserved(id, at.message(1));
+    assert.deepEqual(at.contents(), before, "the check stores nothing");
+    wallet.signed(id, at.message(1), at.signer.sign(at.message(1)));
+    assert.throws(() => wallet.requireReserved(id, at.message(1)), refused(/is for another message, or it was signed already/));
+  },
+
+  async "only finalized evidence from the wallet's own reader settles its one open reservation"(root) {
+    const at = place(root), chain = new FakeChain();
+    let wallet = await open2(at, chain);
     const id = await wallet.reserve(at.message(1), costing(SOL / 2n)), signature = at.signer.sign(at.message(1));
     wallet.signed(id, at.message(1), signature);
     const landed: Landed = { signature: encodeBase58(signature), change: -SOL / 2n, paid: true, slot: chain.slot + 1 };
@@ -796,22 +917,38 @@ const cases: Record<string, (root: string) => Promise<void>> = {
       ["not-executed", { blockHeight: 9_999, signatureStatus: null }]])
       await stays("the verdict " + JSON.stringify(words), refused(/An outcome is never taken from the caller/), () => settle(...words));
 
-    const status = { slot: landed.slot!, confirmationStatus: "finalized", err: null };
+    const status = { slot: landed.slot!, confirmations: null, confirmationStatus: "finalized", err: null }, restore = at.keep();
     for (const [label, change, history = []] of [
       ["another reservation", { reservation: sha256("another") }], ["another wallet", { wallet: SYSTEM }], ["another message", { message: sha256("another") }],
       ["another signature", { signature: txid(7) }], ["the message before its last block", { blockHeight: reserved + LIFE - SKIPPED - 1 }],
       ["at its last block", { blockHeight: reserved + LIFE - SKIPPED }], ["a height that is impossible for its slot", { slot: reserved + LIFE }],
       ["a height from before the reservation", { slot: reserved - 1 }], ["a status from before the landing", { slot: reserved, blockHeight: reserved - SKIPPED, statusSlot: reserved }, [landed]],
-      ["no block height", { blockHeight: undefined }], ["no status", { status: undefined }], ["an older status", { statusSlot: chain.slot - 1 }],
+      ["no block height", { blockHeight: undefined }], ["a payment of another wallet", { wallet: SYSTEM }, [landed]], ["no status", { status: undefined }], ["an older status", { statusSlot: chain.slot - 1 }],
       ["processed", { status: { ...status, confirmationStatus: "processed" } }, [landed]], ["confirmed", { status: { ...status, confirmationStatus: "confirmed" } }, [landed]],
-      ["no err", { status: { slot: landed.slot, confirmationStatus: "finalized" } }, [landed]], ["another error", { status: { ...status, err: "AccountInUse" } }, [{ ...landed, change: -5_000n, err: CUSTOM }]], ["a status without a balance change", { status }],
+      ["a count of confirmations below zero", { status: { ...status, confirmations: -1 } }, [landed]], ["a count beside finalized", { status: { ...status, confirmations: 12 } }, [landed]],
+      ["an error without its details", { status: { ...status, err: { InstructionError: false } } }, [{ ...landed, change: -5_000n, err: { InstructionError: false } }]],
+      ["a height that did not grow", { slot: reserved + 1, blockHeight: reserved - SKIPPED }, [landed]],
+      ["no err", { status: { slot: landed.slot, confirmations: null, confirmationStatus: "finalized" } }, [landed]], ["another error", { status: { ...status, err: "AccountInUse" } }, [{ ...landed, change: -5_000n, err: CUSTOM }]], ["a status without a balance change", { status }],
       ["a balance change without a status", { status: null }, [landed]], ["no balances", { chain: undefined }],
       ["a balance that does not add up", { chain: { ...await chain.readWallet(), balance: 1n } }], ["an unsafe number", { blockHeight: NaN }],
       ["another funding slot", { chain: snapshot([{ ...fund, slot: fund.slot! - 1 }], chain.slot) }]] as [string, object, Landed[]?][]) {
       chain.history = [fund, ...history];
       chain.readOutcome = async query => ({ ...await honest.call(chain, query), ...change });
-      await stays(label, STOPPED);
-      if (history.length === 0) await assert.rejects(wallet.reserve(at.message(2), debit()), STOPPED, label);
+      if (history.length === 0 || label === "an error without its details" || label === "a payment of another wallet") {
+        await stays(label, STOPPED);
+        if (history.length === 0) await assert.rejects(wallet.reserve(at.message(2), debit()), STOPPED, label);
+        continue;
+      }
+      // A finalized payment was seen. It proves nothing yet, and it stays: without it the next answer does not count.
+      await assert.rejects(wallet.settle(id), STOPPED, label);
+      assert.deepEqual([at.contents().length, wallet.budget()], [before.length + 1, { funded: true, spent: SOL / 2n, transactions: 1, pending: true, reservation: id }], label);
+      chain.history = [fund];
+      chain.readOutcome = honest;
+      for (const one of [wallet, { settle: () => at.open(chain) }]) await assert.rejects(one.settle(id), refused(/The finalized history contradicts the last stored one/), label);
+      restore();
+      // The same object remembers what it saw. Only a new process takes the files as they were before.
+      assert.throws(() => wallet.budget(), LOST, label);
+      wallet = await at.open(chain);
     }
     chain.history = [fund];
     for (const reply of [async () => { throw Error("endpoint credential"); }, async () => undefined, async () => null, async () => "not-executed"]) {
@@ -895,6 +1032,77 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     assert.equal(await wallet.settle(id), "executed");
   },
 
+  async "a payment that was seen on opening stays, whatever the next answer and the next process see"(root) {
+    const at = place(root), chain = new FakeChain();
+    let wallet = await open2(at, chain);
+    const id = await wallet.reserve(at.message(1), costing(SOL / 2n)), signature = at.signer.sign(at.message(1));
+    wallet.signed(id, at.message(1), signature);
+    const signed = at.keep(), { slot } = chain, fund = chain.history[0]!, paid: Landed = { signature: encodeBase58(signature), change: -6_000n, paid: true };
+    // The case of the review: a new process sees the payment while the outcome is open. Then the payment is gone, and the message has expired.
+    const uses: [string, () => Promise<unknown>][] = [["opening", () => at.open(chain)], ["a reservation", () => wallet.reserve(at.message(2), debit())]];
+    for (const [label, see] of uses) {
+      signed();
+      Object.assign(chain, { history: [fund], slot });
+      wallet = await at.open(chain);
+      const whole = at.contents();
+      chain.land(paid);
+      if (label === "opening") assert.equal((await at.open(chain)).opened.balance, 3_999_994_000n);
+      else await assert.rejects(see, STOPPED);
+      const kept = at.contents();
+      assert.deepEqual([kept.length, JSON.parse(String(kept.find(([name]) => String(name).endsWith("004.json"))![1]).split("\n", 1)[0]!).kind], [whole.length + 1, "observed"], label);
+      chain.land({ signature: txid(9), change: 0n });
+      chain.history.pop();
+      await at.open(chain);
+      assert.deepEqual(at.contents(), kept, "nothing new, so nothing more is stored");
+      const honest = chain.history;
+      chain.wait(LIFE + 1);
+      for (const history of [[fund], [fund, { ...honest[1]!, change: -5_000n }], [fund, { ...honest[1]!, slot: honest[1]!.slot! + 1 }]]) {
+        chain.history = history;
+        const revised = /The finalized history contradicts the last stored one/;
+        for (const one of [wallet, wallet]) await assert.rejects(one.settle(id), refused(revised), label);
+        for (const [, run] of uses) await assert.rejects(run, refused(revised), label);
+        assert.deepEqual([at.contents(), wallet.budget().reservation], [kept, id], label);
+      }
+      chain.history = honest;
+      assert.equal(await (await at.open(chain)).settle(id), "executed", label);
+      assert.deepEqual(wallet.budget(), { funded: true, spent: SOL / 2n, transactions: 1, pending: false, reservation: null }, label);
+    }
+  },
+
+  async "an old copy of the home directory brings no budget back, and the latest state must lie outside it"(root) {
+    const at = place(root), chain = new FakeChain(), wallet = await open2(at, chain), funded = at.keep(at.home), both = at.keep();
+    const id = await wallet.reserve(at.message(1), costing(SOL / 2n));
+    // The case of the review: everything in the home directory is as it was before the reservation, and the records fit together.
+    const before = at.contents();
+    for (let round = 0; round < 2; round++) {
+      funded();
+      await assert.rejects(at.open(chain), refused(/the record of its latest state disagree/));
+      for (const use of [() => wallet.budget(), () => wallet.requireReserved(id, at.message(1)), () => wallet.signed(id, at.message(1), at.signer.sign(at.message(1)))]) assert.throws(use, LOST);
+      await assert.rejects(wallet.reserve(at.message(2), debit()), LOST);
+    }
+    assert.equal(at.contents().length, before.length - 1, "nothing was repaired");
+    // With both places put back another process may even make the budget as long as it was. A wallet that is open notices the swap.
+    both();
+    const other = await at.open(chain);
+    await other.reserve(at.message(2), debit());
+    assert.equal(at.contents().length, before.length);
+    assert.throws(() => wallet.budget(), LOST);
+    assert.equal(other.budget().spent, 5_000n);
+
+    // A directory that one restore of the home directory would reach, or that others can change, is refused before the key is used. So is none at all.
+    const uses = at.keyUses(), misplaced = refused(/^The directory for the latest state of the budget is missing, not private or inside the home directory/), all = at.contents();
+    const inside = join(at.home, "states"), linked = join(root, "linked"), file = join(root, "file");
+    mkdirSync(inside, { mode: 0o700 });
+    symlinkSync(at.heads, linked);
+    writeFileSync(file, "", { mode: 0o700 });
+    for (const states of [inside, at.home, linked, file, join(root, "absent"), join(at.home, "..", "states", "..", "home", "states"), join(repository, "docs")])
+      await assert.rejects(at.open(chain, at.file, undefined, at.path, states), misplaced, states);
+    for (const mode of [0o750, 0o770, 0o701, 0o777, 0o1700, 0o500]) { chmodSync(at.heads, mode); await assert.rejects(at.open(chain), misplaced, mode.toString(8)); }
+    chmodSync(at.heads, 0o700);
+    assert.deepEqual([at.keyUses(), at.contents()], [uses, all]);
+    await at.open(chain);
+  },
+
   async "the balance and the budget of an opened wallet belong together, and any later change is noticed"(root) {
     const at = place(root), chain = new FakeChain(), wallet = await open2(at, chain);
     const fresh = { funded: true, spent: 0n, transactions: 0, pending: false, reservation: null };
@@ -959,7 +1167,7 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     wallet = await at.open(chain);
     // With both places gone nothing local is left to compare. The funding in the finalized history still refuses a new start.
     const restore = at.keep();
-    for (const one of [at.budgets, at.heads]) rmSync(one, { recursive: true });
+    for (const one of [at.budgets, at.latest]) rmSync(one, { recursive: true });
     for (let round = 0; round < 2; round++) await assert.rejects(at.open(chain), refused(/not fresh, or its budget is missing/));
     assert.throws(() => wallet.budget(), LOST);
     assert.deepEqual(at.contents(), []);
@@ -997,7 +1205,8 @@ const cases: Record<string, (root: string) => Promise<void>> = {
     await assert.rejects(at.open(chain), refused(/could not be recorded/));
     patch({});
     for (let round = 0; round < 2; round++) await assert.rejects(at.open(chain), LOST);
-    for (const one of [at.budgets, at.heads]) rmSync(one, { recursive: true });
+    rmSync(at.budgets, { recursive: true });
+    for (const name of readdirSync(at.heads)) rmSync(join(at.heads, name));
 
     const wallet = await open2(at, chain), other = await at.open(chain), fresh = at.keep();
     for (const broken of [fails(at.store), fails(at.latest + ".next"), { renameSync() { throw Error("disk"); } }]) {
@@ -1112,7 +1321,7 @@ function untrusted(start: string): string | undefined {
 
 if (chosen === "race") {
   // One reservation by a separate process, for the concurrency case. Exit 0 stored, 7 refused.
-  const at = { bin: join(root!, "bin"), budgets: join(root!, "budgets"), path: join(root!, "keys", "wallet.json") };
+  const at = { bin: join(root!, "bin"), budgets: join(root!, "home", "budgets"), heads: join(root!, "states"), path: join(root!, "keys", "wallet.json") };
   const file = planText(racer!), { openSync } = fs, deadline = Date.now() + 20_000;
   // A barrier: all four racers have admitted their debit before any of them creates the record.
   fs.openSync = (path, ...rest) => {
@@ -1125,7 +1334,7 @@ if (chosen === "race") {
   };
   syncBuiltinESMExports();
   try {
-    const wallet = await openDevnetWalletForTest(Buffer.from(file), at.path, new FakeChain(4n * SOL), at.bin, sha256(file), at.budgets);
+    const wallet = await openDevnetWalletForTest(Buffer.from(file), at.path, new FakeChain(4n * SOL), at.bin, sha256(file), at.budgets, at.heads);
     await wallet.reserve(Uint8Array.from([1, 0, 1, 2, ...publicBytes(racer!), ...new Uint8Array(65)]), costing(SOL / 2n));
   } catch (error) {
     // On a busy host the stand-in CLI may time out. Then that racer stores nothing either.
@@ -1164,9 +1373,13 @@ else {
         await reason(() => openDevnetWallet(plan, "/unused", reader)),
         await reason(() => openDevnetWallet(plan, "/unused", undefined)),
         await reason(() => openDevnetWallet(plan, "/unused", reader, "/bin", digest, "/tmp")),
-        await reason(() => openDevnetWalletForTest(plan, "/unused", reader, "/bin", digest, "/tmp")), touched.length]));`,
+        await reason(() => openDevnetWalletForTest(plan, "/unused", reader, "/bin", digest, "/tmp", "/tmp")), touched.length]));`,
     keys, bytes.toString(), sha256(bytes)], { encoding: "utf8", timeout: 60_000, env: { BARK_FRONTIER_PROFILE: "devnet" } });
     assert.equal(child.status, 0, child.stderr);
+    // The fixed place of the latest state lies outside every home directory, and the setup in the document makes exactly that one.
+    const source = readFileSync(join(repository, "packages", "frontier-gates", "src", "keys.ts"), "utf8"), places = [...source.matchAll(/^const LATEST_STATES = "(.*)";$/gm)].map(one => one[1]!);
+    assert.deepEqual(places, ["/var/lib/bark-devnet-wallets"]);
+    assert.ok(readFileSync(join(repository, "docs", "frontier", "devnet-signer.md"), "utf8").includes("-g \"$(id -gn)\" " + places[0] + "\n"));
     const substitute = "The wallet reads finalized evidence itself. Another reader is not accepted";
     assert.deepEqual(JSON.parse(child.stdout), ["The wallet plan is not the one the owner approved", substitute, substitute, substitute, "Test profile required", 0]);
   });
