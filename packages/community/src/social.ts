@@ -7,7 +7,7 @@ import { assertTime, requireRead } from "./moderation.js";
 import { assertReason } from "./moderation-rules.js";
 import { assessAbuse, parseAbusePolicy, validateAbuseAssessment, abuseMetrics, abuseReviewExport,
   pendingAbuseAppeal, type AbuseAssessment, type AbuseEvidence, type AbusePolicy, type AbusePrior } from "./abuse.js";
-import { conservativeContentDecision } from "./policy.js";
+import { comparableText, conservativeContentDecision } from "./policy.js";
 import type { PageOptions } from "./queries.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
@@ -212,6 +212,9 @@ const blocked = (s: State, left: string, right: string) =>
   s.preferences.get(preferenceKey(right, left, "block"))?.enabled === true;
 const muted = (s: State, viewer: string, target: string) => s.preferences.get(preferenceKey(viewer, target, "mute"))?.enabled === true;
 const current = (s: State, postId: string) => s.posts.get(postId)?.revisions.at(-1);
+/** What a reader sees of a post, as a key. Two posts have the same key if they show the same words.
+ * Where a link leads does not count: another address must not bring hidden words back. */
+const shownText = (post: Post) => comparableText(post.content.map(node => node.text).join(""));
 /** Could a feed ever have listed this post for the viewer? That takes a relation and a
  * visibility on record, each from any time. A held revision was never listed, and it is
  * always the last one. What is hidden, muted, blocked or private now changes nothing. */
@@ -512,6 +515,23 @@ export class SocialService {
     return assessAbuse({ now: post.updatedAt, authorId: post.authorId, accountCreatedAt: null,
       prior, content: post.content, room: false }, policy);
   }
+  /** A hide covers every text that its post has had, and holds until it is reversed or overturned. Until
+   * then the author cannot show such a text in the same thread again, in another post or by an edit.
+   * Moderation is asked only about posts with this text. An unknown answer refuses, like a hide. A
+   * heuristic hold is no hide: nothing can lift one, and the guard assesses each repeat anew. */
+  private refuseHiddenText(s: State, post: Post): void {
+    const text = shownText(post), thread = onLink(post.link);
+    let view: SocialVisibility | undefined;
+    for (let id = s.newest.get(byAuthor(post.authorId)); id !== undefined;) {
+      const { revisions, older } = s.posts.get(id)!;
+      // Its own hide stays in force whatever an edit says, so a hidden post may still be edited.
+      if (id !== post.id && onLink(revisions[0]!.link) === thread && revisions.some(revision => shownText(revision) === text) &&
+          (view ??= this.moderationView()).isHidden({ kind: "post", id }) !== false) {
+        throw new SocialDeniedError("Moderation hides a post with this text");
+      }
+      id = older.author;
+    }
+  }
   private evidence(s: State): AbuseEvidence[] {
     return [...s.holds.values()].map(item => item.evidence);
   }
@@ -656,6 +676,7 @@ export class SocialService {
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
     requireReconCompliance("publication");
     const abuse = this.assess(s, post);
+    this.refuseHiddenText(s, post);
     this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
@@ -669,6 +690,8 @@ export class SocialService {
     const post = editData(previous, input, base.at, this.hosts);
     requireReconCompliance("publication");
     const abuse = this.assess(s, post);
+    // An author can always take a post back to private. With its text unchanged, that shows nothing new.
+    if (post.visibility !== "private" || shownText(post) !== shownText(previous)) this.refuseHiddenText(s, post);
     this.append({ ...base, kind: "post", post, original: input.text, ...(abuse ? { abuse } : {}) }, true);
     return structuredClone(post);
   }
