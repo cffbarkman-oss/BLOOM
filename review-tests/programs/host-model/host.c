@@ -4,15 +4,19 @@
 // Links the UNMODIFIED sources of programs/bark-liquidity-controller/controller.localnet.c
 // (built with -DBARK_SETTLEMENT_FIXTURE for the paired fixture, or without it for the
 // standalone A12b controller; see host-model.mjs) and
-// programs/bark-settlement/settlement.localnet.c, and supplies doubles for the three
+// programs/bark-settlement/settlement.localnet.c, and supplies doubles for the five
 // syscalls they use:
-//   sol_sha256                  real SHA-256 over the concatenated slices
-//   sol_create_program_address  SHA-256(seeds || program id || "ProgramDerivedAddress");
-//                               the off-curve test is NOT modelled (every bump is accepted)
-//   sol_invoke_signed_c         legacy SPL Token Transfer, and controller -> settlement CPI,
-//                               with signer/writable privilege checks (caller flag or PDA
-//                               seeds of the calling program)
+//   sol_sha256                    real SHA-256 over the concatenated slices
+//   sol_create_program_address    SHA-256(seeds || program id || "ProgramDerivedAddress");
+//                                 the off-curve test is NOT modelled (every bump is accepted)
+//   sol_try_find_program_address  the same address with the canonical bump, which is always
+//                                 255 here because no address is ever on the curve
+//   sol_get_clock_sysvar          a fixed synthetic clock
+//   sol_invoke_signed_c           legacy SPL Token Transfer, and controller -> settlement CPI,
+//                                 with signer/writable privilege checks (caller flag or PDA
+//                                 seeds of the calling program)
 // A failed top-level instruction restores every account (transaction atomicity).
+// settlement.properties.c includes this file to run its property histories on the same model.
 // Each scenario prints one JSON object. The Node tests assert on that output.
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,11 +73,15 @@ static void sha_final(Sha *s, u8 *out) {
 // ---- bank ----------------------------------------------------------------------------
 enum { PROJECT, CPROG, CDATA, CUSTODY, TOKEN, POSITION, FEES, INTAKE, SOURCE, LP, ASSET, INTAKE_OWNER,
        SPROG, SSTATE, VAULT_AUTH, VAULT, DEST_A, OWNER_A, DEST_B, OWNER_B, SUCCESSOR, ALT_A, ALT_B, COUNT };
-typedef struct { Key key, owner; u8 data[256]; u64 len, lamports; u8 executable; } Slot;
+// Every buffer fits the largest account, the controller State. It grows when State does.
+typedef struct { Key key, owner; u8 data[sizeof(State)]; u64 len, lamports; u8 executable; } Slot;
 static Slot bank[COUNT];
 static Key controller_id, settlement_id, system_id;
 static const Key *current_program;
-static u8 custody_bump = 255, intake_bump = 254, vault_bump = 253;
+// The controller admits only the canonical bump; settlement seals the vault bump it is given.
+static u8 custody_bump = 255, intake_bump = 255, vault_bump = 253;
+static u64 clock_now = 1700000000;
+static int refusal_wrote;   // the last refused instruction had changed an account before the rollback
 
 u64 sol_sha256(const Slice *bytes, u64 n, Key *out) {
   Sha s; sha_init(&s);
@@ -87,6 +95,20 @@ u64 sol_create_program_address(const Slice *seeds, u64 n, const Key *id, Key *ou
   sha_update(&s, id, 32);
   sha_update(&s, "ProgramDerivedAddress", 21);
   sha_final(&s, out->bytes);
+  return 0;
+}
+u64 sol_try_find_program_address(const Slice *seeds, u64 n, const Key *id, Key *out, u8 *bump) {
+  Slice bumped[16];                                         // the runtime's seed limit, bump included
+  if (n > 15) return 1;
+  memcpy(bumped, seeds, n * sizeof *seeds);
+  *bump = 255;
+  bumped[n] = (Slice){bump, 1};
+  return sol_create_program_address(bumped, n + 1, id, out);
+}
+// Clock: slot, epoch start time, epoch, leader schedule epoch, unix time.
+u64 sol_get_clock_sysvar(void *out) {
+  u64 clock[5] = {1, clock_now, 0, 0, clock_now};
+  memcpy(out, clock, sizeof clock);
   return 0;
 }
 static Account *find(Account *accounts, u64 n, const Key *key) {
@@ -154,7 +176,7 @@ static void setup(u64 principal, u64 intake_prefund) {
   Slice c[] = {{"bark.synthetic.localnet.v1/controller", 37}}, s[] = {{"bark.synthetic.localnet.v1/settlement", 37}};
   sol_sha256(c, 1, &controller_id); sol_sha256(s, 1, &settlement_id);
   for (int i = 0; i < COUNT; i++) { label(&bank[i].key, names[i]); bank[i].owner = system_id; bank[i].lamports = 1000000000; }
-  bank[PROJECT].owner = controller_id; bank[PROJECT].len = 224;
+  bank[PROJECT].owner = controller_id; bank[PROJECT].len = sizeof(State);
   bank[CPROG].key = controller_id; bank[CPROG].owner = loader; bank[CPROG].executable = 1; bank[CPROG].len = 36;
   bank[CPROG].data[0] = 2; memcpy(bank[CPROG].data + 4, &bank[CDATA].key, 32);
   bank[CDATA].owner = loader; bank[CDATA].len = 46; bank[CDATA].data[0] = 3;   // authority option None: sealed
@@ -198,16 +220,28 @@ static u64 submit(const Key *program, const int *roles, u64 n, u8 *data, u64 len
   current_program = program;
   u64 rc = same(program, &controller_id) ? controller_call(a, n, data, len, program)
                                         : settlement_call(a, n, data, len, program);
+  refusal_wrote = rc && memcmp(bank, saved, sizeof bank);
   if (rc) memcpy(bank, saved, sizeof bank);                // failed transaction: no effects
   return rc;
 }
 #define SIGNER(role) (-(role) - 1)
 
-static u64 initialize(u64 allowance) {
-  int roles[] = {SIGNER(PROJECT), CPROG, CDATA, CUSTODY, TOKEN, POSITION, FEES, INTAKE, SOURCE, LP, ASSET, INTAKE_OWNER};
+// Admission is two signed controller instructions over the same accounts. Opcode 0 seals the
+// launch terms and moves nothing. Opcode 4 then deposits the principal, and only a funded
+// launch can be settled.
+static const int admission[] = {SIGNER(PROJECT), CPROG, CDATA, CUSTODY, TOKEN, POSITION, FEES, INTAKE, SOURCE, LP, ASSET, INTAKE_OWNER};
+static u64 seal_launch(u64 allowance) {
   u8 d[11] = {0, custody_bump, intake_bump};
   memcpy(d + 3, &allowance, 8);
-  return submit(&controller_id, roles, 12, d, 11);
+  return submit(&controller_id, admission, 12, d, 11);
+}
+static u64 fund_launch(void) {
+  u8 d[1] = {4};
+  return submit(&controller_id, admission, 12, d, 1);
+}
+static u64 initialize(u64 allowance) {
+  u64 rc = seal_launch(allowance);
+  return rc ? rc : fund_launch();
 }
 // Opcode 1, exactly as any account without a signature can send it.
 static u64 claim_fees(u64 qty) {
@@ -288,7 +322,9 @@ int main(int argc, char **argv) {
     setup(100, 0);
     leaf(&head, DEST_A, OWNER_A, 0, 6, &zero);
     STEP("depositBeforeSeal", deposit(3));
-    STEP("admit", initialize(10)); credit(FEES, 10);
+    STEP("sealLaunch", seal_launch(10));
+    STEP("depositUnfunded", deposit(3));
+    STEP("admit", fund_launch()); credit(FEES, 10);
     STEP("depositUnsealed", deposit(3));
     STEP("seal", seal(&head));
     STEP("doubleSeal", seal(&head));
