@@ -21,6 +21,10 @@
  *   Data with a synthetic marker is refused.
  * - Only trades with a known price: a known quote mint, a positive amount on both sides, and a layout that
  *   the decoder knows. The price is the exact ratio of the two amounts.
+ * - Only trades large enough for the rule's band. Both amounts are whole units after the program rounded them,
+ *   so each can be one unit off. If that alone can move the price across the whole band, a price rule reports
+ *   the trade as waiting and takes nothing else from it. Otherwise anybody could set off every price alert on
+ *   a token with a trade of one unit.
  *
  * Expiry. An alert that is too old when its turn comes, or whose age is then unknown, does not go out. The engine
  * reports it as expired, in words that do not call its price current, and never sends it on a later call. Its rule
@@ -46,7 +50,7 @@ import type { Delivery } from "./delivery.js";
 import {
   createPriceCrossAlerts,
   type PriceCrossAlerts, type PriceCrossDelivery, type PriceCrossMemory, type PriceCrossRule, type PriceCrossStatus,
-  type PriceReading, type PriceReadingPosition,
+  type PriceReading, type PriceReadingPosition, type PriceReadingRange,
 } from "./price-cross-alert.js";
 import { BoundedHold, type SeenStats } from "./seen-set.js";
 import { isSolanaAddress } from "./telegram-commands.js";
@@ -294,6 +298,12 @@ function sightingOf(value: unknown, watched: (mint: string) => boolean): Sightin
     signature, mint, price: kind === "trade" ? priceOf(payload) : null };
 }
 
+/** The exact prices that two amounts can stand for when each is at most one unit off. Both are at least 1. */
+function rangeOf({ quoteSize, baseSize }: LivePrice, baseUnits: bigint): PriceReadingRange {
+  return { lowest: { price: (quoteSize - 1n) * baseUnits, denominator: baseSize + 1n },
+    highest: baseSize === 1n ? null : { price: (quoteSize + 1n) * baseUnits, denominator: baseSize - 1n } };
+}
+
 /** An input as own, checked data. */
 type Checked =
   | { readonly kind: "event"; readonly commitment: LiveAlertCommitment; readonly sighting: ReturnType<typeof sightingOf> }
@@ -443,7 +453,7 @@ export function createLiveMarketAlerts(options: LiveMarketAlertOptions): LiveMar
       const reading: PriceReading = {
         mint, at, state: known === null ? "unavailable" : stale ? "stale" : "valid",
         price: known === null ? null : known.quoteSize * baseUnits,
-        ...(known === null ? {} : { priceDenominator: known.baseSize }),
+        ...(known === null ? {} : { priceDenominator: known.baseSize, range: rangeOf(known, baseUnits) }),
         // A trade against another quote token is in another unit, and the rule then says so.
         unit: known === null ? unit : livePriceUnit(known.quoteMint, baseUnits),
         source: where + (ahead ? ", with a block time ahead of the host clock" : ""),

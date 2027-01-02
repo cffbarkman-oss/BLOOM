@@ -35,6 +35,12 @@ import { BoundedSeenSet, type SeenStats } from "./seen-set.js";
  * only if it provably comes after the reading that set it. So once a rule is seeded, transactions of one
  * trade each and of unknown position give the same phase and the same number of alerts in any order.
  *
+ * Rounding. The sizes of a trade are whole units. In a trade of a few units the rounding can move the price
+ * further than the market ever does. So a reading may carry the range of exact prices that its rounding allows.
+ * If that range reaches from beyond the re-arm level to the line, the reading proves neither side. Each rule
+ * then reports it as waiting and keeps its phase, last valid price and throttle. The tolerance is the band that
+ * the user chose. A band of 0 asks for no tolerance, so such a rule takes every price as exact.
+ *
  * `memory()` returns what the rules must remember across a restart, and the `memory` option puts it back.
  *
  * As in the other alert rules, checkAlert supplies the source match, the channel check, the throttle and
@@ -79,6 +85,19 @@ export interface PriceReadingPosition {
   index: number;
 }
 
+/** An exact price, `price / denominator`. */
+export interface PriceRatio {
+  price: bigint;
+  denominator: bigint;
+}
+
+/** The lowest and the highest exact price that a reading can stand for. Both ends belong to the range. */
+export interface PriceReadingRange {
+  lowest: PriceRatio;
+  /** Null when there is no upper end. */
+  highest: PriceRatio | null;
+}
+
 export interface PriceReading {
   mint: string;
   /** Unix seconds, matching the alerts package convention. Nonnegative safe integer, refused past the year 9999. */
@@ -91,6 +110,8 @@ export interface PriceReading {
   price: bigint | null;
   /** The price is `price / priceDenominator`, compared exactly. Positive; absent means 1. */
   priceDenominator?: bigint;
+  /** What the rounding behind the price allows. It must contain the price. Absent means that the price is exact. */
+  range?: PriceReadingRange;
   /** Orders readings of one token more finely than `at`. Give it on every reading of a token or on none. */
   position?: PriceReadingPosition;
   /** The unit of price. Nonempty. */
@@ -127,8 +148,8 @@ export interface PriceCrossEvidence {
   /** The valid reading that seeded or re-armed the rule, so the crossing is measured from it. */
   armedBy: PriceCrossObserved;
   /**
-   * The last valid reading before this one; readings in between were stale or unavailable. If its order in
-   * the chain is unproven, this repeats `armedBy`.
+   * The last valid reading before this one; readings in between were stale, unavailable or too small.
+   * If its order in the chain is unproven, this repeats `armedBy`.
    */
   previous: PriceCrossObserved;
 }
@@ -144,8 +165,8 @@ export interface PriceCrossDelivery extends Delivery {
  * - held: a crossing was seen while armed but the throttle or first-touch held it back; still armed.
  * - seeded: the first valid reading set the phase; never fires.
  * - rearmed: the price went strictly beyond the re-arm level; the rule is armed again.
- * - waiting: a valid reading that neither crossed (armed) nor left the band (disarmed), or that is not proven
- *   to come after the reading that set the phase.
+ * - waiting: a valid reading that neither crossed (armed) nor left the band (disarmed), that is not proven
+ *   to come after the reading that set the phase, or whose range covers the whole band (in any phase).
  * - stale, unavailable: the reading was not used; the phase is unchanged.
  * - out-of-order: the reading is not newer than the last one this rule accepted; nothing changed.
  * - unit-mismatch: the reading is in another unit; nothing changed.
@@ -215,9 +236,7 @@ export interface PriceCrossAlertOptions {
   memory?: readonly PriceCrossMemory[];
 }
 
-interface HeldReading {
-  price: bigint;
-  denominator: bigint;
+interface HeldReading extends PriceRatio {
   observedAt: number;
   position: PriceReadingPosition | null;
 }
@@ -260,7 +279,28 @@ function checkRule(rule: PriceCrossRule): void {
   }
 }
 
-function checkReading(reading: PriceReading, key: string): void {
+function ratioOf(value: unknown): PriceRatio | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const { price, denominator } = value as Record<keyof PriceRatio, unknown>;
+  return typeof price === "bigint" && price >= 0n && typeof denominator === "bigint" && denominator >= 1n ? { price, denominator } : undefined;
+}
+
+/** The caller's range as an own copy. A missing upper end is malformed; only null says that there is none. */
+function checkedRange(value: unknown, price: bigint | null, denominator: bigint): PriceReadingRange {
+  if (price === null || typeof value !== "object" || value === null) throw new TypeError("a price range must be an object beside a price");
+  const { lowest, highest } = value as Record<keyof PriceReadingRange, unknown>;
+  const low = ratioOf(lowest), high = highest === null ? null : ratioOf(highest);
+  if (low === undefined || high === undefined) throw new RangeError("a price range needs a nonnegative bigint over a positive bigint at each end");
+  if (low.price * denominator > price * low.denominator || (high !== null && high.price * denominator < price * high.denominator)) {
+    throw new RangeError("a price range must contain its price");
+  }
+  return { lowest: low, highest: high };
+}
+
+/** Returns an own copy of the reading. Each field is read once, so the rules use exactly what was checked. */
+function checkReading(given: PriceReading, key: string): PriceReading {
+  const { mint, at, state, price, priceDenominator, range, position, unit, source } = given;
+  const reading: PriceReading = { mint, at, state, price, priceDenominator, position, unit, source };
   if (typeof key !== "string" || key.length === 0) throw new TypeError("reading key must be nonempty");
   if (!nonempty(reading.mint)) throw new TypeError("reading mint must be nonempty");
   if (!Number.isSafeInteger(reading.at) || reading.at < 0) throw new RangeError("reading time must be a nonnegative integer");
@@ -268,7 +308,6 @@ function checkReading(reading: PriceReading, key: string): void {
   if (!readingKinds.includes(reading.state)) throw new TypeError("reading state must be valid, stale or unavailable");
   if (!nonempty(reading.unit)) throw new TypeError("reading unit must be nonempty");
   if (!nonempty(reading.source)) throw new TypeError("reading source must be nonempty");
-  const { price, priceDenominator, position } = reading;
   if (price !== null && (typeof price !== "bigint" || price < 0n)) throw new RangeError("price must be a nonnegative bigint or null");
   if (reading.state === "valid" && price === null) throw new TypeError("a valid reading needs a price");
   if (reading.state === "unavailable" && price !== null) throw new TypeError("an unavailable reading carries no price");
@@ -276,6 +315,8 @@ function checkReading(reading: PriceReading, key: string): void {
     throw new RangeError("a price denominator must be a positive bigint beside a price");
   }
   if (position !== undefined && !isPosition(position)) throw new TypeError("reading position is malformed");
+  if (range !== undefined) reading.range = checkedRange(range, price, priceDenominator ?? 1n);
+  return reading;
 }
 
 function isOrdinal(value: unknown): value is number {
@@ -318,17 +359,26 @@ function heldReading(reading: PriceReading, price: bigint): HeldReading {
 }
 
 /** At or past the line, in the rule's direction. */
-function crossed(rule: PriceCrossRule, { price, denominator }: HeldReading): boolean {
+function crossed(rule: PriceCrossRule, { price, denominator }: PriceRatio): boolean {
   const line = rule.threshold * denominator;
   return rule.direction === "above" ? price >= line : price <= line;
 }
 
 /** Strictly beyond the far edge of the band, so the rule may arm again. Exact integer comparison. */
-function beyondBand(rule: PriceCrossRule, { price, denominator }: HeldReading): boolean {
+function beyondBand(rule: PriceCrossRule, { price, denominator }: PriceRatio): boolean {
   const band = BigInt(rule.bandBps), line = rule.threshold * denominator;
   return rule.direction === "above"
     ? price * BPS < line * (BPS - band)
     : price * BPS > line * (BPS + band);
+}
+
+/** The range holds a price beyond the band and one at or past the line, so it proves neither side. */
+function coversBand(rule: PriceCrossRule, range: PriceReadingRange | undefined): boolean {
+  if (range === undefined || rule.bandBps === 0) return false;
+  const { lowest, highest } = range;
+  return rule.direction === "above"
+    ? beyondBand(rule, lowest) && (highest === null || crossed(rule, highest))
+    : crossed(rule, lowest) && (highest === null || beyondBand(rule, highest));
 }
 
 function observed({ price, denominator, observedAt }: HeldReading): PriceCrossObserved {
@@ -451,8 +501,8 @@ export function createPriceCrossAlerts(
       if (own === undefined) throw new Error("unknown alert rule id");
       return own.phase;
     },
-    observe(reading: PriceReading, key: string): PriceCrossOutcome {
-      checkReading(reading, key);
+    observe(given: PriceReading, key: string): PriceCrossOutcome {
+      const reading = checkReading(given, key);
       // A repeat of a reading with a position is known by that position, so its key takes no memory.
       if (reading.position === undefined) {
         if (seenReadings.has(key)) return { key, duplicate: true, deliveries: [], results: [], suppressed: [] };
@@ -493,6 +543,10 @@ export function createPriceCrossAlerts(
         if (reading.state !== "valid") {
           const carried = reading.price === null ? "" : " (carried price " + shown(observed(heldReading(reading, reading.price))) + " ignored)";
           report(reading.state, "price " + reading.state + " from " + reading.source + carried + "; never triggers or re-arms");
+          continue;
+        }
+        if (coversBand(rule, reading.range)) {
+          report("waiting", "the trade is too small to tell on which side of the band the price is");
           continue;
         }
         const price = reading.price!; // checkReading: a valid reading has a price.
