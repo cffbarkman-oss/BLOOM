@@ -33,7 +33,7 @@
  */
 
 import { snapshotKeeperBatch, type KeeperState } from "./keeper.js";
-import { OrderError, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
+import { usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
 
 /**
  * What a waiting order waits on. The evaluator's own states, and one more: a trailing stop whose
@@ -88,18 +88,14 @@ function checkWholeSeconds(value: unknown): value is number {
 }
 
 /**
- * The batch's age limit, or a refusal when the settings cannot be read. Undefined settings, or
- * settings with no `maxPriceAgeSeconds`, set no limit. Anything else must be whole seconds.
+ * The batch's age limit, or a refusal when the settings cannot be read. The snapshot gives null
+ * for settings that threw. Undefined settings, or settings with no `maxPriceAgeSeconds`, set no
+ * limit. Anything else must be whole seconds.
  */
 function checkBatchSettings(settings: unknown): { limit: number | undefined } | { refusal: string } {
   if (settings === undefined) return { limit: undefined };
   if (typeof settings !== "object" || settings === null) return { refusal: "batch settings cannot be read" };
-  let limit: unknown;
-  try {
-    limit = (settings as OrderBatchSettings).maxPriceAgeSeconds;
-  } catch {
-    return { refusal: "batch settings cannot be read" };
-  }
+  const limit: unknown = (settings as OrderBatchSettings).maxPriceAgeSeconds;
   if (limit === undefined) return { limit: undefined };
   if (!checkWholeSeconds(limit)) return { refusal: "batch maximum price age must be whole seconds, 0 or more" };
   return { limit };
@@ -159,8 +155,8 @@ function summarizeEntry(
  * is not already closed. `carried` is the state from the keeper's last tick; with it, each trailing
  * stop uses the keeper's evaluator. Terminal history takes precedence for every open id.
  * Unreadable history blocks all open orders. Unreadable marks block unexpired stops.
- * A non-array batch throws an `OrderError`. Any other input is reported per order, never
- * thrown, even an order, input or carried state whose fields throw.
+ * A batch that is not a real array throws an `OrderError`, as it does for the keeper. Any other
+ * input is reported per order, never thrown, even an order, input or carried state whose fields throw.
  */
 export function summarizeOrderBatch(
   orders: readonly Order[],
@@ -168,10 +164,9 @@ export function summarizeOrderBatch(
   settings?: OrderBatchSettings,
   carried?: KeeperState,
 ): OrderBatchSummary {
-  if (!Array.isArray(orders)) throw new OrderError("an order batch must be an array");
-  const snapshot = snapshotKeeperBatch(orders, market, carried);
+  const snapshot = snapshotKeeperBatch(orders, market, carried, "summary", settings);
   const { entries, marketProblem, replayRefusal } = snapshot;
-  const batch = checkBatchSettings(snapshot.batchSettings(settings));
+  const batch = checkBatchSettings(snapshot.settings);
 
   const fireable: string[] = [];
   const waiting: string[] = [];

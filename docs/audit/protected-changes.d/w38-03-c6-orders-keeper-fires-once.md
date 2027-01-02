@@ -14,3 +14,5 @@
 | whole:packages/orders/src/keeper.ts | b6dec6db37cfb352a61bf94c76212f7686bcf5751b92f62b02e6a298327df1e2 | self | Reject masked history and capture shared orders once per batch | frontier review: pending |
 | packages/orders/src/keeper.ts#tick | 6935c2f6bd0499878cefc9df62405a0ee6d5576460dfc92d00ceeba836c76f9c | self | Keep malformed callable entries out of order sorting fields | frontier review: pending |
 | whole:packages/orders/src/keeper.ts | 445372b5c9cc0978f522f83fb5cdfc8ef6f72d58251941ed5a3fee19e7914ae5 | self | Check history lookups and share nested snapshots across keeper decisions | frontier review: pending |
+| packages/orders/src/keeper.ts#tick | dac6b921bcdb3bc16b551dafc91a5872dc891709b3c2127837817fa8dafa132b | self | Document that a batch which is not a real array throws | frontier review: pending |
+| whole:packages/orders/src/keeper.ts | b17f98078d63d0afa13891d73c4ffc10d700e65474ac6eca7b135835688dbdfe | self | Refuse unprovable history and batch shapes, and read caller fields once | frontier review: pending |

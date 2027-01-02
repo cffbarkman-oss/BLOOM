@@ -1,7 +1,7 @@
 # Keeper replay snapshot
 
-A batch-local WeakMap pairs caller orders with their captured fields.
-A second WeakMap holds shared nested fields and read failures.
+A batch-local WeakMap pairs each caller object with a Map of the fields read from it.
+Every field is read once, and a failed read is kept there too.
 A Set records unreadable market field names.
 All three collections stay in memory for one batch.
 The execution group already covers order details and keeper state.
@@ -9,4 +9,4 @@ Retention and storage destinations remain unchanged.
 
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
-| `execution` | `packages/orders/src/keeper.ts` | `84c29948288a213e-9d998a81b47795fe-28a676ee5ab6fc2c-aab2add30dfc2d23` |
+| `execution` | `packages/orders/src/keeper.ts` | `b7f33ec2b2f4d631-4764449880837d33-73cf7128bbf05bea-e0ac6bccb74f852d` |

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyState, summarizeOrderBatch, tick, type KeeperState, type Market, type Order } from "../src/index.js";
+import { emptyState, OrderError, summarizeOrderBatch, tick, type KeeperState, type Market, type Order } from "../src/index.js";
 
 const mint = "synthetic-mint";
 const quote = { quoteMint: "synthetic-quote", venue: "synthetic-venue", pool: "synthetic-pool" };
@@ -320,16 +320,21 @@ test("stop getters keep their receiver under both age limits", () => {
 });
 
 test("reported proxy orders retain readable fields", () => {
-  const due = order("due", { positionId: "position" });
-  const proxy = new Proxy({} as Order, { get: (_, field) => Reflect.get(due, field) });
-  const result = tick([proxy], market(20), emptyState());
-  const reported = result.fired[0].order;
-  assert.equal(reported.trigger, due.trigger);
-  assert.equal(reported.positionId, due.positionId);
-  assert.equal(reported.status, due.status);
-  assert.equal(reported.sizeLamports, due.sizeLamports);
-  due.id = "changed";
-  assert.equal(reported.id, "due");
+  // A proxy that shows both guards is decided. One that shows neither could be hiding them.
+  for (const [guards, list] of [[{ trailing: { distanceBps: 500 }, expiresAt: 30 }, "waiting"], [{}, "refused"]] as const) {
+    const due = order("due", { positionId: "position", ...guards });
+    const proxy = new Proxy({} as Order, { get: (_, field) => Reflect.get(due, field) });
+    const result = tick([proxy], market(20), emptyState());
+    assert.deepEqual(result.fired, []);
+    const reported = result[list][0].order;
+    assert.notEqual(reported, proxy);
+    assert.equal(reported.trigger, due.trigger);
+    assert.equal(reported.positionId, due.positionId);
+    assert.equal(reported.status, due.status);
+    assert.equal(reported.sizeLamports, due.sizeLamports);
+    due.id = "changed";
+    assert.equal(reported.id, "due");
+  }
 });
 
 test("changing trailing access cannot hide a recorded fire", () => {
@@ -1027,4 +1032,311 @@ test("later entries cannot change a captured trigger or its report", () => {
   assert.equal(reported.expiresAt, undefined);
   assert.equal(reported.trailing, undefined);
   assert.deepEqual(summarizeOrderBatch([reported], market(21)).fireable, ["early"]);
+});
+
+test("a batch that is not a real array throws instead of skipping due orders", () => {
+  const due = order("due");
+  const state = emptyState();
+  for (const batch of [
+    new Set([due]), new Map([["due", due]]), {}, { orders: [due] }, { length: 1, 0: due }, [due].values(), null, undefined, "due",
+    new Proxy([due], { get: (target, key) => key === "length" ? 0 : Reflect.get(target, key) }),
+  ]) {
+    for (const decide of [
+      () => tick(batch as never, market(20), state), () => summarizeOrderBatch(batch as never, market(20), undefined, state),
+    ]) {
+      assert.throws(decide, (error: unknown) =>
+        error instanceof OrderError && error.message.startsWith("an order batch must be an array"));
+    }
+  }
+  assert.deepEqual(state, emptyState());
+  assert.deepEqual(tick([due], market(20), state).fired.map(r => r.order), [due]);
+});
+
+test("damaged nested arrays are reported inside the original order", () => {
+  // The second input runs caller code, so each report is checked against its readings.
+  for (const input of [market(20), { ...market(20), get price() { return 100; } }]) {
+    for (const field of ["trigger", "settings", "quote", "trailing"] as const) {
+      const value: never[] = [];
+      const damaged = order("damaged", { [field]: value });
+      const { refused } = tick([damaged], input, emptyState());
+      assert.equal(refused.length, 1, field);
+      assert.equal(refused[0].order, damaged, field);
+      assert.equal(damaged[field], value);
+    }
+    class Trigger {
+      kind = "immediate" as const;
+      at() { return 0; }
+    }
+    const due = order("due", { trigger: new Trigger() });
+    assert.equal(tick([due], input, emptyState()).fired[0].order, due);
+  }
+});
+
+type Hook = (run: () => void) => { orders?: Order[]; input?: Partial<Market>; trailing?: unknown };
+const sharedMark = { mint, quote, highWater: 100, distanceBps: 500 };
+/** Every place where reading a batch can run code of the caller after the history was read. */
+const hooks: Record<string, Hook> = {
+  marks: run => ({ get trailing() { run(); return {}; } }),
+  "a mark": run => ({ trailing: { get other() { run(); return sharedMark; } } }),
+  "a mark field": run => ({ trailing: { other: { ...sharedMark, get highWater() { run(); return 100; } } } }),
+  "a damaged mark": run => ({ trailing: { other: { ...sharedMark, highWater: { get peak() { run(); return 100; } } } } }),
+  "a mark list": run => ({ trailing: new Proxy({}, { ownKeys() { run(); return []; } }) }),
+  "the market": run => ({ input: { get now() { run(); return 21; } } }),
+  "the last event": run => ({ input: { lastEvent: { kind: "graduation", get at() { run(); return 20; } } } }),
+  "an order": run => ({ orders: [{ ...order("extra"), get id() { run(); return "extra"; } }] }),
+  "a proxied order": run => ({ orders: [new Proxy(order("extra"), { get(target, key) { run(); return Reflect.get(target, key); } })] }),
+  "a trigger": run => ({ orders: [order("extra", { trigger: { get kind() { run(); return "immediate" as const; } } })] }),
+  "a printed distance": run => ({ orders: [order("extra", { trailing: { distanceBps: { toString() { run(); return "x"; } } as never } })] }),
+  "a batch entry": run => ({ orders: Object.defineProperty([order("extra")], 0, { get() { run(); return order("extra"); } }) }),
+};
+
+const historyKinds = ["absent", "cleared", "grown", "replaced", "stored"] as const;
+/** A carried state, and a change that puts both recorded decisions into its history. */
+function changingState(kind: typeof historyKinds[number]): { state: KeeperState; change: () => void } {
+  const recorded = recordedStops().state.terminal!;
+  const old = { mint, status: "fired" as const };
+  if (kind === "stored") {
+    const store: NonNullable<KeeperState["terminal"]> = { old };
+    return { state: { trailing: {}, get terminal() { return { ...store }; } }, change: () => { Object.assign(store, recorded); } };
+  }
+  const state: KeeperState = { trailing: {} };
+  if (kind === "cleared") state.terminal = undefined;
+  if (kind === "grown" || kind === "replaced") state.terminal = { old };
+  return { state, change: () => {
+    if (kind === "grown") Object.assign(state.terminal!, recorded);
+    else state.terminal = { old, ...recorded };
+  } };
+}
+
+/** Both orders are due, so a missed decision shows as a second fire and a second expiry. */
+const dueAgain = () => [order("hit"), order("late", { expiresAt: 20 })];
+
+function checkUnprovable(build: () => { batch: Order[]; input: Market; state: KeeperState; settings?: object }, label: string) {
+  const first = build();
+  const result = tick(first.batch, first.input, first.state);
+  assert.deepEqual([result.fired, result.expired, result.waiting], [[], [], []], label);
+  assert.deepEqual(result.refused.map(r => r.evaluation.reason), first.batch.map(() => unknownHistory), label);
+  checkReplay(dueAgain(), JSON.parse(JSON.stringify(result.state)), [unknownHistory, unknownHistory]);
+  const second = build();
+  const summary = summarizeOrderBatch(second.batch, second.input, second.settings, second.state);
+  assert.deepEqual(summary.refused.map(r => r.reason), second.batch.map(() => unknownHistory), label);
+}
+
+test("history that grows during capture refuses the whole batch", () => {
+  for (const [place, hook] of Object.entries(hooks)) {
+    for (const kind of historyKinds) {
+      let runs = 0;
+      checkUnprovable(() => {
+        const { state, change } = changingState(kind);
+        const parts = hook(() => { runs++; change(); });
+        const trailing = Object.getOwnPropertyDescriptor(parts, "trailing");
+        if (trailing) Object.defineProperty(state, "trailing", trailing);
+        const input = Object.defineProperties(market(21), Object.getOwnPropertyDescriptors(parts.input ?? {}));
+        const batch = parts.orders ?? [];
+        batch.push(...dueAgain());
+        return { batch, input, state };
+      }, `${kind} history, changed by ${place}`);
+      assert.ok(runs >= 2, place);
+    }
+  }
+});
+
+test("a recorded entry cannot extend or replace its own history", () => {
+  for (const kind of ["grown", "replaced"] as const) {
+    for (const nested of [false, true]) {
+      checkUnprovable(() => {
+        const { state, change } = changingState(kind);
+        Object.defineProperty(state.terminal, "old", nested
+          ? { value: { mint, get status() { change(); return "fired"; } } }
+          : { get() { change(); return { mint, status: "fired" }; } });
+        return { batch: dueAgain(), input: market(21), state };
+      }, kind);
+    }
+  }
+});
+
+test("batch settings cannot change history behind the summary", () => {
+  for (const kind of historyKinds) {
+    const { state, change } = changingState(kind);
+    const settings = { get maxPriceAgeSeconds() { change(); return 10; } };
+    const summary = summarizeOrderBatch(dueAgain(), market(21), settings, state);
+    assert.deepEqual(summary.refused.map(r => r.reason), [unknownHistory, unknownHistory], kind);
+  }
+});
+
+test("a getter cannot clear a recorded decision during capture", () => {
+  const { state } = recordedStops();
+  const eraser = { ...order("extra"), get id() {
+    delete state.terminal!.hit;
+    delete state.terminal!.late;
+    return "extra";
+  } };
+  const result = tick([eraser, ...dueAgain()], market(21), state);
+  assert.deepEqual(state.terminal, {});
+  assert.deepEqual(result.fired.map(r => r.order.id), ["extra"]);
+  assert.deepEqual(result.refused.map(r => r.evaluation.reason), recordedReasons);
+  checkReplay(dueAgain(), JSON.parse(JSON.stringify(result.state)), recordedReasons);
+});
+
+test("containers that hide their entries never count as empty history", () => {
+  class Private {
+    #records = new Map(Object.entries(recordedStops().state.terminal!));
+    get(id: string) { return this.#records.get(id); }
+  }
+  const bare = (value: object) => Object.setPrototypeOf(value, null);
+  const disguised = (value: object) => Object.setPrototypeOf(value, Object.prototype);
+  const containers: Array<() => object> = [
+    () => new URLSearchParams("hit=fired&late=expired"), () => new WeakRef(recordedStops()), () => new Headers({ hit: "fired" }),
+    () => Promise.resolve(recordedStops()), () => new Map([["hit", "fired"]]), () => new Date(0), () => new Intl.NumberFormat("en"),
+  ];
+  const hidden = [
+    ...containers.flatMap(make => [bare(make()), disguised(make())]),
+    // Nothing can tell a private field behind an ordinary prototype from an empty object.
+    bare(new Private()), bare(Object.assign(new Private(), { version: 1 })), Object.create(null),
+    // A decision beside the hidden entries does not make a collection a record.
+    ...[bare, disguised].map(hide => hide(Object.assign(new Map([["hit", "fired"]]), { old: { mint, status: "fired" } }))),
+  ];
+  for (const container of hidden) {
+    checkUnprovable(() => ({ batch: dueAgain(), input: market(21), state: { trailing: {}, terminal: container as never } }), "history");
+    checkUnprovable(() => ({ batch: dueAgain(), input: market(21), state: container as KeeperState }), "state");
+  }
+  const callable = () => Object.assign(() => {}, recordedStops().state);
+  for (const make of [...containers, () => new Private(), () => [recordedStops().state], callable]) {
+    checkUnprovable(() => ({ batch: dueAgain(), input: market(21), state: make() as KeeperState }), "state");
+  }
+});
+
+test("plain records stay readable with and without a prototype", () => {
+  const { state } = recordedStops();
+  const batch = [...dueAgain(), order("new")];
+  for (const terminal of [state.terminal!, Object.assign(Object.create(null), state.terminal)]) {
+    const result = tick(batch, market(21), { trailing: {}, terminal });
+    assert.deepEqual(result.fired.map(r => r.order.id), ["new"]);
+    assert.deepEqual(result.refused.map(r => r.evaluation.reason), recordedReasons);
+  }
+  for (const carried of [
+    { trailing: {}, terminal: {} }, { trailing: {}, terminal: undefined }, { trailing: {} }, {},
+    Object.assign(Object.create(null), { trailing: {} }),
+  ]) {
+    const result = tick(batch, market(21), carried as KeeperState);
+    assert.deepEqual([result.fired.length, result.expired.length], [2, 1]);
+  }
+});
+
+test("a proxy that denies its stop or expiry cannot fire", () => {
+  for (const [field, value] of [["trailing", { distanceBps: 500 }], ["expiresAt", 11]] as const) {
+    const guarded = order("guarded", { [field]: value });
+    const denied = new Proxy(guarded, {
+      get: (target, key) => key === field ? undefined : Reflect.get(target, key),
+      has: (target, key) => key !== field && Reflect.has(target, key),
+      getOwnPropertyDescriptor: (target, key) => key === field ? undefined : Reflect.getOwnPropertyDescriptor(target, key),
+      ownKeys: target => Reflect.ownKeys(target).filter(key => key !== field),
+    });
+    assert.deepEqual([field in denied, Object.hasOwn(denied, field), Object.keys(denied).includes(field)], [false, false, false]);
+    for (const entry of [denied, Object.create(denied) as Order]) {
+      const result = tick([entry, order("plain")], market(21), emptyState());
+      assert.deepEqual(result.fired.map(r => r.order.id), ["plain"]);
+      assert.deepEqual(result.refused.map(r => r.order.id), ["guarded"]);
+      assert.deepEqual(result.state.terminal, { plain: { mint, status: "fired" } });
+      assert.deepEqual(summarizeOrderBatch([entry], market(21)).results.map(r => r.decision), ["refuse"]);
+    }
+  }
+});
+
+test("an order getter cannot hide its own stop or expiry", () => {
+  for (const [field, value] of [["trailing", { distanceBps: 500 }], ["expiresAt", 11]] as const) {
+    const removed = () => Object.defineProperty(order("guarded", { [field]: value }), "id", { get() {
+      delete this[field];
+      return "guarded";
+    } });
+    // The trigger's own fields are read after both guards.
+    const added = () => {
+      const entry = order("guarded");
+      entry.trigger = { get kind() { Object.assign(entry, { [field]: value }); return "immediate" as const; } };
+      return entry;
+    };
+    for (const build of [removed, added]) {
+      const result = tick([build()], market(21), emptyState());
+      assert.deepEqual([result.fired, result.refused.length], [[], 1]);
+      assert.deepEqual(summarizeOrderBatch([build()], market(21)).fireable, []);
+    }
+  }
+});
+
+test("one object in two roles shows both the same value", () => {
+  for (const summary of [false, true]) {
+    let distances = 0;
+    const mark = { ...sharedMark, get distanceBps() { return ++distances === 1 ? 5000 : 100; } };
+    const stop = order("stop", { trailing: mark });
+    let kinds = 0;
+    const event = { at: 20, get kind() { return ++kinds === 1 ? "graduation" : "immediate"; } };
+    const triggered = order("triggered", { trigger: event as never });
+    const input = { ...market(21, 95), lastEvent: event } as Market;
+    const state = { trailing: { stop: mark } };
+    if (summary) {
+      assert.deepEqual(summarizeOrderBatch([stop, triggered], input, undefined, state).results.map(r => r.decision), ["wait", "refuse"]);
+    } else {
+      const result = tick([stop, triggered], input, state);
+      assert.deepEqual(result.fired, []);
+      assert.deepEqual(result.waiting.map(r => [r.order.id, r.order.trailing?.distanceBps]), [["stop", 5000]]);
+      assert.deepEqual(result.refused.map(r => r.evaluation.reason), ["invalid order: unknown trigger kind"]);
+    }
+    assert.deepEqual([distances, kinds], [1, 1]);
+  }
+});
+
+test("an object in every role has each field read once", () => {
+  for (const summary of [false, true]) {
+    const reads: Record<string, number> = {};
+    const all = {};
+    const values = {
+      ...order("all", { positionId: "position", expiresAt: 30 }), ...market(21), ...sharedMark, kind: "immediate", op: "above",
+      event: "graduation", at: 20, priorityLamports: 0n, slippageBps: 0, maxPriceAgeSeconds: 10, migrationSupport: undefined,
+    };
+    // These fields hold an object, always this one.
+    for (const field of ["trailing", "quote", "settings", "trigger", "lastEvent", "terminal"]) Object.assign(values, { [field]: all });
+    for (const [field, value] of Object.entries(values)) {
+      Object.defineProperty(all, field, { get() { reads[field] = (reads[field] ?? 0) + 1; return value; } });
+    }
+    const [orders, input, state] = [[all as Order], all as Market, all as KeeperState];
+    if (summary) assert.deepEqual(summarizeOrderBatch(orders, input, all as Order["settings"], state).fireable, []);
+    else assert.deepEqual(tick(orders, input, state).fired, []);
+    assert.deepEqual(reads, Object.fromEntries(Object.keys(values).map(field => [field, 1])));
+  }
+});
+
+test("callable inputs are refused without reading their fields", () => {
+  const broken = (): never => { throw new Error("unexpected callable field"); };
+  const callable = (...fields: string[]) =>
+    Object.defineProperties(() => {}, Object.fromEntries(fields.map(field => [field, { get: broken }]))) as never;
+  const batch = [order("due"), order("late", { expiresAt: 20 })];
+  for (const input of [callable("lastEvent"), callable("mint", "now", "price", "lastEvent"), Object.assign(() => {}, market(21))]) {
+    const result = tick(batch, input, emptyState());
+    assert.deepEqual(result, {
+      fired: [], expired: [], waiting: [], state: emptyState(),
+      refused: batch.map(order => ({ order, evaluation: { decision: "refuse", reason: "market input names no mint" } })),
+    });
+    assert.deepEqual(summarizeOrderBatch(batch, input).refused.map(r => r.reason), batch.map(() => "market input names no mint"));
+  }
+  const damaged = Object.entries({
+    trigger: callable("kind"), settings: callable("maxPriceAgeSeconds"), quote: callable("pool"), trailing: callable("distanceBps"),
+  }).map(([field, value]) => order(field, { [field]: value }));
+  const mixed = tick([...damaged, ...batch], market(21), emptyState());
+  assert.deepEqual([mixed.fired, mixed.expired].map(list => list.map(r => r.order.id)), [["due"], ["late"]]);
+  assert.equal(mixed.refused.length, damaged.length);
+  for (const { order: reported } of mixed.refused) assert.ok(damaged.includes(reported));
+  assert.deepEqual(summarizeOrderBatch([...damaged, ...batch], market(21)).fireable, ["due"]);
+});
+
+test("a distance with no text form costs only its own stop", () => {
+  const unprintable = JSON.parse('{"toString":1,"valueOf":1}');
+  for (const [distanceBps, text] of [[unprintable, "unreadable"], [Object.create(null), "unreadable"], [[500], "500"], [{}, "[object Object]"]]) {
+    const stop = order("stop", { trailing: { distanceBps } });
+    const batch = [stop, { ...stop, id: "late", expiresAt: 20 }, order("due")];
+    const result = tick(batch, market(21), emptyState());
+    assert.deepEqual([result.fired, result.expired].map(list => list.map(r => r.order.id)), [["due"], ["late"]]);
+    assert.deepEqual(result.refused.map(r => r.evaluation.reason), [`invalid trailing distance ${text} bps`]);
+    assert.equal(result.refused[0].order.trailing?.distanceBps, distanceBps);
+    assert.deepEqual(summarizeOrderBatch(batch, market(21)).results.map(r => r.decision), ["refuse", "expire", "fire"]);
+  }
 });

@@ -14,7 +14,9 @@
  */
 
 import { types } from "node:util";
-import { usablePrice, evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState } from "./orders.js";
+import {
+  OrderError, usablePrice, evaluate, evaluateTrailing, type Evaluation, type Market, type Order, type TrailingState,
+} from "./orders.js";
 
 export interface KeeperState {
   /**
@@ -28,6 +30,8 @@ export interface KeeperState {
   /**
    * First fire or expiry by order id. Legacy snapshots have no record.
    * Closing an order drops its mark but keeps this history against stale replays.
+   * Every open order is refused when the history cannot be proven to be a plain record. An empty
+   * object with no prototype is one of those: leave the field out when there is no history yet.
    */
   terminal?: Record<string, { mint: string; status: "fired" | "expired" }>;
 }
@@ -65,8 +69,75 @@ const unreadableInput = "the order or the market input threw when read";
 const unreadableHistory = "keeper decision record cannot be read";
 const unreadableMark = "carried trailing state cannot be read";
 
+type Reading = { present: boolean; value?: unknown; failed?: boolean };
+interface Readings {
+  /** Every caller field read for this batch, by object and then by field name. */
+  fields: WeakMap<object, Map<string, Reading>>;
+  /** How often an accessor, a proxy or a copy may have run caller code. */
+  callerRuns: number;
+}
+
+// Undefined means absent. Null means a proxy could answer the lookup with anything.
+function lookupField(source: object, key: string) {
+  for (let owner: object | null = source; owner !== null; owner = Object.getPrototypeOf(owner)) {
+    if (types.isProxy(owner)) return null;
+    const descriptor = Object.getOwnPropertyDescriptor(owner, key);
+    if (descriptor) return { owner, descriptor };
+  }
+  return undefined;
+}
+
+// A proxy, an accessor and an inherited field can each hide a value from one read.
+function provesAbsent(source: object, key: string): boolean {
+  const found = lookupField(source, key);
+  return found === undefined ||
+    (found !== null && found.owner === source && "value" in found.descriptor && found.descriptor.value === undefined);
+}
+
+// One object can be a trigger, a quote, a carried mark and the market at once. Each of its fields
+// is still read once, failures included, so two roles can never see two different values.
+function readField(readings: Readings, source: object, field: string): Reading {
+  let fields = readings.fields.get(source);
+  if (!fields) {
+    fields = new Map();
+    readings.fields.set(source, fields);
+  }
+  let reading = fields.get(field);
+  if (!reading) {
+    reading = takeReading(readings, source, field);
+    fields.set(field, reading);
+  }
+  return reading;
+}
+
+function takeReading(readings: Readings, source: object, field: string): Reading {
+  const found = lookupField(source, field);
+  if (found === undefined) return { present: false };
+  if (found !== null && "value" in found.descriptor) return { present: true, value: found.descriptor.value };
+  readings.callerRuns += 1;
+  try {
+    // Normal property access keeps the original receiver, including for class getters.
+    return { present: field in source, value: Reflect.get(source, field) };
+  } catch {
+    return { present: false, failed: true };
+  }
+}
+
+// Missing optional fields stay absent. An exception cannot turn a stop into a market sell.
+function captureFields<T>(readings: Readings, source: T, fields: readonly string[], failed: (field: string) => void): T {
+  if (typeof source !== "object" || source === null) return source;
+  const result = {} as T & object;
+  for (const field of fields) {
+    const reading = readField(readings, source, field);
+    if (reading.failed) failed(field);
+    else if (reading.present || reading.value !== undefined) Reflect.set(result, field, reading.value);
+  }
+  return result;
+}
+
 // Malformed values must stay detached and unreadable across ticks.
-function copyMalformed<T>(value: T): T {
+function copyMalformed<T>(readings: Readings, value: T): T {
+  if (typeof value === "object" && value !== null) readings.callerRuns += 1;
   try {
     const copy = structuredClone(value);
     // Structured cloning accepts cycles and bigints. Neither survives JSON storage.
@@ -77,222 +148,194 @@ function copyMalformed<T>(value: T): T {
   }
 }
 
-// Share the captured fields, but detach each persisted entry from orders and other ids.
-function copyStateEntry<T>(
-  nested: NestedSnapshots, key: "decision" | "mark" | "quote", entry: T, failed?: () => void,
-): T {
-  if (typeof entry !== "object" || entry === null) return copyMalformed(entry);
-  const copy: Record<string, unknown> = {};
-  const fields = captureNested(nested, key, entry, field => {
-    if (field !== "quote") copy[field] = null;
-    if (field !== "distanceBps") failed?.();
-  });
-  for (const [field, value] of Object.entries(fields)) {
-    if (field === "quote") copy.quote = copyStateEntry(nested, "quote", value, failed);
-    else copy[field] = typeof value === "string" || typeof value === "number" || typeof value === "boolean"
-      ? value : copyMalformed(value);
-  }
-  return copy as T;
-}
-
-// Proxy enumeration can silently omit configurable own ids, even on an empty tick.
-// Collection entries are not own ids either. Display tags say nothing about either property.
-function isDecisionRecord(value: unknown): value is Decisions {
-  if (typeof value !== "object" || value === null || types.isProxy(value) || Array.isArray(value)) return false;
-  // Removing a prototype leaves internal collection entries invisible to enumeration.
-  if (types.isMap(value) || types.isSet(value) || types.isWeakMap(value) || types.isWeakSet(value) ||
-      types.isMapIterator(value) || types.isSetIterator(value) || types.isGeneratorObject(value) ||
-      types.isAnyArrayBuffer(value) || types.isArrayBufferView(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === null || (!types.isProxy(prototype) && Object.getPrototypeOf(prototype) === null);
-}
-
-// Undefined means absent. Null means a proxy intervened before the lookup finished.
-function lookupField(source: object, key: string) {
-  for (let owner: object | null = source; owner !== null; owner = Object.getPrototypeOf(owner)) {
-    if (types.isProxy(owner)) return null;
-    const descriptor = Object.getOwnPropertyDescriptor(owner, key);
-    if (descriptor) return { owner, descriptor };
-  }
-  return undefined;
-}
-
-type SnapshotMode = "tick" | "summary";
-
-function captureHistory(
-  state: KeeperState | undefined, mode: SnapshotMode, nested: NestedSnapshots,
-): { terminal: Decisions; damaged?: unknown } {
-  const terminal: Decisions = Object.create(null);
-  if (mode === "tick" && (typeof state !== "object" || state === null)) {
-    return { terminal, damaged: null };
-  }
-  try {
-    if (state == null) return { terminal };
-    const before = lookupField(state, "terminal");
-    if (before === null) return { terminal, damaged: null };
-    const prior: unknown = state.terminal;
-    // A getter can install real history while returning an empty record.
-    const after = lookupField(state, "terminal");
-    if (after === null || before?.owner !== after?.owner || before?.descriptor.get !== after?.descriptor.get ||
-        (after && "value" in after.descriptor && !Object.is(after.descriptor.value, prior))) {
-      return { terminal, damaged: null };
-    }
-    if (prior === undefined) {
-      // Legacy snapshots omit history or store undefined directly.
-      if (before && (before.owner !== state || !("value" in before.descriptor))) {
-        return { terminal, damaged: null };
-      }
-      return { terminal };
-    }
-    if (!isDecisionRecord(prior)) {
-      // Keep damaged evidence. A collection must never serialize as empty history.
-      const damaged = copyMalformed(prior);
-      // Cloning a class can strip its private storage and prototype.
-      if (isDecisionRecord(damaged)) return { terminal, damaged: null };
-      if (typeof damaged === "object" && damaged !== null && !Array.isArray(damaged)) {
-        Object.defineProperty(damaged, "toJSON", { value: () => null });
-      }
-      return { terminal, damaged };
-    }
-    for (const id of Object.getOwnPropertyNames(prior)) {
-      try {
-        // JSON must retain the id even when its value is unreadable.
-        const entry = prior[id];
-        terminal[id] = entry && typeof entry === "object" ? copyStateEntry(nested, "decision", entry) : null as never;
-      } catch {
-        terminal[id] = null as never;
-      }
-    }
-    return { terminal };
-  } catch {
-    return { terminal, damaged: null };
-  }
-}
-
-function captureMarks(state: KeeperState | undefined, mode: SnapshotMode, nested: NestedSnapshots) {
-  const trailing: KeeperState["trailing"] = Object.create(null);
-  const unreadable: Record<string, boolean> = Object.create(null);
-  try {
-    const marks = state?.trailing;
-    if (mode === "tick" && marks === undefined && typeof state === "object" && state !== null &&
-        !types.isProxy(state) && !hasUncertainAbsence(state, "trailing")) {
-      return { trailing, unreadable, incomplete: false };
-    }
-    if (typeof marks !== "object" || marks === null || Array.isArray(marks)) {
-      return { trailing, unreadable, incomplete: true };
-    }
-    for (const id of Object.getOwnPropertyNames(marks)) {
-      try {
-        trailing[id] = copyStateEntry(nested, "mark", marks[id], () => { unreadable[id] = true; });
-      } catch {
-        unreadable[id] = true;
-        trailing[id] = null as never;
-      }
-    }
-    return { trailing, unreadable, incomplete: false };
-  } catch {
-    return { trailing, unreadable, incomplete: true };
-  }
-}
-
-// Do not probe a getter twice to distinguish absence from a masked value.
-function hasUncertainAbsence(source: object, key: string, wasPresent = false): boolean {
-  // Proxy descriptors cannot prove that a present field was undefined.
-  if (types.isProxy(source)) return wasPresent || key in source || Object.hasOwn(source, key);
-  const found = lookupField(source, key);
-  if (found === undefined) return wasPresent;
-  return !found || found.owner !== source || !("value" in found.descriptor) || found.descriptor.value !== undefined;
-}
-
-// Use normal property access with the original receiver, including class getters.
-// Missing optional fields stay absent. An exception cannot turn a stop into a market sell.
-function captureFields<T>(source: T, fields: readonly string[], failed: (field: string) => void): T {
-  if (typeof source !== "object" || source === null) return source;
-  const result = {} as T & object;
-  for (const field of fields) {
-    try {
-      const present = field in source;
-      const value = Reflect.get(source, field);
-      if (present || value !== undefined) Reflect.set(result, field, value);
-    } catch {
-      failed(field);
-    }
-  }
-  return result;
-}
-
 const orderFields = ["id", "status", "createdAt", "mint", "trailing", "quote", "settings", "trigger",
   "side", "sizeLamports", "positionId", "expiresAt"] as const;
 const quoteFields = ["quoteMint", "venue", "pool"] as const;
 const nestedFields = {
-  decision: ["mint", "status"],
-  mark: ["mint", "highWater", "distanceBps", "quote"],
   trigger: ["kind", "op", "price", "event", "at"],
   settings: ["priorityLamports", "slippageBps", "maxPriceAgeSeconds"],
   quote: quoteFields,
   trailing: ["distanceBps"],
 } as const;
+const nestedKeys = ["trigger", "settings", "quote", "trailing"] as const;
+const stateFields = { decision: ["mint", "status"], mark: ["mint", "highWater", "distanceBps", "quote"], quote: quoteFields } as const;
 
-type NestedKey = keyof typeof nestedFields;
-type NestedSnapshots = WeakMap<object, Partial<Record<NestedKey, { value: unknown; failures: string[] }>>>;
-
-// Each role reads its own fields once, including failures shared by several orders.
-function captureNested<T>(snapshots: NestedSnapshots, key: NestedKey, source: T, failed: (field: string) => void): T {
-  if (typeof source !== "object" || source === null) return source;
-  let roles = snapshots.get(source);
-  if (!roles) {
-    roles = {};
-    snapshots.set(source, roles);
+// Share the captured fields, but detach each persisted entry from orders and other ids.
+function copyStateEntry<T>(readings: Readings, key: keyof typeof stateFields, entry: T, failed?: () => void): T {
+  if (typeof entry !== "object" || entry === null) return copyMalformed(readings, entry);
+  const copy: Record<string, unknown> = {};
+  const fields = captureFields(readings, entry, stateFields[key], field => {
+    if (field !== "quote") copy[field] = null;
+    if (field !== "distanceBps") failed?.();
+  });
+  for (const [field, value] of Object.entries(fields)) {
+    if (field === "quote") copy.quote = copyStateEntry(readings, "quote", value, failed);
+    else copy[field] = typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+      ? value : copyMalformed(readings, value);
   }
-  let snapshot = roles[key];
-  if (!snapshot) {
-    const failures: string[] = [];
-    const value = captureFields(source, nestedFields[key], field => failures.push(field));
-    snapshot = { value, failures };
-    roles[key] = snapshot;
-  }
-  for (const field of snapshot.failures) failed(field);
-  return snapshot.value as T;
+  return copy as T;
 }
 
-function captureOrder(source: Order, nested: NestedSnapshots): { order: Order; source: Order; original?: Order; problem?: string } {
+/**
+ * False when `value` can hold more than its own names show. Proxy enumeration can omit own ids, and
+ * a collection keeps its entries elsewhere. A display tag proves nothing either way. Throws on an
+ * empty object that cannot be cloned. An object with no prototype can still be a class instance
+ * that lost it, with private entries: the callers also need a known entry inside such an object.
+ */
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || types.isProxy(value) || Array.isArray(value)) return false;
+  // A collection can hold own names beside the entries that no enumeration shows.
+  if (types.isMap(value) || types.isSet(value) || types.isWeakMap(value) || types.isWeakSet(value) ||
+      types.isMapIterator(value) || types.isSetIterator(value) || types.isGeneratorObject(value) ||
+      types.isAnyArrayBuffer(value) || types.isArrayBufferView(value)) return false;
+  const prototype: unknown = Object.getPrototypeOf(value);
+  if (prototype !== null && (types.isProxy(prototype) || Object.getPrototypeOf(prototype) !== null)) return false;
+  if (Object.getOwnPropertyNames(value).length > 0) return true;
+  // A clone of an empty built-in keeps its kind or fails, whatever prototype the original shows.
+  // With no field to read, no caller code runs here.
+  return Object.getPrototypeOf(Object.getPrototypeOf(structuredClone(value))) === null;
+}
+
+function isDecision(entry: Decisions[string] | null | undefined): entry is Decisions[string] {
+  return (entry?.status === "fired" || entry?.status === "expired") && typeof entry.mint === "string" && entry.mint !== "";
+}
+
+type SnapshotMode = "tick" | "summary";
+
+/**
+ * The carried decisions, read before any other caller field. `damaged` is set when they cannot be
+ * proven complete. Call `unchanged` after every other field is read, to see if that still holds.
+ */
+function captureHistory(
+  state: KeeperState | undefined, mode: SnapshotMode, readings: Readings,
+): { terminal: Decisions; damaged?: unknown; unchanged?: () => boolean } {
+  const terminal: Decisions = Object.create(null);
+  const unproven = { terminal, damaged: null };
+  if (typeof state !== "object" || state === null) {
+    return mode === "tick" || typeof state === "function" ? unproven : { terminal };
+  }
+  try {
+    const before = lookupField(state, "terminal");
+    if (before === null) return unproven;
+    const { value: prior, failed } = readField(readings, state, "terminal");
+    if (failed) return unproven;
+    if (prior === undefined) {
+      // Legacy snapshots store undefined directly or omit history. An omission needs a plain record,
+      // and without a prototype only the marks inside show that this is a snapshot.
+      const legacy = before ? before.owner === state && "value" in before.descriptor
+        : isPlainRecord(state) && (Object.getPrototypeOf(state) !== null || Object.hasOwn(state, "trailing"));
+      return legacy ? { terminal, unchanged: () => provesAbsent(state, "terminal") } : unproven;
+    }
+    if (!isPlainRecord(prior)) {
+      // Keep damaged evidence. A collection must never serialize as empty history.
+      const damaged = copyMalformed(readings, prior);
+      // Cloning a class can strip its private storage and prototype.
+      if (isPlainRecord(damaged)) return unproven;
+      if (typeof damaged === "object" && damaged !== null && !Array.isArray(damaged)) {
+        Object.defineProperty(damaged, "toJSON", { value: () => null });
+      }
+      return { terminal, damaged };
+    }
+    // Caller code that runs from here on can add a decision that this reading does not show.
+    const runs = readings.callerRuns;
+    for (const id of Object.getOwnPropertyNames(prior)) {
+      // JSON must retain the id even when its value is unreadable.
+      const { value: entry } = readField(readings, prior, id);
+      terminal[id] = (entry && typeof entry === "object" ? copyStateEntry(readings, "decision", entry) : null) as never;
+    }
+    // Without a prototype, only a decision inside shows that this is a decision record.
+    if (Object.getPrototypeOf(prior) === null && !Object.values(terminal).some(isDecision)) return unproven;
+    return {
+      terminal,
+      unchanged: () => {
+        const after = lookupField(state, "terminal");
+        if (!after || after.owner !== before?.owner || after.descriptor.get !== before.descriptor.get) return false;
+        // An accessor can build a new record for each read, and it is read only once.
+        if (!("value" in after.descriptor)) return readings.callerRuns === runs;
+        return Object.is(after.descriptor.value, prior) &&
+          Object.getOwnPropertyNames(prior).every(id => Object.hasOwn(terminal, id));
+      },
+    };
+  } catch {
+    return unproven;
+  }
+}
+
+function captureMarks(state: KeeperState | undefined, mode: SnapshotMode, readings: Readings) {
+  const trailing: KeeperState["trailing"] = Object.create(null);
+  const unreadable: Record<string, boolean> = Object.create(null);
+  const unproven = { trailing, unreadable, incomplete: true };
+  if (typeof state !== "object" || state === null) return unproven;
+  try {
+    if (mode === "tick" && provesAbsent(state, "trailing")) return { trailing, unreadable, incomplete: false };
+    const { value: marks } = readField(readings, state, "trailing");
+    if (typeof marks !== "object" || marks === null || Array.isArray(marks)) return unproven;
+    if (types.isProxy(marks)) readings.callerRuns += 1;
+    for (const id of Object.getOwnPropertyNames(marks)) {
+      const { value: mark, failed } = readField(readings, marks, id);
+      if (failed) unreadable[id] = true;
+      trailing[id] = failed ? null as never
+        : copyStateEntry(readings, "mark", mark as Mark, () => { unreadable[id] = true; });
+    }
+    return { trailing, unreadable, incomplete: false };
+  } catch {
+    return unproven;
+  }
+}
+
+// No object is a valid distance, and the refusal prints it. Printing can run caller code or throw,
+// so it happens here. Any later, it could change a checked history or lose the whole tick.
+function describeObject(readings: Readings, value: unknown): unknown {
+  if (value === null || (typeof value !== "object" && typeof value !== "function")) return value;
+  readings.callerRuns += 1;
+  try {
+    return String(value);
+  } catch {
+    return "unreadable";
+  }
+}
+
+// Without its stop or its expiry, a protective order reads as an immediate sale.
+const guardedFields = ["trailing", "expiresAt"] as const;
+
+function captureOrder(source: Order, readings: Readings): { order: Order; source: Order; problem?: string } {
+  if (typeof source !== "object" || source === null) return { order: source, source };
   let problem: string | undefined;
   const failed = () => { problem = unreadableInput; };
-  const order = captureFields(source, orderFields, failed);
-  if (typeof order !== "object" || order === null) return { order, source, original: undefined, problem };
-  const original = { ...order };
-  if (order.trigger !== undefined) order.trigger = captureNested(nested, "trigger", order.trigger, failed);
-  if (order.settings !== undefined) order.settings = captureNested(nested, "settings", order.settings, failed);
-  if (order.quote !== undefined) order.quote = captureNested(nested, "quote", order.quote, failed);
-  if (order.trailing !== undefined) order.trailing = captureNested(nested, "trailing", order.trailing, failed);
-  for (const key of ["trailing", "expiresAt"] as const) {
-    if (order[key] !== undefined) continue;
-    try {
-      if (hasUncertainAbsence(source, key, Object.hasOwn(order, key))) failed();
-    } catch {
-      failed();
-    }
+  // A missing guard must be missing before the order's getters run and after them.
+  const absent = guardedFields.filter(field => provesAbsent(source, field));
+  const order = captureFields(readings, source, orderFields, failed);
+  for (const key of nestedKeys) {
+    if (order[key] !== undefined) Object.assign(order, { [key]: captureFields(readings, order[key], nestedFields[key], failed) });
   }
-
-  return { order, source, original, problem };
+  // An object here is this batch's own copy. A callable stop is refused, and nothing reads it.
+  const stop: { distanceBps?: unknown } | null | undefined = order.trailing;
+  if (typeof stop === "object" && stop !== null && "distanceBps" in stop) {
+    stop.distanceBps = describeObject(readings, stop.distanceBps);
+  }
+  for (const field of guardedFields) {
+    if (order[field] === undefined && !(absent.includes(field) && provesAbsent(source, field))) failed();
+  }
+  return { order, source, problem };
 }
 
-// Check references after the last order getter has run.
-// Never invoke an accessor or proxy to construct a report.
-function matchesData(source: unknown, captured: unknown, fields: readonly string[]): boolean {
-  if (typeof source !== "object" || source === null || typeof captured !== "object" || captured === null) {
-    return Object.is(source, captured);
-  }
-  if (types.isProxy(source)) return false;
-  return fields.every(key => {
-    if (!Object.hasOwn(captured, key)) return lookupField(source, key) === undefined;
-    const descriptor = Object.getOwnPropertyDescriptor(source, key);
-    return descriptor !== undefined && "value" in descriptor && Object.is(descriptor.value, Reflect.get(captured, key));
+// Compare references after the last caller getter has run, without running an accessor or a proxy.
+// An inherited value counts as unchanged: every array has an `at`, and so has a trigger of `[]`.
+function isUnchanged(readings: Readings, source: unknown, fields: readonly string[]): boolean {
+  if (typeof source !== "object" || source === null) return true;
+  return fields.every(field => {
+    const { present, value } = readField(readings, source, field);
+    const found = lookupField(source, field);
+    if (!found) return found === undefined && !present;
+    return present && "value" in found.descriptor && Object.is(found.descriptor.value, value);
   });
 }
 
-function finishOrder({ order, source, original, problem }: ReturnType<typeof captureOrder>) {
-  if (!original) return { order, report: order, problem };
+function finishOrder({ order, source, problem }: ReturnType<typeof captureOrder>, readings: Readings) {
+  // Nothing can have changed when no caller code ran, as for every batch of plain data.
+  if (typeof source !== "object" || source === null || (!problem && readings.callerRuns === 0)) {
+    return { order, report: source, problem };
+  }
   if (!problem && order.status === "open" && !types.isProxy(source)) {
     for (const field of ["id", "mint", "status"] as const) {
       const descriptor = Object.getOwnPropertyDescriptor(source, field);
@@ -304,24 +347,38 @@ function finishOrder({ order, source, original, problem }: ReturnType<typeof cap
     }
   }
   const report = { ...order };
-  for (const key of ["settings", "trigger", "quote", "trailing"] as const) {
-    if (Object.hasOwn(original, key) && matchesData(original[key], order[key], nestedFields[key])) {
-      Object.assign(report, { [key]: original[key] });
-    }
+  let changed = problem !== undefined;
+  for (const key of nestedKeys) {
+    const { value } = readField(readings, source, key);
+    if (!isUnchanged(readings, value, nestedFields[key])) changed = true;
+    else if (Object.hasOwn(report, key)) Object.assign(report, { [key]: value });
   }
-  return { order, report: !problem && matchesData(source, report, orderFields) ? source : report, problem };
+  return { order, report: !changed && isUnchanged(readings, source, orderFields) ? source : report, problem };
 }
 
-/** @internal Shared boundary for the keeper and the read-only batch summary. */
-export function snapshotKeeperBatch(orders: readonly Order[], input: Market, state?: KeeperState, mode: SnapshotMode = "summary") {
-  const nested: NestedSnapshots = new WeakMap();
-  const { terminal, damaged } = captureHistory(state, mode, nested);
-  const { trailing, unreadable, incomplete } = captureMarks(state, mode, nested);
+/**
+ * @internal Shared boundary for the keeper and the read-only batch summary.
+ *
+ * Throws an `OrderError` unless the batch is a real array. Nothing else has a length to trust. An
+ * empty result would drop due orders without a report.
+ */
+export function snapshotKeeperBatch(
+  orders: readonly Order[], input: Market, state?: KeeperState, mode: SnapshotMode = "summary",
+  settings?: Pick<Order["settings"], "maxPriceAgeSeconds">,
+) {
+  if (types.isProxy(orders)) throw new OrderError("an order batch must be an array, not a proxy");
+  if (!Array.isArray(orders)) throw new OrderError("an order batch must be an array");
+  const readings: Readings = { fields: new WeakMap(), callerRuns: 0 };
+  const { terminal, damaged: unproven, unchanged } = captureHistory(state, mode, readings);
+  const { trailing, unreadable, incomplete } = captureMarks(state, mode, readings);
   const failures = new Set<string>();
   const failed = (field: string) => failures.add(field);
-  const market = captureFields(input, ["mint", "now", "price", "priceSlot", "priceObservedAt",
+  const market = captureFields(readings, input, ["mint", "now", "price", "priceSlot", "priceObservedAt",
     ...quoteFields, "lastEvent", "migrationSupport"], failed);
-  if (market?.lastEvent !== undefined) market.lastEvent = captureFields(market.lastEvent, ["kind", "at"], failed);
+  // A callable input stays as it was passed. It names no mint, and nothing may read its fields.
+  if (typeof market === "object" && market !== null && market.lastEvent !== undefined) {
+    market.lastEvent = captureFields(readings, market.lastEvent, ["kind", "at"], failed);
+  }
   const marketProblem = ["mint", "now", "lastEvent", "at"].some(field => failures.has(field)) ? unreadableInput : undefined;
 
   function evaluateCaptured(order: Order): Evaluation {
@@ -343,36 +400,26 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
   }
 
   const passed: Record<string, number> = Object.create(null);
-  const captured = new WeakMap<Order, ReturnType<typeof captureOrder>>();
-  const entries = Array.from({ length: orders.length }, (_, position) => {
-    let entry;
-    try {
-      const source = orders[position];
-      entry = captured.get(source) ?? captureOrder(source, nested);
-      if (typeof source === "object" && source !== null) captured.set(source, entry);
-    } catch {
-      const order = {} as Order;
-      entry = { order, source: order, original: undefined, problem: unreadableInput };
-    }
+  const read = Array.from({ length: orders.length }, (_, position) => {
+    const { value, failed: broken } = readField(readings, orders, String(position));
+    const entry = broken ? { ...captureOrder({} as Order, readings), problem: unreadableInput } : captureOrder(value as Order, readings);
     const id = typeof entry.order === "object" ? entry.order?.id : undefined;
     if (typeof id === "string") passed[id] = (passed[id] ?? 0) + 1;
     return entry;
-  }).map(finishOrder);
+  });
+  let settingsFailed = false;
+  const limits = captureFields(readings, settings, ["maxPriceAgeSeconds"], () => { settingsFailed = true; });
 
-  function batchSettings(settings?: Pick<Order["settings"], "maxPriceAgeSeconds">) {
-    const snapshot = settings && nested.get(settings)?.settings;
-    if (!snapshot) return settings;
-    return snapshot.failures.includes("maxPriceAgeSeconds") ? null : snapshot.value;
-  }
+  // No caller code runs after this line. A decision that a getter above put into the history was
+  // not captured with it, so the whole history is refused rather than decided without that id.
+  const damaged = unproven === undefined && unchanged?.() === false ? null : unproven;
+  const entries = read.map(entry => finishOrder(entry, readings));
 
   function replayRefusal(id: string): string | undefined {
     if (damaged !== undefined) return unreadableHistory;
     if (typeof id !== "string" || !Object.hasOwn(terminal, id)) return undefined;
     const previous = terminal[id];
-    return (previous?.status === "fired" || previous?.status === "expired") &&
-      typeof previous.mint === "string" && previous.mint !== ""
-      ? `keeper already ${previous.status} this order id for mint ${previous.mint}`
-      : unreadableHistory;
+    return isDecision(previous) ? `keeper already ${previous.status} this order id for mint ${previous.mint}` : unreadableHistory;
   }
 
   function decideTrailing(order: Order, evaluation: Evaluation): ReturnType<typeof decideStop> {
@@ -384,7 +431,7 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
 
   return {
     entries, market, marketProblem, passed, terminal, damaged, trailing, incomplete,
-    replayRefusal, evaluateCaptured, decideTrailing, batchSettings,
+    replayRefusal, evaluateCaptured, decideTrailing, settings: settingsFailed ? null : limits,
   };
 }
 
@@ -413,6 +460,9 @@ export function snapshotKeeperBatch(orders: readonly Order[], input: Market, sta
  * `trailing: null`, a missing creation time, an entry that is no order at all). Each is reported
  * in `refused` with its reason; none fires, expires, waits or moves trailing state, and none can
  * throw away the tick for the other orders.
+ *
+ * The batch itself must be a real array. A Set, an object that wraps the list or a proxy throws an
+ * `OrderError`: an empty result would say that no order was due, and the caller's state is kept.
  *
  * Only an order whose status is exactly "fired", "cancelled" or "expired" is skipped. Any other
  * status that is not "open" (missing, null, "Open", or an entry of `{}` or `[]`) is not known to
