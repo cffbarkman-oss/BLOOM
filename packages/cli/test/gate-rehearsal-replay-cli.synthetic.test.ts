@@ -210,6 +210,58 @@ test("a stopped run exits 1, names the step and gives the driver's own advice", 
   assert.match(text, /^3\. buy: unknown at 2026-12-30T09:30:05\.000Z \(started\)\n4\. sell: not-run \(earlier-step-not-passed\)$/m);
 });
 
+test("driver and CLI agree on capped and stopped recordings", async t => {
+  const dir = directory(t);
+  const capped = await rehearse((reply, at) => {
+    if (at === 0) reply.facts.lamportsSpent = reply.facts.lamportsBudget = 500_000_000n;
+    if (at === 2) reply.facts.lamportsSpent = reply.facts.lamportsMaximum = 500_000_000n;
+    return reply;
+  });
+  assert.equal(driver.replayM2Rehearsal(copyOf(capped.recording)).status, "all-steps-passed");
+  const passed = await verify(dir, textOf(capped.recording));
+  assert.deepEqual([passed.code, passed.report.status], [0, "passed"]);
+
+  for (const [at, patch, reason] of [
+    [0, { lamportsBudget: 500_000_001n }, "within-budget: failed"],
+    [0, { lamportsSpent: 0n }, "within-budget: failed"],
+    [0, { lamportsBudget: null }, "within-budget: unknown"],
+    [0, { pool: address("mint") }, "accounts-read-back: unknown"],
+    [2, { lamportsMaximum: 500_000_001n }, "within-quoted-maximum: failed"],
+    [2, { lamportsSpent: 0n }, "within-quoted-maximum: failed"],
+    [2, { tokensMinimum: 0n }, "minimum-received: failed"],
+    [3, { tokensSold: 0n, tokensDebited: 0n }, "within-bought-amount: failed"],
+    [3, { lamportsMinimum: 0n }, "minimum-received: failed"],
+  ] as const) {
+    const { recording } = await rehearse((reply, index) => {
+      if (index === at) Object.assign(reply.facts, patch);
+      return reply;
+    });
+    const own = driver.replayM2Rehearsal(copyOf(recording));
+    assert.deepEqual(own.stoppedAt?.reasons, [reason]);
+    const { code, report } = await verify(dir, textOf(recording));
+    assert.deepEqual([code, report.status, report.failingStep?.name], [1, "stopped", NAMES[at]]);
+    assert.deepEqual(report.steps[at].reasons, [reason]);
+    assert.equal(report.steps[at].result, own.stoppedAt?.result);
+    for (let later = at + 1; later < NAMES.length; later++) assert.equal(report.steps[later].result, "not-run");
+  }
+});
+
+test("saved passes with 5 SOL debits or identical accounts are refused", async t => {
+  const dir = directory(t);
+  for (const [at, patch] of [
+    [0, { lamportsSpent: "5000000000", lamportsBudget: "5000000000" }],
+    [2, { lamportsSpent: "5000000000", lamportsMaximum: "5000000000" }],
+    [0, { pool: address("mint") }],
+  ] as const) {
+    const recording = copyOf(PASSED);
+    Object.assign(recording.steps[at]!.facts, patch);
+    const { code, report } = await verify(dir, textOf(recording));
+    assert.deepEqual([code, report.status, report.failingStep?.name, report.steps], [1, "invalid", NAMES[at], []]);
+    assert.match(report.problem, /the recorded conditions cannot follow/);
+    assert.equal(accepted(recording), false);
+  }
+});
+
 test("a dry run exits 1, because it proves nothing", async t => {
   const { recording } = await driver.runM2Rehearsal({ runId: RUN, target: "devnet" });
   const { code, report, text } = await verify(directory(t), textOf(recording));
