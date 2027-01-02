@@ -56,5 +56,10 @@ export function frontierDeny(item: FrontierItem, reason?: string): FrontierDenia
 }
 export * from "./registry.js";
 export * from "./gate.js";
-export * from "./gate-devnet-launch.js";
+export { evaluateDevnetLaunch, LAUNCH_GATES, MAX_LAUNCH_EVIDENCE } from "./gate-devnet-launch.js";
+export type {
+  DevnetLaunchReport, LaunchEvidence, LaunchGate, LaunchGateId, LaunchGateProblem, LaunchGateReport, LaunchRefusal,
+  LaunchRequest, LaunchReviewer,
+} from "./gate-devnet-launch.js";
+export * from "./gate-evidence-revocation.js";
 export { requireOwnerDecision } from "./decision.js";
