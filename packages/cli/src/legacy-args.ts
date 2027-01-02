@@ -20,7 +20,7 @@ export const USAGE = [
   "  bark-recon quote <inputMint> <outputMint> <amount> [--taker <pubkey>] [--json]",
   "  bark-recon risk <mint> [--json]",
   "  bark-recon watch [--seconds 30] [--json]",
-  "  bark-recon basis <pair> [--chain] [--watch 60] [--out <path>]  e.g. SOL/USDC",
+  "  bark-recon basis <pair> [--json] [--chain [--watch 60 [--out <path>]]]  e.g. SOL/USDC; no --json with --watch",
   "  bark-recon basis --summary <file.jsonl>        summarise a recorded series",
   "  bark-recon lag [--server http://127.0.0.1:8080] [--watch 60] [--out lag.jsonl]",
   "  bark-recon lag --summary <file.jsonl>",
