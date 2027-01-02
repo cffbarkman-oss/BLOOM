@@ -200,10 +200,12 @@ test("malformed descriptors get one fault code and are never ranked", () => {
     [{ ...wallet(), accounts: [{ address: ADDRESS, chains: [CHAIN, null] }] }, "chain-not-a-string"],
     [{ name: 1, features: "x" }, "name-not-a-string"],
   ];
-  // The bare checks throw on some of these shapes.
-  assert.throws(() => validateWallet({ ...wallet(), features: undefined } as unknown as WalletCapabilities), TypeError);
+  // The bare checks refuse each of these shapes too, with a typed error.
+  for (const [value, fault] of cases) assert.notDeepEqual(validateWallet(value as WalletCapabilities), [], fault);
+  assert.deepEqual(validateWallet({ ...wallet(), features: undefined } as unknown as WalletCapabilities).map((error) => error.code), ["no-features"]);
 
   const list = [...cases.map(([value]) => value), wallet()];
+  assert.deepEqual(bareRanking(list as WalletCapabilities[], CHAIN), [cases.length]);
   const matrix = summarizeWalletCompatibilityMatrix(list, CHAIN, { featureSets: [TRADE, SIGN_IN] });
   assert.deepEqual(matrix.rows.map((row) => row.fault), [...cases.map(([, fault]) => fault), null]);
   for (const row of matrix.rows.slice(0, cases.length)) {
@@ -223,13 +225,14 @@ test("malformed descriptors get one fault code and are never ranked", () => {
   assert.deepEqual(matrix.totals, { wallets: cases.length + 1, malformed: cases.length, invalid: 0, ranked: 1, choosable: 1 });
 });
 
-test("string fields pass the bare checks by substring match but the matrix refuses them", () => {
-  // String.prototype.includes matches substrings, so a string where a list belongs passes.
+test("string fields cannot pass as lists in the bare checks or the matrix", () => {
+  // String.prototype.includes matches substrings, so asking the string itself would pass both.
   const listedAsText = { ...wallet({ name: "Spoof" }), features: REQUIRED_FEATURES.join(" ") } as unknown as WalletCapabilities;
   const chainAsText = { ...wallet({ name: "Spoof" }), accounts: [{ address: ADDRESS, chains: "not-" + CHAIN + "-at-all" }] } as unknown as WalletCapabilities;
-  for (const spoof of [listedAsText, chainAsText]) {
-    assert.equal(checkCompatibility(spoof, CHAIN).ok, true);
-    assert.equal(selectWallet([spoof], CHAIN).length, 1);
+  for (const [spoof, code] of [[listedAsText, "no-features"], [chainAsText, "account-without-chains"]] as const) {
+    assert.deepEqual(validateWallet(spoof).map((error) => error.code), [code]);
+    assert.equal(checkCompatibility(spoof, CHAIN).ok, false);
+    assert.deepEqual(selectWallet([spoof], CHAIN), []);
   }
   const matrix = summarizeWalletCompatibilityMatrix([listedAsText, chainAsText], CHAIN);
   assert.deepEqual(matrix.rows.map((row) => row.fault), ["features-not-a-list", "chains-not-a-list"]);
