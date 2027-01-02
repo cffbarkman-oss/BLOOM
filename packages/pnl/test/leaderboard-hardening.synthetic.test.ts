@@ -110,7 +110,7 @@ test("a bad fill in a mixed-denomination mint is refused, not absorbed into volu
   refused(() => rank([buy, sell(1n, 5n, { quoteMint: "unknown" })]), "fill m2 has an unknown quote denomination", "unknown quote");
   // Valid fills in two denominations are still absorbed: the mint adds no PnL and the row is marked incomplete.
   assert.deepEqual(rank([buy, sell(1n, 150n)]),
-    [{ wallet: "mia", realizedPnl: 0n, volume: 250n, trades: 2, mints: 1, incomplete: true }]);
+    [{ wallet: "mia", realizedPnl: 0n, openCost: null, volume: 250n, trades: 2, mints: 1, incomplete: true }]);
 });
 
 test("the caller's fills, fill objects and options are never modified", () => {
@@ -132,7 +132,7 @@ test("the caller's fills, fill objects and options are never modified", () => {
   // Frozen inputs make any write throw, so the same call must still succeed and give equal rows.
   const frozen = Object.freeze(make().map((each) => Object.freeze(each)));
   assert.deepEqual(walletLeaderboard(frozen, Object.freeze({ limit: 1 })), plain);
-  assert.deepEqual(plain, [{ wallet: "sam", realizedPnl: 20n, volume: 100n, trades: 2, mints: 1, incomplete: false }]);
+  assert.deepEqual(plain, [{ wallet: "sam", realizedPnl: 20n, openCost: 0n, volume: 100n, trades: 2, mints: 1, incomplete: false }]);
 });
 
 test("identical fills give identical rows in any input order", () => {
@@ -147,12 +147,12 @@ test("identical fills give identical rows in any input order", () => {
   ];
   // Realized PnL first, then volume, then address (alice and carol tie on both).
   const expected: WalletRank[] = [
-    { wallet: "bob", realizedPnl: 50n, volume: 450n, trades: 2, mints: 1, incomplete: false },
-    { wallet: "alice", realizedPnl: 50n, volume: 250n, trades: 2, mints: 1, incomplete: false },
-    { wallet: "carol", realizedPnl: 50n, volume: 250n, trades: 2, mints: 1, incomplete: false },
-    { wallet: "frank", realizedPnl: 20n, volume: 220n, trades: 2, mints: 1, incomplete: true },
-    { wallet: "grace", realizedPnl: 20n, volume: 100n, trades: 2, mints: 1, incomplete: false },
-    { wallet: "heidi", realizedPnl: 0n, volume: 20n, trades: 2, mints: 2, incomplete: false },
+    { wallet: "bob", realizedPnl: 50n, openCost: 0n, volume: 450n, trades: 2, mints: 1, incomplete: false },
+    { wallet: "alice", realizedPnl: 50n, openCost: 0n, volume: 250n, trades: 2, mints: 1, incomplete: false },
+    { wallet: "carol", realizedPnl: 50n, openCost: 0n, volume: 250n, trades: 2, mints: 1, incomplete: false },
+    { wallet: "frank", realizedPnl: 20n, openCost: 0n, volume: 220n, trades: 2, mints: 1, incomplete: true },
+    { wallet: "grace", realizedPnl: 20n, openCost: 0n, volume: 100n, trades: 2, mints: 1, incomplete: false },
+    { wallet: "heidi", realizedPnl: 0n, openCost: 20n, volume: 20n, trades: 2, mints: 2, incomplete: false },
   ];
   assert.deepEqual(walletLeaderboard(fills), expected);
   assert.deepEqual(walletLeaderboard(fills), walletLeaderboard(fills), "a repeated call agrees");
