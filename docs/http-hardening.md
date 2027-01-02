@@ -121,6 +121,22 @@ refuse framed request bodies. Early responses to an incomplete framed body
 close that connection; ordinary bodyless reads retain keep-alive. Unsupported Expect headers return 417; Node's
 automatic interim 100 response is disabled.
 
+A 429 is always the last answer of its connection, and the client gets time to
+read all of it. `closeAfterAnswer` in `packages/server/src/server.ts` ends only the
+server's own side once the 429 is written. Later input is thrown away
+unread: it never reaches the HTTP parser and gets no answer. A pipelined request
+already under way behind the 429 gets no answer either. Two time limits bound
+such a connection:
+
+- Once the 429 is written, the client has `keepAliveTimeoutMs` (5 seconds by
+  default) to close its own side. Then the server destroys the socket.
+- In any case the server destroys the socket `requestTimeoutMs + keepAliveTimeoutMs`
+  (35 seconds by default) after it starts the 429. This also covers a client that
+  never reads.
+
+The 413, 408 and 417 refusals have no such waiting time. Their connection closes
+at once after the answer, so a client that is still sending may lose that answer.
+
 A request that times out can receive 408 when the server can safely write
 a response; otherwise the socket closes. An absolute response deadline
 limits the asynchronous HTTP exchange independently of data progress and of

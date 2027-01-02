@@ -126,6 +126,39 @@ not applied by this package; there is no driver. A future implementation must pr
 repository semantics, validate domain payloads and references, implement appropriate concurrency
 and permissions, and satisfy the same contract suite.
 
+## Creator launch workflow
+
+`createCreatorLaunchWorkflow` in `packages/project/src/creator-launch-workflow.ts` connects a
+validated draft to the token that the creator launches from it. It works on `solana-devnet` and
+`solana-localnet` only. The host supplies the project repository, the creators with their verified
+wallets, and `observeCreation`, which reports what the network shows for a mint.
+
+| Call | What it does | Answers |
+| --- | --- | --- |
+| `finalize` | Approves the draft revision that the creator reviewed and fixes the `LaunchSpecification` | `finalized`, or `refused` with every issue found |
+| `specification` | Returns the approved specification, to its creator only | The specification |
+| `link` | Asks the host for the creation of the approved mint, and attaches the token if it matches | `launched`, `pending` or `refused` |
+| `launched` | Returns the public view of a linked launch | The launched project, or undefined until it is linked |
+
+Between `finalize` and `link`, an external builder makes the transaction, and the creator signs it
+and sends it elsewhere. `refused` and `pending` store nothing, so the host can call again:
+
+- `pending` means that the launch is still open. The reason is `unknown` (creation not seen),
+  `unavailable` (the observer could not look), `unreadable` (not a complete observation) or
+  `unconfirmed` (only processed, so the network can still drop it).
+- `refused` from `link` means that a confirmed creation is not the approved one (`other-network`,
+  `other-mint`, `other-creator`), or that another project already has this token (`linked-elsewhere`).
+
+Repeating a successful `finalize` or `link` returns the stored result. Other requests that do not fit
+throw a `LaunchWorkflowError` with the code `not-your-project`, `not-finalized`, `already-finalized`
+or `project-changed`. A `finalize` for an outdated draft revision throws `VersionConflictError`.
+The first valid approval and the first valid link count; a later edit of the project changes neither of them.
+
+The workflow never holds a key, never signs, never sends and never talks to a network itself.
+`pending` is no proof that a sent transaction failed, and no permission to send another one.
+The host must take `actorId` from its own session, and must never store a `launch` field that a
+client sent.
+
 ## Explicit decisions left open
 
 - **TODO(Q01):** `ProviderBinding` and `QuoteAsset` are deliberately empty interfaces.

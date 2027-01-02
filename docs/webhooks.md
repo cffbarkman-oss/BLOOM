@@ -39,6 +39,12 @@ In-flight update/delete is refused until the outstanding request settles; an
 already sent notification cannot be recalled. Pending envelopes from older
 subscription versions are cancelled rather than redirected to the new destination.
 
+Only a change of the URL or of the scopes starts a new version. An update with the
+same URL and the same scopes, in whatever order, changes nothing at all. The version,
+the queue and the logs stay as they are. A host that did not receive the answer to an update
+can therefore repeat it safely, as long as no other update was made in between. A
+repeat is still refused while a request is in flight, like every update.
+
 A synthetic process instance generates a private random derivation key in
 memory. HMAC-SHA256 of a domain-separated subscription UUID yields a distinct
 43-character unpadded base64url signing secret. The subscription row retains
@@ -176,7 +182,8 @@ serially attempts due rows and returns the attempted-send count, not successes.
 Concurrent ticks do not start a second attempt. A repeated event is recognised only
 while its earlier delivery is retained (see
 [Finished deliveries and duplicates](#finished-deliveries-and-duplicates)).
-Updates invalidate old queued versions rather than re-deliver them. A deleted subscription has no
+Updates that change the URL or the scopes invalidate old queued versions rather than
+re-deliver them. A deleted subscription has no
 remaining delivery records. A new subscription is a new dedupe namespace.
 
 Only a complete 2xx response counts as delivered. A failure, non-2xx or unknown
@@ -198,7 +205,7 @@ repeats the number of sends so far (zero before the first send), without a
 status. The fifth such check in a row cancels the delivery. A positive answer
 restarts that count, and `maxAttempts` counts sends only.
 `cancelled` therefore means "will not be sent". It does not prove a refusal: the
-fifth unanswered check, an update of the subscription and a refusal all end that
+fifth unanswered check, a changed URL or scope and a refusal all end that
 way. After four such `retry` entries in a row, the log alone cannot tell a
 refusal from a fifth check without an answer.
 

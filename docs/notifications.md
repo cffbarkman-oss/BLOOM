@@ -84,8 +84,13 @@ scope/parameters); a notification is not a destination-view grant.
 
 Within retained history, ingestion is idempotent per source occurrence and
 recipient, even if the first observation was opted out or suppressed. Distinct occurrences
-of the same category/subject are suppressed within the configured window per
-recipient and channel. Retention uses the original source timestamp, so expired
+of the same category, subject and alert kind are suppressed within the configured
+window per recipient and channel. Only the `lifecycle` category has alert kinds
+(`LIFECYCLE_ALERT_KINDS`). For example, a `launch-stage-recorded` alert does not
+hold back a `launch-graduated` alert about the same token launch, but a second
+`launch-stage-recorded` alert inside the window is held back. Notices that have no
+alert kind share one window of their own per category and subject.
+Retention uses the original source timestamp, so expired
 observations cannot be replayed using their original timestamp. An explicit
 capacity bounds each map; no silent eviction of replay keys. This is only a
 single-process in-memory model, not a crash/restart or multi-worker durability
