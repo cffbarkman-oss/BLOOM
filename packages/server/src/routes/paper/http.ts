@@ -1,5 +1,5 @@
-/** Private, opt-in synthetic paper record transport. This adapter has no quote
- * issuance, simulation, balance arithmetic, or fill recording capability. */
+/** Private, opt-in synthetic paper record transport. The caller can never supply a quote, price or fill.
+ * A market order is filled or rejected only when the trusted host configures `quoteFor`. */
 import { translate } from "@bark/i18n";
 import type { IncomingMessage } from "node:http";
 import { isDeepStrictEqual } from "node:util";
@@ -11,7 +11,10 @@ import {
   type PaperViewDisclosure, type PaperViewPerformanceSource, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import type { PaperAccountId, PaperOrderId, PaperLedgerSnapshot, PaperOrderRecord, PaperRecords } from "@bark/paper";
+import {
+  fillPaperMarketOrder, type PaperAccountId, type PaperLedgerSnapshot, type PaperMarketQuoteSource, type PaperOrderId,
+  type PaperOrderIntent, type PaperOrderRecord, type PaperRecords,
+} from "@bark/paper";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
@@ -25,9 +28,13 @@ export interface PaperPrincipalBinding {
 }
 export interface PaperRecordsOptions {
   readonly synthetic: true;
-  readonly records: Pick<PaperRecords, "createAccount" | "snapshot" | "createOrder" | "cancel" | "getOrder" | "history" | "reset" | "archive">;
+  readonly records: Pick<PaperRecords, "createAccount" | "snapshot" | "createOrder" | "cancel" | "getOrder" | "history" |
+    "reset" | "archive" | "simulate" | "allRecords">;
   readonly bind: (credentialId: string) => PaperPrincipalBinding | null;
   readonly idempotency: IdempotencyStore;
+  /** The trusted host's own quote for one market order. With it, every new market order is filled or rejected
+   * before the reply. Without it, a market order is only recorded. The host then ends it with `records.simulate`. */
+  readonly quoteFor?: PaperMarketQuoteSource;
   /** Trusted local, account-scoped export; never supplied by the HTTP caller. */
   readonly exportRecords?: (accountId: PaperAccountId, format: "json" | "csv") => PaperRecordExportDto;
   /** Existing reporting-only @bark/paper results; never compute from request values. */
@@ -166,7 +173,9 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
   consumeWindow: ConsumeRouteWindow, clock: () => number) {
   const configured = options?.synthetic === true && typeof options.bind === "function" &&
     typeof options.idempotency?.begin === "function" && typeof options.idempotency?.complete === "function" &&
+    (options.quoteFor === undefined || typeof options.quoteFor === "function") &&
     options.records !== undefined ? options : null;
+  const quoteFor = configured?.quoteFor?.bind(configured);
   // TODO(Q08): durable idempotency, single-writer recovery and privacy policy are not approved.
   const uncertainKeys = new Set<string>();
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<LaunchpadResponse> => {
@@ -375,6 +384,10 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
         let response: LaunchpadResponse;
         try {
           let result: PaperRecordMutationDto;
+          // A simulated fill is dated 100 to 200 ms later than its order. This clock counts whole seconds. So
+          // the account's last event can lie ahead of it. The next event then takes that time and is not refused.
+          const eventAtMs = target === undefined || !account ? atMs :
+            workspace.allRecords(target).reduce((latest, row) => Math.max(latest, row.updatedAtMs), Math.max(atMs, account.recordedThroughMs));
           if (path === "/v1/paper/accounts") {
             const created = workspace.createAccount(current.creatorId, atMs);
             const fresh = owned(created.id);
@@ -383,7 +396,7 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
               accountId: created.id, orderId: null, archiveAccountId: null };
           } else if (!target || !account) throw new Error("missing account binding");
           else if (path === "/v1/paper/accounts/:accountId/reset") {
-            const reset = workspace.reset(target, atMs);
+            const reset = workspace.reset(target, eventAtMs);
             matching(reset, context(account.disclosure));
             const fresh = owned(reset.account.id);
             if (!fresh || fresh.account.resetFrom !== target || reset.archive.snapshot.account.id !== target ||
@@ -391,11 +404,13 @@ export function createPaperHandler(keys: KeyStore | undefined, options: PaperRec
             result = { ...context(accountDto(fresh, reset.account.id, current.creatorId).disclosure), action: "reset-account",
               accountId: reset.account.id, orderId: null, archiveAccountId: target };
           } else {
-            const row = order !== undefined ? workspace.cancel(target, order, atMs) :
+            const row = order !== undefined ? workspace.cancel(target, order, eventAtMs) :
               (() => {
                 if (!("kind" in input)) throw new Error("order intent missing");
-                return workspace.createOrder({ ...input, simulator: "reference-naive", accountId: target, createdAtMs: atMs,
-                  baseUnits: BigInt(input.baseUnits), limitQuoteUnits: input.limitQuoteUnits === null ? null : BigInt(input.limitQuoteUnits) });
+                const wanted: PaperOrderIntent = { ...input, simulator: "reference-naive", accountId: target, createdAtMs: eventAtMs,
+                  baseUnits: BigInt(input.baseUnits), limitQuoteUnits: input.limitQuoteUnits === null ? null : BigInt(input.limitQuoteUnits) };
+                return quoteFor !== undefined && wanted.kind === "market" ?
+                  fillPaperMarketOrder(workspace, wanted, quoteFor) : workspace.createOrder(wanted);
               })();
             const wire = recordDto(row, account);
             result = { ...context(account.disclosure), action: order === undefined ? "created-order" : "cancelled-order",
