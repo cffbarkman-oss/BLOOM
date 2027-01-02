@@ -3,8 +3,10 @@
  *
  * The Kolscan shape - wallets ranked by PnL - is a view over positions this package already computes. The
  * ranking is deterministic (realized PnL, then volume, then address) so two exports of the same data do not
- * disagree, and a wallet whose history is incomplete is marked rather than silently ranked. Malformed input is
- * refused with PnlError before any ranking. The caller's array and fills are never modified.
+ * disagree, and a wallet whose history is incomplete is marked rather than silently ranked. Realized PnL says
+ * nothing about a losing token that was never sold, so each row also states what its open positions cost. That
+ * cost never ranks. Malformed input is refused with PnlError before any ranking. The caller's array and fills
+ * are never modified.
  */
 
 import { copyFill, hasOtherQuote, IncrementalFifo, MixedQuoteError, PnlError, type Fill, type Position } from "./pnl.js";
@@ -13,6 +15,15 @@ export interface WalletRank {
   wallet: string;
   /** Sum of realized PnL across the mints whose position could be computed, in quote units. */
   realizedPnl: bigint;
+  /**
+   * What the tokens still held cost, in quote units: the FIFO cost basis of every open position. No price is
+   * read, so this is neither a value nor an unrealized loss. 0n means no recorded cost is still open.
+   *
+   * Null means unknown: a mint's position was refused, or cost is open while the counted positions are quoted
+   * in more than one denomination. Such a row is always incomplete. Any other incomplete row keeps the cost of
+   * its recorded buys, which is provisional like realizedPnl.
+   */
+  openCost: bigint | null;
   /** Quote units traded, buys and sells. */
   volume: bigint;
   trades: number;
@@ -89,6 +100,9 @@ export function walletLeaderboard(fills: readonly Fill[], options: LeaderboardOp
     const byMint: Record<string, Fill[] | undefined> = Object.create(null);
     for (const fill of walletFills) (byMint[fill.mint] ??= []).push(fill);
     let realizedPnl = 0n;
+    let openCost = 0n;
+    let refused = false;
+    let mixedUnits = false;
     let volume = 0n;
     let incomplete = false;
     let countedQuote: Fill | undefined;
@@ -101,17 +115,24 @@ export function walletLeaderboard(fills: readonly Fill[], options: LeaderboardOp
       } catch (error) {
         // The engine validates all amounts before it diagnoses mixed denominations.
         if (!(error instanceof MixedQuoteError)) throw error;
-        incomplete = true;
+        refused = true;
         continue;
       }
       realizedPnl += position.realizedPnl;
+      openCost += position.costBasis;
       if (position.oversold || position.orderUnknown) incomplete = true;
       // A counted mint has one quote identity. A sum over two of them is not in one unit.
-      if (countedQuote !== undefined && hasOtherQuote(countedQuote, quote)) incomplete = true;
+      if (countedQuote !== undefined && hasOtherQuote(countedQuote, quote)) mixedUnits = true;
       countedQuote = quote;
     }
     for (const fill of walletFills) volume += fill.quoteSize;
-    ranks.push({ wallet, realizedPnl, volume, trades: walletFills.length, mints: mints.length, incomplete });
+    ranks.push({
+      wallet, realizedPnl,
+      // No cost basis is negative, so a zero sum is zero in every unit.
+      openCost: refused || (mixedUnits && openCost !== 0n) ? null : openCost,
+      volume, trades: walletFills.length, mints: mints.length,
+      incomplete: incomplete || refused || mixedUnits,
+    });
   }
   ranks.sort((a, b) => {
     if (a.realizedPnl !== b.realizedPnl) return a.realizedPnl > b.realizedPnl ? -1 : 1;
