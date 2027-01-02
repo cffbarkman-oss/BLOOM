@@ -12,7 +12,7 @@ import { createEvidenceBundle, evidence } from "@bark/evidence";
 import { ListingService, MarketService, type ListingRecord, type MarketProjectInputs, type MarketSort } from "@bark/market";
 import { InMemoryRepository } from "@bark/project";
 import {
-  createVenueRegistry, discover, FixtureReplaySource, LiveBalanceFeed, projectEvents,
+  createVenueRegistry, discover, FixtureReplaySource, LiveBalanceFeed, liveMarketRows, LiveProjectionFeed, projectEvents,
   type FixtureEvent, type LiveBalanceFeedOptions, type PipelineResult,
 } from "@bark/projection";
 import { FileEventStore } from "@bark/runner";
@@ -98,12 +98,14 @@ function assertError(answer: Answer<ApiError>, status: number, code: string): vo
 const PROGRAM = "synthetic-live-program";
 const registry = createVenueRegistry([{ programId: PROGRAM, name: "Fixture venue", role: "curve", accounts: {} }]);
 const mint = (id: string): string => "synthetic-live-mint-" + id;
+/** Bark reads each event of the marketplace this many seconds after its block. */
+const READ_LATER = 90;
 
 function chainEvent(id: string, slot: number, payload: FixtureEvent["payload"]): FixtureEvent {
   const signature = "synthetic-live-event-" + slot;
   return { synthetic: true, id: signature + ":0", signature, index: 0, slot, blockTime: NOW - 1000 + slot,
     kind: payload.type === "trade" ? "trade" : "launch", source: "bark", projectId: id, chain: "solana-devnet", mint: mint(id),
-    programId: PROGRAM, commitment: "finalized", observedAt: iso(NOW - 1000 + slot), payload };
+    programId: PROGRAM, commitment: "finalized", observedAt: iso(NOW - 1000 + slot + READ_LATER), payload };
 }
 
 /** A live devnet marketplace: `launch` and `trade` are what the indexer would commit, one slot after another. */
@@ -130,13 +132,19 @@ function marketplace(ids: readonly string[]) {
     commit();
   };
   const trade: FixtureEvent["payload"] = { type: "trade", baseSize: 9007199254740993n, quoteSize: 5n };
+  const list = (id: string): void => { assert.equal(service.review(id, "synthetic-reviewer", iso(NOW))?.record.status, "listed"); };
   return {
     service,
     /** Two events: the project itself, and its first trade. The ranking by recency goes by trades. */
     launch(id: string) {
       add(id, { type: "stage", stage: "published" });
       add(id, trade);
-      assert.equal(service.review(id, "synthetic-reviewer", iso(NOW))?.record.status, "listed");
+      list(id);
+    },
+    /** The project itself, without a trade. */
+    announce(id: string) {
+      add(id, { type: "stage", stage: "published" });
+      list(id);
     },
     trade: (id: string) => { add(id, trade); },
     delist: (id: string) => { assert.equal(service.delist(id, "listing-policy", "synthetic-reviewer", iso(NOW))?.record.status, "delisted"); },
@@ -210,14 +218,15 @@ test("marketplace pages stay one snapshot while the market moves, and resume bri
   assert.deepEqual([quiet.set, quiet.removed, quiet.order, quiet.resume], [[], [], null, updates.resume]);
 });
 
-/** Discovery results in the public shape, without the cost of a real projection. */
+/** Discovery results in the public shape, without the cost of a real projection. A trade moves `recency`, as in the
+ * real service. The reading time stays where it is, so a row that shows it cannot pass. */
 function madeUpMarket(template: ReturnType<MarketService["discovery"]>) {
   const rows: { id: string; at: number }[] = [];
   return { rows, discovery: ((sort: MarketSort = "recency", limit = 50) => {
     const listed = [...rows].sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
     return { ...template, sort, total: listed.length, results: listed.slice(0, limit).map(({ id, at }) => {
       const row = structuredClone(template.results[0]!);
-      return { ...row, id, projectionAge: { ...row.projectionAge, observedAt: at } };
+      return { ...row, id, rankingInputs: { ...row.rankingInputs, recency: { ...row.rankingInputs.recency, value: at } } };
     }) };
   }) as MarketService["discovery"] };
 }
@@ -270,6 +279,120 @@ test("snapshot plus updates always equals the newest list, however often a clien
     }
   }
   for (const [name, count] of Object.entries(tally)) assert.ok(count > 3, "the sequence must reach: " + name + " " + JSON.stringify(tally));
+});
+
+// A real LiveProjectionFeed takes the trades of the next tests, as in a host. It keeps the block time of a trade apart from
+// the time at which it read the trade.
+const PUMP = [...createVenueRegistry().values()].find(venue => venue.name === "pump.fun")!.programId;
+/** Base58 text of 32 and of 64 bytes, almost all of them zero. */
+const address32 = (id: string): string => "1".repeat(31) + id;
+const signature64 = (slot: number): string => "1".repeat(61) + String(slot).replaceAll("0", "z");
+function liveFeed() {
+  const wall = { now: NOW };
+  const feed = new LiveProjectionFeed({ network: "devnet", now: () => wall.now * 1000 });
+  const listings = new ListingService(new InMemoryRepository<ListingRecord>(() => iso(NOW)));
+  const service = new MarketService({ live: { network: "devnet", feed, rows: liveMarketRows }, commitment: "confirmed", listings,
+    tools: { evidence, createEvidenceBundle }, clock: () => wall.now });
+  const read = createLiveMarket({ ...liveSource(service), feed: () => ({ status: "live", synthetic: false, observedAt: wall.now }) },
+    new Map<string, LiveMarketVersion>());
+  return {
+    wall, feed,
+    list: (id: string) => { listings.review({ projectId: "solana-devnet:" + address32(id), origin: { status: "observed", value: "bark-launched",
+      evidence: { id: "synthetic-origin", source: "fixture-registry", observedAt: iso(NOW) } } }, "synthetic-reviewer", iso(NOW)); },
+    /** Bark reads this trade now. Its block can be older, or a little ahead of Bark's clock. */
+    trade: (id: string, slot: number, blockTime: number, payload: object = {}) => { feed.observe({ commitment: "confirmed", programId: PUMP, events: [{
+      id: signature64(slot) + ":pumpfun:trade:0", kind: "trade", source: "pumpfun", slot, index: 0, blockTime, signature: signature64(slot), mint: address32(id),
+      payload: { price: 0.5, baseSize: 9_007_199_254_740_993n, quoteSize: 5n, quoteMint: address32("9"), trader: address32("8"), side: "buy", ...payload } }] }); },
+    get: <Kind extends LiveMarketBody["kind"]>(kind: Kind, resume?: string) => {
+      const body = read({ sort: "recency", limit: 50, ...(resume === undefined ? {} : { resume }) }, wall.now);
+      assert.equal(body.kind, kind);
+      return body as Of<LiveMarketBody, Kind>;
+    },
+  };
+}
+const times = (rows: readonly LiveMarketRow[]) => rows.map(({ id, observedAt }) => [id.at(-1), observedAt]);
+
+test("a row shows when its last trade happened, not when Bark read it", () => {
+  const live = liveFeed(), T = NOW;
+  live.list("2");
+  live.wall.now = T + READ_LATER;
+  live.trade("2", 100, T);
+  const first = live.get("snapshot");
+  assert.deepEqual(times(first.items), [["2", T]]);
+  assert.equal(first.items[0]!.rankingInputs.recency.observedAt, T + READ_LATER, "the fact itself still says when it was read");
+  assert.deepEqual([first.status, first.observedAt, first.asOf], ["live", T + READ_LATER, T + READ_LATER], "the feed has a time of its own");
+
+  // A new trade reaches a client that resumes. An older one that is read later moves nothing back.
+  live.wall.now += 10;
+  live.trade("2", 102, T + 60);
+  const newer = live.get("updates", first.resume);
+  assert.deepEqual(times(newer.set), [["2", T + 60]]);
+  live.wall.now += 10;
+  live.trade("2", 101, T + 30);
+  assert.deepEqual(times(live.get("snapshot").items), [["2", T + 60]]);
+  assert.deepEqual(times(applyUpdates(newer.set, live.get("updates", newer.resume))), [["2", T + 60]]);
+});
+
+test("after a rollback the row shows the trade before it, also to a client that resumes", () => {
+  const live = liveFeed();
+  for (const id of ["2", "3"]) live.list(id);
+  live.trade("2", 100, NOW - 300);
+  live.trade("3", 101, NOW - 200);
+  live.trade("2", 102, NOW - 100);
+  const before = live.get("snapshot");
+  assert.deepEqual(times(before.items), [["2", NOW - 100], ["3", NOW - 200]]);
+
+  live.feed.rollback({ slot: 101 });
+  const after = live.get("updates", before.resume);
+  assert.deepEqual([times(after.set), after.removed], [[["2", NOW - 300]], []]);
+  assert.deepEqual(times(applyUpdates(before.items, after)), [["3", NOW - 200], ["2", NOW - 300]]);
+  live.feed.rollback({ slot: 100 });
+  const last = live.get("updates", after.resume);
+  assert.deepEqual([last.set, last.removed.map(id => id.at(-1)), last.total], [[], ["3"], 1], "without a trade left there is no row and no time");
+
+  // The trade lands again on the new fork, in another block.
+  live.trade("2", 103, NOW - 50);
+  assert.deepEqual(times(live.get("updates", last.resume).set), [["2", NOW - 50]]);
+});
+
+test("a block time ahead of the server's clock is sent as the chain gave it", () => {
+  for (const ahead of [0, 1, 5, 6, 3_600]) {
+    const live = liveFeed();
+    live.list("2");
+    live.trade("2", 100, NOW + ahead);
+    const body = live.get("snapshot");
+    assert.deepEqual([times(body.items), body.asOf, body.observedAt, body.status], [[["2", NOW + ahead]], NOW, NOW, "live"]);
+  }
+});
+
+test("a row without a known trade time says null, never the time of reading", async t => {
+  // Bark has seen the project, but no trade of it.
+  const announced = marketplace(["a", "b"]);
+  announced.launch("a");
+  announced.announce("b");
+  const harness = await serve(t, { market: market(liveSource(announced.service)) });
+  const first = await readMarket(harness, "snapshot");
+  assert.deepEqual(times(first.items), [["a", NOW - 998], ["b", null]]);
+  assert.equal(first.items[1]!.stage.observedAt, NOW - 997 + READ_LATER, "the time of reading is known, and is not used");
+  announced.trade("b");
+  assert.deepEqual(times((await readMarket(harness, "updates", "?resume=" + first.resume)).set), [["b", NOW - 996]]);
+
+  // Bark has seen a trade, but could not read it.
+  const unreadable = liveFeed();
+  unreadable.list("2");
+  unreadable.trade("2", 100, NOW - 300, { baseSize: "synthetic-nonsense" });
+  const [row] = unreadable.get("snapshot").items;
+  assert.deepEqual([row!.address.state, row!.rankingInputs.recency.state, row!.observedAt], ["observed", "unknown", null]);
+
+  // Every state other than "observed" has no time.
+  const good = template();
+  for (const state of ["unknown", "unavailable"] as const) {
+    const results = good.results.map(hit => ({ ...hit, rankingInputs: { ...hit.rankingInputs, recency: { ...hit.rankingInputs.recency, state, value: null } } }));
+    const read = createLiveMarket(liveSource({ discovery: () => ({ ...good, results }) as typeof good }), new Map<string, LiveMarketVersion>());
+    const body = read({ sort: "recency", limit: 1 }, NOW);
+    assert.ok(body.kind === "snapshot");
+    assert.deepEqual(times(body.items), [["a", null]]);
+  }
 });
 
 test("a snapshot that is no longer held refuses its pages and turns a resume into a marked new snapshot", () => {
