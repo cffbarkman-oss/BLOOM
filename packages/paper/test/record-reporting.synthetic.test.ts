@@ -14,7 +14,7 @@ const fixture = {
   synthetic: true,
   seed: 42,
   openedAtMs: 1000,
-  creatorId: '=synthetic,"creator"\nline',
+  creatorId: '=synthetic,"creator" line',
   baseAssetId: '=synthetic,"asset"',
   largeBaseUnits: 9_007_199_254_740_993_123_456_789n,
   largeLimitQuoteUnits: 8_007_199_254_740_993_123_456_789n,

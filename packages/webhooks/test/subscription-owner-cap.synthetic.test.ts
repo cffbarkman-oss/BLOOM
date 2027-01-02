@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { WebhookInputError, WebhookService } from "../src/service.js";
+import { WebhookInputError, WebhookService, WebhookSubscriptionLimitError } from "../src/service.js";
 import type { SubscriptionInput, WebhookSubscription } from "../src/types.js";
 
 /* The limit of one owner is min(maxSubscriptions, 20). All owners together share maxSubscriptions.
@@ -73,15 +73,16 @@ test("five full owners use up the default shared limit", () => {
   refusesCreate(service, "a", "the freed place is shared, and f took it");
 });
 
-test("refused creates use no place and look like any invalid input", () => {
+test("refused creates use no place, and only the owner limit has its own error", () => {
   const service = setup(CAP + 1);
   const alice = fill(service, "alice");
   const errors = [input, { ...input, scopes: [] }].map(candidate => {
     try { service.create("alice", candidate); } catch (error) { return error; }
     return assert.fail("accepted");
   });
-  assert.ok(errors[0] instanceof WebhookInputError);
-  assert.deepEqual(errors[0], errors[1]);
+  // The limit error is still a WebhookInputError, so a host that maps only that class keeps working.
+  assert.ok(errors[0] instanceof WebhookInputError && errors[0] instanceof WebhookSubscriptionLimitError);
+  assert.ok(errors[1] instanceof WebhookInputError && !(errors[1] instanceof WebhookSubscriptionLimitError));
   for (let index = 0; index < 50; index++) refusesCreate(service, "alice");
   // The last shared place is still free.
   const bob = add(service, "bob");

@@ -81,6 +81,7 @@ function discriminator(data: Uint8Array): string {
 
 /**
  * Fixed identity prefix of the official Raydium LaunchLab 2026-09-09 IDL.
+ * The 2026-12-21-2 IDL, which the devnet program has run since slot 535460444, holds the same entry.
  * Unknown argument tails are unsupported; documented remaining accounts are
  * not interpreted. See ../idl/README.md for the licence and immutable layout.
  */

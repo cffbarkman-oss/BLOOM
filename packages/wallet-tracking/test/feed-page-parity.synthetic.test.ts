@@ -102,8 +102,10 @@ function feedItem(trackingId: string, activity: WalletActivity, evidence: TradeE
     blockTime: activity.blockTime, provenance: activity.provenance, coverage: "observed",
   });
 }
+/** The original predates the freshness and conflict reports. */
+type ListedPage = Omit<WalletActivityFeedPage, "freshness" | "conflicts" | "conflictsTruncated">;
 function oracleFeed(tracking: WalletTrackingStore, userId: string, source: EventSource,
-  options: TrackingPageOptions = {}): WalletActivityFeedPage {
+  options: TrackingPageOptions = {}): ListedPage {
   const wallets = oracleOwnWallets(tracking, userId);
   const { limit, cursor } = pageRequest(options);
   if (!source || source.synthetic !== true || typeof source.read !== "function") {
@@ -240,16 +242,22 @@ function outcome<T>(read: () => T): { readonly value?: T; readonly error?: strin
     return { error: described(error) };
   }
 }
+/** The listing alone. A source without contradictions reports none. */
+function listing({ freshness, conflicts, conflictsTruncated, ...page }: WalletActivityFeedPage): ListedPage {
+  assert.deepEqual([conflicts, conflictsTruncated], [[], false]);
+  assert.ok(freshness.reasons.includes("clock-missing"));
+  return page;
+}
 /** One request to both feeds. The page and cursor, or the refusal, must be the same. */
 function parity(store: WalletTrackingStore, user: string, source: EventSource, options?: TrackingPageOptions) {
   const want = outcome(() => oracleFeed(store, user, source, options));
-  const got = outcome(() => walletActivityFeed(store, user, source, options));
+  const got = outcome(() => listing(walletActivityFeed(store, user, source, options)));
   assert.deepStrictEqual(got, want);
   assert.equal(JSON.stringify(got), JSON.stringify(want), "same key order");
   for (const item of got.value?.items ?? []) assert.ok(Object.isFrozen(item));
   return got;
 }
-function pageOf(store: WalletTrackingStore, source: EventSource, options?: TrackingPageOptions): WalletActivityFeedPage {
+function pageOf(store: WalletTrackingStore, source: EventSource, options?: TrackingPageOptions): ListedPage {
   const { value, error } = parity(store, "alice", source, options);
   assert.ok(value, error);
   return value;
@@ -461,8 +469,6 @@ describe("wallet feed page parity", () => {
       [[...good, { ...stranger, chain: DEVNET, projectId: "" }], /project/],
       [[...good, null], /explicit project identity/],
       [Object.assign([...good], { length: 3 }), /explicit project identity/],
-      [[...good, stranger, { ...stranger, slot: 2 }], /Conflicting finalized wallet trade occurrence/],
-      [[...good, { ...stranger, blockTime: epoch }, legacy(stranger)], /Conflicting finalized wallet trade occurrence/],
       [[...good, { ...stranger, payload: { ...stranger.payload, note: () => 1 } }], /DataCloneError/],
       [new Array(MAX_SOURCE_EVENTS + 1).fill(null), /conflict: Synthetic wallet tracking capacity reached/],
       [null, /Expected synthetic projection events/],
@@ -473,7 +479,15 @@ describe("wallet feed page parity", () => {
         assert.match(parity(store, user, raw(events), options).error ?? "", message);
       }
     }
-    // A conflict outside the store's own finalized chain is not this feed's to refuse.
+    // A contradiction about a stranger's trade costs neither user anything and is not named to them.
+    for (const copies of [[stranger, { ...stranger, slot: 2 }], [{ ...stranger, blockTime: epoch }, legacy(stranger)]]) {
+      for (const [user, items] of [["alice", 2], ["carol", 0]] as const) {
+        const page = walletActivityFeed(store, user, raw([...good, ...copies]));
+        assert.deepEqual([page.items.length, page.conflicts, page.conflictsTruncated], [items, [], false]);
+        assert.deepEqual(listing(page), listing(walletActivityFeed(store, user, raw(good))));
+      }
+    }
+    // A conflict outside the store's own finalized chain is not this feed's to report.
     const elsewhere = { ...stranger, commitment: "confirmed" as const };
     assert.equal(pageOf(store, raw([...good, elsewhere, { ...elsewhere, slot: 2 }])).items.length, 2);
     assert.match(parity(store, "alice", { synthetic: false, read: () => good } as never).error ?? "", /synthetic wallet tracking source/);

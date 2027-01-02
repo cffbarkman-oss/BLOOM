@@ -61,6 +61,8 @@ interface Read {
 }
 
 const hello = "event: hello\ndata: {}\n\n";
+/** The hello of a server that continues from this id. */
+const resumed = (id: string | number) => `event: hello\nid: ${id}\ndata: {}\n\n`;
 const beat = (id: string | number) => `id: ${id}\n\n`;
 const gap = "event: gap\ndata: {}\n\n";
 const trade = (n: number, note?: string) =>
@@ -234,7 +236,7 @@ test("no join within three pages reports incomplete, and it stays", async (t) =>
   assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
   await feed.link().drop();
   await feed.clock.advance(5_000);
-  await feed.link().send(hello);
+  await feed.link().send(resumed(100));
   assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
 });
 
@@ -315,7 +317,7 @@ test("a catch-up that was waiting when the stream dropped runs after the reconne
   assert.equal(feed.reads.length, 1);
   assert.equal(feed.links.length, 2);
   assert.equal(feed.link().lastEventId, "100");
-  await feed.link().send(hello);
+  await feed.link().send(resumed(100));
   assert.deepEqual(feed.last(), { kind: "catching-up" });
   await feed.clock.advance(5_000);
   assert.equal(feed.reads.length, 2);
@@ -329,7 +331,7 @@ test("a page read that outlives its connection counts, and the resumed stream wa
   await feed.clock.advance(0);
   await feed.link().drop();
   await feed.clock.advance(5_000);
-  await feed.link().send(hello + trade(101));
+  await feed.link().send(resumed(100) + trade(101));
   assert.deepEqual(feed.last(), { kind: "catching-up" });
   await feed.reads[0]!.reply({ items: range(100, 1) });
   assert.equal(feed.reads.length, 1);
@@ -361,7 +363,7 @@ test("resuming with a valid id reads no page and applies the replay before live"
   await feed.clock.advance(0);
   assert.equal(feed.link().lastEventId, "101");
   const from = feed.log.length;
-  await feed.link().send(hello + trade(102));
+  await feed.link().send(resumed(101) + trade(102));
   await feed.clock.advance(10_000);
   assert.deepEqual(feed.log.slice(from), ["apply t102", "live"]);
   assert.equal(feed.reads.length, 1);
@@ -373,13 +375,211 @@ test("a heartbeat moves the resume id and an empty id clears it again", async (t
   await feed.link().drop();
   await feed.clock.advance(0);
   assert.equal(feed.link().lastEventId, "140");
-  await feed.link().send(hello + "id:\n\n");
+  await feed.link().send(resumed(140) + "id:\n\n");
   await feed.link().drop();
   await feed.clock.advance(0);
   assert.equal(feed.link().lastEventId, undefined);
   await feed.link().send(hello);
   await feed.clock.advance(0);
   assert.equal(feed.reads.length, 2, "a fresh start owes a page");
+});
+
+/** Hellos that do not say that the stream continues from trade 100, while the newest trade is 130. */
+const elsewhere: Record<string, string> = {
+  "no id": hello,
+  "no id, then the newest id": hello + beat(130),
+  "no id, then a new trade": hello + trade(130),
+  "the newest id": resumed(130),
+  "an older id": resumed(99),
+  "an id that only starts the same": resumed(1_000),
+  "an id that is only numerically equal": resumed("0100"),
+  "an empty id": resumed(""),
+};
+
+test("a resumed stream that starts elsewhere brings the missed trades with one catch-up", async (t) => {
+  for (const [name, greeting] of Object.entries(elsewhere)) {
+    await t.test(name, async (inner) => {
+      const { at, page } = history(100, 50);
+      const feed = await live(inner, 100, { page });
+      await feed.link().drop();
+      at.newest = 130;                                // t101 to t130 happen while disconnected
+      await feed.clock.advance(0);
+      assert.equal(feed.link().lastEventId, "100", "the client did send it");
+      const from = feed.log.length;
+      await feed.link().send(greeting);
+      assert.deepEqual(feed.last(), { kind: "catching-up" });
+      assert.equal(feed.log.slice(from).includes("live"), false, "never live before the catch-up");
+      await feed.clock.advance(0);
+      assert.deepEqual(names(range(130, 51)).filter((id) => !feed.store.has(id)), []);
+      assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, 2, "the first load and one catch-up");
+    });
+  }
+});
+
+test("an unconfirmed resume waits the jittered delay, and one behind three pages says incomplete", async (t) => {
+  const { at, page } = history(100, 100);
+  const feed = await live(t, 100, { page, random: () => 0.5 });
+  await feed.link().drop();
+  at.newest = 1_000;
+  await feed.clock.advance(5_000);
+  await feed.link().send(hello + beat(1_000));
+  await feed.clock.advance(4_999);
+  assert.equal(feed.reads.length, 1, "a server restart must not make every client read at once");
+  await feed.clock.advance(1);
+  assert.equal(feed.reads.length, 1 + 3);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
+});
+
+test("a confirmed resume causes no catch-up, reconnect after reconnect", async (t) => {
+  const feed = await live(t, 100);
+  for (let n = 101; n <= 120; n += 1) {
+    await feed.link().drop();
+    await feed.clock.advance(0);
+    assert.equal(feed.link().lastEventId, String(n - 1));
+    const from = feed.log.length;
+    await feed.link().send(resumed(n - 1) + trade(n));
+    await feed.clock.advance(10_000);
+    assert.deepEqual(feed.log.slice(from), [`apply t${n}`, "live"]);
+  }
+  assert.equal(feed.reads.length, 1);
+});
+
+test("an opaque id confirms a resume only if it comes back exactly as sent", async (t) => {
+  for (const [back, reads] of [["hub:7/caf\u00e9", 1], ["HUB:7/caf\u00e9", 2], ["hub:7/cafe\u0301", 2]] as const) {
+    await t.test(JSON.stringify(back), async (inner) => {
+      const { page } = history(100, 50);
+      const feed = await live(inner, 100, { page });
+      await feed.link().send(beat("hub:7/caf\u00e9"));
+      await feed.link().drop();
+      await feed.clock.advance(0);
+      assert.equal(feed.link().lastEventId, "hub:7/caf\u00e9");
+      await feed.link().send(resumed(back));
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, reads);
+      assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+    });
+  }
+});
+
+test("an unconfirmed resume adds no second catch-up to one that is owed or announced", async (t) => {
+  const owed: Record<string, (feed: Awaited<ReturnType<typeof start>>) => Promise<void>> = {
+    "a gap was still waiting when the stream dropped": async (feed) => {
+      await feed.link().send(gap);
+      await feed.link().drop();
+      await feed.clock.advance(5_000);
+      await feed.link().send(hello);
+    },
+    "a resync follows the hello": async (feed) => {
+      await feed.link().drop();
+      await feed.clock.advance(5_000);
+      await feed.link().send(hello + "event: resync\nid: 110\ndata: {}\n\n");
+    },
+  };
+  for (const [name, reach] of Object.entries(owed)) {
+    await t.test(name, async (inner) => {
+      const { at, page } = history(100, 50);
+      const feed = await live(inner, 100, { page, random: () => 0.5 });
+      at.newest = 110;
+      await reach(feed);
+      assert.deepEqual(feed.last(), { kind: "catching-up" });
+      await feed.clock.advance(5_000);
+      await feed.link().send(beat(110));
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, 2);
+      assert.equal(feed.store.has("t101"), true);
+      assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+    });
+  }
+});
+
+test("an unconfirmed resume during a page read owes one more read", async (t) => {
+  const feed = await start(t);
+  await feed.link().send(hello + beat(100));
+  await feed.clock.advance(0);
+  await feed.link().drop();
+  await feed.clock.advance(0);
+  assert.equal(feed.link().lastEventId, "100");
+  await feed.link().send(hello + beat(130));
+  // This page was requested before the reconnect. It cannot prove t101 to t130.
+  await feed.reads[0]!.reply({ items: range(100, 51), nextCursor: "50" });
+  assert.deepEqual(feed.last(), { kind: "catching-up" });
+  await feed.clock.advance(0);
+  await feed.reads[1]!.reply({ items: range(130, 81), nextCursor: "80" });
+  await feed.clock.advance(10_000);
+  assert.equal(feed.reads.length, 2);
+  assert.deepEqual(names(range(130, 51)).filter((id) => !feed.store.has(id)), []);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+});
+
+test("a catch-up owed by an unconfirmed resume survives the next drop", async (t) => {
+  const { at, page } = history(100, 50);
+  const feed = await live(t, 100, { page, random: () => 0.5 });
+  await feed.link().drop();
+  at.newest = 130;
+  await feed.clock.advance(5_000);
+  await feed.link().send(hello + beat(130));
+  await feed.link().drop();                           // before the catch-up read anything
+  await feed.clock.advance(5_000);
+  assert.equal(feed.link().lastEventId, "130");
+  assert.equal(feed.reads.length, 1);
+  await feed.link().send(resumed(130));               // proves nothing about t101 to t130
+  assert.deepEqual(feed.last(), { kind: "catching-up" });
+  await feed.clock.advance(5_000);
+  assert.equal(feed.reads.length, 2);
+  assert.deepEqual(names(range(130, 51)).filter((id) => !feed.store.has(id)), []);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+});
+
+test("an unconfirmed resume below the first page does not hide the hole there", async (t) => {
+  const { at, page } = history(1_001, 100);
+  const feed = await start(t, { page });
+  await feed.link().send(hello + trade(1_001));
+  at.newest = 1_500;                                  // the page runs ahead of the slow stream
+  await feed.clock.advance(0);
+  await feed.link().drop();
+  await feed.clock.advance(0);
+  assert.equal(feed.link().lastEventId, "1001");
+  await feed.link().send(resumed(1_500));
+  await feed.clock.advance(0);
+  assert.equal(feed.reads.length, 1 + 3);
+  assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
+});
+
+test("an empty id clears the position until the next id, wherever it arrives", async (t) => {
+  const clears: Record<string, readonly [text: string, reads: number]> = {
+    "in a heartbeat after a confirmed hello": [resumed(100) + "id:\n\n", 1],
+    "in a trade after a confirmed hello": [resumed(100) + 'event: trade\nid:\ndata: {"id":"t101"}\n\n', 1],
+    "in the hello itself": [resumed(""), 2],
+  };
+  for (const [name, [text, reads]] of Object.entries(clears)) {
+    await t.test(name, async (inner) => {
+      const { at, page } = history(100, 50);
+      const feed = await live(inner, 100, { page });
+      at.newest = 101;
+      await feed.link().drop();
+      await feed.clock.advance(0);
+      await feed.link().send(text);
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, reads);
+      await feed.link().drop();
+      await feed.clock.advance(0);
+      assert.equal(feed.link().lastEventId, undefined, "no id is sent, not an empty one");
+      // The next connection starts fresh: one page is owed, and the first id sets the position.
+      await feed.link().send(hello + beat(101));
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, reads + 1);
+      assert.equal(feed.store.has("t101"), true);
+      await feed.link().drop();
+      await feed.clock.advance(0);
+      assert.equal(feed.link().lastEventId, "101");
+      await feed.link().send(resumed(101));
+      await feed.clock.advance(10_000);
+      assert.equal(feed.reads.length, reads + 1);
+      assert.deepEqual(feed.last(), { kind: "live", incomplete: false });
+    });
+  }
 });
 
 test("an unreadable trade causes one catch-up and is never replayed", async (t) => {
@@ -427,7 +627,7 @@ test("a gap right behind the hello never shows as live", async (t) => {
   await feed.link().drop();
   await feed.clock.advance(5_000);
   const from = feed.log.length;
-  await feed.link().send(hello + "event: resync\ndata: {}\n\n");
+  await feed.link().send(resumed(100) + "event: resync\ndata: {}\n\n");
   assert.deepEqual([...new Set(feed.log.slice(from))], ["catching-up"]);
 });
 
@@ -470,7 +670,7 @@ test("a page from after a break in the first load does not hide the hole below i
     "drop and resync": async (feed) => {
       await feed.link().drop();
       await feed.clock.advance(0);
-      await feed.link().send(hello + "event: resync\ndata: {}\n\n");
+      await feed.link().send(resumed(feed.link().lastEventId!) + "event: resync\ndata: {}\n\n");
     },
   };
   for (const [name, interrupt] of Object.entries(breaks)) {
@@ -508,7 +708,7 @@ test("a first page that finishes while disconnected is read again if live trades
   assert.deepEqual([...feed.store.keys()], ["t42"]);
   await feed.clock.advance(0);
   assert.equal(feed.link().lastEventId, "42");
-  await feed.link().send(hello + trade(43));
+  await feed.link().send(resumed(42) + trade(43));
   await feed.clock.advance(0);
   assert.equal(feed.reads.length, 2);
   await feed.reads[1]!.reply({ items: range(43, 1) });
@@ -541,7 +741,7 @@ test("a resync before a slow stream reaches the first page does not hide the hol
   await feed.link().drop();
   await feed.clock.advance(0);
   assert.equal(feed.link().lastEventId, "1001");
-  await feed.link().send(hello + `event: resync\nid: 1500\ndata: {}\n\n`);
+  await feed.link().send(resumed(1_001) + `event: resync\nid: 1500\ndata: {}\n\n`);
   await feed.clock.advance(0);
   assert.equal(feed.reads.length, 1 + 3);
   assert.deepEqual(feed.last(), { kind: "live", incomplete: true });
@@ -634,7 +834,7 @@ test("a planned bye keeps the failure count, and an early drop raises it", async
       assert.equal(status?.kind, "waiting");
       got.push(status?.kind === "waiting" ? status.retryInMs : -1);
       await feed.clock.advance(got[n]!);
-      await feed.link().send(hello);
+      await feed.link().send(resumed(100));
     }
     return got;
   };
@@ -807,11 +1007,13 @@ function seeded(seed: number): () => number {
 }
 
 test("live without incomplete never hides a hole, over 120 seeded histories", async (t) => {
-  let complete = 0, incomplete = 0;
+  let complete = 0, incomplete = 0, stripped = 0;
   for (let seed = 1; seed <= 120; seed += 1) {
     const slow = seed % 2 === 0;                      // the server queues frames, so pages run ahead
     await t.test(`seed ${seed}${slow ? ", slow stream" : ""}`, async (inner) => {
       const random = seeded(seed), pick = (n: number): number => Math.floor(random() * n);
+      // A proxy loses the sent id sometimes. Its own draws leave the other choices of a seed alone.
+      const proxy = seeded(seed + 1_000);
       const { at, page } = history(40, slow ? 25 : 10);
       const feed = await start(inner, { random });
       let answered = 0, connected = 0;
@@ -841,11 +1043,18 @@ test("live without incomplete never hides a hole, over 120 seeded histories", as
       const greet = async (): Promise<void> => {
         if (feed.links.length === connected) return;
         connected = feed.links.length;
-        const from = feed.link().lastEventId;
-        let text = hello;
-        if (from === undefined) text += beat(at.newest);
-        else if (at.newest - Number(from) > 8) text += `event: resync\nid: ${at.newest}\ndata: {}\n\n`;
-        else for (let n = Number(from) + 1; n <= at.newest; n += 1) text += trade(n);
+        const sent = feed.link().lastEventId, from = proxy() < 0.3 ? undefined : sent;
+        let text: string;
+        if (from === undefined) {
+          // The server starts at its newest trade. Its hello may or may not say so.
+          text = proxy() < 0.5 ? hello + beat(at.newest) : resumed(at.newest);
+          if (sent !== undefined && Number(sent) < at.newest) stripped += 1;
+        } else if (at.newest - Number(from) > 8) {
+          text = resumed(from) + `event: resync\nid: ${at.newest}\ndata: {}\n\n`;
+        } else {
+          text = resumed(from);
+          for (let n = Number(from) + 1; n <= at.newest; n += 1) text += trade(n);
+        }
         queued = [];
         push(text);
         await deliver(1);
@@ -890,4 +1099,5 @@ test("live without incomplete never hides a hole, over 120 seeded histories", as
     });
   }
   assert.ok(complete > 80 && incomplete > 80, `both outcomes were reached: ${complete} and ${incomplete}`);
+  assert.ok(stripped > 80, `a lost id hid trades ${stripped} times`);
 });

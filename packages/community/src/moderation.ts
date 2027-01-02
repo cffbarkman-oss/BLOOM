@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { pendingAbuseAppeal, validateAbuseEvidence, type AbuseEvidence } from "./abuse.js";
 import { requireReconCompliance } from "@bark/compliance";
 import { sanitize } from "./sanitize.js";
-import { activeAction, assertId, assertReason, assertTime, ModerationProjection } from "./moderation-rules.js";
+import { activeAction, assertId, assertReason, assertTime, ModerationProjection, type ModerationMutation } from "./moderation-rules.js";
 export { assertTime } from "./moderation-rules.js";
 import type { CommunityRepository } from "./repository.js";
 import { MODERATION_GROUNDS, validXPost } from "./types.js";
@@ -116,86 +116,204 @@ function validatePost(record: Extract<CommunityRecord, { kind: "post" }>): void 
   if (!isDeepStrictEqual(canonical, post)) throw new Error("Invalid stored post shape");
 }
 
-/** Pure projection. Each active action is independent; reversing one never lifts another. */
-export function replayCommunity(records: readonly CommunityRecord[]): CommunityState {
-  const posts = new Map<string, CommunityPost>();
-  const abuseHolds = new Map<string, AbuseEvidence>(), abuseEvidence = new Map<string, AbuseEvidence>();
-  const abuseAppeals = new Map<string, AppealRecord>();
-  const moderation = new ModerationProjection<ModerationAction>(
-    action => validateAction(posts, action), action => targetDetails(posts, action).affected);
-  const ids = new Set<string>();
-  let abuseConfigured = false;
-  for (const record of records) {
-    assertId(record.id);
-    if (ids.has(record.id)) throw new Error("Duplicate journal record");
-    ids.add(record.id);
-    switch (record.kind) {
-      case "post":
-        validatePost(record);
-        if (abuseConfigured && !Object.hasOwn(record, "abuseAccount")) throw new Error("Synthetic abuse configuration required");
-        if (Object.hasOwn(record, "abuseAccount")) {
-          abuseConfigured = true;
-          const account = record.abuseAccount;
-          const keys = ["abuseAccount", "id", "kind", "original", "post", ...(Object.hasOwn(record, "abuse") ? ["abuse"] : [])].sort();
-          if (!isDeepStrictEqual(Object.keys(record).sort(), keys)) throw new Error("Invalid abuse record");
-          if (!account || account.synthetic !== true ||
-              !isDeepStrictEqual(Object.keys(account).sort(), ["createdAt", "synthetic"])) throw new Error("Invalid abuse account");
-          const createdAt = account.createdAt;
-          if (createdAt !== null) {
-            if (createdAt === undefined) throw new Error("Invalid abuse account timestamp");
-            assertTime(createdAt);
-            if (createdAt > record.post.createdAt) throw new Error("Invalid abuse account timestamp");
-          }
-        }
-        if (Object.hasOwn(record, "abuse")) {
-          validateAbuseEvidence(record.abuse);
-          if (!Object.hasOwn(record, "abuseAccount") || record.abuse.id !== record.id ||
-              record.abuse.at !== record.post.createdAt || record.abuse.appeal !== "unfiled" ||
-              record.abuse.assessment.retryAfterSeconds !== null) throw new Error("Invalid post abuse hold");
-          abuseHolds.set(record.id, structuredClone(record.abuse));
-          abuseEvidence.set(record.id, structuredClone(record.abuse));
-        }
-        posts.set(record.id, structuredClone(record.post));
-        break;
-      case "abuse-denied":
-        abuseConfigured = true;
-        assertId(record.projectId); assertId(record.actorId); validateAbuseEvidence(record.abuse);
-        if (record.abuse.id !== record.id || record.abuse.appeal !== "unfiled" ||
-            !isDeepStrictEqual(Object.keys(record).sort(), ["abuse", "actorId", "id", "kind", "projectId"])) throw new Error("Invalid abuse denial");
-        abuseEvidence.set(record.id, structuredClone(record.abuse));
-        break;
-      case "abuse-appeal": {
-        const appeal = record.appeal, hold = abuseHolds.get(appeal.actionId);
-        if (record.synthetic !== true || !hold || record.id !== appeal.id || posts.get(appeal.actionId)?.authorId !== appeal.appellantId ||
-            !isDeepStrictEqual(Object.keys(record).sort(), ["appeal", "id", "kind", "synthetic"]) ||
-            !isDeepStrictEqual(Object.keys(appeal).sort(), ["actionId", "appellantId", "createdAt", "id", "reason"])) throw new Error("Invalid abuse appeal");
-        assertId(appeal.id); assertReason(appeal.reason); assertTime(appeal.createdAt);
-        if (appeal.createdAt < hold.at) throw new Error("Invalid abuse appeal timestamp");
-        const pending = pendingAbuseAppeal(hold);
-        abuseHolds.set(hold.id, pending); abuseEvidence.set(hold.id, pending);
-        abuseAppeals.set(appeal.id, { state: "pending", appeal: structuredClone(appeal) });
-        break;
-      }
-      case "moderation":
-      case "reversal":
-      case "appeal":
-      case "appeal-decision":
-        moderation.apply(record);
-        break;
-      default: throw new Error("Unknown community journal record");
-    }
-  }
-  return { posts, actions: moderation.actions, appeals: moderation.appeals, abuseHolds, abuseEvidence, abuseAppeals };
+/** Everything that the records read so far amount to. Only a change that `judge` returned alters it. */
+interface Replay {
+  /** By id, in journal order. */
+  readonly records: Map<string, CommunityRecord>;
+  readonly posts: Map<string, CommunityPost>;
+  readonly actions: Map<string, ModerationState>;
+  readonly appeals: Map<string, AppealRecord>;
+  readonly abuseHolds: Map<string, AbuseEvidence>;
+  readonly abuseEvidence: Map<string, AbuseEvidence>;
+  readonly abuseAppeals: Map<string, AppealRecord>;
+  abuseConfigured: boolean;
+  lastId: string;
 }
 
-export function isVisible(state: CommunityState, post: CommunityPost): boolean {
-  return !state.abuseHolds.has(post.id) && ![...state.actions.values()].some(entry => entry.state === "active" &&
+function emptyReplay(): Replay {
+  return { records: new Map(), posts: new Map(), actions: new Map(), appeals: new Map(), abuseHolds: new Map(),
+    abuseEvidence: new Map(), abuseAppeals: new Map(), abuseConfigured: false, lastId: "" };
+}
+
+/** Freezes a value that this module made or copied, with everything in it. */
+function frozen<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.values(value).forEach(frozen);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/** The shared moderation rules, applied to the one action and appeal that this record can touch. */
+function ruling(replay: Replay, record: ModerationMutation<ModerationAction>): ModerationProjection<ModerationAction> {
+  const { posts, actions, appeals } = replay;
+  const rules = new ModerationProjection<ModerationAction>(
+    action => validateAction(posts, action), action => targetDetails(posts, action).affected);
+  const actionId = record.kind === "reversal" ? record.actionId : record.kind === "appeal" ? record.appeal.actionId :
+    record.kind === "appeal-decision" ? appeals.get(record.appealId)?.appeal.actionId : undefined;
+  const entry = actionId === undefined ? undefined : actions.get(actionId);
+  if (entry) {
+    rules.actions.set(entry.action.id, entry);
+    // An action has at most one appeal.
+    for (const filed of appeals.values()) {
+      if (filed.appeal.actionId === actionId) { rules.appeals.set(filed.appeal.id, filed); break; }
+    }
+  }
+  rules.apply(record);
+  return rules;
+}
+
+/** Holds the next record against the replay and returns the change that it makes. A record passes
+ * every check before anything changes, so a refused one leaves the replay exactly as it was. */
+function judge(replay: Replay, record: CommunityRecord): () => void {
+  const { records, posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals } = replay;
+  assertId(record.id);
+  if (records.has(record.id)) throw new Error("Duplicate journal record");
+  const onceTaken = (change: () => void) => () => {
+    change();
+    records.set(record.id, record);
+    replay.lastId = record.id;
+  };
+  switch (record.kind) {
+    case "post":
+      validatePost(record);
+      if (replay.abuseConfigured && !Object.hasOwn(record, "abuseAccount")) throw new Error("Synthetic abuse configuration required");
+      if (Object.hasOwn(record, "abuseAccount")) {
+        const account = record.abuseAccount;
+        const keys = ["abuseAccount", "id", "kind", "original", "post", ...(Object.hasOwn(record, "abuse") ? ["abuse"] : [])].sort();
+        if (!isDeepStrictEqual(Object.keys(record).sort(), keys)) throw new Error("Invalid abuse record");
+        if (!account || account.synthetic !== true ||
+            !isDeepStrictEqual(Object.keys(account).sort(), ["createdAt", "synthetic"])) throw new Error("Invalid abuse account");
+        const createdAt = account.createdAt;
+        if (createdAt !== null) {
+          if (createdAt === undefined) throw new Error("Invalid abuse account timestamp");
+          assertTime(createdAt);
+          if (createdAt > record.post.createdAt) throw new Error("Invalid abuse account timestamp");
+        }
+      }
+      if (Object.hasOwn(record, "abuse")) {
+        validateAbuseEvidence(record.abuse);
+        if (!Object.hasOwn(record, "abuseAccount") || record.abuse.id !== record.id ||
+            record.abuse.at !== record.post.createdAt || record.abuse.appeal !== "unfiled" ||
+            record.abuse.assessment.retryAfterSeconds !== null) throw new Error("Invalid post abuse hold");
+      }
+      return onceTaken(() => {
+        posts.set(record.id, record.post);
+        if (record.abuseAccount) replay.abuseConfigured = true;
+        if (record.abuse) { abuseHolds.set(record.id, record.abuse); abuseEvidence.set(record.id, record.abuse); }
+      });
+    case "abuse-denied":
+      assertId(record.projectId); assertId(record.actorId); validateAbuseEvidence(record.abuse);
+      if (record.abuse.id !== record.id || record.abuse.appeal !== "unfiled" ||
+          !isDeepStrictEqual(Object.keys(record).sort(), ["abuse", "actorId", "id", "kind", "projectId"])) throw new Error("Invalid abuse denial");
+      return onceTaken(() => {
+        replay.abuseConfigured = true;
+        abuseEvidence.set(record.id, record.abuse);
+      });
+    case "abuse-appeal": {
+      const appeal = record.appeal, hold = abuseHolds.get(appeal.actionId);
+      if (record.synthetic !== true || !hold || record.id !== appeal.id || posts.get(appeal.actionId)?.authorId !== appeal.appellantId ||
+          !isDeepStrictEqual(Object.keys(record).sort(), ["appeal", "id", "kind", "synthetic"]) ||
+          !isDeepStrictEqual(Object.keys(appeal).sort(), ["actionId", "appellantId", "createdAt", "id", "reason"])) throw new Error("Invalid abuse appeal");
+      assertId(appeal.id); assertReason(appeal.reason); assertTime(appeal.createdAt);
+      if (appeal.createdAt < hold.at) throw new Error("Invalid abuse appeal timestamp");
+      const pending = frozen(pendingAbuseAppeal(hold));
+      return onceTaken(() => {
+        abuseHolds.set(hold.id, pending); abuseEvidence.set(hold.id, pending);
+        abuseAppeals.set(appeal.id, Object.freeze({ state: "pending", appeal }));
+      });
+    }
+    case "moderation":
+    case "reversal":
+    case "appeal":
+    case "appeal-decision": {
+      const rules = ruling(replay, record);
+      return onceTaken(() => {
+        for (const [id, entry] of rules.actions) actions.set(id, frozen(entry));
+        for (const [id, entry] of rules.appeals) appeals.set(id, frozen(entry));
+      });
+    }
+    default: throw new Error("Unknown community journal record");
+  }
+}
+
+/** Pure projection. Each active action is independent; reversing one never lifts another. */
+export function replayCommunity(records: readonly CommunityRecord[]): CommunityState {
+  const replay = emptyReplay();
+  for (const record of records) judge(replay, record)();
+  const { posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals } = replay;
+  return structuredClone({ posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals });
+}
+
+/** One replay for each journal, whichever services read it. It goes when the journal object goes. */
+const kept = new WeakMap<CommunityRepository<CommunityRecord>, Replay>();
+
+/** Takes in copies of the next records, in order. The journal's host cannot reach what is kept. */
+function extend(replay: Replay, records: readonly CommunityRecord[]): void {
+  for (const record of records) judge(replay, frozen(structuredClone(record)))();
+}
+
+/** The replay of the whole journal as it is now. The kept one is only a start: on every call the
+ * journal must confirm that it ends where that replay ended, and name the records behind it.
+ * Without that, nothing is kept and every record is read again. */
+function current(repository: CommunityRepository<CommunityRecord>): Replay {
+  const reader = repository.all; // the one used is the one vouched for
+  const added = (from: Replay) => repository.since?.(from.records.size, from.lastId, reader);
+  let replay = kept.get(repository), news = replay && added(replay);
+  if (!replay || !news) {
+    kept.delete(repository);
+    replay = emptyReplay();
+    extend(replay, reader.call(repository));
+    news = added(replay);
+    if (news) kept.set(repository, replay);
+  }
+  if (news) extend(replay, news);
+  return replay;
+}
+
+/** The journal at one moment. The maps and the list belong to the caller; the values are frozen. */
+export interface CommunitySnapshot {
+  readonly state: CommunityState;
+  /** In journal order. Records hold private originals, so they stay out of the state. */
+  readonly records: readonly CommunityRecord[];
+}
+
+/** What a replay of the whole journal gives now, without reading again what was read before. */
+export function currentCommunity(repository: CommunityRepository<CommunityRecord>): CommunitySnapshot {
+  const { records, posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals } = current(repository);
+  return { records: [...records.values()], state: {
+    posts: new Map(posts), actions: new Map(actions), appeals: new Map(appeals),
+    abuseHolds: new Map(abuseHolds), abuseEvidence: new Map(abuseEvidence), abuseAppeals: new Map(abuseAppeals),
+  } };
+}
+
+/** Refuses a record that does not fit the journal as it is now. Otherwise returns its write, to be
+ * done at once. It asks for no role: the calling service does that. The record counts only when the
+ * journal names it. A write that throws has an unknown outcome, so nothing is kept and the next call
+ * reads the whole journal. */
+export function admitRecord(repository: CommunityRepository<CommunityRecord>, record: CommunityRecord): () => void {
+  judge(current(repository), record);
+  return () => {
+    try { repository.append(record); }
+    catch (error) { kept.delete(repository); throw error; }
+  };
+}
+
+/** A moderator's active hide or removal of this post. A heuristic hold does not count here. */
+export function isRemoved(state: CommunityState, post: CommunityPost): boolean {
+  return [...state.actions.values()].some(entry => entry.state === "active" &&
     entry.action.projectId === post.projectId &&
     entry.action.target.kind === "post" && entry.action.target.postId === post.id);
 }
 
-export function isRestricted(state: CommunityState, projectId: string, principalId: string): boolean {
+export function isVisible(state: CommunityState, post: CommunityPost): boolean {
+  return !state.abuseHolds.has(post.id) && !isRemoved(state, post);
+}
+
+/** With a role, only the restrictions that a moderator placed in that role count. */
+export function isRestricted(state: CommunityState, projectId: string, principalId: string, role?: ModerationRole): boolean {
   return [...state.actions.values()].some(entry => entry.state === "active" &&
+    (role === undefined || entry.action.role === role) &&
     entry.action.projectId === projectId && entry.action.target.kind === "participant" &&
     entry.action.target.principalId === principalId);
 }
@@ -220,11 +338,7 @@ export class ModerationService {
     private readonly reviewers: ReviewerAssignment = noReviewer,
   ) {}
 
-  private append(record: CommunityRecord): void {
-    // Validate the entire proposed log before committing one atomic journal entry.
-    replayCommunity([...this.repository.all(), record]);
-    this.repository.append(record);
-  }
+  private append(record: CommunityRecord): void { admitRecord(this.repository, record)(); }
 
   moderate(identity: CommunityIdentity, input: ActionInput): ModerationAction {
     requireRead(identity);
@@ -245,7 +359,7 @@ export class ModerationService {
 
   reverse(identity: CommunityIdentity, id: string, actionId: string, role: ModerationRole, reason: string): void {
     requireRead(identity);
-    const action = activeAction(replayCommunity(this.repository.all()).actions, actionId);
+    const action = activeAction(current(this.repository).actions, actionId);
     if (!hasRole(identity, role, action.projectId)) throw new Error("Reversal role not granted for project");
     this.append({ id, kind: "reversal", actionId, reversal: {
       actorId: identity.principalId, role, reason, createdAt: this.clock(),
@@ -276,7 +390,7 @@ export class ModerationService {
     readonly original: Extract<CommunityRecord, { kind: "post" }> | null;
   } {
     requireRead(identity);
-    const state = replayCommunity(this.repository.all());
+    const state = current(this.repository);
     const pending = state.appeals.get(appealId);
     if (pending?.state !== "pending") throw new Error("Pending appeal required");
     const action = activeAction(state.actions, pending.appeal.actionId);
@@ -291,7 +405,7 @@ export class ModerationService {
     }
     const original = action.target.kind === "post" ? this.repository.get(action.target.postId) : undefined;
     if (action.target.kind === "post" && original?.kind !== "post") throw new Error("Original unavailable");
-    return { appeal: pending.appeal, action, original: original?.kind === "post" ? original : null };
+    return { ...structuredClone({ appeal: pending.appeal, action }), original: original?.kind === "post" ? original : null };
   }
 
   decide(identity: CommunityIdentity, id: string, appealId: string, outcome: AppealDecision["outcome"], reason: string): AppealDecision {

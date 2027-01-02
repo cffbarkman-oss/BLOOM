@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import fc from "fast-check";
 import {
   DEFAULT_FUZZY_LIMIT, MAX_FUZZY_DISTANCE, MAX_FUZZY_KEY_LENGTH, MAX_FUZZY_LIMIT, MAX_FUZZY_TOKENS,
-  boundedEditDistance, fuzzyBound, fuzzyKey, fuzzyTokenSearch,
+  boundedEditDistance, fuzzyBound, fuzzyKey, fuzzyTokenSearch, prepareFuzzyTokens,
   type FuzzyToken, type ReferenceSymbol,
 } from "../src/fuzzy.js";
 import { SearchIndex } from "../src/search.js";
@@ -134,12 +134,157 @@ describe("fuzzy token search", () => {
       { state: "impersonation", symbol: "CAT", referenceMints: ["mint-cat-real"], via: "exact" });
     assert.deepEqual(by["mint-cat-cyr"],
       { state: "impersonation", symbol: "CAT", referenceMints: ["mint-cat-real"], via: "skeleton" });
-    assert.deepEqual(by["mint-cat-typo"], { state: "not-listed" }, "typo symbols are not flagged");
-    assert.deepEqual(by["mint-cat-plain"], { state: "not-listed" });
-    assert.deepEqual(by["mint-cat-none"], { state: "unknown" });
+    // A typo or unrelated symbol is not a copy, but the name still says CAT.
+    const named = { state: "name-mentions-reference",
+      mentions: [{ symbol: "CAT", referenceMints: ["mint-cat-real"], via: "exact" }] };
+    assert.deepEqual(by["mint-cat-typo"], named, "typo symbols are not impersonation");
+    assert.deepEqual(by["mint-cat-plain"], named);
+    assert.deepEqual(by["mint-cat-none"], named);
     for (const hit of fuzzyTokenSearch("cat", tokens).hits) {
       assert.deepEqual(hit.reference, { state: "unchecked" }, "no list means unchecked, never cleared");
     }
+  });
+
+  const brands: ReferenceSymbol[] = [
+    { symbol: "Binance", mint: "mint-bnb-real" }, { symbol: "BNB", mint: "mint-bnb-real" },
+    { symbol: "币安", mint: "mint-bnb-real" }, { symbol: "DOGWIFHAT", mint: "mint-wif-real" },
+  ];
+  /** The verdict for one unlisted token, found by its own mint. */
+  const check = (name: string, symbol: string | null = null, list = brands, mint = "mint-unlisted") => {
+    const tokens = [token(mint, name, symbol)];
+    const { reference } = fuzzyTokenSearch(mint, tokens, list).hits[0]!;
+    assert.deepEqual(prepareFuzzyTokens(tokens, list)(mint).hits[0]!.reference, reference, "prepared: " + name);
+    return reference;
+  };
+  /** The brands a name mentions, as [listed spelling, via]. */
+  const mentioned = (name: string, list = brands) => {
+    const verdict = check(name, null, list);
+    if (verdict.state !== "name-mentions-reference") return verdict.state;
+    return verdict.mentions.map(({ symbol, via }) => [symbol, via]);
+  };
+
+  test("a listed brand inside a name is a signal", () => {
+    const signal = (symbol: string) => ({ state: "name-mentions-reference",
+      mentions: [{ symbol, referenceMints: ["mint-bnb-real"], via: "exact" }] });
+    for (const symbol of ["MOON", null, "\u{1F436}"]) {
+      for (const name of ["Binance official", "Official Binance", "BINANCE", "The $binance-token", "Binance's Cat"]) {
+        assert.deepEqual(check(name, symbol), signal("Binance"), name);
+      }
+      for (const name of ["币安", "币安人生", "我爱币安", "新币安2025", "币安life", "official 币安!"]) {
+        assert.deepEqual(check(name, symbol), signal("币安"), name);
+      }
+    }
+    assert.deepEqual(check("Binance official", "MOON", []), { state: "unchecked" }, "no list, nothing compared");
+    assert.deepEqual(check("Moon official", "MOON"), { state: "not-listed" });
+    assert.deepEqual(check("Moon official"), { state: "unknown" });
+    assert.deepEqual(check("\u{1F436}"), { state: "unknown" }, "nothing to compare");
+  });
+
+  test("only whole words mention a brand, except next to Han text", () => {
+    for (const name of ["Binancecoin", "Rebinance", "Binance2025", "Bin", "Binanse", "BNBs", "币 official", "安币", "幣安"]) {
+      assert.equal(mentioned(name), "unknown", name);
+    }
+    // Han text has no word breaks, so its edge is an edge for Latin text too.
+    assert.deepEqual(mentioned("BNB币安链"), [["BNB", "exact"], ["币安", "exact"]]);
+    assert.deepEqual(mentioned("去Binance吧"), [["Binance", "exact"]]);
+    assert.equal(mentioned("去Binancex吧"), "unknown");
+    // A listed brand may mix both kinds of text.
+    const mixed = [{ symbol: "币安Life", mint: "mint-life" }];
+    assert.deepEqual(mentioned("新币安LIFE", mixed), [["币安Life", "exact"]]);
+    assert.equal(mentioned("新币安lifetime", mixed), "unknown");
+  });
+
+  test("a disguised brand in a name is still found", () => {
+    for (const name of ["B\u{456}nance official", "Bi\u{200D}nance official", "B1nance official", "BlNANCE official",
+      "B i n a n c e official"]) {
+      assert.deepEqual(mentioned(name), [["Binance", "skeleton"]], name);
+    }
+    assert.deepEqual(mentioned("Ｂｉｎａｎｃｅ official"), [["Binance", "exact"]], "full width folds by NFKC");
+    assert.deepEqual(mentioned("The Dog Wif-Hat Club"), [["DOGWIFHAT", "skeleton"]]);
+    assert.deepEqual(mentioned("The dogwifhat Club"), [["DOGWIFHAT", "exact"]]);
+    assert.deepEqual(mentioned("币\u{200B}安人生"), [["币安", "exact"]]);
+    const meme = [{ symbol: "MEME", mint: "mint-meme" }, { symbol: "BARNONE", mint: "mint-bar" }];
+    assert.deepEqual(mentioned("The MErnE coin", meme), [["MEME", "skeleton"]]);
+    assert.deepEqual(mentioned("Bar None", meme), [["BARNONE", "skeleton"]]);
+    assert.deepEqual(mentioned("BAMONE", meme), [["BARNONE", "skeleton"]]);
+  });
+
+  test("a name never changes what the symbol already decided", () => {
+    assert.deepEqual(check("Binance official", "BNB", brands, "mint-bnb-real"), { state: "reference", symbol: "BNB" });
+    assert.deepEqual(check("Binance official", "B1NANCE"),
+      { state: "impersonation", symbol: "Binance", referenceMints: ["mint-bnb-real"], via: "skeleton" });
+    assert.deepEqual(check("币安 dogwifhat", "BNB"),
+      { state: "impersonation", symbol: "BNB", referenceMints: ["mint-bnb-real"], via: "exact" });
+  });
+
+  test("a name lists each brand once, in name order", () => {
+    assert.deepEqual(mentioned("dogwifhat on Binance, BINANCE loves dogwifhat"),
+      [["DOGWIFHAT", "exact"], ["Binance", "exact"]]);
+    const overlapping = ["DOG", "Dog Wif", "WIFHAT", "HAT", "币", "币安", "安全"]
+      .map((symbol, at) => ({ symbol, mint: "mint-" + at }));
+    assert.deepEqual(mentioned("dog wif hat", overlapping), [["Dog Wif", "exact"], ["HAT", "exact"]],
+      "first start, then the longest");
+    assert.deepEqual(mentioned("币安全币", overlapping), [["币安", "exact"], ["币", "exact"]]);
+    // A longer brand that breaks off early does not hide a shorter one.
+    assert.deepEqual(mentioned("dog wifi", overlapping), [["DOG", "exact"]]);
+  });
+
+  test("a mention carries every listed mint", () => {
+    const list = [{ symbol: "WLF", mint: "mint-c" }, { symbol: "WIF", mint: "mint-b" }, { symbol: "wif", mint: "mint-a" },
+      { symbol: "WIF", mint: "mint-b" }, { symbol: "WLF", mint: "mint-a" }];
+    assert.deepEqual(check("W1F or wif", null, list), { state: "name-mentions-reference", mentions: [
+      { symbol: "WIF", referenceMints: ["mint-a", "mint-b", "mint-c"], via: "skeleton" },
+      { symbol: "WIF", referenceMints: ["mint-a", "mint-b"], via: "exact" },
+    ] });
+    // The caller can see that the list ties this brand to this very token.
+    assert.deepEqual(check("Binance Coin", null, brands, "mint-bnb-real"), { state: "name-mentions-reference",
+      mentions: [{ symbol: "Binance", referenceMints: ["mint-bnb-real"], via: "exact" }] });
+  });
+
+  test("a name too long to compare is unknown, not cleared", () => {
+    const name = "\u{FDFA}".repeat(512); // One unit that folds to 18.
+    const verdict = (symbol: string | null) => fuzzyTokenSearch("mint-long", [token("mint-long", name, symbol)], brands).hits[0]!.reference;
+    assert.deepEqual(verdict(null), { state: "unknown" });
+    assert.deepEqual(verdict("MOON"), { state: "unknown" });
+    assert.equal(verdict("BNB").state, "impersonation", "the symbol still decides");
+  });
+
+  test("names are compared only for the hits returned", t => {
+    const cost = (size: number, name: string) => {
+      const query = prepareFuzzyTokens(Array.from({ length: size }, (_, i) => token("mint-" + i, name, null)), brands);
+      const cuts = t.mock.method(String.prototype, "match");
+      try {
+        const { hits, total } = query(name, 3);
+        assert.deepEqual([hits.length, total], [3, size]);
+        assert.deepEqual(hits.map(hit => hit.reference.state), Array(3).fill("name-mentions-reference"));
+        return cuts.mock.callCount();
+      } finally { cuts.mock.restore(); }
+    };
+    const few = cost(3, "Binance official");
+    assert.ok(few >= 3, "the counter sees each name being cut");
+    assert.equal(cost(400, "Binance official"), few, "the work must not grow with the matches");
+  });
+
+  test("a name signal moves no hit and names no copy", () => {
+    const words = ["Binance", "B1nance", "币安", "人生", "BNB", "official", "dogwifhat", "moon", " "];
+    const names = fc.array(fc.constantFrom(...words), { minLength: 1, maxLength: 3 }).map(parts => parts.join(""))
+      .filter(name => name.trim() !== "");
+    let signals = 0, shared = 0;
+    fc.assert(fc.property(fc.array(names, { minLength: 2, maxLength: 12 }), list => {
+      const query = list[0]!;
+      const tokens = list.map((name, at) => token("mint-" + at, name, at % 2 === 0 ? null : "MOON"));
+      const checked = fuzzyTokenSearch(query, tokens, brands), plain = fuzzyTokenSearch(query, tokens);
+      const facts = (result: typeof plain) => result.hits.map(({ reference: _, ...hit }) => hit);
+      assert.deepEqual(facts(checked), facts(plain));
+      if (checked.total > 1) shared++;
+      for (const { reference } of checked.hits) {
+        assert.ok(["unknown", "not-listed", "name-mentions-reference"].includes(reference.state), reference.state);
+        if (reference.state !== "name-mentions-reference") continue;
+        signals++;
+        assert.ok(reference.mentions.length > 0);
+      }
+    }), { numRuns: 200, seed: 11 });
+    assert.ok(signals > 100 && shared > 50, "signals: " + signals + ", lists with several hits: " + shared);
   });
 
   // Escapes, not glyphs: these letters look the same as C and c on screen.

@@ -1,4 +1,6 @@
 import { resolve } from "node:path";
+import { gateLaunchAnnouncements, type AnnouncementTargets, type LaunchAnnouncementOptions,
+  type LaunchAnnouncements } from "./gate-launch-announcements.js";
 import type { ReviewerAssignment } from "./moderation.js";
 import { FileCommunityRepository, InMemoryCommunityRepository } from "./repository.js";
 import type { CommunityRepository } from "./repository.js";
@@ -7,7 +9,7 @@ import type { PromotionalConsent } from "./social-consent.js";
 import { SocialModerationService } from "./social-moderation.js";
 import type { SocialModerationRecord } from "./social-moderation.js";
 import { SocialService } from "./social.js";
-import type { SocialRecord } from "./social-types.js";
+import type { SocialRecord, SocialTarget, SocialVisibility } from "./social-types.js";
 import { ModerationWorkspace, type ModerationAuditEntry, type ModerationWorkspaceOptions,
   type ModerationWorkspaceTarget } from "./moderation-workspace.js";
 import type { CommunityIdentity } from "./types.js";
@@ -29,6 +31,9 @@ export interface SocialBackendOptions {
   readonly abuse?: AbusePolicy;
   readonly reviewers?: ReviewerAssignment;
   readonly workspace?: SocialWorkspaceOptions;
+  /** Publishes and reads launch announcements under this backend's moderation. Needs the workspace,
+   * since only that can tell if a creator is restricted. */
+  readonly announcements?: LaunchAnnouncementOptions;
 }
 
 export interface SocialJournalPaths {
@@ -53,6 +58,7 @@ export class SocialBackend {
   readonly moderation: SocialModerationService;
   readonly consent: SocialConsentService;
   readonly workspace: ModerationWorkspace | undefined;
+  readonly announcements: LaunchAnnouncements | undefined;
 
   private constructor(repositories: Repositories, clock: () => number, options: SocialBackendOptions) {
     let moderation: SocialModerationService | undefined;
@@ -61,38 +67,43 @@ export class SocialBackend {
     if ((repositories.workspace === undefined) !== (workspaceOptions === undefined)) {
       throw new Error("Moderation workspace configuration and journal must agree");
     }
+    const announcementOptions = options.announcements;
+    if (announcementOptions && !workspaceOptions) throw new Error("Launch announcements require a moderation workspace");
+    let announced: AnnouncementTargets | undefined;
     const currentWorkspace = (): ModerationWorkspace | undefined => {
       if (workspaceOptions && !workspace) throw new Error("Moderation workspace unavailable");
       return workspace;
     };
+    // Social posts and announcements ask this one projection.
+    const visibility = {
+      isHidden: (target: SocialTarget) => {
+        if (!moderation) throw new Error("Social moderation unavailable");
+        // Both journals are authoritative for their own independent hides.
+        // Validate workspace state even when a legacy action already hides.
+        const workspaceHidden = currentWorkspace()?.isHidden(target) ?? false;
+        return moderation.isHidden(target) || workspaceHidden;
+      },
+      isRemovedFromListings: (target: SocialTarget) => currentWorkspace()?.isRemovedFromListings(target) ?? false,
+      isPostingRestricted: (principalId: string) => currentWorkspace()?.isPostingRestricted(principalId) ?? false,
+      labels: (target: SocialTarget) => currentWorkspace()?.labels(target) ?? [],
+      view: () => {
+        if (!moderation) throw new Error("Social moderation unavailable");
+        const workspaceView = currentWorkspace()?.view(), legacyView = moderation.view();
+        return {
+          isHidden: (target: SocialTarget) => {
+            // As above: a legacy hide never skips the workspace's own checks.
+            const workspaceHidden = workspaceView?.isHidden(target) ?? false;
+            return legacyView.isHidden(target) || workspaceHidden;
+          },
+          isRemovedFromListings: (target: SocialTarget) => workspaceView?.isRemovedFromListings(target) ?? false,
+          labels: (target: SocialTarget) => workspaceView?.labels(target) ?? [],
+        };
+      },
+    } satisfies SocialVisibility;
     this.service = new SocialService(repositories.domain, clock, {
       allowedHosts: options.allowedHosts,
       abuse: options.abuse,
-      moderation: {
-        isHidden: target => {
-          if (!moderation) throw new Error("Social moderation unavailable");
-          // Both journals are authoritative for their own independent hides.
-          // Validate workspace state even when a legacy action already hides.
-          const workspaceHidden = currentWorkspace()?.isHidden(target) ?? false;
-          return moderation.isHidden(target) || workspaceHidden;
-        },
-        isRemovedFromListings: target => currentWorkspace()?.isRemovedFromListings(target) ?? false,
-        isPostingRestricted: principalId => currentWorkspace()?.isPostingRestricted(principalId) ?? false,
-        labels: target => currentWorkspace()?.labels(target) ?? [],
-        view: () => {
-          if (!moderation) throw new Error("Social moderation unavailable");
-          const workspaceView = currentWorkspace()?.view(), legacyView = moderation.view();
-          return {
-            isHidden: target => {
-              // As above: a legacy hide never skips the workspace's own checks.
-              const workspaceHidden = workspaceView?.isHidden(target) ?? false;
-              return legacyView.isHidden(target) || workspaceHidden;
-            },
-            isRemovedFromListings: target => workspaceView?.isRemovedFromListings(target) ?? false,
-            labels: target => workspaceView?.labels(target) ?? [],
-          };
-        },
-      },
+      moderation: visibility,
     });
     moderation = new SocialModerationService(repositories.moderation, target => this.service.ownerOf(target), clock, options.reviewers);
     this.moderation = moderation;
@@ -109,14 +120,29 @@ export class SocialBackend {
       workspace = new ModerationWorkspace(repositories.workspace, {
         synthetic: workspaceOptions.synthetic, slaSeconds: workspaceOptions.slaSeconds,
         reviewers: workspaceOptions.reviewers, clock,
-        ownerOf: target => isSocial(target) ? this.service.ownerOf(target) : external?.ownerOf(target) ?? null,
+        // A post target is a social post or, when configured, a published announcement. The two
+        // journals make their ids with different prefixes, so an id is never in both.
+        ownerOf: target => isSocial(target)
+          ? this.service.ownerOf(target) ?? (target.kind === "post" ? announced?.ownerOf(target.id) : undefined) ?? null
+          : external?.ownerOf(target) ?? null,
         canReport: (identity, target) => isSocial(target)
-          ? (target.kind === "profile" ? this.service.profile(identity, target.id) : this.service.post(identity, target.id)) !== null
+          ? (target.kind === "profile" ? this.service.profile(identity, target.id) !== null :
+            this.service.post(identity, target.id) !== null || announced?.canReport(identity, target.id) === true)
           : external?.canReport(identity, target) === true,
-        contentOf: target => isSocial(target) ? this.service.moderationContent(target) : null,
+        contentOf: target => isSocial(target)
+          ? this.service.moderationContent(target) ?? (target.kind === "post" ? announced?.contentOf(target.id) : undefined) ?? null
+          : null,
       });
     }
     this.workspace = workspace;
+    if (announcementOptions && workspace) {
+      const { announcements, targets } = gateLaunchAnnouncements(announcementOptions, {
+        clock, workspace, moderation: visibility,
+        listedProfile: (viewer, principalId) => this.service.listedProfile(viewer, principalId),
+      });
+      announced = targets;
+      this.announcements = announcements;
+    } else this.announcements = undefined;
     Object.freeze(this);
   }
 

@@ -7,7 +7,7 @@
  * dropping rows.
  */
 
-import type { Fill } from "./pnl.js";
+import { validQuoteMint, validQuoteDecimals, type Fill } from "./pnl.js";
 
 /** The subset of an event this module reads; structurally compatible with @bark/stream. */
 export interface TradeEventLike {
@@ -68,9 +68,9 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Requ
     const payload = event.payload as Record<string, unknown>;
     // Classify missing/invalid amount evidence before other malformed fields: absence is not zero.
     // An explicitly unknown quote identity likewise cannot enter the legacy single-unit report.
-    if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n
-      || typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n
-      || payload.quoteMint === "unknown") {
+    const { baseSize, quoteSize, quoteMint } = payload;
+    if (typeof baseSize !== "bigint" || baseSize <= 0n
+      || typeof quoteSize !== "bigint" || quoteSize < 0n || quoteMint === "unknown") {
       malformed += 1;
       unknownCost += 1;
       continue;
@@ -105,13 +105,8 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Requ
     }
     // Preserve the supplied evidence, never promote an unlabelled quote to SOL.
     // Denomination-aware report grouping remains a separate F16 boundary.
-    const quoteMint = payload.quoteMint;
     const quoteDecimals = payload.quoteDecimals;
-    if ((quoteMint !== undefined && (typeof quoteMint !== "string" ||
-          quoteMint.trim() !== quoteMint || quoteMint.length === 0))
-      || (quoteDecimals !== undefined && quoteDecimals !== null &&
-          (typeof quoteDecimals !== "number" || !Number.isInteger(quoteDecimals)
-            || quoteDecimals < 0 || quoteDecimals > 255))) {
+    if (!validQuoteMint(quoteMint) || !validQuoteDecimals(quoteDecimals)) {
       malformed += 1;
       continue;
     }
@@ -123,8 +118,8 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Requ
       wallet: payload.trader,
       mint: event.mint,
       side: payload.side,
-      baseSize: payload.baseSize,
-      quoteSize: walletQuoteSize === undefined ? payload.quoteSize : BigInt(walletQuoteSize),
+      baseSize,
+      quoteSize: walletQuoteSize === undefined ? quoteSize : BigInt(walletQuoteSize),
       ...(quoteMint === undefined ? {} : { quoteMint }),
       ...(quoteDecimals === undefined ? {} : { quoteDecimals }),
       at: event.blockTime,

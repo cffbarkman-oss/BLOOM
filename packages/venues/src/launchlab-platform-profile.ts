@@ -64,7 +64,7 @@ import { VENUE_FEE_ACCOUNTS } from "./venue-fee-configs.js";
  * The repository is MIT.
  * Facts are cited, not copied.
  * No SDK code is used: the SDK is GPL-3.0.
- * The 2026-12-07 IDL has the same PlatformConfig layout.
+ * The 2026-12-07 and 2026-12-21-2 IDLs have the same PlatformConfig layout.
  * The offsets also match decodeLaunchLabPlatformConfigFees.
  * That decoder follows the deployed devnet IDL.
  * The test compares both decoders.

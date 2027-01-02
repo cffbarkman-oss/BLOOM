@@ -24,8 +24,8 @@ import type { Portfolio } from "./pnl.js";
 export interface PnlCardOptions {
   /**
    * Quote unit label, e.g. "lamports" or "USDC". Omitted, the card says "quote units". Given, it must be a
-   * string that is not blank, has no leading or trailing whitespace and no control character; anything else
-   * throws (TypeError for a non-string, RangeError for the text).
+   * string that is not blank, has no leading or trailing whitespace and no control character. That includes the
+   * bidirectional controls. Anything else throws (TypeError for a non-string, RangeError for the text).
    */
   unit?: string;
   /** Integer from 240 to 2000. Omitted, the card is 480 wide, or as wide as its widest line needs, up to 2000. */
@@ -49,11 +49,16 @@ const MARGIN = 24;
 const MONO = "ui-monospace,monospace";
 const SANS = "system-ui,sans-serif";
 
-// The card refuses these characters in caller text: C0 controls, DEL, lone surrogates, U+FFFE and U+FFFF. That covers
-// everything the XML 1.0 Char production forbids. Tab, line feed and carriage return are legal XML but SVG folds
-// them into a space, so the card would print something other than its input. With the u flag a surrogate pair
-// is one code point above U+FFFF, so only an unpaired surrogate matches the surrogate range.
-const UNPRINTABLE = /[\u0000-\u001f\u007f\ud800-\udfff\ufffe\uffff]/u;
+// The card refuses these in caller text: C0 controls, DEL, C1 controls, bidirectional controls, unpaired
+// surrogates, plus U+FFFE and U+FFFF. That covers everything the XML 1.0 Char production forbids. Tab, line feed and
+// carriage return are legal XML but SVG folds them into a space, so the card would print something other than its
+// input. C1 controls (U+0080 to U+009F) are legal too. They have no glyph, and some readers start a new line at U+0085.
+// Bidirectional controls are the marks U+061C, U+200E and U+200F, the embeddings and overrides U+202A to U+202E and
+// the isolates U+2066 to U+2069. They are invisible and reorder the text around them: after U+202E a unit stored as
+// "CDSU" reads "USDC". Hebrew and Arabic letters carry their own direction and still print. With the u flag a
+// surrogate pair is one code point above U+FFFF, so only an unpaired surrogate matches the surrogate range.
+const UNPRINTABLE =
+  /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\ud800-\udfff\ufffe\uffff]/u;
 
 /** Returns `value` when the card can print it unchanged. Errors name the field and the code point, never the text. */
 function checkCardText(value: unknown, field: string): string {

@@ -7,19 +7,14 @@
 
 import { believeBadges } from "./believe-badges.js";
 import type { BelieveCoinRecord } from "./believe-record.js";
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+import { escapeHtml } from "./html.js";
 
 /**
  * Throws a TypeError unless the record is a non-null object. A captured or hand-built record is not a
  * TypeScript guarantee; a null record must never reach the property reads below.
+ *
+ * Record text goes through the token page's own `escapeHtml`, so a NUL or a lone surrogate, which no
+ * HTML document can hold, refuses the page here too.
  */
 export function renderBelievePage(record: BelieveCoinRecord): string {
   if (typeof record !== "object" || record === null) {
@@ -28,7 +23,8 @@ export function renderBelievePage(record: BelieveCoinRecord): string {
   // A whitespace-only name or ticker counts as blank, so the title falls through to the next source rather than an empty heading.
   const name = record.name.trim();
   const ticker = record.ticker.trim();
-  const title = name.length > 0 ? name : ticker.length > 0 ? ticker : record.mint.slice(0, 8);
+  // Eight code points, not code units: half a surrogate pair is no character, and it would refuse the page.
+  const title = name.length > 0 ? name : ticker.length > 0 ? ticker : [...record.mint].slice(0, 8).join("");
   const badges = believeBadges(record)
     .map((badge) => "<li class=badge data-tone=\"" + escapeHtml(badge.tone) + "\">" + escapeHtml(badge.label) + "</li>")
     .join("");

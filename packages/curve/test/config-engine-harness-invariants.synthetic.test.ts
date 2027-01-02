@@ -52,7 +52,7 @@ test("balanced transfers cannot conceal a negative allocation", () => {
   ] as const) {
     const restored = planning[other] + planning[field] + 1;
     expectRefusal({ ...planning, [field]: -1, [other]: restored },
-      field + ": expected an integer in 0.." + Number.MAX_SAFE_INTEGER);
+      field + ": expected an integer in " + (field === "teamTokens" ? 0 : 1) + ".." + Number.MAX_SAFE_INTEGER);
   }
 });
 

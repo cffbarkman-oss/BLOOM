@@ -198,14 +198,9 @@ test("spot price divides effective depth by base", () => {
   assert.equal(spotPrice(preReserves), Number(effectiveQuote(preReserves)) / Number(preReserves.base));
   assert.equal(spotPrice({ base: 0n, quote: 1n, virtualQuote: 0n }), 0);
 
-  // characterization, not qualification: research-03 F3. Every quote refuses
-  // a pool whose effective depth is zero or negative, but spotPrice guards only
-  // an empty base: zero depth reads as a price of 0 and negative depth as a
-  // negative price. No current caller shows that value: the CLI pool view
-  // (renderPool) computes it, then throws in quoteBuy before printing
-  // anything. A future direct caller would get the raw value.
-  assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -1_000n }), 0);
-  assert.equal(spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -5_000n }), -0.004);
+  // research-03 F3. Spot and trade quotes both require positive effective depth.
+  assert.throws(() => spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -1_000n }), RangeError);
+  assert.throws(() => spotPrice({ base: 1_000_000n, quote: 1_000n, virtualQuote: -5_000n }), RangeError);
 });
 
 function quoteGross(reserves: { base: bigint; quote: bigint; virtualQuote: bigint }, baseIn: bigint): bigint {

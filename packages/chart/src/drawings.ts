@@ -150,13 +150,19 @@ function assertText(text: unknown): asserts text is string {
   if (BIDI_CONTROL.test(text)) throw new Error("drawing text must not contain bidirectional control characters");
 }
 
+/** A frozen copy of the anchors that holds only their time and price. */
+function copyAnchors(anchors: readonly DrawingAnchor[]): readonly DrawingAnchor[] {
+  return Object.freeze(anchors.map((anchor) => Object.freeze({ time: anchor.time, price: anchor.price })));
+}
+
 /** Validates the anchors (and text) of one drawing; returns a frozen copy of the anchors. */
 function checkShape(kind: DrawingKind, anchors: readonly DrawingAnchor[], text: unknown): readonly DrawingAnchor[] {
   if (!isDrawingKind(kind)) throw new Error("unsupported drawing kind");
   if (!Array.isArray(anchors) || anchors.length !== DRAWING_ANCHOR_COUNT[kind]) {
     throw new Error(kind + " takes " + DRAWING_ANCHOR_COUNT[kind] + " anchor(s)");
   }
-  anchors.forEach(assertAnchor);
+  // Not forEach: it skips a hole in the list, and the copy would keep that hole.
+  for (const anchor of anchors) assertAnchor(anchor);
   const [a, b] = anchors;
   if (kind === "trend-line" && a !== undefined && b !== undefined && a.time === b.time && a.price === b.price) {
     throw new Error("trend-line anchors must differ");
@@ -166,13 +172,31 @@ function checkShape(kind: DrawingKind, anchors: readonly DrawingAnchor[], text: 
   }
   if (kind === "text") assertText(text);
   else if (text !== undefined) throw new Error("only text drawings carry text");
-  return Object.freeze(anchors.map((anchor) => Object.freeze({ time: anchor.time, price: anchor.price })));
+  return copyAnchors(anchors);
+}
+
+/** The one size rule, shared by an addition, the document reader and the start of a history. */
+function assertDrawingCount(count: number): void {
+  if (count > MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
 }
 
 function freezeDrawing(drawing: Drawing): Drawing {
   return Object.freeze({ ...drawing });
 }
 
+/**
+ * Validates one drawing by the rules an edit and the document reader apply. Returns a frozen copy. It
+ * shares nothing with the input and holds only the fields of the model.
+ */
+function checkedCopy(drawing: Drawing, afterId: number, nextId: number): Drawing {
+  if (!isPlainObject(drawing)) throw new Error("drawing must be an object");
+  const { id, kind, anchors, text } = drawing;
+  checkId(id, afterId, nextId);
+  const copied = checkShape(kind, anchors, text);
+  return Object.freeze({ id, kind, anchors: copied, ...(text === undefined ? {} : { text }) });
+}
+
+/** Freezes the set and its list. The drawings are shared, so an edit copies only the one it changes. */
 function freezeSet(set: DrawingSet): DrawingSet {
   return Object.freeze({
     series: Object.freeze({ mint: set.series.mint, quoteMint: set.series.quoteMint }),
@@ -201,7 +225,7 @@ function positionOf(set: DrawingSet, id: string): number {
 export function applyDrawingEdit(set: DrawingSet, edit: DrawingEdit): DrawingSet {
   switch (edit.type) {
     case "add": {
-      if (set.drawings.length >= MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
+      assertDrawingCount(set.drawings.length + 1);
       if (!Number.isSafeInteger(set.nextId) || set.nextId < 1) throw new Error("drawing id counter exhausted");
       const anchors = checkShape(edit.kind, edit.anchors, edit.text);
       const drawing: Drawing = {
@@ -240,9 +264,32 @@ export function applyDrawingEdit(set: DrawingSet, edit: DrawingEdit): DrawingSet
   }
 }
 
-/** A history whose present is the given set, with nothing to undo or redo. */
+/**
+ * A history whose present is a copy of the given set, with nothing to undo or redo. A set may be
+ * hand-built, so each drawing and its anchors are copied and frozen too. Later changes by the
+ * caller then reach neither the present nor an undo step.
+ *
+ * Throws on a set over `MAX_DRAWINGS` and on a set with a malformed drawing: a shape an edit would
+ * refuse, or an id the document reader would refuse. The error names every malformed drawing by its
+ * position, so a caller can report or repair them all at once. None is kept, dropped or repaired here.
+ */
 export function startHistory(set: DrawingSet): DrawingHistory {
-  return Object.freeze({ past: Object.freeze([]), present: freezeSet(set), future: Object.freeze([]) });
+  const { series, nextId, drawings } = set;
+  if (!Array.isArray(drawings)) throw new Error("drawings must be an array");
+  assertDrawingCount(drawings.length);
+  const copies: Drawing[] = [];
+  const problems: string[] = [];
+  for (let position = 0; position < drawings.length; position += 1) {
+    const previous = copies[copies.length - 1];
+    try {
+      copies.push(checkedCopy(drawings[position] as Drawing, previous === undefined ? 0 : idNumberOf(previous), nextId));
+    } catch (error) {
+      problems.push("position " + position + ": " + (error as Error).message);
+    }
+  }
+  if (problems.length > 0) throw new Error("malformed drawing at " + problems.join("; "));
+  const present = freezeSet({ series, nextId, drawings: copies });
+  return Object.freeze({ past: Object.freeze([]), present, future: Object.freeze([]) });
 }
 
 /**
@@ -330,16 +377,21 @@ function assertOnlyKeys(value: Record<string, unknown>, allowed: readonly string
   if (extra.length > 0) throw new Error(what + " has unknown field(s): " + extra.join(", "));
 }
 
-/** Reads one drawing; `afterId` is the previous drawing's id number (ids strictly increase). */
-function readDrawing(raw: unknown, afterId: number, nextId: number): Drawing {
-  if (!isPlainObject(raw)) throw new Error("drawing must be an object");
-  assertOnlyKeys(raw, ["id", "kind", "anchors", "text"], "drawing");
-  const id = raw.id;
+/** The id rule; `afterId` is the previous drawing's id number (ids strictly increase). */
+function checkId(id: unknown, afterId: number, nextId: number): asserts id is string {
   const match = typeof id === "string" ? /^d([1-9][0-9]{0,15})$/.exec(id) : null;
   if (match === null || typeof id !== "string") throw new Error("drawing id must look like d<n>");
   const idNumber = Number(match[1]);
   if (idNumber <= afterId) throw new Error("drawing ids must strictly increase (" + id + ")");
   if (idNumber >= nextId) throw new Error("drawing id " + id + " is not below nextId");
+}
+
+/** Reads one drawing from a document; `afterId` is the previous drawing's id number. */
+function readDrawing(raw: unknown, afterId: number, nextId: number): Drawing {
+  if (!isPlainObject(raw)) throw new Error("drawing must be an object");
+  assertOnlyKeys(raw, ["id", "kind", "anchors", "text"], "drawing");
+  const id = raw.id;
+  checkId(id, afterId, nextId);
   if (!isDrawingKind(raw.kind)) throw new Error("unsupported drawing kind");
   if (!Array.isArray(raw.anchors)) throw new Error("drawing anchors must be an array");
   for (const anchor of raw.anchors) {
@@ -379,7 +431,7 @@ export function readDrawingsDocument(raw: unknown, expected: DrawingSeries): Dra
       throw new Error("nextId must be a positive safe integer");
     }
     if (!Array.isArray(raw.drawings)) throw new Error("drawings must be an array");
-    if (raw.drawings.length > MAX_DRAWINGS) throw new Error("a drawing set holds at most " + MAX_DRAWINGS);
+    assertDrawingCount(raw.drawings.length);
     const drawings: Drawing[] = [];
     for (const item of raw.drawings) {
       const previous = drawings[drawings.length - 1];

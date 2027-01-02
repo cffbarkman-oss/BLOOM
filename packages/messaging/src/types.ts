@@ -66,6 +66,62 @@ export interface MessagingPageOptions {
   readonly limit?: number;
 }
 
+/** What one reader can see in one channel at `observedAt`. Only active messages
+ * count. A message that is withdrawn, expired, held, hidden or by a blocked
+ * author is left out, and nothing here says that it was. A channel that the
+ * reader may not read has no counts. It looks exactly like one that does not
+ * exist. */
+export type ConversationSummary = { readonly scope: MessageScope; readonly observedAt: number } & (
+  | {
+    readonly readable: true;
+    readonly visible: number;
+    /** Visible messages by other people after the supplied read cursor. Null
+     * is unknown: no cursor came, or it names no message of this channel. */
+    readonly unread: number | null;
+    /** Creation time of the newest visible message. Null if there is none. */
+    readonly latestVisibleAt: number | null;
+    /** The cursor to supply once the reader has read all that is counted here.
+     * The caller keeps it. It is never behind the supplied one, and like every
+     * cursor of the `messages` list it is a position, never an entitlement.
+     * Null if nothing is visible and no known position was supplied. */
+    readonly readCursor: string | null;
+  }
+  | { readonly readable: false; readonly visible: null; readonly unread: null; readonly latestVisibleAt: null; readonly readCursor: null }
+);
+
+export interface ChannelDigestWindow {
+  /** First second of the window, by message creation. */
+  readonly from: number;
+  /** The second at which the window ends. It is not part of the window. */
+  readonly to: number;
+  /** Most authors to list, from 1 to 200. The default is 50. */
+  readonly limit?: number;
+}
+export interface ChannelDigestAuthor {
+  readonly authorId: string;
+  readonly messages: number;
+  readonly firstAt: number;
+  readonly latestAt: number;
+  readonly latestMessageId: string;
+}
+/** Who wrote how much in one channel, as one reader sees it at `observedAt`.
+ * It counts the same messages as `ConversationSummary` and carries no text. */
+export interface ChannelDigest {
+  readonly scope: MessageScope;
+  readonly from: number;
+  readonly to: number;
+  readonly observedAt: number;
+  /** True if the window also covers seconds that this digest cannot speak for.
+   * Either it has not ended yet, or it starts so early that the present
+   * retention setting has already expired its first messages. */
+  readonly partial: boolean;
+  /** All visible messages and authors in the window, even those that are not listed. */
+  readonly messageCount: number;
+  readonly authorCount: number;
+  /** Most messages first, then the latest writer, then by author id. */
+  readonly authors: readonly ChannelDigestAuthor[];
+}
+
 export interface MessageTarget {
   readonly id: string;
   readonly authorId: string;

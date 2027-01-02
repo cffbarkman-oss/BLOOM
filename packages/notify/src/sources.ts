@@ -6,7 +6,8 @@ import type { Case, CaseEntry } from "@bark/support";
 import { validateAbuseAssessment } from "@bark/community";
 import type { SocialRecord, SocialModerationRecord, SocialModerationAction, Appeal } from "@bark/community";
 import type { ClaimFact } from "@bark/ledger";
-import type { NotificationEvent } from "./types.js";
+import { listValues } from "./preferences.js";
+import type { NotificationEvent, NotificationIntake } from "./types.js";
 
 /** Trusted synthetic host binding. The host must resolve CURRENT view permission
  * (including blocks, moderation and privacy) for each recipient and the exact
@@ -37,10 +38,43 @@ export interface SupportAudience extends SourceAudience {
   readonly subjectId: string;
 }
 
+/** An event of socialNotificationEvent. The mark tells the engine which notices count for the friend request limit. */
+export interface SocialNotificationEvent extends NotificationEvent {
+  readonly friendRequest?: true;
+}
+
+export interface SocialNotificationIntake extends NotificationIntake {
+  /** How many of `unnoticed` were friend requests over the host's limit. Left out if none were. */
+  readonly limited?: number;
+}
+
+/** How many friend requests of one person may give the same recipient a notice.
+ * No period of windowSeconds holds more of them, in whatever order they arrive.
+ * The times are those of the requests, not of their delivery. */
+export interface FriendRequestLimit {
+  readonly maxNotices: number;
+  /** At most the retention period, since older requests are forgotten. */
+  readonly windowSeconds: number;
+}
+
+/** What the trusted host decides about social notices. */
+export interface SocialNoticeRules {
+  /** Whether this reader may see the content behind this notice now: the post, for a
+   * post notice. Asked on every read. Only `true` lists the notice. `eventId` is the
+   * socialNotificationId of the journal record. The lookup answers for every social
+   * notice, also for follows and friend requests. For an author's own post it is `true`. */
+  readonly canSee?: (userId: string, eventId: string) => boolean;
+  readonly friendRequests?: FriendRequestLimit;
+}
+
 const validId = (value: unknown): value is string => typeof value === "string" &&
   /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(value);
 const sourceId = (value: unknown): value is string => typeof value === "string" && value.length > 0 &&
   value.length <= 1024 && Buffer.from(value, "utf8").toString("utf8") === value;
+/** A journal record can lack a nested part. That is no notice, never a crash. */
+const isObject = (value: unknown): boolean => typeof value === "object" && value !== null;
+/** Post visibilities that can reach another person. Private, missing and unknown values notify nobody. */
+const SHARED_VISIBILITIES: readonly unknown[] = ["public", "followers", "friends"];
 const validTime = (value: unknown): value is number => typeof value === "number" &&
   Number.isSafeInteger(value) && value >= 0 && Number.isFinite(new Date(value * 1000).getTime());
 
@@ -58,25 +92,41 @@ function timestamp(value: string): number {
   return Math.floor(Date.parse(value) / 1000);
 }
 
+/** Stable, source-separated occurrence identity. */
+const occurrenceId = (namespace: string, identity: readonly string[]): string =>
+  namespace + ":" + createHash("sha256").update(JSON.stringify(identity)).digest("hex");
+
+/** The event ID of the notice for one social journal record. With it a host finds
+ * the post behind a notice, also behind one from a saved copy. */
+export function socialNotificationId(recordId: string): string {
+  if (!sourceId(recordId)) throw new Error("Invalid social record identifier");
+  return occurrenceId("social", [recordId]);
+}
+
 function event(
   namespace: string, identity: readonly string[], sourceEventId: string, kind: NotificationEvent["kind"],
   subjectId: string, observedAt: number, audience: SourceAudience, allow: (recipientId: string) => boolean = () => true,
 ): NotificationEvent | null {
   if (!audience || audience.synthetic !== true || !sourceId(sourceEventId) || audience.sourceEventId !== sourceEventId ||
-      !identity.every(sourceId) ||
-      !validId(subjectId) || !validTime(observedAt) || !Array.isArray(audience.recipientIds) ||
-      !Array.from(audience.recipientIds).every(validId)) return null;
+      !identity.every(sourceId) || !validId(subjectId) || !validTime(observedAt)) return null;
+  const named = listValues(audience.recipientIds);
+  const valid = named?.filter(validId);
+  if (!named || !valid) return null;
+  // A social audience leaves out a bad ID and counts it. Any other audience is void.
+  const skipped = named.length - valid.length;
+  if (skipped > 0 && kind !== "social") return null;
   // Source normalization is independently callable. Do not issue even a
   // synthetic audience-bound promotional observation outside the test lane.
   if (kind === "launch") requireReconCompliance("promotion");
   if (kind === "social") requireReconCompliance("publication");
-  const recipientIds = [...new Set(audience.recipientIds.filter(allow))].sort();
-  if (recipientIds.length === 0) return null;
-  // Stable, source-separated occurrence identity. No source body, raw evidence
-  // reference, amount, actor content, moderation reason or destination is retained.
+  const recipientIds = [...new Set(valid.filter(allow))].sort();
+  // With only bad IDs the event still goes out, for nobody, so their count is not lost.
+  if (recipientIds.length === 0 && skipped === 0) return null;
+  // The event retains no source body, raw evidence reference, amount, actor
+  // content, moderation reason or destination.
   return {
-    synthetic: true, eventId: namespace + ":" + createHash("sha256").update(JSON.stringify(identity)).digest("hex"),
-    kind, subjectId, observedAt, recipientIds,
+    synthetic: true, eventId: occurrenceId(namespace, identity),
+    kind, subjectId, observedAt, recipientIds, ...(skipped > 0 ? { skippedRecipients: skipped } : {}),
   };
 }
 
@@ -136,29 +186,72 @@ export function supportNotificationEvent(record: CaseEntry, snapshot: Pick<Case,
     record.caseId, timestamp(record.at), audience, recipient => recipient !== record.actorId);
 }
 
+/** `shared`: whether anyone but the author could see this version. Null if the entry does not tell. */
+interface PostVersion { readonly postId: string; readonly authorId: string; readonly revision: number; readonly shared: boolean | null }
+/** The post version in one journal entry, each field read once. Null if there is
+ * none. With `later`, also null if it is no earlier version of that post. */
+function postVersion(entry: unknown, later?: PostVersion): PostVersion | null {
+  if (!isObject(entry)) return null;
+  const { kind, post } = entry as Extract<SocialRecord, { kind: "post" }>;
+  if (kind !== "post" || !isObject(post)) return null;
+  const { id: postId, authorId, revision, visibility } = post;
+  if (!sourceId(postId) || !Number.isSafeInteger(revision) || revision < 1 ||
+      (later && (postId !== later.postId || revision >= later.revision))) return null;
+  let shared = SHARED_VISIBILITIES.includes(visibility) ? true : visibility === "private" ? false : null;
+  // Heuristic-held content is pending review, even if a stale host
+  // audience still names recipients. No notice is fabricated.
+  if (Object.hasOwn(entry as object, "abuse")) {
+    try {
+      const assessment: unknown = structuredClone((entry as { abuse?: unknown }).abuse);
+      validateAbuseAssessment(assessment);
+      if (assessment.reasons.length) shared = false;
+    } catch { shared = null; }
+  }
+  return { postId, authorId, revision, shared };
+}
+
+/** An edit is news only if no earlier version was shared. A version missing from
+ * the journal may have been. Then this throws, since a null would hide a lost notice. */
+function isFirstShared(version: PostVersion, journal: readonly SocialRecord[]): boolean {
+  const unshared = new Set<number>();
+  for (const entry of version.revision > 1 ? listValues(journal) ?? [] : []) {
+    const earlier = postVersion(entry, version);
+    if (earlier?.shared) return false;
+    if (earlier?.shared === false) unshared.add(earlier.revision);
+  }
+  if (unshared.size !== version.revision - 1) throw new Error("A shared post edit needs all earlier versions of the post");
+  return true;
+}
+
 /** Trusted synthetic social journal observation. The bound audience has already
  * passed the host's current visibility check. Never notify on profile data,
- * wallet sharing, mute/block feedback or friendship revocation. */
-export function socialNotificationEvent(record: SocialRecord, audience: SourceAudience): NotificationEvent | null {
+ * wallet sharing, mute/block feedback or friendship revocation.
+ * A post gives one notice, on its first shared version, in whatever order its
+ * records arrive. For an edit, `journal` must hold every earlier version of
+ * it. A host can pass its whole social journal. The subject is the actor.
+ * A friend request carries a mark, so the engine can limit repeated ones. */
+export function socialNotificationEvent(record: SocialRecord, audience: SourceAudience,
+  journal: readonly SocialRecord[] = []): SocialNotificationEvent | null {
+  if (!isObject(record)) return null;
   switch (record.kind) {
-    case "post":
-      // Heuristic-held content is pending review, even if a stale host
-      // audience still names recipients. No notice is fabricated.
-      if (Object.hasOwn(record, "abuse")) {
-        try { validateAbuseAssessment(record.abuse); } catch { return null; }
-        if (record.abuse.reasons.length) return null;
-      }
+    case "post": {
+      const { id, at } = record;
+      const version = postVersion(record);
+      if (!version?.shared || !isFirstShared(version, journal)) return null;
       // Do not enumerate followers or infer the audience from a public visibility label.
-      return event("social", [record.id], record.id, "social", record.post.authorId, record.at, audience,
-        recipient => recipient !== record.post.authorId && record.post.visibility !== "private");
+      return event("social", [id], id, "social", version.authorId, at, audience, recipient => recipient !== version.authorId);
+    }
     case "follow":
-      if (record.follow.enabled !== true) return null;
+      if (!isObject(record.follow) || record.follow.enabled !== true) return null;
       return event("social", [record.id], record.id, "social", record.follow.followerId, record.at, audience,
         recipient => recipient === record.follow.targetId && recipient !== record.follow.followerId);
-    case "friendship":
-      if (record.action !== "request" && record.action !== "accept") return null;
-      return event("social", [record.id], record.id, "social", record.actorId, record.at, audience,
+    case "friendship": {
+      const { action } = record;
+      if (action !== "request" && action !== "accept") return null;
+      const notice = event("social", [record.id], record.id, "social", record.actorId, record.at, audience,
         recipient => recipient === record.targetId && recipient !== record.actorId);
+      return notice && action === "request" ? { ...notice, friendRequest: true } : notice;
+    }
     default: return null;
   }
 }
@@ -171,29 +264,32 @@ export function moderationNotificationEvent(
   record: SocialModerationRecord, audience: SourceAudience,
   association?: { readonly action: SocialModerationAction; readonly appeal?: Appeal },
 ): NotificationEvent | null {
+  if (!isObject(record)) return null;
   let action: SocialModerationAction | undefined;
   let at: number;
   switch (record.kind) {
     case "moderation":
       action = record.action;
+      if (!isObject(action) || record.id !== action.id) return null;
       at = action.createdAt;
-      if (record.id !== action.id) return null;
       break;
     case "reversal":
       action = association?.action;
-      if (!action || action.id !== record.actionId) return null;
+      if (!isObject(record.reversal) || !action || action.id !== record.actionId) return null;
       at = record.reversal.createdAt;
       break;
     case "appeal-decision": {
       action = association?.action;
       const appeal = association?.appeal;
-      if (!action || !appeal || appeal.id !== record.appealId || appeal.actionId !== action.id ||
+      if (!isObject(record.decision) || !action || !appeal || appeal.id !== record.appealId || appeal.actionId !== action.id ||
           appeal.appellantId !== action.affectedId) return null;
       at = record.decision.createdAt;
       break;
     }
     default: return null;
   }
+  // Without a known actor, nobody can rule out that the actor is the recipient.
+  if (!sourceId(action.actorId)) return null;
   return event("moderation", [record.id], record.id, "moderation", action.id, at, audience,
     recipient => recipient === action.affectedId && recipient !== action.actorId);
 }

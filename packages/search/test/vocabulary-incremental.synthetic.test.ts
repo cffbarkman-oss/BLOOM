@@ -124,11 +124,13 @@ test("spliced terms keep code-unit order for non-ASCII text", () => {
   }
 });
 
+/** Refused as a name only: the title of a post is indexed up to the limit. */
+const LONG_NAME = "title that expands past the folded limit";
 /** Replacements with a usable identity that are still refused. */
 const MALFORMED: readonly (readonly [string, Record<string, unknown>])[] = [
   ["blank title", { title: " " }],
   ["title past its limit", { title: "a".repeat(MAX_TITLE_LENGTH + 1) }],
-  ["title that expands past the folded limit", { title: "\u{FDFA}".repeat(MAX_TITLE_LENGTH) }],
+  [LONG_NAME, { title: "\u{FDFA}".repeat(MAX_TITLE_LENGTH) }],
   ["ticker past its limit", { ticker: "a".repeat(MAX_TICKER_LENGTH + 1) }],
   ["text with a lone surrogate", { text: "\u{D800}" }],
   ["missing text", { text: undefined }],
@@ -221,7 +223,8 @@ test("random updates match a freshly built index", () => {
         index.upsert({ ...doc, ...(below(2) ? { state: "hidden" } : { visibility: "private" }) });
       } else if (operation < 15) {
         if (live.delete(key)) performed.malformed++;
-        assert.throws(() => index.upsert(malformed(kind, id, { ...doc, ...pick(MALFORMED)[1], kind })), RangeError);
+        const refused = MALFORMED.filter(([name]) => kind !== "post" || name !== LONG_NAME);
+        assert.throws(() => index.upsert(malformed(kind, id, { ...doc, ...pick(refused)[1], kind })), RangeError);
       } else if (operation < 19) {
         performed[live.delete(key) ? "remove" : "absent"]++;
         index.remove(kind, id);

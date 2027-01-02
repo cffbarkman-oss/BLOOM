@@ -1,8 +1,8 @@
-import { quoteDbcExactIn, type DbcQuote, type DbcQuoteError, type DbcQuoteRequest } from "./dbc-quote.js";
+import { priceDbcSnapshot, snapshotDbcPricing, type DbcQuote, type DbcQuoteError, type DbcQuoteRequest } from "./dbc-quote.js";
 
 /**
  * Slippage and price-impact matrix over a ladder of exact-in amounts on one DBC pool. It is read-only and
- * pure: no network call, transaction, signature or clock read. Every step is one quoteDbcExactIn call on the
+ * pure: no network call, transaction, signature or clock read. Every step uses the exact-in calculation on the
  * same pool, config, side and clock. So each step prices a fresh trade on the pool as given, never a sequence
  * of trades.
  *
@@ -142,24 +142,28 @@ function shortfallBps(n: bigint, d: bigint, spotN: bigint, spotD: bigint): bigin
   return ceilSigned(BPS * (scale - n * spotD), scale);
 }
 
-/** One pass over a ladder of exact-in amounts through quoteDbcExactIn, with exact slippage and price impact. */
+/** Price a validated ladder against a single snapshot. */
 export function summarizeDbcQuoteMatrix(request: DbcQuoteMatrixRequest): DbcQuoteMatrixResult {
   if (request === null || typeof request !== "object") return refuse("invalid-request", "no request was supplied");
   const template = request.quote;
   if (template === null || typeof template !== "object") return refuse("invalid-request", "no quote fields were supplied");
   const side = template.side;
   if (side !== "buy" && side !== "sell") return refuse("invalid-request", "side must be \"buy\" or \"sell\"");
-  const ladder = request.ladder;
-  if (!Array.isArray(ladder)) return refuse("invalid-ladder", "the ladder must be an array of bigint amounts");
-  if (ladder.length > DBC_QUOTE_MATRIX_MAX_STEPS) {
+  const amounts = request.ladder;
+  if (!Array.isArray(amounts)) return refuse("invalid-ladder", "the ladder must be an array of bigint amounts");
+  const length = amounts.length;
+  if (!Number.isSafeInteger(length) || length < 0) return refuse("invalid-ladder", "invalid ladder length");
+  if (length > DBC_QUOTE_MATRIX_MAX_STEPS) {
     return refuse("ladder-too-long", "the ladder has more than " + DBC_QUOTE_MATRIX_MAX_STEPS + " amounts");
   }
-  for (let i = 0; i < ladder.length; i += 1) {
-    const amount: unknown = ladder[i];
+  const ladder: bigint[] = [];
+  for (let i = 0; i < length; i += 1) {
+    const amount: unknown = amounts[i];
     if (typeof amount !== "bigint") return refuse("invalid-ladder", "ladder amount " + i + " is not a bigint");
     if (i > 0 && amount <= (ladder[i - 1] as bigint)) {
       return refuse("unordered-ladder", "ladder amount " + i + " is not above the amount before it");
     }
+    ladder.push(amount);
   }
 
   const steps: DbcQuoteMatrixStep[] = [];
@@ -169,9 +173,10 @@ export function summarizeDbcQuoteMatrix(request: DbcQuoteMatrixRequest): DbcQuot
   let worstSlippageBps: bigint | null = null;
   let worstPriceImpactBps: bigint | null = null;
   let quoted = 0;
-  for (let position = 0; position < ladder.length; position += 1) {
+  const pricing = length === 0 ? null : snapshotDbcPricing(template);
+  for (let position = 0; pricing !== null && position < ladder.length; position += 1) {
     const amountIn = ladder[position] as bigint;
-    const result = quoteDbcExactIn({ ...template, amountIn });
+    const result = priceDbcSnapshot({ ...pricing, side, amountIn });
     if (!result.ok) {
       steps.push({ position, amountIn, ok: false, error: result.error });
       continue;
@@ -183,7 +188,7 @@ export function summarizeDbcQuoteMatrix(request: DbcQuoteMatrixRequest): DbcQuot
     const against = reference === null ? rate : reference.rate;
     const slippageBps = shortfallBps(rate.numerator, rate.denominator, against.numerator, against.denominator);
     // The quote has checked the pool's sqrt_price against the config's curve, so it is above 0.
-    const spot = template.pool.sqrtPrice * template.pool.sqrtPrice;
+    const spot = pricing.pool.sqrtPrice * pricing.pool.sqrtPrice;
     const priceImpactBps = side === "buy"
       ? shortfallBps(rate.numerator, rate.denominator, Q128, spot)
       : shortfallBps(rate.numerator, rate.denominator, spot, Q128);

@@ -23,6 +23,8 @@ import {
 import {
   HELIUS_RPC_TERMS,
   estimateRpcBudget,
+  explainRpcBudget,
+  type RpcBudgetBreakdown,
   type RpcBudgetReport,
   type RpcWorkload,
 } from "./rpc-budget.js";
@@ -64,6 +66,8 @@ export interface RpcPlanOption {
   rateLimitsExceeded: string[];
   /** Id of the limit with the largest share of its value, or null when nothing is used. */
   firstLimitHit: string | null;
+  /** Which methods use most of each limit of this plan, and which it does not offer. */
+  readonly breakdown: RpcBudgetBreakdown;
 }
 
 export interface RpcPlanScenarioSummary {
@@ -206,6 +210,7 @@ function priceOption(plan: HeliusPlanName, budget: RpcBudgetReport, creditsPerUs
     rateLimits: rateLimits.status,
     rateLimitsExceeded: rateLimits.exceeded,
     firstLimitHit: budget.firstLimitHit === null ? null : budget.firstLimitHit.id,
+    breakdown: explainRpcBudget(budget),
   };
 }
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PublicKey, decodeBase58, encodeBase58, findProgramAddress } from "@bark/solana";
+import { NATIVE_SOL_MINT, PublicKey, decodeBase58, encodeBase58, findProgramAddress, isBase58 } from "@bark/solana";
 
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { flagEnabled } from "@bark/frontier-gates/flags";
@@ -27,6 +27,12 @@ function labels(value: Labels) {
 }
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 const keyAt = (bytes: Buffer, offset: number) => encodeBase58(bytes.subarray(offset, offset + 32));
+function addressBytes(value: string) {
+  check(value.length <= 44 && isBase58(value));
+  const bytes = decodeBase58(value);
+  check(bytes.length === PublicKey.LENGTH);
+  return bytes;
+}
 function pda(program: string, ...seeds: Uint8Array[]) {
   return findProgramAddress(seeds, new PublicKey(program));
 }
@@ -40,7 +46,7 @@ function accountData(accounts: readonly Account[], address: string, owner: strin
 // Agave's loader-v3 ProgramData reserves 45 bytes even when authority is None.
 export function verifySealedProgram(binding: Labels & { program: string; binaryHash: string }, accounts: readonly Account[]) {
   labels(binding);
-  const programData = pda(loader, decodeBase58(binding.program)).address.toString();
+  const programData = pda(loader, addressBytes(binding.program)).address.toString();
   const executable = accountData(accounts, binding.program, loader, true);
   const pd = accountData(accounts, programData, loader);
   check(executable.length === 36 && executable.readUInt32LE() === 2 && keyAt(executable, 4) === programData &&
@@ -61,7 +67,7 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
   check(expected.length > 0 && prefixes.length === expected.length && b.principal > 0n &&
     b.accrued >= 0n && b.initialFeeBalance >= b.accrued && b.principalMint !== b.feeMint);
   check(expected[0].claimed === 0n && decodeBase58(b.genesis).length === 32);
-  const bytes = decodeBase58(b.state);
+  const bytes = addressBytes(b.state);
   const custody = pda(b.program, bytes);
   const receiver = pda(b.program, Buffer.from("intake"), bytes).address.toString();
   const programData = pda(loader, decodeBase58(b.program)).address.toString();
@@ -91,10 +97,13 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
     migrationTime ??= state.readBigInt64LE(272);
     check(state.readBigInt64LE(272) === migrationTime);
     refreshed = state[252];
-    for (const mint of [b.principalMint,b.feeMint]) {
-      const m = account(mint,token);
+    function mintSupply(address: string) {
+      const m = account(address,token);
       check(m.length === 82 && m[45] === 1 && m.readUInt32LE() === 0 && m.readUInt32LE(46) === 0);
+      return m.readBigUInt64LE(36);
     }
+    const principalSupply = mintSupply(b.principalMint);
+    const feeSupply = mintSupply(b.feeMint);
     function balance(address: string, mint: string, owner: string) {
       const a = account(address,token);
       check(a.length === 165 && keyAt(a,0) === mint && keyAt(a,32) === owner &&
@@ -102,13 +111,20 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
       return a.readBigUInt64LE(64);
     }
     const owner = custody.address.toString();
-    const position = balance(step.position,b.principalMint,owner) - b.principal;
-    const feeReserve = balance(b.fees,b.feeMint,owner) - (b.initialFeeBalance-step.claimed);
-    const intake = balance(b.intake,b.feeMint,receiver) - step.claimed;
-    check(position >= 0n && feeReserve >= 0n && intake >= 0n);
+    const positionBalance = balance(step.position,b.principalMint,owner);
+    const reserveBalance = balance(b.fees,b.feeMint,owner);
+    const intakeBalance = balance(b.intake,b.feeMint,receiver);
+    const position = positionBalance - b.principal;
+    const feeReserve = reserveBalance - (b.initialFeeBalance-step.claimed);
+    const intake = intakeBalance - step.claimed;
+    check(feeReserve >= 0n && intake >= 0n);
     // Replacement moves the whole balance, so units in a retired vault arrived afterwards.
     let stranded = 0n;
     for (const old of retired) stranded += balance(old,b.principalMint,owner);
+    // Quarantined units still count against their mint's supply.
+    check(positionBalance + stranded <= principalSupply && reserveBalance + intakeBalance <= feeSupply);
+    // Last, so that a typed shortfall means the rest of this bank read verified.
+    if (position < 0n) throw new PrincipalShortfall(i, positionBalance + stranded);
     quarantinedSurplus.push({ position, feeReserve, intake, retired: stranded });
     refs.push(hash(JSON.stringify([bindingDigest,i,prefix.slot,...prefix.accounts.map(a=>[a.address,a.owner,a.executable,hash(a.data)])])));
     previousClaim = step.claimed;
@@ -129,4 +145,21 @@ export function timerBuckets(units: bigint, secondsFromMigration: bigint) {
   check(typeof secondsFromMigration === "bigint" && secondsFromMigration >= 0n);
   const timed = secondsFromMigration < 90_000n ? units * 11n / 100n : 0n;
   return { synthetic: true as const, profile, timed, controllerOnly: units-timed, restricted: units };
+}
+
+// The refusal of verifyPrefixes when the position holds less than the sealed principal. `index` is the
+// checkpoint. `units` is what custody still holds of the principal mint, retired vaults included.
+export class PrincipalShortfall extends Error {
+  constructor(readonly index: number, readonly units: bigint) {
+    super("Incomplete synthetic principal evidence");
+  }
+}
+
+// Units in a pool's payout vault, from the same bank read as custody. The caller pins mint and owner.
+// Only a wrapped SOL vault is a native account.
+export function payoutUnits(prefix: Prefix, address: string, mint: string, owner: string) {
+  const a = accountData(prefix.accounts, address, token);
+  check(a.length === 165 && keyAt(a,0) === mint && keyAt(a,32) === owner && a[108] === 1 &&
+    a.readUInt32LE(72) === 0 && a.readUInt32LE(109) === (mint === NATIVE_SOL_MINT ? 1 : 0) && a.readUInt32LE(129) === 0);
+  return a.readBigUInt64LE(64);
 }

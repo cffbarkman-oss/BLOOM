@@ -310,6 +310,17 @@ export class CreatorContent {
     if (owner !== principalId || (state !== undefined && state.ownerId !== principalId)) fail("denied");
     if (state?.unavailable) fail("unavailable");
   }
+  /** The host's current creator of this project, or null when it names none. It throws "unavailable"
+   * when the host cannot say. Unlike assertOwner it ignores the owner pinned to private history here,
+   * so after a transfer it names the new creator. */
+  currentOwner(projectId: string): string | null {
+    id(projectId);
+    let owner: unknown;
+    try { owner = this.options.ownerOf(projectId); } catch { return fail("unavailable"); }
+    if (owner === null) return null;
+    try { id(owner); } catch { return fail("unavailable"); }
+    return owner;
+  }
   /** Pin the current host owner for other composed local content mutations.
    * Read-only requests never allocate state. */
   pinOwner(principalId: string, projectId: string): void {

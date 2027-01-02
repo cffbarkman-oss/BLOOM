@@ -143,6 +143,66 @@ A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing
 | validator | the validator toolchain is present; a skip is reported with its reason | Hide the validator toolchain with an empty synthetic home and PATH. | Advisory (exit 0); The preflight intentionally exits zero when unavailable; an explicit SKIPPED warning, not failure, is the advertised behavior. |
 | unverified | the five unverified claims are well formed, linked to ledger items and still blocked | Remove one unverified claim's blocker text. | Nonzero exit; actual gate command |
 
+## Recording a resolved round-four oracle cohort
+
+Dated owner rule (17 Dec 2026, B4 A): a pull request that fixes round-four oracle disagreements may add a
+resolution entry that cites the pull request itself. The checks accept a changed cohort count only when
+such an entry matches the change exactly. The frozen round-four rows never change: neither the finding rows
+in `docs/audit/R4-FINDINGS.json` nor the counts and id-set pins in `scripts/oracle-diff-round4.mjs`.
+A finding row is frozen as a whole. A fixed finding therefore keeps its `status` and every other field.
+
+Entries live in `docs/audit/R4-ORACLE-RESOLUTIONS.json`, a JSON array rendered with two-space indentation:
+
+```json
+[
+  {
+    "finding": "R4-ORACLE-001",
+    "fromCount": 40,
+    "toCount": 0,
+    "resolvedBy": "<queue item id>",
+    "ruleRef": "owner 2026-12-17 B4 A"
+  }
+]
+```
+
+To record a fix:
+
+1. Regenerate the area reports with their scripts and add the entry. `fromCount` is the frozen count
+   and `toCount` is the count now. A resolution only removes disagreements, so `toCount` is the lower one.
+   Every resolved row stays in its area report with verdict `agree`.
+2. Run `node scripts/oracle-diff-round4.mjs`. The index then lists the live rows and the entry, with the
+   reviewed rows that agree now as its `resolvedIds`.
+3. Commit the entry and the index in one pull request: in one commit, or the entry first. Each subject
+   names the cited queue item in a form that the `commit scope` gate accepts: `fix(review-<id>): `,
+   `review(<id>): ` or `ci(<id>): `.
+4. Run both checks on the last of these commits. An entry or index that is not committed yet fails them.
+
+`scripts/oracle-diff-round4.mjs --check` and `docs/audit/r4-repros/check-reported-evidence.synthetic.mjs`
+apply the rule, and the `unit tests` gate runs both. Both count the rows of the area reports,
+so a stale index passes neither. They still refuse:
+
+- a changed count with no entry, or with an entry for other counts;
+- a second entry for the same finding;
+- an entry for an unknown finding, or for a cohort whose count is still the frozen one;
+- a disagreeing row outside the reviewed set, even if the count is right;
+- a reviewed row that was deleted or renamed instead of resolved;
+- an entry whose commit names another queue item or none;
+- a row that disagrees again while a later pull request resolves another one, at the same count;
+- any change to a cohort triaged as a documentation ambiguity, because it has no finding to cite.
+
+The evidence check also reads the finding rows and the values behind two findings. It refuses these as well:
+
+- any edit to a field of a frozen finding row, even with an entry;
+- a live row of `R4-ORACLE-001` without two different `sqrt` values, one from each side;
+- a live row of `R4-ORACLE-003` where the implementation has an ideal rate or the oracle has none.
+
+When a later pull request changes the same cohort again, it replaces the entry. The new one starts at the
+frozen count again and cites the later item. That holds even if the change only restores ids that the
+earlier pull request once recorded. An entry or index that was committed under a wrong subject is taken
+back in one commit, both files together as they are on the base branch, and both are added again in the
+next. If a merge of the base branch conflicts in the index, regenerate the index before you commit that
+merge.
+
 ## Open items
 
 Recorded on 10 Dec 2026 by queue item gates-04-mutation-suite-cadence. Every gate in the aggregate has

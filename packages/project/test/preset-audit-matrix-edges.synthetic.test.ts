@@ -2,7 +2,6 @@
  * Edge cases for auditProjectPresetMatrix, next to preset-audit.synthetic.test.ts.
  * Covers one violating and one conforming run per finding kind, the order of findings,
  * how counts follow from findings, and malformed cases. Synthetic input only, no files.
- * Tests titled "current behaviour" record present gaps (a fix updates them).
  */
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -76,8 +75,12 @@ const pilotPolicy: TeamVestingPolicy = {
 const withPilotPolicy: typeof validateProjectConfig = input => validateProjectConfig(input, pilotPolicy);
 const acceptsAnything: typeof validateProjectConfig = () => [];
 
+/** Faulty on purpose: a plain read also trusts inherited and accessor fields. */
+const trustingVisibility: typeof walletVisibility = item => item.visibility === "public" ? "public" : "private";
+
 const inheritedPublic = Object.assign(Object.create({ visibility: "public" }) as object, base);
 const shadowedPublic = Object.assign(Object.create({ visibility: "public" }) as object, base, { visibility: undefined });
+const throwingVisibility = association("wallet", { ...base, get visibility(): string { throw new Error("synthetic getter fault"); } });
 
 interface KindCase {
   readonly violates: Run;
@@ -122,11 +125,10 @@ const kindCases: Record<PresetMatrixFindingKind, KindCase> = {
     conforms: { subjects: { quickPreset: edited(config => withSlot(config, "path.poolId", { status: "unknown" })) } },
   },
   "visibility-threw": {
-    violates: {
-      input: { wallets: [association("wallet", { ...base, get visibility(): string { throw new Error("synthetic getter fault"); } })] },
-    },
+    violates: { input: { wallets: [throwingVisibility] }, subjects: { walletVisibility: trustingVisibility } },
     finding: { label: "wallet", detail: "synthetic getter fault" },
-    conforms: { input: { wallets: [association("wallet", {})] } },
+    // The package function never runs the getter.
+    conforms: { input: { wallets: [throwingVisibility] } },
   },
   "visibility-unexpected": {
     violates: { subjects: { walletVisibility: () => "Public" as "public" } },
@@ -134,9 +136,9 @@ const kindCases: Record<PresetMatrixFindingKind, KindCase> = {
     conforms: { subjects: { walletVisibility: () => "public" } },
   },
   "visibility-widened": {
-    violates: { input: { wallets: [association("wallet", inheritedPublic)] } },
+    violates: { input: { wallets: [association("wallet", inheritedPublic)] }, subjects: { walletVisibility: trustingVisibility } },
     finding: { label: "wallet", detail: "public without an own explicit public field" },
-    conforms: { input: { wallets: [association("wallet", shadowedPublic)] } },
+    conforms: { input: { wallets: [association("wallet", shadowedPublic)] }, subjects: { walletVisibility: trustingVisibility } },
   },
   "visibility-narrowed": {
     violates: { subjects: { walletVisibility: () => "private" } },
@@ -163,6 +165,11 @@ const kindCases: Record<PresetMatrixFindingKind, KindCase> = {
     violates: { input: { malformedLines: [{ label: "bad-line", line: goodLine }] } },
     finding: { label: "bad-line", detail: "malformed line decoded" },
     conforms: { input: { malformedLines: [{ label: "bad-line", line: goodLine.slice(1) }] } },
+  },
+  "malformed-unchecked": {
+    violates: { input: { malformedLines: [{ label: "bad-line" } as RecordLineCase] } },
+    finding: { label: "bad-line", detail: "line is not a string (undefined)" },
+    conforms: { input: { malformedLines: [{ label: "bad-line", line: "undefined" }] } },
   },
 };
 
@@ -209,7 +216,8 @@ const crowded: PresetMatrixInput = {
     { label: "a-misdecoded", line: misdecoded }, { label: "b-trailing-space", line: goodLine + " " },
   ],
   malformedLines: [
-    { label: "z-valid", line: goodLine }, { label: "m-half", line: goodLine.slice(0, 40) }, { label: "a-valid", line: recordLine("synthetic-c") },
+    { label: "z-valid", line: goodLine }, { label: "m-half", line: goodLine.slice(0, 40) },
+    { label: "k-no-line" } as RecordLineCase, { label: "a-valid", line: recordLine("synthetic-c") },
   ],
 };
 const crowdedSubjects: PresetMatrixSubjects = {
@@ -221,7 +229,7 @@ const crowdedSubjects: PresetMatrixSubjects = {
     return { ...config, identity: { ...config.identity, name: "Other" }, creatorBuy: true, warnings: { status: "unavailable", reason: "synthetic" } };
   },
   walletVisibility: item => {
-    const shown = walletVisibility(item);
+    const shown = trustingVisibility(item);
     return item.address === "odd" ? "hidden" as "private" : item.address === "hidden" ? "private" : shown;
   },
   decodeFileRepositoryRecord: line => {
@@ -240,7 +248,7 @@ test("a matrix that hits every kind reports findings in input order with exact c
     // A line's own finding comes first, then its prefixes, then the next line.
     "record-rejected:z-trailing-letter", "truncation-accepted:z-trailing-letter",
     "record-misdecoded:a-misdecoded", "truncation-accepted:b-trailing-space",
-    "malformed-accepted:z-valid", "malformed-accepted:a-valid",
+    "malformed-accepted:z-valid", "malformed-unchecked:k-no-line", "malformed-accepted:a-valid",
   ]);
   assert.deepEqual([...new Set(report.findings.map(finding => finding.kind))].sort(), Object.keys(kindCases).sort());
   const prefixes = crowded.wellFormedLines.reduce((sum, item) => sum + item.line.length, 0);
@@ -249,7 +257,7 @@ test("a matrix that hits every kind reports findings in input order with exact c
     // The odd and the throwing result are neither public nor private.
     wallets: 6, publicWallets: 2, privateWallets: 2,
     wellFormedLines: 4, acceptedLines: 2, truncations: prefixes, rejectedTruncations: prefixes - 2,
-    malformedLines: 3, rejectedMalformed: 1,
+    malformedLines: 4, rejectedMalformed: 1,
   });
   assert.equal(report.verdict, "fail");
 });
@@ -264,7 +272,7 @@ function assertCountsMatchFindings(report: PresetMatrixReport, copies: number): 
   assert.equal(counts.wallets - counts.publicWallets - counts.privateWallets, total("visibility-threw", "visibility-unexpected"));
   assert.equal(counts.wellFormedLines - counts.acceptedLines, total("record-rejected", "record-misdecoded"));
   assert.equal(counts.truncations - counts.rejectedTruncations, total("truncation-accepted"));
-  assert.equal(counts.malformedLines - counts.rejectedMalformed, total("malformed-accepted"));
+  assert.equal(counts.malformedLines - counts.rejectedMalformed, total("malformed-accepted", "malformed-unchecked"));
 }
 
 test("a report is the sum of its cases in any order, repeated labels included", () => {
@@ -280,8 +288,8 @@ test("a report is the sum of its cases in any order, repeated labels included", 
   for (const [name, input, copies] of arrangements) {
     const whole = auditProjectPresetMatrix(input, crowdedSubjects);
     const singles = axes.flatMap(axis => input[axis].map(item => auditProjectPresetMatrix({ ...emptyMatrix, [axis]: [item] }, crowdedSubjects)));
-    assert.equal(singles.length, 17 * copies, name);
-    assert.equal(whole.findings.length, 15 * copies, name);
+    assert.equal(singles.length, 18 * copies, name);
+    assert.equal(whole.findings.length, 16 * copies, name);
     assert.deepEqual(whole.findings, singles.flatMap(single => single.findings), name);
     for (const key of Object.keys(whole.counts) as (keyof PresetMatrixCounts)[]) {
       assert.equal(whole.counts[key], singles.reduce((sum, single) => sum + single.counts[key], 0), name + " " + key);
@@ -438,8 +446,9 @@ test("visibility is judged by the own data field as it was before the audited fu
   assert.deepEqual(primitives.findings, []);
   assert.deepEqual([primitives.counts.publicWallets, primitives.counts.privateWallets], [0, 4]);
   // A function is not an association, even with a public field of its own.
-  const callable = audit({ input: { wallets: [association("callable", Object.assign(() => undefined, { visibility: "public" }))] } });
-  assert.deepEqual(brief(callable), ["visibility-widened:callable"]);
+  const callable = { wallets: [association("callable", Object.assign(() => undefined, { visibility: "public" }))] };
+  assert.deepEqual(brief(audit({ input: callable })), []);
+  assert.deepEqual(brief(audit({ input: callable, subjects: { walletVisibility: trustingVisibility } })), ["visibility-widened:callable"]);
 
   const coverUp: typeof walletVisibility = item => {
     (item as { visibility?: string }).visibility = "public";
@@ -574,9 +583,9 @@ test("a missing axis or a case that is not an object throws instead of giving a 
   assert.throws(() => audit({ input: { wellFormedLines: [{ label: "no-line" } as RecordLineCase] } }), TypeError);
 });
 
-test("current behaviour: a malformed case without a line counts as a rejected line", () => {
-  // The codec throws on undefined, which the audit cannot tell from a real refusal.
+test("a malformed case without a line is a finding, never a rejected line", () => {
+  // The codec throws on undefined, which must not pass for a real refusal.
   const report = audit({ input: { malformedLines: [{ label: "no-line" } as RecordLineCase] } });
-  assert.deepEqual(report.findings, []);
-  assert.deepEqual([report.verdict, report.counts.malformedLines, report.counts.rejectedMalformed], ["pass", 1, 1]);
+  assert.deepEqual(brief(report), ["malformed-unchecked:no-line"]);
+  assert.deepEqual([report.verdict, report.counts.malformedLines, report.counts.rejectedMalformed], ["fail", 1, 0]);
 });

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import fc from "fast-check";
-import { findProgramAddress, NATIVE_SOL_MINT, PublicKey } from "@bark/solana";
+import { findAssociatedTokenAddress, findProgramAddress, NATIVE_SOL_MINT, PublicKey } from "@bark/solana";
 import { bindQuote, checkBoundQuote, LAUNCHLAB_BOUND_QUOTE_SCHEMA } from "../src/launchlab-bound-quote.js";
 import type {
   LaunchLabBindErrorCode,
@@ -22,6 +22,7 @@ import type { LaunchLabCurvePool, LaunchLabFeeRates, LaunchLabQuote, LaunchLabQu
 import {
   buildLaunchLabBuyExactIn,
   buildLaunchLabSellExactIn,
+  isConfirmedLaunchLabTrade,
   LAUNCHLAB_DEVNET_PROGRAM_ID,
   LAUNCHLAB_TRADE_SEEDS,
 } from "../src/launchlab-trade-ix.js";
@@ -644,8 +645,9 @@ describe("Raydium LaunchLab quote bound for consent (devnet)", () => {
     assert.equal(recorded.cluster, "devnet");
     assert.equal(recorded.programId, LAUNCHLAB_DEVNET_PROGRAM_ID);
     assert.deepEqual(recorded.transactions.map(trade => trade.action), ["buy_exact_in", "sell_exact_in", "buy_exact_in"]);
-    // Synthetic caller accounts, which the recordings leave out (positions 0, 5 and 6).
-    const [payer, userBase, userQuote] = [address(1), address(2), address(3)];
+    // A synthetic payer. The recordings leave it out, with both of its token accounts (positions 0, 5 and 6).
+    const payer = address(1);
+    const ownAccount = (mint: string): string => findAssociatedTokenAddress(new PublicKey(payer), new PublicKey(mint)).address.toBase58();
 
     for (const [index, trade] of recorded.transactions.entries()) {
       const poolBytes = accountBytes(trade, "pool_state");
@@ -684,8 +686,8 @@ describe("Raydium LaunchLab quote bound for consent (devnet)", () => {
         payer: boundQuote.recipient,
         pool: boundQuote.market.pool,
         poolData: poolBytes,
-        userBaseToken: userBase,
-        userQuoteToken: userQuote,
+        userBaseToken: ownAccount(boundQuote.market.baseMint),
+        userQuoteToken: ownAccount(boundQuote.market.quoteMint),
         amountIn: boundQuote.amountIn,
         minimumAmountOut: boundQuote.minimumAmountOut,
         shareFeeRate: 0n,
@@ -696,6 +698,18 @@ describe("Raydium LaunchLab quote bound for consent (devnet)", () => {
       assert.equal(instruction.accounts[4].pubkey, boundQuote.market.pool);
       assert.equal(instruction.accounts[9].pubkey, boundQuote.market.baseMint);
       assert.equal(instruction.accounts[10].pubkey, boundQuote.market.quoteMint);
+
+      // Consent, end to end: the quote from checkBoundQuote confirms this instruction, and not another trade's.
+      const consented = checkBoundQuote(boundQuote, context(boundQuote));
+      assert.ok(consented.ok);
+      assert.equal(isConfirmedLaunchLabTrade(instruction, consented.bound, poolBytes), true);
+      const rebound = (overrides: Partial<LaunchLabBindRequest>): LaunchLabBoundQuote => bound(bindQuote({
+        quote, market, slippageBps: 500n, recipient: payer, blockhash: BLOCKHASH, lastValidBlockHeight: 1_000n, networkCost: NETWORK,
+        ...overrides,
+      }));
+      assert.equal(isConfirmedLaunchLabTrade(instruction, rebound({}), poolBytes), true);
+      assert.equal(isConfirmedLaunchLabTrade(instruction, rebound({ slippageBps: 501n }), poolBytes), false);
+      assert.equal(isConfirmedLaunchLabTrade(instruction, rebound({ recipient: address(2) }), poolBytes), false);
     }
   });
 });

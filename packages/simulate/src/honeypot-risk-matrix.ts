@@ -139,8 +139,6 @@ export interface HoneypotRiskMatrix {
 
 const MAX_BPS = 10_000;
 const RISK_RANK: Readonly<Record<HoneypotRiskLevel, number>> = { unrated: 0, unknown: 1, high: 2 };
-/** Padded base64 shape; the RPC call states `encoding: "base64"`. */
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
 
 const NOT_OBJECT = "the candidate is not an object";
 const UNREADABLE = "the candidate could not be read";
@@ -176,8 +174,14 @@ function isMintAddress(value: unknown): value is string {
   }
 }
 
+/** `buildSellSimulation` holds the one base64 rule: a transaction is usable when it accepts it. */
 function isBase64Transaction(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0 && BASE64.test(value);
+  try {
+    buildSellSimulation(value as string);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function viewCandidate(candidate: unknown): CandidateView {
@@ -252,7 +256,7 @@ function limitsOf(options: unknown, reasons: string[]): { perMinute: number; max
     reasons.push("the request rate is not a finite nonnegative number");
   } else {
     const capacity = simulationCapacity(rate);
-    // A huge finite rate can still overflow to an infinite budget.
+    // A huge finite rate can still give a budget past the safe integers, or an infinite one.
     if (Number.isSafeInteger(capacity)) perMinute = capacity;
     else reasons.push("the request rate gives no whole simulation budget");
   }

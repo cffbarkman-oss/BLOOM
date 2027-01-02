@@ -509,3 +509,29 @@ Source: Charlie, 15 Dec 2026 (message t250u, relayed by T3): "let's change that 
 | OS4 | Stop and ask Charlie: MPL-2.0, LGPL, EPL, Ms-PL, CC-BY (code), Unlicense, CC0, a declared licence with no licence file, custom licences (for example Orca Whirlpools, Metaplex), unknown provenance. |
 | OS5 | Never copied: GPL and AGPL (Raydium SDK V2, Yellowstone gRPC, PancakeSwap GPL venues stay invoke-only, P7), SSPL, BUSL and other source-available licences, non-commercial and no-derivatives licences (the Meteora on-chain program repositories stay held, 6 Dec N2), leaked or proprietary code, AstraSol source. Copyleft would force Bark to publish its source; non-commercial terms forbid its business. Reading such code stays allowed. The forbidden-source gate is unchanged. |
 | OS6 | Replaces the case-by-case licence clearance of 6 Dec decision N2 (#6) for the six licences in OS2 only. 6 Dec N3 (#11, CC-BY documentation) and the B9 legal gate for any public release are unchanged. Own code stays all rights reserved. No gate script, workflow or CI file changes with this decision; a licence-gate lane for adopted code next to package source is a separate follow-up item. |
+
+## Owner decision 24 Dec 2026 06:50 (bridge custody and provider order)
+
+Source: Charlie, 24 Dec 2026 06:50 CET (relayed by T3).
+
+| # | Decision |
+| --- | --- |
+| BRIDGE1 | Bridging may use only bridge escrow the user can recover. Bark takes no custody. Whether escrow that needs validator signatures to unlock counts as recoverable, and whether a refund in a different token is acceptable, remain open. |
+| BRIDGE2 | Mayan Swift is the first bridge provider, and deBridge DLN is the second. This approves scope only: live bridging, signing, custody and mainnet sends stay gated, and provider terms need the B9 legal gate before anything user-facing. |
+
+## Owner decisions 10, 19, 23 and 27 Dec 2026 (merge permission, queue prompts, models)
+
+Source: Charlie, on the dates below, relayed by T3 through queue item `claude-md-decisions-index` and recorded here on 29 Dec 2026. The relay gave dates and times but no exact quotes, so the rows are summaries and not Charlie's own words.
+
+| # | Date | Decision |
+| --- | --- | --- |
+| MERGE1 | 10 Dec 2026 01:21 | T3 may merge any PR labelled `ready-to-merge` with green CI. If T3 is unsure, it leaves the PR to Charlie. |
+| PROMPT1 | 19 Dec 2026 19:15 CET | Only T3 and Bark — Research & Engineering Intelligence write bark-queue prompts. Claude Code, Codex and OpenCode never write them. |
+| MODEL1 | 23 Dec 2026 06:21 and 06:24 CET | Zero Sonnet 5.6. Claude lanes use Opus 5.6 only: C1 and C2 at `high`, C3 and C4 at `xhigh`. Selective `max` is only for tagged security, protected-region or deep-architecture C4, with max_tokens 128k and a lane timeout of at least 90 minutes. Verification and review run on Opus 5.6 `xhigh`. |
+| MODEL2 | 27 Dec 2026 | Zero Fable. C5 gets an Opus 5.6 `xhigh` review. C6 and CRITICAL get a double review: Opus 5.6 `xhigh`, then Astra 6.3 `xhigh`. |
+
+Effects on earlier rows (newest wins):
+
+- **Merging.** MERGE1 replaces "only Charlie merges" (standing rows, 7 Dec 17:26 #3) for T3 only. The rules files also ask T3 for clean reviews on the exact head. For CRITICAL work, a T3 merge on those terms can stand in for Charlie's named sign-off. It never covers fee changes (F-all, 8 Dec), mainnet, custody, real funds or spending money, which still need Charlie. Every other agent still never merges, and no agent approves an owner-merge ask or pushes to `main`.
+- **Models.** MODEL1 and MODEL2 replace every earlier choice of Fable, Sonnet, Haiku or Opus 5.5 for a seat, the 22 Dec seat table and the "`max` is never used" rule of 7 Dec 20:24. Only the model changes. The steps those rows require stay: two independent reviewers for CRITICAL work, separate test-only money checks and the named sign-off.
+- **Rules files.** `CLAUDE.md` no longer imports this log. It carries an active decisions index that links here, and `scripts/bark_rules_contract.py` checks the index. A new decision that every session must know goes into both.

@@ -1,6 +1,6 @@
 import { SolanaRpc, readProgramAccountData, quoteDenomination } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
-import { decodeRaydiumLaunchPool, graduationSignal, graduationState, launchProgress, RAYDIUM_LAUNCHLAB_PROGRAM_ID,
+import { decodeRaydiumLaunchPool, graduationPercent, graduationSignal, graduationState, launchProgress, RAYDIUM_LAUNCHLAB_PROGRAM_ID,
   LAUNCHLAB_POOL_SIZE, LAUNCHLAB_POOL_DISCRIMINATOR } from "@bark/venues";
 import { formatAmount } from "../format.js";
 import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
@@ -51,7 +51,7 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
       state = graduationState(progress);
       signal = graduationSignal(previous, state, progress);
       previous = state;
-      process.stdout.write("poll " + (poll + 1) + ": " + state + ", " + (progress.progressPpm / 10_000).toFixed(3) + "%" + (signal.fire ? " SIGNAL " + signal.text : " (no new signal: " + signal.reason + ")") + String.fromCharCode(10));
+      process.stdout.write("poll " + (poll + 1) + ": " + state + ", " + graduationPercent(progress.progressPpm) + "%" + (signal.fire ? " SIGNAL " + signal.text : " (no new signal: " + signal.reason + ")") + String.fromCharCode(10));
       if (iterations > 0 && poll + 1 >= iterations) break;
     }
     return;
@@ -77,7 +77,7 @@ async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixt
     return;
   }
   process.stdout.write("pool       " + address + String.fromCharCode(10));
-  process.stdout.write("progress   " + (progress.progressPpm / 10_000).toFixed(3) + "% (" + progress.progressPpm + " ppm, " + progress.progressBps + " bps)" + String.fromCharCode(10));
+  process.stdout.write("progress   " + graduationPercent(progress.progressPpm) + "% (" + progress.progressPpm + " ppm, " + progress.progressBps + " bps)" + String.fromCharCode(10));
   const quote = quoteDenomination(pool.quoteMint, pool.quoteDecimals);
   process.stdout.write("real       " + formatAmount(progress.realQuote, quote) + " of " + formatAmount(progress.targetQuote, quote) + String.fromCharCode(10));
   process.stdout.write("state      " + state + (progress.eligible ? " (eligible for migration, not migrated)" : "") + String.fromCharCode(10));
