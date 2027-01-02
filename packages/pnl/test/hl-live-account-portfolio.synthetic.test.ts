@@ -134,6 +134,10 @@ test("one refresh joins positions, margin, fills, funding and orders as of one v
       positions: [{
         coin: "ETH", side: "long", size: "2.0", entry: observed("3000.5"), mark: { ...observed("3010.0"), receivedAtMs: START },
         margin: observed("300.05"), marginMode: "cross", unrealizedPnl: observed("12.5"),
+        // The venue sent no liquidation price. That is no gap in the portfolio. It is no sign of safety either.
+        liquidationPrice: { status: "unknown", reason: "missing" },
+        leverage: { status: "observed", value: 20 }, maxLeverage: { status: "observed", value: 25 },
+        fundingSinceOpen: { ...complete("-0.25"), openedAtMs: START - 5_000 },
       }],
     }],
   });
@@ -735,7 +739,9 @@ test("missing margin is unknown and makes the portfolio partial, but a zero of t
   const { session } = opened(trader({ accountValue: null }));
   const view = await session.refresh();
   assert.deepEqual([view.status, portfolioOf(view).accounts[0]!.accountValue], ["partial", missing]);
-  for (const [field, shown] of [["marginUsed", "margin"], ["entryPx", "entry"], ["unrealizedPnl", "unrealizedPnl"]] as const) {
+  for (const [field, shown] of [
+    ["marginUsed", "margin"], ["entryPx", "entry"], ["unrealizedPnl", "unrealizedPnl"], ["leverage", "leverage"], ["maxLeverage", "maxLeverage"],
+  ] as const) {
     const { session: other } = opened(trader({ dexes: { "": [positionOf("ETH", "2.0", { [field]: null })] } }));
     const part = await other.refresh();
     assert.deepEqual([part.status, portfolioOf(part).accounts[0]!.positions[0]![shown]], ["partial", missing], field);
@@ -743,6 +749,113 @@ test("missing margin is unknown and makes the portfolio partial, but a zero of t
   const { session: poor } = opened(trader({ accountValue: "0.0" }));
   const zero = await poor.refresh();
   assert.deepEqual([zero.status, portfolioOf(zero).accounts[0]!.accountValue], ["current", observed("0.0")]);
+});
+
+/** What each position of a portfolio got from the venue and from the fills. */
+const risks = (view: HyperliquidPortfolioView) => portfolioOf(view).accounts.flatMap(({ positions }) =>
+  positions.map(({ coin, liquidationPrice, leverage, fundingSinceOpen }) => [coin, liquidationPrice, leverage, fundingSinceOpen]));
+
+test("a stale portfolio keeps its label with a liquidation price and funding in it", async () => {
+  const account = trader({ dexes: { "": [positionOf("ETH", "2.0", { liquidationPx: "2100.75" })] } });
+  const { from, session } = opened(account);
+  const shown = (price: string, leverage: number, funding: string) =>
+    [["ETH", observed(price), { status: "observed", value: leverage }, { ...complete(funding), openedAtMs: START - 5_000 }]];
+  const good = await session.refresh();
+  assert.deepEqual([good.status, risks(good)], ["current", shown("2100.75", 20, "-0.25")]);
+
+  // The venue has newer figures, but this refresh fails. So the old ones stay, and are called old.
+  from.now += 10_000;
+  account.dexes[""] = [positionOf("ETH", "2.0", { liquidationPx: "2222.5", leverage: { type: "cross", value: 10 } })];
+  account.funding.push(paymentOf("ETH", from.now - 1, "-0.5"));
+  from.failing.push("userFunding");
+  const failed = await session.refresh();
+  assert.deepEqual([failed.status, failed.problem, risks(failed)],
+    ["stale", { kind: "read-failed", parts: ["funding"] }, shown("2100.75", 20, "-0.25")]);
+  from.failing.length = 0;
+  const after = await session.refresh();
+  assert.deepEqual([after.status, risks(after)], ["current", shown("2222.5", 10, "-0.75")]);
+  // Then time alone makes it old.
+  from.now += 60_001;
+  assert.deepEqual([session.view().status, risks(session.view())], ["stale", shown("2222.5", 10, "-0.75")]);
+
+  // A malformed leverage does not replace anything either.
+  account.dexes[""] = [positionOf("ETH", "2.0", { leverage: { type: "cross", value: 0 } })];
+  const refused = await session.refresh();
+  assert.deepEqual([refused.status, refused.problem, refused.portfolio === after.portfolio],
+    ["stale", { kind: "answer-refused", detail: "leverage must be a whole number above zero" }, true]);
+});
+
+test("the funding of a position follows the account through an addition, a sale and a new opening", async () => {
+  const account = trader(), { from, session } = opened(account);
+  const fundingNow = async (szi: string) => {
+    account.dexes[""] = [positionOf("ETH", szi)];
+    return portfolioOf(await session.refresh()).accounts[0]!.positions[0]!.fundingSinceOpen;
+  };
+  const trade = (side: "B" | "A", size: string, before: string) => { account.fills.push(fillOf("ETH", from.now += 1_000, side, size, before)); };
+  const pay = (amount: string) => { account.funding.push(paymentOf("ETH", from.now += 1_000, amount)); };
+  assert.deepEqual(await fundingNow("2.0"), { ...complete("-0.25"), openedAtMs: START - 5_000 });
+  trade("B", "1.0", "2.0");
+  pay("0.1");
+  assert.deepEqual(await fundingNow("3.0"), { ...complete("-0.15"), openedAtMs: START - 5_000 });
+  trade("A", "3.0", "3.0");
+  trade("A", "1.0", "0.0");
+  const reopenedAtMs = from.now;
+  assert.deepEqual(await fundingNow("-1.0"), { ...complete("0"), openedAtMs: reopenedAtMs });
+  pay("-0.7");
+  assert.deepEqual(await fundingNow("-1.0"), { ...complete("-0.7"), openedAtMs: reopenedAtMs });
+  // The venue moves the position without a fill.
+  assert.deepEqual(await fundingNow("-4.0"), { status: "unknown", reason: "fills-incomplete" });
+});
+
+test("each dex is judged at its own time, so a later trade does not hide the opening", async () => {
+  // The builder's dex answers a little later. The ETH is sold and bought again in between.
+  const account = trader({ dexes: { "": [positionOf("ETH", "2.0")], abc: [positionOf("abc:X", "1.0")] } });
+  account.fills.unshift(fillOf("abc:X", START - 9_000, "B", "1.0", "0.0", { feeToken: "USDH" }));
+  account.funding.unshift(paymentOf("abc:X", START - 8_000, "0.004"));
+  const from = venue({ [USER.toLowerCase()]: account });
+  const session = sessionOf(from, {
+    read: (request, context) => {
+      if (from.nameOf(request) === "clearinghouseState:abc") {
+        from.now += 300;
+        account.fills.push(fillOf("ETH", from.now - 200, "A", "2.0", "2.0"), fillOf("ETH", from.now - 100, "B", "2.0", "0.0"));
+      }
+      return from.read(request, context);
+    },
+  });
+  session.open(USER);
+  const view = await session.refresh();
+  assert.deepEqual([view.status, portfolioOf(view).accounts.map(({ asset }) => asset)], ["current", ["USDC", "USDH"]]);
+  assert.deepEqual(risks(view).map(([coin, , , funding]) => [coin, funding]), [
+    ["ETH", { ...complete("-0.25"), openedAtMs: START - 5_000 }], ["abc:X", { ...complete("0.004"), openedAtMs: START - 9_000 }],
+  ]);
+});
+
+test("without the opening, a portfolio can be current while the funding stays unknown", async () => {
+  const { next, session } = openedBefore("ETH", TODAY);
+  assert.deepEqual(await next("2.0"), CLEAN);
+  const fundingNow = () => portfolioOf(session.view()).accounts[0]!.positions[0]!.fundingSinceOpen;
+  assert.deepEqual(fundingNow(), { status: "unknown", reason: "opening-not-seen" });
+  // It moved without a fill, so the opening can also be among the fills that are missing.
+  assert.deepEqual(await next("-7.0"), GAP);
+  assert.deepEqual(fundingNow(), { status: "unknown", reason: "fills-incomplete" });
+});
+
+test("a merged record is not counted when the account had shown an older position without fills", async () => {
+  const { account, from, session, next } = openedBefore("ETH", TODAY);
+  const fundingNow = () => portfolioOf(session.view()).accounts[0]!.positions[0]!.fundingSinceOpen;
+  assert.deepEqual(await next("2.0"), CLEAN);
+  // No fill tells when the ETH was sold. Then it is bought again.
+  const openedAtMs = from.now += 2 * HOUR;
+  account.fills.push(fillOf("ETH", openedAtMs, "B", "1.0", "0.0"));
+  assert.deepEqual(await next("1.0"), GAP);
+  assert.deepEqual(fundingNow(), { ...complete("0"), openedAtMs });
+
+  // Ten days later, these five payments are one record. Some can be for the ETH that was sold.
+  from.now += 10 * DAY;
+  const merged = paymentOf("ETH", TODAY, "-0.5");
+  account.funding = [{ ...merged, delta: { ...merged.delta as Json, nSamples: 5 } }];
+  assert.deepEqual(await next("1.0"), GAP);
+  assert.deepEqual(fundingNow(), { status: "incomplete", knownValue: "0", problems: ["merged-day"], openedAtMs });
 });
 
 test("malformed marks count as unread, and an unexpected error leaves a stale portfolio", async () => {
@@ -892,6 +1005,8 @@ test("in a long random session, a current portfolio always equals a fresh read",
     /** A whole number from 0 up to `count` - 1. */
     const pick = (count: number): number => (random = (random * 48_271) % 2_147_483_647) % count;
     const account = accountWith({ dexes: { "": [], abc: [] } }), held = COINS.map(() => 0);
+    /** The funding of each open position in tenths, and when it was opened. */
+    const own = COINS.map(() => ({ tenths: 0, openedAtMs: 0 }));
     const { from, session } = opened(account);
     from.pageLength = 3;
     for (let step = 0; step < 60; step += 1) {
@@ -901,8 +1016,11 @@ test("in a long random session, a current portfolio always equals a fresh read",
         const change = (1 + pick(3)) * (pick(2) === 0 ? 1 : -1);
         account.fills.push(fillOf(coin, from.now, change > 0 ? "B" : "A", Math.abs(change) + ".0", size + ".0", { closedPnl: pick(9) - 4 + ".5" }));
         held[at] = size + change;
+        if (Math.sign(size + change) !== Math.sign(size)) own[at] = { tenths: 0, openedAtMs: from.now };
       } else if (size !== 0) {
-        account.funding.push(paymentOf(coin, from.now, "-0." + (1 + pick(9))));
+        const tenths = 1 + pick(9);
+        account.funding.push(paymentOf(coin, from.now, "-0." + tenths));
+        own[at]!.tenths += tenths;
       }
       const listed = COINS.flatMap((name, index) => held[index] === 0 ? [] : [positionOf(name, held[index] + ".0")]);
       Object.assign(account.dexes, {
@@ -933,6 +1051,10 @@ test("in a long random session, a current portfolio always equals a fresh read",
       if (trouble !== 1) {
         const shown = accounts.flatMap(({ positions }) => positions.map(({ coin: name, side, size: open }) => name + (side === "long" ? "" : "-") + open));
         assert.deepEqual(shown.sort(), COINS.flatMap((name, index) => held[index] === 0 ? [] : [name + held[index] + ".0"]).sort(), label);
+        for (const { coin: name, fundingSinceOpen } of accounts.flatMap(({ positions }) => positions)) {
+          const { tenths, openedAtMs } = own[COINS.indexOf(name)]!;
+          assert.deepEqual(fundingSinceOpen, { ...complete(String(0 - tenths / 10)), openedAtMs }, label + " " + name);
+        }
       }
     }
   }
