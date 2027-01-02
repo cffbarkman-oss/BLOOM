@@ -219,7 +219,7 @@ test("marketplace pages stay one snapshot while the market moves, and resume bri
 });
 
 /** Discovery results in the public shape, without the cost of a real projection. A trade moves `recency`, as in the
- * real service. The reading time stays where it is, so a row that shows it cannot pass. */
+ * real service. The reading time never moves, so a row that shows it cannot pass. */
 function madeUpMarket(template: ReturnType<MarketService["discovery"]>) {
   const rows: { id: string; at: number }[] = [];
   return { rows, discovery: ((sort: MarketSort = "recency", limit = 50) => {
@@ -281,8 +281,8 @@ test("snapshot plus updates always equals the newest list, however often a clien
   for (const [name, count] of Object.entries(tally)) assert.ok(count > 3, "the sequence must reach: " + name + " " + JSON.stringify(tally));
 });
 
-// A real LiveProjectionFeed takes the trades of the next tests, as in a host. It keeps the block time of a trade apart from
-// the time at which it read the trade.
+// A real LiveProjectionFeed takes the trades of the next tests, as in a host. It keeps two times for each trade: the one of
+// its block, and the one at which it was read.
 const PUMP = [...createVenueRegistry().values()].find(venue => venue.name === "pump.fun")!.programId;
 /** Base58 text of 32 and of 64 bytes, almost all of them zero. */
 const address32 = (id: string): string => "1".repeat(31) + id;
@@ -299,7 +299,7 @@ function liveFeed() {
     wall, feed,
     list: (id: string) => { listings.review({ projectId: "solana-devnet:" + address32(id), origin: { status: "observed", value: "bark-launched",
       evidence: { id: "synthetic-origin", source: "fixture-registry", observedAt: iso(NOW) } } }, "synthetic-reviewer", iso(NOW)); },
-    /** Bark reads this trade now. Its block can be older, or a little ahead of Bark's clock. */
+    /** Bark reads this trade now. Its block can be older than that, or a little ahead of Bark's clock. */
     trade: (id: string, slot: number, blockTime: number, payload: object = {}) => { feed.observe({ commitment: "confirmed", programId: PUMP, events: [{
       id: signature64(slot) + ":pumpfun:trade:0", kind: "trade", source: "pumpfun", slot, index: 0, blockTime, signature: signature64(slot), mint: address32(id),
       payload: { price: 0.5, baseSize: 9_007_199_254_740_993n, quoteSize: 5n, quoteMint: address32("9"), trader: address32("8"), side: "buy", ...payload } }] }); },
@@ -355,7 +355,7 @@ test("after a rollback the row shows the trade before it, also to a client that 
   assert.deepEqual(times(live.get("updates", last.resume).set), [["2", NOW - 50]]);
 });
 
-test("a block time ahead of the server's clock is sent as the chain gave it", () => {
+test("a block time ahead of the server's clock is sent uncut", () => {
   for (const ahead of [0, 1, 5, 6, 3_600]) {
     const live = liveFeed();
     live.list("2");

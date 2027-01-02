@@ -111,8 +111,8 @@ type PublicHit = PublicBody<"marketplace">["results"][number];
 /** The public discovery row without its clock-dependent ages. Every fact still has its own `observedAt`. */
 export interface LiveMarketRow
   extends Pick<PublicHit, "id" | "name" | "symbol" | "address" | "rankingInputs" | "listing" | "commitment" | "stage" | "group"> {
-  /** Unix time that the chain gives for the last trade, from `rankingInputs.recency`. Null when that is unknown: the time
-   * at which Bark read a trade never stands in. It is sent as it is, so it can be a little ahead of `asOf`. */
+  /** Unix time of the last trade, as the chain gives it in `rankingInputs.recency`. Null when that is unknown: the time
+   * at which Bark read a trade never stands in. It is never cut, so it can be a little ahead of `asOf`. */
   readonly observedAt: number | null;
 }
 
