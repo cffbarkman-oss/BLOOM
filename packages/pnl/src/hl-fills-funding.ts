@@ -186,7 +186,7 @@ export interface HyperliquidAccountHistory {
   readonly otherMarketFills: number;
 }
 
-const HOUR_MS = 3_600_000, DAY_MS = 24 * HOUR_MS;
+export const HOUR_MS = 3_600_000, DAY_MS = 24 * HOUR_MS;
 /** The venue promises no more than the newest 10,000 fills. */
 const VENUE_FILL_LIMIT = 10_000;
 /** The venue cuts a page at 500 records, or at 2,000 for fills. */
@@ -250,14 +250,14 @@ function sideOf(value: unknown): "buy" | "sell" {
 }
 
 /** A decimal as a whole number of 10^-DIGITS. */
-function units(value: string): bigint {
+export function units(value: string): bigint {
   const [before = "", after = ""] = value.replace("-", "").split(".");
   const size = BigInt(before + after.padEnd(DIGITS, "0"));
   return value.startsWith("-") ? -size : size;
 }
 
 /** The shortest decimal string of `amount`. */
-function shown(amount: bigint): string {
+export function shown(amount: bigint): string {
   const digits = (amount < 0n ? -amount : amount).toString().padStart(DIGITS + 1, "0");
   const after = digits.slice(-DIGITS).replace(/0+$/, "");
   return (amount < 0n ? "-" : "") + digits.slice(0, -DIGITS) + (after === "" ? "" : "." + after);
@@ -295,7 +295,7 @@ function directionOf(before: bigint, change: bigint): HyperliquidFill["direction
   return change < 0n ? "open-short" : "close-short";
 }
 
-const signedSize = ({ side, size }: Pick<HyperliquidFill, "side" | "size">): bigint =>
+export const signedSize = ({ side, size }: Pick<HyperliquidFill, "side" | "size">): bigint =>
   side === "buy" ? units(size) : -units(size);
 
 function toFill(value: unknown, user: string): Entry<HyperliquidFill> {
@@ -544,7 +544,7 @@ function toResult(lines: readonly CoinLine[], known: {
   const start = startOf(coin, fills, known.sinceMs, known.before);
   // Only a fill can explain a gap, also when the position is back where it was.
   let position = start, hasGap = fills.length === 0 && (known.before.last?.history.coins ?? []).some((line) =>
-    line.coin === coin && line.fees.status === "incomplete" && line.fees.problems.includes("position-gap"));
+    line.coin === coin && hasPositionGap(line));
   // Each fill must start where the last one left the position.
   for (const fill of fills) {
     const before = units(fill.positionBefore);
@@ -570,6 +570,10 @@ function toResult(lines: readonly CoinLine[], known: {
     realizedResult: total(closedPnl - fees + funding, bothProblems),
   };
 }
+
+/** Whether the position of this coin moved without a fill that explains it. */
+export const hasPositionGap = ({ fees }: HyperliquidCoinResult): boolean =>
+  fees.status === "incomplete" && fees.problems.includes("position-gap");
 
 /** The lines of each coin together, sorted by coin. Within a coin they keep their order. */
 function byCoin<T extends CoinLine>(lines: readonly T[]): readonly (readonly T[])[] {
@@ -690,7 +694,7 @@ export function createHistoryReader(options: Omit<HyperliquidAccountHistoryOptio
       ...(before.last?.history.coins ?? []).map(({ coin }) => ({ coin })),
     ]).map((lines) => toResult(lines, { sinceMs, accounts, before, fillProblems, fundingProblems: fundingPart.problems }));
     // A gap leaves the results of other coins alone, but the list of fills is not complete.
-    const hasGap = coins.some(({ fees }) => fees.status === "incomplete" && fees.problems.includes("position-gap"));
+    const hasGap = coins.some(hasPositionGap);
     return {
       network, user, sinceMs, untilMs, coins,
       fills: { records: fills, problems: hasGap ? [...fillProblems, "position-gap"] : fillProblems },

@@ -2,18 +2,19 @@ import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { createHash } from "node:crypto";
 import { negotiateLocale, translate, type Locale } from "@bark/i18n";
 import { MarketAlertService, type MarketAlertFire } from "@bark/alerts";
+import { LIFECYCLE_ALERT_COPY, SWEDISH_LIFECYCLE_ALERT_COPY } from "./lifecycle-kinds.js";
 import {
   boundedInteger, isNotificationTime, listValues, nextNotificationTime, parseNotificationConfig, parsePreference, record, socialShareOf, validId,
 } from "./preferences.js";
 import {
-  notificationReadView, readSavedNotifications, worseCoverage, type NotificationLoadReport, type NotificationReadCoverage,
+  alertField, notificationReadView, readSavedNotifications, worseCoverage, type NotificationLoadReport, type NotificationReadCoverage,
   type NotificationReadLabel, type NotificationReadView, type ReadableNotifications, type SavedNotifications, type SavedNotificationsReading,
 } from "./preserve-read-notifications.js";
 import type { FriendRequestLimit, SocialNoticeRules, SocialNotificationEvent, SocialNotificationIntake } from "./sources.js";
 import {
-  NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, SocialShareError, type InboxItem, type NotificationCategory, type NotificationChannel,
-  type NotificationConfig, type NotificationIntake, type NotificationRule, type OutboxMessage, type Preference,
-  type SocialBlockLookup, type SocialShare, type WalletActivityAccess,
+  LIFECYCLE_ALERT_KINDS, NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, SocialShareError, type InboxItem, type LifecycleAlertKind,
+  type NotificationCategory, type NotificationChannel, type NotificationConfig, type NotificationIntake, type NotificationRule,
+  type OutboxMessage, type Preference, type SocialBlockLookup, type SocialShare, type WalletActivityAccess,
 } from "./types.js";
 
 /** Closed, neutral status wording. Source content (including financial fields,
@@ -69,6 +70,12 @@ function href(rule: NotificationRule, subjectId: string): string {
 function key(...parts: readonly string[]): string { return JSON.stringify(parts); }
 /** The access a wallet or market notice needs: this user's, to this tracked wallet or alert rule. */
 function accessKey(category: AccessCategory, userId: string, subjectId: string): string { return key(category, userId, subjectId); }
+/** One repeat window per user, category, subject and channel. Each alert kind has its
+ * own, so no kind hides another. Without a kind the key is that of earlier versions. */
+function windowKey(userId: string, category: NotificationCategory, subjectId: string, channel: NotificationChannel,
+  alert: LifecycleAlertKind | undefined): string {
+  return key(userId, category, subjectId, channel, ...(alert === undefined ? [] : [alert]));
+}
 /** Keep an ID index exact: an entry goes with its last ID. */
 function addId(index: Map<string, Set<string>>, entry: string, id: string): void {
   const ids = index.get(entry);
@@ -135,7 +142,10 @@ class NoticeStore<V extends Attributed> extends Map<string, V> {
     return social > share.maxEntries ? "share" : this.size + added.length > maxEntries ? "all" : undefined;
   }
 }
-interface EventIdentity extends Attributed { readonly category: NotificationCategory; readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number }
+interface EventIdentity extends Attributed {
+  readonly category: NotificationCategory; readonly alert?: LifecycleAlertKind;
+  readonly subjectId: string; readonly observedAt: number; readonly expiresAt: number;
+}
 /** One event that was taken in for one user, with or without a notice. */
 interface HandledEvent extends EventIdentity { readonly userId: string; readonly eventId: string }
 /** An event observed before `from` may have been taken in, and read, in an
@@ -499,8 +509,9 @@ export class NotificationEngine {
   }
 
   /** Replay identity is event/user, including opted-out and window-suppressed
-   * observations. Window keys also include category, subject and channel, so
-   * distinct users, categories and enabled channels cannot mute each other.
+   * observations. Window keys also include category, subject, channel and alert
+   * kind, so distinct users, categories, enabled channels and kinds cannot mute
+   * each other. An alert kind is refused outside lifecycle, and for more than one person.
    * A social event beyond the social limits throws a SocialShareError. Nothing
    * of it is stored, so the host can try it again later.
    * A friend request over the host's limit is taken in without a notice, so a
@@ -509,7 +520,7 @@ export class NotificationEngine {
   ingest(input: SocialNotificationEvent, nowSeconds: number): SocialNotificationIntake {
     // One read per field. A redelivery cannot pass the replay check as one event
     // and then replace the notice of another.
-    const event = input ? { synthetic: input.synthetic, kind: input.kind, eventId: input.eventId, subjectId: input.subjectId,
+    const event = input ? { synthetic: input.synthetic, kind: input.kind, alert: input.alert, eventId: input.eventId, subjectId: input.subjectId,
       observedAt: input.observedAt, recipientIds: listValues(input.recipientIds, this.#config.maxEntries) } : undefined;
     const { skippedRecipients = 0, friendRequest } = input ?? {};
     const valid = event?.recipientIds?.filter(validId);
@@ -519,6 +530,8 @@ export class NotificationEngine {
       !event.recipientIds || !valid || !isNotificationTime(nowSeconds) || event.observedAt > nowSeconds ||
       // Only a social event may have bad IDs. They are counted and the others go on.
       (event.kind !== "social" && valid.length < event.recipientIds.length) ||
+      (event.alert !== undefined && (event.kind !== "lifecycle" || event.recipientIds.length !== 1 ||
+        !LIFECYCLE_ALERT_KINDS.some(kind => kind === event.alert))) ||
       !boundedInteger(skippedRecipients, 0, event.kind === "social" ? 2 ** 32 : 0) ||
       (friendRequest !== undefined && (friendRequest !== true || event.kind !== "social"))) {
       throw new Error("Invalid synthetic notification event");
@@ -550,13 +563,14 @@ export class NotificationEngine {
     const nobody: NotificationIntake = { synthetic: true, noticed: 0, unnoticed: 0, repeated: 0, refused: named, skipped };
     if (expiresAt <= nowSeconds || recipientIds.length === 0) return Object.freeze(nobody);
     const existing = this.#eventIdentities.get(event.eventId);
-    if (existing && (existing.category !== event.kind || existing.subjectId !== event.subjectId || existing.observedAt !== event.observedAt)) {
+    if (existing && (existing.category !== event.kind || existing.alert !== event.alert || existing.subjectId !== event.subjectId ||
+      existing.observedAt !== event.observedAt)) {
       throw new Error("Conflicting notification event identity");
     }
     const rule = NOTIFICATION_RULES.find(rule => rule.category === event.kind)!;
     const link = href(rule, event.subjectId);
     const actor = actorOf(event.kind, event.subjectId);
-    const identity: EventIdentity = { category: event.kind, subjectId: event.subjectId, observedAt: event.observedAt, expiresAt, ...actor };
+    const identity: EventIdentity = { category: event.kind, ...alertField(event.alert), subjectId: event.subjectId, observedAt: event.observedAt, expiresAt, ...actor };
     let noticed = 0, repeated = 0, limited = 0;
     const requested: string[] = [];
     const handled: HandledEvent[] = [];
@@ -585,8 +599,9 @@ export class NotificationEngine {
         continue;
       }
       const locale = this.#recipientLocale(userId);
-      const localizedRule = locale === "sv"
-        ? SWEDISH_NOTIFICATION_RULES.find(candidate => candidate.category === event.kind)! : rule;
+      const swedish = locale === "sv";
+      const copy = event.alert !== undefined ? (swedish ? SWEDISH_LIFECYCLE_ALERT_COPY : LIFECYCLE_ALERT_COPY)[event.alert]
+        : swedish ? SWEDISH_NOTIFICATION_RULES.find(candidate => candidate.category === event.kind)! : rule;
       const market = marketFires.get(userId);
       const marketBody = market ? this.#marketAlerts?.localizeFire(market, locale) : undefined;
       // The localized market body must still be bound to the current retained
@@ -600,7 +615,7 @@ export class NotificationEngine {
         if (event.kind === "wallet-activity" && channel !== "in-app") continue;
         const preference = this.#preferences.get(key(userId, rule.category, channel));
         if (!preference?.enabled) continue;
-        const suppressionKey = key(userId, rule.category, event.subjectId, channel);
+        const suppressionKey = windowKey(userId, rule.category, event.subjectId, channel, event.alert);
         if (this.#dedupe.has(suppressionKey)) continue;
         const scheduleKey = key(preference.digest ?? "immediate", preference.digestAt ?? "", preference.digestTimeZone ?? "",
           preference.quietHours?.start ?? "", preference.quietHours?.end ?? "", preference.quietHours?.timeZone ?? "");
@@ -621,9 +636,9 @@ export class NotificationEngine {
           continue;
         }
         const common = { synthetic: true as const, id: idFor(userId, event.eventId, channel), category: rule.category,
-          title: localizedRule.title, body: marketBody ?? localizedRule.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
+          title: copy.title, body: marketBody ?? copy.body, href: market?.sourceHref ?? link, createdAt: nowSeconds };
         if (channel === "in-app") {
-          inbox.push({ ...actor, userId, eventId: event.eventId, item: Object.freeze({ ...common, acknowledgedAt: null }), notBefore, expiresAt, ...(opened ? { opened } : {}),
+          inbox.push({ ...actor, userId, eventId: event.eventId, item: Object.freeze({ ...common, ...alertField(event.alert), acknowledgedAt: null }), notBefore, expiresAt, ...(opened ? { opened } : {}),
             ...(event.kind === "wallet-activity" ? { wallet: occurrenceFor("wallet-activity", userId) } : {}),
             ...(market ? { market: occurrenceFor("market-alert", userId) } : {}) });
         } else {
@@ -724,10 +739,10 @@ export class NotificationEngine {
     const history = this.#history(userId);
     const events = Array.from(this.#seenByUser.get(userId) ?? [], eventKey => this.#seen.get(eventKey)!)
       .sort((a, b) => a.eventId < b.eventId ? -1 : 1)
-      .map(({ eventId, category, subjectId, observedAt }) => {
+      .map(({ eventId, category, alert, subjectId, observedAt }) => {
         const row = this.#inbox.get(idFor(userId, eventId, "in-app"));
         const notice = row ? Object.freeze({ item: row.item, notBefore: row.notBefore, read: this.#readLabel(row, history) }) : null;
-        return Object.freeze({ eventId, category, subjectId, observedAt, notice });
+        return Object.freeze({ eventId, category, ...alertField(alert), subjectId, observedAt, notice });
       });
     return Object.freeze({ synthetic: true, version: 1, userId, savedAt: nowSeconds, coverage: history.coverage,
       completeFrom: history.from, events: Object.freeze(events) });
@@ -768,21 +783,21 @@ export class NotificationEngine {
     const replaced: PrivateInboxRow[] = [];
     const doubtful: PrivateInboxRow[] = [];
     const windows = new Map<string, OpenedWindow>();
-    for (const { eventId, category, subjectId, observedAt, notice } of copy.events) {
+    for (const { eventId, category, alert, subjectId, observedAt, notice } of copy.events) {
       const actor = actorOf(category, subjectId);
       const expiresAt = observedAt + retentionSeconds;
       if (expiresAt <= nowSeconds) continue;
       const seen = this.#seen.get(key(userId, eventId));
       const known = this.#eventIdentities.get(eventId) ?? seen;
       const here = this.#inbox.get(idFor(userId, eventId, "in-app"));
-      if (known && (known.category !== category || known.subjectId !== subjectId || known.observedAt !== observedAt)) {
+      if (known && (known.category !== category || known.alert !== alert || known.subjectId !== subjectId || known.observedAt !== observedAt)) {
         // The owner may have read this notice when its event carried other details.
         if (here) doubtful.push(here);
         refused++;
         continue;
       }
       // Only this user's record. A bad copy of one user cannot make ingest refuse the event for others.
-      if (!seen) handled.push({ userId, eventId, category, subjectId, observedAt, expiresAt, ...actor });
+      if (!seen) handled.push({ userId, eventId, category, ...alertField(alert), subjectId, observedAt, expiresAt, ...actor });
       const label = here && this.#readLabel(here, before);
       if (notice === null) {
         // The event was refused before, so a redelivery must not have brought it in.
@@ -797,7 +812,7 @@ export class NotificationEngine {
       }
       // The window runs from the first delivery. A redelivery does not extend it.
       const opened: OpenedWindow | undefined = dedupeWindowSeconds > 0
-        ? { suppressionKey: key(userId, category, subjectId, "in-app"), expiresAt: notice.item.createdAt + dedupeWindowSeconds, ...actor } : undefined;
+        ? { suppressionKey: windowKey(userId, category, subjectId, "in-app", alert), expiresAt: notice.item.createdAt + dedupeWindowSeconds, ...actor } : undefined;
       if (opened && opened.expiresAt > nowSeconds && opened.expiresAt > (windows.get(opened.suppressionKey)?.expiresAt ?? 0)) {
         windows.set(opened.suppressionKey, opened);
       }

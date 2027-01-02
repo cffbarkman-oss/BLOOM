@@ -18,6 +18,10 @@ export type OrderAlertKind = typeof ORDER_ALERT_KINDS[number];
 /** The alert kinds that end an order: O1 finalized and O2 reverted (SPEC 1.1). */
 export const ORDER_FINAL_ALERT_KINDS = Object.freeze(["order-finalized", "order-reverted"] as const);
 export type OrderFinalAlertKind = typeof ORDER_FINAL_ALERT_KINDS[number];
+/** What a lifecycle alert tells a launch's creator, in SPEC 1.1 order. L1: a stage
+ * was recorded. L2: the graduation is finalized. L3: a step needs review. */
+export const LIFECYCLE_ALERT_KINDS = Object.freeze(["launch-stage-recorded", "launch-graduated", "launch-needs-review"] as const);
+export type LifecycleAlertKind = typeof LIFECYCLE_ALERT_KINDS[number];
 export const NOTIFICATION_CHANNELS = Object.freeze(["in-app", "email", "push", "webhook"] as const);
 export type NotificationChannel = typeof NOTIFICATION_CHANNELS[number];
 export type ExternalChannel = Exclude<NotificationChannel, "in-app">;
@@ -28,6 +32,10 @@ export interface NotificationEvent {
   readonly synthetic: true;
   readonly eventId: string;
   readonly kind: NotificationCategory;
+  /** Only for the category lifecycle, and then only for one person, the launch's creator.
+   * It selects the copy and has its own repeat window. Without it the copy is neutral.
+   * Use lifecycleAlertNotificationEvent, which takes it from the log record. */
+  readonly alert?: LifecycleAlertKind;
   readonly subjectId: string;
   readonly recipientIds: readonly string[];
   /** Integer Unix seconds, from the original source observation. */
@@ -53,8 +61,8 @@ export interface NotificationIntake {
 
 /** A first-party order alert. Here `kind` is the alert kind. NotificationEvent
  * uses its own `kind` field for the category, so this type calls the category
- * `category`, like InboxItem and Preference. The engine's existing categories
- * carry no alert kind: each has one fixed copy. For orders the kind is
+ * `category`, like InboxItem and Preference. In the engine's own categories
+ * only lifecycle has alert kinds, and there the kind is optional. For orders it is
  * required: without one an orders alert has no copy. All four kinds share this
  * shape. Without a type argument it is an open order's alert (O3 or O4). */
 export interface OrderNotificationEvent<K extends OrderAlertKind | OrderFinalAlertKind = OrderAlertKind> {
@@ -155,6 +163,8 @@ export interface InboxItem {
   readonly synthetic: true;
   readonly id: string;
   readonly category: NotificationCategory;
+  /** The alert kind of the event. Left out if it had none. */
+  readonly alert?: LifecycleAlertKind;
   readonly title: string;
   readonly body: string;
   readonly href: string;

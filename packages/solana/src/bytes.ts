@@ -124,6 +124,9 @@ export function utf8(value: string): Uint8Array {
   return new TextEncoder().encode(value);
 }
 
+const TWO_POW_32 = 1n << 32n;
+const TWO_POW_64 = 1n << 64n;
+
 /**
  * Bounds-checked sequential reader over a byte buffer.
  *
@@ -197,32 +200,52 @@ export class ByteReader {
     return value;
   }
 
+  /**
+   * The little-endian 32-bit word at `at`, which the caller has checked with
+   * `require`. A forged `length` can pass that check with a byte missing. It
+   * stays a `TypeError`, because decoders report a `RangeError` as a short
+   * payload.
+   */
+  private word(at: number): number {
+    const top = this.data[at + 3];
+    if (top === undefined) {
+      throw new TypeError("ByteReader: no byte at offset " + (at + 3));
+    }
+    return (this.data[at] as number) + (this.data[at + 1] as number) * 0x100
+      + (this.data[at + 2] as number) * 0x1_0000 + top * 0x100_0000;
+  }
+
+  /**
+   * The little-endian 64-bit integer at `at`, from two words and not from eight
+   * separate bytes that are shifted in. Each word is exact as a number, and only the sum is a
+   * bigint, so no value is rounded. A signed high word (`| 0`) gives the
+   * two's-complement value: `high * 2^32 + low` holds for both signs.
+   */
+  private wide(at: number, signed: boolean): bigint {
+    const high = this.word(at + 4);
+    return BigInt(signed ? high | 0 : high) * TWO_POW_32 + BigInt(this.word(at));
+  }
+
   u64(): bigint {
     this.require(8);
-    let value = 0n;
-    for (let i = 7; i >= 0; i -= 1) {
-      value = (value << 8n) | BigInt(this.data[this.offset + i] as number);
-    }
+    const value = this.wide(this.offset, false);
     this.offset += 8;
     return value;
   }
 
   i64(): bigint {
-    const value = this.u64();
-    const signBit = 1n << 63n;
-    return value >= signBit ? value - (1n << 64n) : value;
+    this.require(8);
+    const value = this.wide(this.offset, true);
+    this.offset += 8;
+    return value;
   }
 
   /** Signed 128-bit little-endian integer (used by AMM virtual reserves). */
   i128(): bigint {
     this.require(16);
-    let value = 0n;
-    for (let i = 15; i >= 0; i -= 1) {
-      value = (value << 8n) | BigInt(this.data[this.offset + i] as number);
-    }
+    const value = this.wide(this.offset + 8, true) * TWO_POW_64 + this.wide(this.offset, false);
     this.offset += 16;
-    const signBit = 1n << 127n;
-    return value >= signBit ? value - (1n << 128n) : value;
+    return value;
   }
 
   bytes(length: number): Uint8Array {
