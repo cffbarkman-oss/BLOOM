@@ -1,7 +1,10 @@
+import { translate, type Locale } from "@bark/i18n";
 import { createHash } from "node:crypto";
 import type { LifecycleEvent, LifecycleEventType, LoggedLifecycleEvent } from "@bark/lifecycle";
 import { lifecycleNotificationEvent, type ProjectAudience } from "./sources.js";
-import type { NotificationCategory } from "./types.js";
+import type { LifecycleAlertKind, NotificationCategory, NotificationEvent } from "./types.js";
+
+export { LIFECYCLE_ALERT_KINDS, type LifecycleAlertKind } from "./types.js";
 
 /**
  * Creator lifecycle alerts L1-L3 (alerts SPEC 1.1, 2.4, 3.1 and section 5 "L1-L3").
@@ -23,13 +26,11 @@ import type { NotificationCategory } from "./types.js";
  *   deferral of wallet-following.
  *
  * No amount, receipt, evidence reference, stage value or chain time goes into an alert. The time
- * is the log clock, as for the neutral notice. The engine does not take an alert kind yet (SPEC
- * D5). These events reach no inbox until a later wiring item admits the kind.
+ * is the log clock, as for the neutral notice. A host gives lifecycleAlertNotificationEvent to
+ * NotificationEngine.ingest, in place of the neutral notice. Each kind has its own repeat window
+ * there (SPEC D5). An earlier stage notice never hides a graduation or a review.
  */
 
-/** The lifecycle alert kinds, in SPEC 1.1 order: L1, L2, L3. */
-export const LIFECYCLE_ALERT_KINDS = Object.freeze(["launch-stage-recorded", "launch-graduated", "launch-needs-review"] as const);
-export type LifecycleAlertKind = typeof LIFECYCLE_ALERT_KINDS[number];
 export type LifecycleAlertCategory = Extract<NotificationCategory, "lifecycle">;
 
 /** A creator lifecycle alert. As with OrderNotificationEvent, `kind` is the alert kind; the
@@ -57,22 +58,28 @@ export interface LaunchCreatorBinding {
   readonly creatorId: string;
 }
 
+export type LifecycleAlertCopy = Readonly<Record<LifecycleAlertKind, { readonly title: string; readonly body: string }>>;
+function alertCopy(locale: Locale): LifecycleAlertCopy {
+  return Object.freeze({
+    "launch-stage-recorded": Object.freeze({
+      title: translate("notification.launch-stage-recorded.title", {}, locale),
+      body: translate("notification.launch-stage-recorded.body", {}, locale),
+    }),
+    "launch-graduated": Object.freeze({
+      title: translate("notification.launch-graduated.title", {}, locale),
+      body: translate("notification.launch-graduated.body", {}, locale),
+    }),
+    "launch-needs-review": Object.freeze({
+      title: translate("notification.launch-needs-review.title", {}, locale),
+      body: translate("notification.launch-needs-review.body", {}, locale),
+    }),
+  });
+}
 /** Fixed English copy from alerts SPEC 3.1, word for word, with no inserted values. L1 keeps
- * today's neutral body. Catalogue copy and the Swedish draft come with the engine wiring. */
-export const LIFECYCLE_ALERT_COPY: Readonly<Record<LifecycleAlertKind, { readonly title: string; readonly body: string }>> = Object.freeze({
-  "launch-stage-recorded": Object.freeze({
-    title: "Launch status changed",
-    body: "Lifecycle status changed.",
-  }),
-  "launch-graduated": Object.freeze({
-    title: "Launch graduated",
-    body: "Your launch's graduation is finalized on chain. Open the launch for details.",
-  }),
-  "launch-needs-review": Object.freeze({
-    title: "Launch needs review",
-    body: "A step of your launch needs review. Do not retry it. Open the launch to see what is known.",
-  }),
-});
+ * today's neutral body. */
+export const LIFECYCLE_ALERT_COPY = alertCopy("en");
+/** The Swedish draft of the same copy. It still needs human review (SPEC 3.1). */
+export const SWEDISH_LIFECYCLE_ALERT_COPY = alertCopy("sv");
 
 /** SPEC 2.4, one row per lifecycle event type. It is keyed by every type. A new type in
  * @bark/lifecycle fails to compile here until its alert is chosen. */
@@ -108,8 +115,10 @@ function finalityObserved(event: LifecycleEvent): boolean {
 /** The alert kind SPEC 2.4 gives this lifecycle event, or null for no alert. Any type it does
  * not list (validation, funding, creator departure, an unknown or forged type) gives null. */
 export function lifecycleAlertKind(event: LifecycleEvent): LifecycleAlertKind | null {
-  if (event === null || typeof event !== "object" || typeof event.type !== "string" || !Object.hasOwn(RULES, event.type)) return null;
-  switch (RULES[event.type]) {
+  if (event === null || typeof event !== "object") return null;
+  const { type } = event;
+  if (typeof type !== "string" || !Object.hasOwn(RULES, type)) return null;
+  switch (RULES[type]) {
     case "stage": return "launch-stage-recorded";
     case "graduation": return finalityObserved(event) ? "launch-graduated" : "launch-stage-recorded";
     case "review": return "launch-needs-review";
@@ -126,13 +135,29 @@ export function lifecycleAlertKind(event: LifecycleEvent): LifecycleAlertKind | 
 export function lifecycleAlertEvent(record: LoggedLifecycleEvent, audience: ProjectAudience,
   creator: LaunchCreatorBinding): LifecycleAlertEvent | null {
   const neutral = lifecycleNotificationEvent(record, audience);
-  if (neutral === null || !creator || creator.synthetic !== true || creator.launchId !== record.event.launchId ||
-      typeof creator.creatorId !== "string" || !neutral.recipientIds.includes(creator.creatorId)) return null;
+  if (neutral === null || !creator) return null;
+  // One read per field: the person who was checked is the person who is told.
+  const { synthetic, launchId, creatorId } = creator;
+  if (synthetic !== true || launchId !== neutral.subjectId || typeof creatorId !== "string" ||
+      !neutral.recipientIds.includes(creatorId)) return null;
   const kind = lifecycleAlertKind(record.event);
   if (kind === null) return null;
   const digest = createHash("sha256").update(JSON.stringify([record.id, kind])).digest("hex");
   return Object.freeze({
     synthetic: true, eventId: "lifecycle:" + digest, category: "lifecycle", kind, subjectId: neutral.subjectId,
-    recipientIds: Object.freeze([creator.creatorId] as [string]), observedAt: neutral.observedAt,
+    recipientIds: Object.freeze([creatorId] as [string]), observedAt: neutral.observedAt,
   });
+}
+
+/** The same alert as NotificationEngine.ingest takes it. There `kind` is the category and `alert`
+ * the alert kind. The arguments, the refusals and the event ID are those of lifecycleAlertEvent.
+ * One kind differs. SPEC 2.4 gives a final direct pool L2, but that launch is `direct-pool-created`
+ * and never `graduated` (packages/lifecycle/src/table.ts). Its creator gets the neutral L1. */
+export function lifecycleAlertNotificationEvent(record: LoggedLifecycleEvent, audience: ProjectAudience,
+  creator: LaunchCreatorBinding): NotificationEvent | null {
+  const event = lifecycleAlertEvent(record, audience, creator);
+  if (event === null) return null;
+  const { synthetic, eventId, category, kind, subjectId, recipientIds, observedAt } = event;
+  const alert = kind === "launch-graduated" && record.event.type !== "graduation-observed" ? "launch-stage-recorded" : kind;
+  return Object.freeze({ synthetic, eventId, kind: category, alert, subjectId, recipientIds, observedAt });
 }

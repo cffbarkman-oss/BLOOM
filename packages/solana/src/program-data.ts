@@ -10,6 +10,18 @@ const EXIT = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (?:success|failed: .*)$/;
 const CONTROL = /^Program (?!log: |data: |return: )\S+ (?:invoke|success|failed)\b/;
 
 /**
+ * False only for a line that none of the three patterns can match, so most log
+ * lines skip them. All three need "Program " and a name without a space. After
+ * that name comes " invoke", " success" or " failed", so the name ends at the
+ * first space. Without a space the search starts at 0 and finds none of the words.
+ */
+function mayBeControl(line: string): boolean {
+  if (!line.startsWith("Program ")) return false;
+  const word = line.indexOf(" ", "Program ".length) + 1;
+  return line.startsWith("invoke", word) || line.startsWith("success", word) || line.startsWith("failed", word);
+}
+
+/**
  * Track the active program, not every ancestor (including a caller into another
  * program). Missing/mismatched frames lose context until the next root invocation.
  *
@@ -23,6 +35,7 @@ export function* programDataLines(logs: readonly string[]): IterableIterator<Pro
       yield { encoded: line.slice(DATA_PREFIX.length), programId: stack.at(-1) ?? null };
       continue;
     }
+    if (!mayBeControl(line) && line !== "Log truncated") continue;
     const enter = INVOKE.exec(line);
     if (enter !== null) {
       const program = enter[1]!;
