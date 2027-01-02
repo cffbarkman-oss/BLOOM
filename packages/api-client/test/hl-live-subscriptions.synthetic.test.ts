@@ -3,13 +3,14 @@ import { test, type TestContext } from "node:test";
 import {
   createHyperliquidLiveData, createHyperliquidMarketData,
   type HyperliquidLiveData, type HyperliquidLiveOptions, type HyperliquidLiveProblem, type HyperliquidLiveStatus,
-  type HyperliquidReply, type HyperliquidRequest, type HyperliquidSocket,
+  type HyperliquidMarkets, type HyperliquidReply, type HyperliquidRequest, type HyperliquidSocket,
 } from "../src/index.js";
 import { reconnectDelayMs } from "../src/reconnect-delay.js";
 
 // Synthetic messages in the shape of the public WebSocket, a fake clock and an in-process socket.
 // No test opens a connection or waits for real.
 const START = 1_800_000_000_000;
+const network = "testnet";
 const CHECK = 10_000;
 const LIMIT = 1_048_576;
 const STREAMS = ["activeAssetCtx", "l2Book", "trades"] as const;
@@ -117,14 +118,14 @@ function start(t: TestContext, { list = () => FEW, onChange, ...more }: Setup = 
   const clock = fakeClock(t), sockets: Socket[] = [], calls: (string | undefined)[] = [], problems: HyperliquidLiveProblem[] = [];
   const lists: { request: HyperliquidRequest; signal: AbortSignal | undefined }[] = [];
   const polling = createHyperliquidMarketData({
-    nowMs: clock.now,
+    network, nowMs: clock.now,
     read: async (request, signal): Promise<HyperliquidReply> => {
       lists.push({ request, signal });
       return { body: await list(lists.length), receivedAtMs: clock.now() };
     },
   });
   const live = createHyperliquidLiveData({
-    polling, coins: ["BTC"], nowMs: clock.now, random: () => 0.5,
+    network, polling, coins: ["BTC"], nowMs: clock.now, random: () => 0.5,
     connect: () => { const socket = new Socket(); sockets.push(socket); return socket; },
     changed: (coin) => {
       calls.push(coin);
@@ -164,9 +165,11 @@ async function served(t: TestContext, coins: readonly string[] = ["BTC"], setup:
 }
 /** Fails when an unknown read carries anything but these fields. */
 const numberless = (read: object): void => {
-  assert.deepEqual(Object.keys(read).filter((key) => !["state", "coin", "reason", "receivedAtMs", "venueTimeMs"].includes(key)), []);
+  assert.deepEqual(Object.keys(read).filter((key) => !["state", "network", "coin", "reason", "receivedAtMs", "venueTimeMs"].includes(key)), []);
 };
 const OBSERVED = ["observed", "observed", "observed"], WAITING = ["no-snapshot", "no-snapshot", "no-snapshot"];
+const STALE = ["stale", "stale", "stale"];
+const BEHIND: HyperliquidLiveStatus = { kind: "not-current", reason: "stale" };
 
 test("a followed market is served through the package entry with the exact strings of the venue", async (t) => {
   const { live, clock, lists, open, calls } = start(t, { coins: ["BTC", "ETH"] });
@@ -181,28 +184,28 @@ test("a followed market is served through the package entry with the exact strin
     answer("l2Book", "BTC"), book("BTC", START - 700, [level("48358.0", "0.61932"), level("48344.5", "1.24061", 3)]),
     answer("trades", "BTC"), trades(trade("BTC", 7, START - 9_000), trade("BTC", 8, START - 8_000, { side: "A", px: "0.003754", sz: "12.0" })),
   );
-  assert.deepEqual(live.mark("BTC"), { state: "observed", coin: "BTC", price: "48358.10", receivedAtMs: clock.now() });
+  assert.deepEqual(live.mark("BTC"), { state: "observed", network, coin: "BTC", price: "48358.10", receivedAtMs: clock.now() });
   assert.deepEqual(live.book("BTC"), {
-    state: "observed", coin: "BTC", venueTimeMs: START - 700,
+    state: "observed", network, coin: "BTC", venueTimeMs: START - 700,
     bids: [{ price: "48358.0", size: "0.61932", orders: 1 }, { price: "48344.5", size: "1.24061", orders: 3 }],
     asks: [{ price: "48369.0", size: "0.61976", orders: 2 }],
   });
   // Without the two wallets that the venue names for each trade.
   assert.deepEqual(live.trades("BTC"), {
-    state: "observed", coin: "BTC", receivedAtMs: clock.now(), trades: [
+    state: "observed", network, coin: "BTC", receivedAtMs: clock.now(), trades: [
       { id: `${START - 8_000}-8`, price: "0.003754", size: "12.0", side: "sell", timeMs: START - 8_000 },
       { id: `${START - 9_000}-7`, price: "48360.0", size: "0.00032", side: "buy", timeMs: START - 9_000 },
     ],
   });
-  // Every reading was announced for its own market, and the other market still waits.
-  assert.deepEqual(calls.filter((coin) => coin !== undefined), ["BTC", "BTC", "BTC"]);
+  // Each reading was announced for its own market. The first venue time concerns every market, and the other one still waits.
+  assert.deepEqual(calls.slice(-3), ["BTC", undefined, "BTC"]);
   for (const read of [live.mark("ETH"), live.book("ETH"), live.trades("ETH")]) {
-    assert.deepEqual(read, { state: "unknown", coin: "ETH", reason: "no-snapshot" });
+    assert.deepEqual(read, { state: "unknown", network, coin: "ETH", reason: "no-snapshot" });
   }
   await clock.advance(400);
   await socket.push(mark("BTC", "48359.0"), book("BTC", clock.now() - 1, [], []), trades(trade("BTC", 9, clock.now() - 1)));
-  assert.deepEqual(live.mark("BTC"), { state: "observed", coin: "BTC", price: "48359.0", receivedAtMs: START + 400 });
-  assert.deepEqual(live.book("BTC"), { state: "observed", coin: "BTC", venueTimeMs: START + 399, bids: [], asks: [] });
+  assert.deepEqual(live.mark("BTC"), { state: "observed", network, coin: "BTC", price: "48359.0", receivedAtMs: START + 400 });
+  assert.deepEqual(live.book("BTC"), { state: "observed", network, coin: "BTC", venueTimeMs: START + 399, bids: [], asks: [] });
   const read = live.trades("BTC");
   assert.deepEqual(read.state === "observed" && read.trades.map(({ id }) => id), [`${START + 399}-9`, `${START - 8_000}-8`, `${START - 9_000}-7`]);
 });
@@ -283,15 +286,15 @@ test("a connection that breaks while a coin is removed never counts as live", as
 test("a socket that looks open but is dead gets replaced", async (t) => {
   const { live, first, clock, sockets, problems, reasons } = await served(t);
   first.take();
-  // A pong is enough to keep the connection.
+  // A pong is enough to keep the connection, but it does not make the data current.
   for (let n = 0; n < 5; n += 1) {
     await clock.advance(CHECK);
     assert.deepEqual(first.take().filter((text) => text === "ping"), ["ping"]);
     await first.push(pong);
   }
-  assert.deepEqual([live.status(), sockets.length], [{ kind: "live" }, 1]);
+  assert.deepEqual([live.status(), reasons("BTC"), sockets.length], [BEHIND, STALE, 1]);
   await clock.advance(CHECK);
-  assert.deepEqual(live.status(), { kind: "live" });
+  assert.deepEqual([live.status(), problems], [BEHIND, []]);
   // The last ping stays without an answer.
   await clock.advance(CHECK - 1);
   assert.deepEqual(problems, []);
@@ -307,8 +310,9 @@ test("an attempt that fails or hangs is given up and leaves nothing open", async
     ["the socket never opens", "silent", CHECK, {}],
     ["the list fails", "no-market-list", 0, { list: () => { throw new Error("synthetic"); } }],
     ["the list is malformed", "no-market-list", 0, { list: () => ({ universe: [] }) }],
-    ["the list is too old", "no-market-list", 0, { polling: { markets: async () => ({ state: "unknown", reason: "stale", receivedAtMs: 1 }) } }],
-    ["the reader throws at once", "no-market-list", 0, { polling: { markets: () => { throw new Error("synthetic"); } } }],
+    ["the list is too old", "no-market-list", 0, { polling: { network, markets: async () => ({ state: "unknown", network, reason: "stale", receivedAtMs: 1 }) } }],
+    ["the list is of another network", "no-market-list", 0, { polling: { network, markets: LIST_FAILURES["is of another network"]! } }],
+    ["the reader throws at once", "no-market-list", 0, { polling: { network, markets: () => { throw new Error("synthetic"); } } }],
     ["the list never comes", "no-market-list", CHECK, { list: never }],
   ];
   for (const [name, problem, after, setup] of cases) await t.test(name, async (t) => {
@@ -351,7 +355,7 @@ test("reconnects are spaced out and end after the allowed number", async (t) => 
       assert.equal(clock.timers.size, 0);
       await clock.advance(3_600_000);
       assert.equal(sockets.length, most + 1);
-      assert.deepEqual(live.mark("BTC"), { state: "unknown", coin: "BTC", reason: "no-snapshot" });
+      assert.deepEqual(live.mark("BTC"), { state: "unknown", network, coin: "BTC", reason: "no-snapshot" });
     });
   }
 });
@@ -418,7 +422,7 @@ const NOT_DECIMAL = [
 test("live and polling client agree on every mark and book", async (t) => {
   const { live, first, clock } = await served(t);
   let body: unknown;
-  const polling = createHyperliquidMarketData({ read: async () => ({ body, receivedAtMs: clock.now() }), nowMs: clock.now });
+  const polling = createHyperliquidMarketData({ network, read: async () => ({ body, receivedAtMs: clock.now() }), nowMs: clock.now });
   const now = clock.now();
   const good = level("2.0"), prices = [undefined, null, "0", "0.0", "0.000001", "123456789012345678901.000000000000000001", ...NOT_DECIMAL];
   const books = [
@@ -435,7 +439,7 @@ test("live and polling client agree on every mark and book", async (t) => {
   const same = async (message: { data: object }, wire: unknown, read: "mark" | "book"): Promise<void> => {
     // Through JSON, as both transports do it.
     body = JSON.parse(JSON.stringify(wire)) as unknown;
-    const expected = await polling[read]("BTC").catch(() => { refusals += 1; return { state: "unknown", coin: "BTC", reason: "refused" }; });
+    const expected = await polling[read]("BTC").catch(() => { refusals += 1; return { state: "unknown", network, coin: "BTC", reason: "refused" }; });
     await first.push(message);
     assert.deepEqual(live[read]("BTC"), expected, JSON.stringify(message));
   };
@@ -537,7 +541,7 @@ test("the number of followed coins is bounded", async (t) => {
     assert.throws(() => { live.follow(coins as string[]); }, TypeError, String(coins));
     assert.throws(() => start(t, { coins: coins as string[] }), TypeError, String(coins));
   }
-  assert.deepEqual([socket.sent, calls, live.mark("C49").state === "unknown" && live.mark("C49")], [[], [], { state: "unknown", coin: "C49", reason: "no-snapshot" }]);
+  assert.deepEqual([socket.sent, calls, live.mark("C49").state === "unknown" && live.mark("C49")], [[], [], { state: "unknown", network, coin: "C49", reason: "no-snapshot" }]);
 });
 
 test("following other coins keeps the data of those that stay", async (t) => {
@@ -636,20 +640,127 @@ test("the market list is read again, so a delisting shows without a reconnect", 
   assert.ok(first.take().join().endsWith([...asked("subscribe", "BTC"), ...asked("unsubscribe", "NONE")].join()));
   assert.deepEqual([reasons("BTC"), reasons("NONE")[0]], [WAITING, "not-listed"]);
 
-  // Without a list nothing proves that a mark is not frozen.
+  // Without a list nothing proves that a mark is not frozen, but one failure is not enough to say so.
   body = undefined;
   await fiveMinutes();
-  assert.deepEqual([lists.length, problems, sockets.length, live.status().kind], [4, ["no-market-list"], 1, "waiting"]);
+  assert.deepEqual([lists.length, problems, sockets.length, live.status().kind], [4, [], 1, "live"]);
+  await first.push(pong);
+  await clock.advance(CHECK);
+  assert.deepEqual([lists.length, problems, sockets.length, live.status().kind], [5, ["no-market-list"], 1, "waiting"]);
 });
 
-test("a list that hangs later on ends the connection too", async (t) => {
-  const { first, clock, lists, problems } = await served(t, ["BTC"], { list: (count) => count === 1 ? FEW : new Promise(() => undefined) });
-  for (let n = 0; n < 30; n += 1) { await first.push(pong); await clock.advance(CHECK); }
-  await first.push(pong);
-  await clock.advance(CHECK - 1);
-  assert.deepEqual([lists.length, problems], [2, []]);
-  await clock.advance(1);
-  assert.deepEqual([problems, lists[1]?.signal?.aborted], [["no-market-list"], true]);
+/** Ways in which a read of the market list fails. */
+const LIST_FAILURES: Record<string, () => Promise<HyperliquidMarkets>> = {
+  "is refused": async () => { throw new Error("synthetic"); },
+  "is too old": async () => ({ state: "unknown", network, reason: "stale", receivedAtMs: 1 }),
+  "never comes": () => new Promise(() => undefined),
+  // It would delist the market if anyone used it.
+  "is of another network": async () => ({ ...listOf(true), network: "mainnet" as never }),
+};
+const listOf = (delisted: boolean): HyperliquidMarkets =>
+  ({ state: "observed", network, receivedAtMs: START, markets: [{ coin: "BTC", asset: 0, sizeDecimals: 2, maxLeverage: 10, delisted }] });
+const trading = async (): Promise<HyperliquidMarkets> => listOf(false);
+/** A served market whose list is answered by `answers`, one after the other. `checks` keeps it alive over that many checks. */
+async function refreshed(t: TestContext, ...answers: (() => Promise<HyperliquidMarkets>)[]) {
+  const signals: AbortSignal[] = [];
+  const run = await served(t, ["BTC"], {
+    polling: { network, markets: (signal) => { signals.push(signal!); return (answers[signals.length - 1] ?? trading)(); } },
+  });
+  const checks = async (count: number): Promise<void> => {
+    for (let n = 0; n < count; n += 1) {
+      await run.first.push(mark("BTC", "1.0"), book("BTC", run.clock.now()));
+      await run.clock.advance(CHECK);
+    }
+  };
+  return { ...run, signals, checks };
+}
+
+test("one failed read of the market list keeps the connection and is repeated at the next check", async (t) => {
+  for (const [name, fail] of Object.entries(LIST_FAILURES)) await t.test(`the list ${name}`, async (t) => {
+    // The second refresh fails too, but not in a row with the first one.
+    const { live, first, clock, sockets, problems, reasons, signals, checks, calls } = await refreshed(t, trading, fail, trading, fail, trading);
+    await checks(29);
+    assert.equal(signals.length, 1);
+    await checks(1);
+    first.take(); calls.length = 0;
+    assert.deepEqual([signals.length, live.status(), reasons("BTC"), calls], [2, { kind: "live" }, OBSERVED, []]);
+    await first.push(mark("BTC", "7.0"), book("BTC", clock.now()));
+    await clock.advance(CHECK - 1);
+    assert.deepEqual([signals.length, reasons("BTC")], [2, OBSERVED]);
+    await clock.advance(1);
+    // The retry has the list. No market was asked for again, and the readings stay.
+    const read = live.mark("BTC");
+    assert.deepEqual([signals.length, first.take(), read.state === "observed" && read.price], [3, ["ping"], "7.0"]);
+    // Only the read that hung was cut off.
+    assert.deepEqual(signals.map(({ aborted }) => aborted), [false, name === "never comes", false]);
+    // After a success, the next refresh waits for its usual turn.
+    await checks(28);
+    assert.equal(signals.length, 3);
+    await checks(1);
+    assert.equal(signals.length, 4);
+    await checks(1);
+    assert.equal(signals.length, 5);
+    await checks(5);
+    assert.deepEqual([signals.length, problems, sockets.length, first.closed, live.status(), reasons("BTC")], [5, [], 1, 0, { kind: "live" }, OBSERVED]);
+  });
+});
+
+test("two failed reads of the market list in a row end the connection", async (t) => {
+  for (const [name, fail] of Object.entries(LIST_FAILURES)) for (const [again, failAgain] of Object.entries(LIST_FAILURES)) {
+    await t.test(`the list ${name}, then it ${again}`, async (t) => {
+      const { live, first, clock, problems, reasons, signals, checks, open } = await refreshed(t, trading, fail, failAgain, trading, fail);
+      await checks(30);
+      assert.deepEqual([signals.length, problems, reasons("BTC")], [2, [], OBSERVED]);
+      await checks(1);
+      if (again === "never comes") {
+        assert.deepEqual([signals.length, problems, reasons("BTC")], [3, [], OBSERVED]);
+        await checks(1);
+      }
+      assert.deepEqual([signals.length, problems, first.closed], [3, ["no-market-list"], 1]);
+      assert.deepEqual([live.status().kind, reasons("BTC")], ["waiting", WAITING]);
+      assert.equal(signals[2]!.aborted, true);
+      // The next connection reads its own first list and may miss a refresh again.
+      const second = await open();
+      for (let n = 0; n < 30; n += 1) { await second.push(book("BTC", clock.now())); await clock.advance(CHECK); }
+      assert.deepEqual([signals.length, problems, second.closed], [5, ["no-market-list"], 0]);
+    });
+  }
+});
+
+test("a connection that breaks at a check reads no further list", async (t) => {
+  const { first, signals, checks, problems } = await refreshed(t, trading, LIST_FAILURES["is refused"]!);
+  await checks(30);
+  first.broken = true;                                // the next check would repeat the read
+  await checks(1);
+  assert.deepEqual([signals.length, problems, first.closed], [2, ["closed"], 1]);
+});
+
+test("a delisting shows with the repeated read, and an answer that was given up changes nothing", async (t) => {
+  for (const [name, fail] of Object.entries(LIST_FAILURES)) await t.test(`the list ${name}`, async (t) => {
+    const { first, reasons, checks, sockets } = await refreshed(t, trading, fail, async () => listOf(true));
+    await checks(30);
+    first.take();
+    assert.deepEqual(reasons("BTC"), OBSERVED);
+    await checks(1);
+    assert.deepEqual([reasons("BTC"), sockets.length], [["delisted", "delisted", "delisted"], 1]);
+    assert.deepEqual(first.take(), ["ping", ...asked("unsubscribe", "BTC")]);
+  });
+  for (const [name, settled] of [["a list", async () => listOf(true)], ["a failure", async () => { throw new Error("synthetic"); }]] as const) {
+    await t.test(`${name} arrives too late`, async (t) => {
+      let late!: () => void, retried!: () => void;
+      const { live, reasons, checks, signals, problems } = await refreshed(t, trading,
+        () => new Promise((done) => { late = () => { done(settled()); }; }), () => new Promise((done) => { retried = () => { done(listOf(false)); }; }));
+      await checks(31);
+      assert.deepEqual([signals.length, signals[1]!.aborted, signals[2]!.aborted], [3, true, false]);
+      late();
+      await settle();
+      assert.deepEqual([reasons("BTC"), problems, live.status()], [OBSERVED, [], { kind: "live" }]);
+      retried();
+      await settle();
+      await checks(5);
+      assert.deepEqual([reasons("BTC"), problems, signals.length], [OBSERVED, [], 3]);
+    });
+  }
 });
 
 test("trades are kept newest first, once each and at most 100", async (t) => {
@@ -683,7 +794,7 @@ test("an empty snapshot belongs to the market that was answered last", async (t)
   await socket.push(trades());                        // belongs to nobody yet
   assert.deepEqual([reasons("BTC"), reasons("ETH")], [WAITING, WAITING]);
   await socket.push(answer("trades", "BTC"), trades(trade("BTC", 1)), answer("trades", "ETH"), trades(), answer("trades", "SOL"));
-  assert.deepEqual(live.trades("ETH"), { state: "observed", coin: "ETH", trades: [], receivedAtMs: clock.now() });
+  assert.deepEqual(live.trades("ETH"), { state: "observed", network, coin: "ETH", trades: [], receivedAtMs: clock.now() });
   assert.deepEqual([reasons("BTC")[2], reasons("SOL")[2]], ["observed", "no-snapshot"]);
   await socket.push(trades(), trades(trade("ETH", 2)), trades(trade("SOL", 3)), trades());
   for (const coin of ["BTC", "ETH", "SOL"]) {
@@ -744,7 +855,7 @@ test("data turns unknown at the same moment as with polling", async (t) => {
     const nowMs = (): number => now;
     const { live } = await served(t, ["BTC"], { maxAgeMs, nowMs });
     const polling = createHyperliquidMarketData({
-      maxAgeMs, nowMs, read: async ({ type }) => ({
+      network, maxAgeMs, nowMs, read: async ({ type }) => ({
         body: type === "l2Book" ? book("BTC", START).data : [universe(listed("BTC")), [context("48358.0")]], receivedAtMs: START,
       }),
     });
@@ -763,16 +874,161 @@ test("data turns unknown at the same moment as with polling", async (t) => {
   });
 });
 
-test("the age of the trades counts from the last message of any kind", async (t) => {
-  const { live, first, clock } = await served(t);
+test("marks and trades age from the newest venue time", async (t) => {
+  const { live, first, clock, reasons } = await served(t, ["BTC", "ETH"]);
   await clock.advance(6_000);
-  await first.push(pong);
-  await clock.advance(9_000);
-  const read = live.trades("BTC");
-  assert.deepEqual([read.state, read.state === "observed" && read.receivedAtMs], ["observed", START + 6_000]);
-  assert.deepEqual(live.mark("BTC"), { state: "unknown", coin: "BTC", reason: "stale", receivedAtMs: START });
+  // Neither a pong nor a mark says how current the connection itself is.
+  await first.push(pong, mark("BTC", "2.0"));
+  await clock.advance(4_000);
+  assert.deepEqual([live.status(), reasons("BTC")], [{ kind: "live" }, OBSERVED]);
+  const list = live.trades("BTC");
+  assert.equal(list.state === "observed" && list.receivedAtMs, START + 6_000);
+  await clock.advance(1);
+  assert.deepEqual([live.status(), reasons("BTC"), reasons("ETH")], [BEHIND, STALE, STALE]);
+  for (const read of [live.mark("BTC"), live.trades("BTC")]) {
+    assert.deepEqual(read, { state: "unknown", network, coin: "BTC", reason: "stale", receivedAtMs: START + 6_000 });
+  }
+  // A trade of one market proves it for the others. A mark that is itself too old stays unknown.
+  await first.push(trades(trade("ETH", 5, clock.now())));
+  assert.deepEqual([live.status(), reasons("BTC"), reasons("ETH")], [{ kind: "live" }, ["observed", "stale", "observed"], ["stale", "stale", "observed"]]);
+  // A book that is older than what was seen before moves nothing back.
+  await first.push(book("ETH", clock.now() - 9_000));
   await clock.advance(1_001);
-  assert.deepEqual(live.trades("BTC"), { state: "unknown", coin: "BTC", reason: "stale", receivedAtMs: START + 6_000 });
+  assert.deepEqual([live.status(), reasons("BTC")[2], reasons("ETH")], [{ kind: "live" }, "observed", ["stale", "stale", "observed"]]);
+});
+
+test("nothing is current while every message is late, until the connection has caught up", async (t) => {
+  const { live, clock, open, calls, reasons } = start(t, { coins: ["BTC", "ETH"] });
+  const socket = await open();
+  const late = (coin: string, tid: number) => [mark(coin, "1.0"), book(coin, clock.now() - 30_000), trades(trade(coin, tid, clock.now() - 30_000))];
+  await socket.push(answer("trades", "BTC"), answer("trades", "ETH"));
+  // They keep coming, so the connection itself is not in doubt.
+  for (let n = 0; n < 25; n += 1) {
+    await socket.push(...late("BTC", n), ...late("ETH", n));
+    assert.deepEqual([live.status(), reasons("BTC"), reasons("ETH")], [BEHIND, STALE, STALE], String(n));
+    for (const read of [live.mark("BTC"), live.book("BTC"), live.trades("BTC")]) numberless(read);
+    await clock.advance(1_000);
+  }
+  calls.length = 0;
+  await socket.push(mark("BTC", "2.0"));
+  assert.deepEqual([calls, reasons("BTC")], [["BTC"], STALE]);
+  await socket.push(book("BTC", clock.now() - 10_001));
+  assert.deepEqual([calls, live.status(), reasons("BTC")], [["BTC", "BTC"], BEHIND, STALE]);
+  await socket.push(book("BTC", clock.now() - 10_000));
+  // This concerned both markets, so it was announced for both. The book of the other one is still the late one.
+  assert.deepEqual([calls, live.status()], [["BTC", "BTC", undefined], { kind: "live" }]);
+  assert.deepEqual([reasons("BTC"), reasons("ETH")], [OBSERVED, ["observed", "stale", "observed"]]);
+  await socket.push(book("ETH", clock.now()), mark("ETH", "3.0"), trades(trade("ETH", 99, clock.now())));
+  assert.deepEqual([calls.slice(3), reasons("ETH")], [["ETH", "ETH", "ETH"], OBSERVED]);
+  const read = live.mark("ETH");
+  assert.equal(read.state === "observed" && read.price, "3.0");
+  // It falls behind again while messages still arrive.
+  const held = clock.now();
+  for (let n = 1; n <= 10; n += 1) {
+    await clock.advance(1_000);
+    await socket.push(mark("BTC", "4.0"), book("BTC", held), pong);
+    assert.deepEqual([live.status(), reasons("BTC")], [{ kind: "live" }, OBSERVED], String(n));
+  }
+  await clock.advance(1);
+  await socket.push(mark("BTC", "5.0"), book("BTC", held), pong);
+  assert.deepEqual([live.status(), reasons("BTC")], [BEHIND, STALE]);
+});
+
+test("a mark waits for the first venue time, and a quiet market stays current through its books", async (t) => {
+  const { live, clock, open, calls, reasons } = start(t);
+  const socket = await open();
+  calls.length = 0;
+  await socket.push(answer("activeAssetCtx", "BTC"), mark("BTC", "1.0"), answer("trades", "BTC"), trades(), pong);
+  assert.deepEqual([calls, reasons("BTC")], [["BTC", "BTC"], WAITING]);
+  for (const read of [live.mark("BTC"), live.trades("BTC")]) assert.deepEqual(read, { state: "unknown", network, coin: "BTC", reason: "no-snapshot" });
+  await socket.push(mark("BTC", 1));
+  assert.equal(reasons("BTC")[0], "refused");
+  await socket.push(mark("BTC", "1.0"));
+  assert.equal(reasons("BTC")[0], "no-snapshot");
+  calls.length = 0;
+  await socket.push(book("BTC", clock.now()));
+  assert.deepEqual([calls, reasons("BTC")], [[undefined], OBSERVED]);
+  assert.deepEqual(live.trades("BTC"), { state: "observed", network, coin: "BTC", trades: [], receivedAtMs: clock.now() });
+  for (let n = 0; n < 24; n += 1) {
+    await clock.advance(5_000);
+    assert.deepEqual([live.status(), reasons("BTC")], [{ kind: "live" }, OBSERVED], String(n));
+    await socket.push(mark("BTC", "1.0"), book("BTC", clock.now()));
+  }
+  // Without books the marks alone keep nothing current.
+  for (let n = 0; n < 11; n += 1) { await clock.advance(1_000); await socket.push(mark("BTC", "1.0")); }
+  assert.deepEqual([live.status(), reasons("BTC")], [BEHIND, STALE]);
+});
+
+test("a connection without any venue time is not current for long, and one without a market has nothing to miss", async (t) => {
+  const { live, clock, open, reasons } = start(t);
+  const socket = await open();
+  await socket.push(mark("BTC", "1.0"));
+  await clock.advance(CHECK);
+  await socket.push(pong, mark("BTC", "1.0"));
+  assert.deepEqual(live.status(), { kind: "live" });
+  await clock.advance(1);
+  assert.deepEqual([live.status(), reasons("BTC")], [BEHIND, WAITING]);
+  live.follow(["OLD", "NONE"]);
+  assert.deepEqual(live.status(), { kind: "live" });
+  live.follow([]);
+  await socket.push(pong);
+  await clock.advance(CHECK);
+  assert.deepEqual(live.status(), { kind: "live" });
+  live.follow(["ETH"]);
+  assert.deepEqual([live.status(), reasons("ETH")], [BEHIND, WAITING]);
+  await socket.push(...snapshots("ETH", clock.now(), 1));
+  assert.deepEqual([live.status(), reasons("ETH")], [{ kind: "live" }, OBSERVED]);
+});
+
+test("a venue time in the future proves nothing and blocks nothing", async (t) => {
+  const { live, clock, open, reasons } = start(t, { coins: ["BTC", "ETH"] });
+  const socket = await open(), hour = 3_600_000;
+  await socket.push(mark("BTC", "1.0"), book("ETH", clock.now() + hour));
+  assert.deepEqual([live.status(), reasons("BTC")[0]], [{ kind: "not-current", reason: "clock-skew" }, "clock-skew"]);
+  assert.deepEqual(live.mark("BTC"), { state: "unknown", network, coin: "BTC", reason: "clock-skew", receivedAtMs: START });
+  // Any possible time replaces it, even one that shows a lag.
+  await socket.push(book("BTC", START - 30_000));
+  assert.deepEqual([live.status(), reasons("BTC").slice(0, 2)], [BEHIND, ["stale", "stale"]]);
+  await socket.push(book("BTC", START));
+  assert.deepEqual(reasons("BTC").slice(0, 2), ["observed", "observed"]);
+  // It hides no time before it either, and the age still counts from there.
+  await socket.push(book("ETH", START + hour), trades(trade("ETH", 1, START + hour)));
+  assert.deepEqual([live.status(), reasons("BTC").slice(0, 2)], [{ kind: "live" }, ["observed", "observed"]]);
+  await clock.advance(CHECK + 1);
+  await socket.push(mark("BTC", "1.0"));
+  assert.deepEqual([live.status(), reasons("BTC").slice(0, 2)], [BEHIND, ["stale", "stale"]]);
+});
+
+test("a malformed push is no proof that the connection is current", async (t) => {
+  const { live, first, clock, reasons } = await served(t, ["BTC", "ETH"]);
+  await clock.advance(CHECK + 1);
+  const now = clock.now();
+  await first.push(mark("BTC", "2.0"), book("ETH", now, [level("oops")]), trades(trade("ETH", 8, now), trade("ETH", 9, now, { px: 1 })), book("SOL", now));
+  assert.deepEqual([live.status(), reasons("BTC"), reasons("ETH")], [BEHIND, STALE, ["stale", "refused", "refused"]]);
+  await first.push(book("ETH", now));
+  assert.deepEqual([live.status(), reasons("BTC"), reasons("ETH")], [{ kind: "live" }, ["observed", "stale", "observed"], ["stale", "observed", "refused"]]);
+});
+
+test("a missing mark does not outlast its age", async (t) => {
+  const { live, first, clock } = await served(t);
+  await first.push(mark("BTC", null));
+  assert.deepEqual(live.mark("BTC"), { state: "unknown", network, coin: "BTC", reason: "missing", receivedAtMs: START });
+  await clock.advance(CHECK + 1);
+  await first.push(book("BTC", clock.now()));
+  assert.deepEqual(live.mark("BTC"), { state: "unknown", network, coin: "BTC", reason: "stale", receivedAtMs: START });
+});
+
+test("a new connection starts without a venue time", async (t) => {
+  const { live, first, open, clock, reasons } = await served(t);
+  first.emit("close");
+  const second = await open();
+  assert.ok(clock.now() - START < CHECK);
+  await second.push(mark("BTC", "1.0"), answer("trades", "BTC"), trades());
+  assert.deepEqual([live.status(), reasons("BTC")], [{ kind: "live" }, WAITING]);
+  await second.push(book("BTC", clock.now() - 30_000));
+  assert.deepEqual([live.status(), reasons("BTC")], [BEHIND, STALE]);
+  await second.push(book("BTC", clock.now()));
+  assert.deepEqual([live.status(), reasons("BTC")], [{ kind: "live" }, OBSERVED]);
 });
 
 test("messages that arrive together are handled in their order", async (t) => {
@@ -785,8 +1041,8 @@ test("messages that arrive together are handled in their order", async (t) => {
   );
   const read = live.trades("BTC");
   assert.deepEqual(read.state === "observed" && read.trades.map(({ id }) => id), [`${START}-91`, `${START}-90`, `${START - 9}-10`]);
-  assert.deepEqual(live.book("BTC"), { state: "observed", coin: "BTC", venueTimeMs: now - 1, bids: [{ price: "3.0", size: "1.5", orders: 1 }], asks: [] });
-  assert.deepEqual(live.mark("BTC"), { state: "observed", coin: "BTC", price: "4.0", receivedAtMs: now });
+  assert.deepEqual(live.book("BTC"), { state: "observed", network, coin: "BTC", venueTimeMs: now - 1, bids: [{ price: "3.0", size: "1.5", orders: 1 }], asks: [] });
+  assert.deepEqual(live.mark("BTC"), { state: "observed", network, coin: "BTC", price: "4.0", receivedAtMs: now });
   // Trades take less checking than a book, but they do not overtake it.
   calls.length = 0;
   await first.push(book("BTC", now), trades(trade("ETH", 5)), mark("BTC", "4.5"), trades(trade("ETH", 6)));
@@ -797,7 +1053,7 @@ test("messages that arrive together are handled in their order", async (t) => {
   first.emit("close");
   await settle();
   assert.deepEqual(calls, [undefined]);
-  assert.deepEqual(live.mark("BTC"), { state: "unknown", coin: "BTC", reason: "no-snapshot" });
+  assert.deepEqual(live.mark("BTC"), { state: "unknown", network, coin: "BTC", reason: "no-snapshot" });
 });
 
 test("a push that is being checked cannot outlive its market or its connection", async (t) => {
@@ -812,6 +1068,13 @@ test("a push that is being checked cannot outlive its market or its connection",
   };
   await during(() => { live.follow(["ETH"]); });
   assert.deepEqual([calls, reasons("BTC")[1]], [[], "not-followed"]);
+  live.follow(["ETH", "BTC"]);
+  // Its time still counts for the market that stays, which had waited for one.
+  await clock.advance(CHECK + 1);
+  await first.push(mark("ETH", "1.0"));
+  assert.equal(reasons("ETH")[0], "stale");
+  await during(() => { live.follow(["ETH"]); });
+  assert.deepEqual([calls, reasons("ETH")[0], reasons("BTC")[1]], [[undefined], "observed", "not-followed"]);
   live.follow(["ETH", "BTC"]);
   await during(() => { first.emit("close"); });
   assert.deepEqual([calls, reasons("BTC")], [[], WAITING]);
@@ -881,7 +1144,7 @@ test("the callback may close the client or change its coins", async (t) => {
     await clock.advance(CHECK);
     // The dropped markets are not subscribed again afterwards.
     assert.deepEqual(first.take().slice(-9), [...asked("unsubscribe", "BTC", "ETH"), ...asked("subscribe", "SOL")]);
-    assert.deepEqual(live.trades("SOL"), { state: "unknown", coin: "SOL", reason: "no-snapshot" });
+    assert.deepEqual(live.trades("SOL"), { state: "unknown", network, coin: "SOL", reason: "no-snapshot" });
   });
 });
 
@@ -898,10 +1161,65 @@ test("an error in the callback surfaces but the feed goes on", async (t) => {
   assert.deepEqual([read.state === "observed" && read.price, list.state === "observed" && list.trades.length], ["3.0", 2]);
 });
 
+test("a live client is refused on another network and beside a polling client of another one", (t) => {
+  const { timers } = fakeClock(t);
+  let connections = 0;
+  const polling = createHyperliquidMarketData({ network, read: async () => ({ body: FEW, receivedAtMs: START }) });
+  const good: HyperliquidLiveOptions = { network, connect: () => { connections += 1; return new Socket(); }, polling, coins: ["BTC"] };
+  const refused = (more: object, message: string): void => {
+    assert.throws(() => createHyperliquidLiveData({ ...good, ...more }), { name: "TypeError", message }, JSON.stringify(more));
+  };
+  for (const other of ["mainnet", "Testnet", "testnet ", "", undefined, null, true, ["testnet"]]) {
+    refused({ polling: { ...polling, network: other } }, "expected a polling client of the same network");
+    refused({ network: other }, "only the testnet is allowed");
+    // Two clients that agree on it change nothing.
+    refused({ network: other, polling: { ...polling, network: other } }, "only the testnet is allowed");
+  }
+  refused({ polling: { markets: polling.markets } }, "expected a polling client of the same network");
+  assert.deepEqual([timers.size, connections], [0, 0]);
+  const live = createHyperliquidLiveData(good);
+  assert.equal(timers.size, 1);
+  live.close();
+});
+
+test("every live reading names its network, with or without data", async (t) => {
+  let now = START;
+  const { live, open } = start(t, { coins: ["BTC", "OLD", "NONE"], nowMs: () => now });
+  const seen = new Set<string>();
+  /** Reads everything, and returns what BTC says. */
+  const look = (): string[] => ["SOL", "OLD", "NONE", "BTC"].map((coin) =>
+    Object.entries({ mark: live.mark(coin), book: live.book(coin), trades: live.trades(coin) }).map(([kind, read]) => {
+      const shown = read.state === "observed" ? "observed" : read.reason;
+      assert.equal(read.network, "testnet", `${kind} ${coin} ${shown}`);
+      seen.add(`${kind} ${shown}`);
+      return shown;
+    })).at(-1)!;
+  assert.deepEqual(look(), WAITING);                  // before the first connection
+  const socket = await open();
+  assert.deepEqual(look(), WAITING);
+  await socket.push(...snapshots("BTC", START, 1));
+  assert.deepEqual(look(), OBSERVED);
+  now = START - 60_000;
+  assert.deepEqual(look(), ["clock-skew", "clock-skew", "clock-skew"]);
+  now = START + 60_000;
+  assert.deepEqual(look(), STALE);
+  now = START;
+  await socket.push(mark("BTC", null));
+  assert.deepEqual(look(), ["missing", "observed", "observed"]);
+  await socket.push(mark("BTC", 1), book("BTC", START, [level("oops")]), trades(trade("BTC", 2, START, { px: 1 })));
+  assert.deepEqual(look(), ["refused", "refused", "refused"]);
+  socket.emit("close");
+  assert.deepEqual(look(), WAITING);
+  live.close();
+  assert.deepEqual(look(), WAITING);
+  const reasons = ["clock-skew", "delisted", "no-snapshot", "not-followed", "not-listed", "observed", "refused", "stale"];
+  assert.deepEqual([...seen].sort(), ["mark missing", ...["mark", "book", "trades"].flatMap((kind) => reasons.map((reason) => `${kind} ${reason}`))].sort());
+});
+
 test("unusable options are refused at once", (t) => {
   const { timers } = fakeClock(t);
-  const polling = createHyperliquidMarketData({ read: async () => ({ body: FEW, receivedAtMs: START }) });
-  const good: HyperliquidLiveOptions = { connect: () => new Socket(), polling, coins: [] };
+  const polling = createHyperliquidMarketData({ network, read: async () => ({ body: FEW, receivedAtMs: START }) });
+  const good: HyperliquidLiveOptions = { network, connect: () => new Socket(), polling, coins: [] };
   const bad: Record<string, unknown>[] = [
     { connect: undefined }, { connect: new Socket() }, { polling: undefined }, { polling: {} }, { changed: null }, { changed: "x" }, { random: 1 }, { nowMs: START },
     ...[0, -1, 0.5, Number.NaN, Number.POSITIVE_INFINITY, "10", null].map((maxAgeMs) => ({ maxAgeMs })),

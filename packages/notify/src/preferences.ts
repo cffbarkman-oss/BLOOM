@@ -1,4 +1,4 @@
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationConfig, type Preference } from "./types.js";
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationConfig, type Preference, type SocialShare } from "./types.js";
 
 // Stay within the four-digit Gregorian year range, with room to schedule a
 // digest across the end of a day (Intl works with millisecond instants).
@@ -11,6 +11,10 @@ const DAY = 86400;
 export function isNotificationTime(value: unknown): value is number {
   return boundedInteger(value, 0, MAX_NOTIFICATION_TIME);
 }
+/** A user, event or subject ID. */
+export function validId(id: unknown): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(id);
+}
 
 /** Take one snapshot of a caller-owned plain object. Only enumerable,
  * string-keyed data properties from the allowed list qualify. Symbol keys,
@@ -19,7 +23,7 @@ export function isNotificationTime(value: unknown): value is number {
  * check and the stored copy read the snapshot, never the caller's object, so
  * a getter or Proxy cannot pass validation with one value and be stored with
  * another. */
-function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
+export function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
   try {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
     const prototype = Object.getPrototypeOf(value);
@@ -40,19 +44,45 @@ function record(value: unknown, allowed: readonly string[]): Readonly<Record<str
     return undefined;
   }
 }
-function boundedInteger(value: unknown, min: number, max: number): value is number {
+export function boundedInteger(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && !Object.is(value, -0) && value >= min && value <= max;
+}
+/** The values of a caller-owned array, each read once by index, never through its
+ * iterator or methods. A hole or a getter gives undefined, never a valid ID. */
+export function listValues(value: unknown, limit = 2 ** 32 - 1): readonly unknown[] | undefined {
+  try {
+    const length: unknown = Array.isArray(value) ? value.length : undefined;
+    if (!boundedInteger(length, 0, limit)) return undefined;
+    return Array.from({ length }, (_, position): unknown => Object.getOwnPropertyDescriptor(value, position)?.value);
+  } catch {
+    return undefined;
+  }
 }
 
 /** No implicit duration or live-data enablement. */
 export function parseNotificationConfig(value: unknown): NotificationConfig {
-  const fields = record(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries"]);
+  const fields = record(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries", "social"]);
   if (!fields || fields.synthetic !== true || !boundedInteger(fields.retentionSeconds, 1, MAX_NOTIFICATION_TIME) ||
     !boundedInteger(fields.dedupeWindowSeconds, 0, fields.retentionSeconds) || !boundedInteger(fields.maxEntries, 1, 100000)) {
     throw new Error("Invalid synthetic notification configuration");
   }
-  return Object.freeze({ synthetic: true, retentionSeconds: fields.retentionSeconds,
-    dedupeWindowSeconds: fields.dedupeWindowSeconds, maxEntries: fields.maxEntries });
+  const plain = { synthetic: true as const, retentionSeconds: fields.retentionSeconds,
+    dedupeWindowSeconds: fields.dedupeWindowSeconds, maxEntries: fields.maxEntries };
+  if (fields.social === undefined) return Object.freeze(plain);
+  const social = record(fields.social, ["maxEntries", "maxEntriesPerActor"]);
+  // A share of the whole store would reserve nothing. A share of 0 takes in no social notice.
+  if (!social || !boundedInteger(social.maxEntries, 0, plain.maxEntries - 1) ||
+    !boundedInteger(social.maxEntriesPerActor, Math.min(1, social.maxEntries), social.maxEntries)) {
+    throw new Error("Invalid synthetic notification configuration");
+  }
+  return Object.freeze({ ...plain, social: Object.freeze({ maxEntries: social.maxEntries, maxEntriesPerActor: social.maxEntriesPerActor }) });
+}
+
+/** The social limits in force. A configuration from before the share existed
+ * still reserves half of every store for the other notices. */
+export function socialShareOf({ maxEntries, social }: NotificationConfig): SocialShare {
+  const half = Math.floor(maxEntries / 2);
+  return social ?? { maxEntries: half, maxEntriesPerActor: Math.ceil(half / 2) };
 }
 
 function civilMinute(value: unknown): number {

@@ -25,7 +25,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { transactionPosition } from "@bark/stream";
+import { canonicalEventId, planBackfill, transactionPosition, validateEvent, type EventEnvelope, type SlotRange } from "@bark/stream";
 
 /** The only checkpoint format this module reads or writes. */
 export const CHECKPOINT_VERSION = 1;
@@ -369,4 +369,148 @@ export async function runCheckpointedBatch<T extends CheckpointTransaction, R>(
   const written = pending.length > 0 && next !== null;
   if (written) await store.write(encodeCheckpoint(next));
   return { cursor, pending, skipped: transactions.length - pending.length, result, checkpoint: next, written };
+}
+
+/**
+ * How many distinct trades one feed has delivered, with the ids and open gaps that stop a repeat from ever
+ * counting again. It is one text with one checksum, so a crash keeps all of it or none.
+ */
+export interface TradeCount {
+  readonly version: typeof CHECKPOINT_VERSION;
+  readonly network: "devnet" | "localnet";
+  readonly address: string;
+  readonly trades: number;
+  /** The lowest slot that a batch, a gap or a trade has named. Null before the first. */
+  readonly fromSlot: number | null;
+  /** The feed has passed every slot up to this one. Null before its first whole slot. It never goes back. */
+  readonly throughSlot: number | null;
+  /** True once a trade can be missing for good: evidence was cut off, or the ids that could tell were given up. */
+  readonly partial: boolean;
+  /** Slots that may hold missing trades, sorted. Ids counted there are never given up. So a replay settles them. */
+  readonly gaps: readonly SlotRange[];
+  /** From this slot on, and inside `gaps`, a trade that is not in `counted` was never counted. */
+  readonly floorSlot: number;
+  /** The trades seen last, each with its event id and the slot it was counted in. The oldest sighting comes first. */
+  readonly counted: readonly { readonly id: string; readonly slot: number }[];
+}
+
+/** What one delivery says, already read from the caller's objects. `missing` is a `slotUnion`. */
+export interface TradeDelivery {
+  readonly trades: TradeCount["counted"];
+  readonly missing: readonly SlotRange[];
+  /** What the live feed passes with it. Null for a late delivery and for a replay. */
+  readonly passed: { readonly from: number; readonly through: number } | null;
+  /** The slots that a replay has read again in full. Null for a live delivery. */
+  readonly replayed: SlotRange | null;
+  /** Whether a transaction came without all its evidence. A replay then closes no gap. */
+  readonly partial: boolean;
+}
+
+/** "undecided": new or a repeat, and nothing here can tell. It is not counted. The count is partial from then on. */
+export type TradeOutcome = "counted" | "repeated" | "undecided";
+
+/** The elements of an array itself, each read once. A hole is undefined, whatever its prototype holds. */
+export function ownElements(list: unknown): unknown[] {
+  if (!Array.isArray(list)) throw new CheckpointError("invalid-transaction", "a delivery needs a list, not " + typeof list);
+  return Array.from({ length: list.length }, (_, at): unknown => (Object.hasOwn(list, at) ? list[at] : undefined));
+}
+
+/** The trades among some events, each field read once. Other kinds are left out. One malformed event refuses all. */
+export function tradesIn(events: unknown): { readonly event: EventEnvelope; readonly trade: TradeCount["counted"][number] }[] {
+  return ownElements(events).flatMap((given) => {
+    const { id, kind, source, slot, index, blockTime, signature } = (given ?? {}) as EventEnvelope;
+    const copy = { id, kind, source, slot, index, blockTime, signature, payload: null };
+    const errors = isSignature(signature) ? validateEvent(copy).map((error) => error.code) : ["no signature"];
+    if (errors.length > 0) throw new CheckpointError("invalid-transaction", "an event of the delivery is refused: " + errors.join(", "));
+    return kind === "trade" ? [{ event: given as EventEnvelope, trade: { id: canonicalEventId(copy), slot } }] : [];
+  });
+}
+
+/** The sorted union of slot ranges, as fresh copies. Each end is read once. Throws for a range that is not one. */
+export function slotUnion(ranges: readonly SlotRange[]): SlotRange[] {
+  return planBackfill([...ranges], { maxSlotsPerBatch: Number.MAX_SAFE_INTEGER }).map(({ from, to }) => ({ from, to }));
+}
+
+/** The parts of `range` outside `holes`, in order. */
+function cut(range: SlotRange, holes: readonly SlotRange[]): SlotRange[] {
+  return holes.reduce((parts, hole) => parts.flatMap(({ from, to }) =>
+    [{ from, to: Math.min(to, hole.from - 1) }, { from: Math.max(from, hole.to + 1), to }].filter((part) => part.from <= part.to)), [range]);
+}
+
+/**
+ * The trade count after one delivery, and what became of each of its trades, in order. It refuses a delivery whole. A trade
+ * counts only when `previous` proves that it is new. `limit` bounds the ids and gaps of the record: the id seen
+ * longest ago goes first, but none inside a gap and none of this delivery.
+ */
+export function advanceTradeCount(
+  previous: TradeCount, delivery: TradeDelivery, limit: number,
+): { readonly next: TradeCount; readonly outcomes: readonly TradeOutcome[] } {
+  const { trades, passed, replayed } = delivery;
+  let { floorSlot } = previous;
+  const refused = (why: string) => new CheckpointError("invalid-transaction", "the delivery is refused: " + why);
+  if (replayed !== null && replayed.from < (previous.fromSlot ?? Infinity)) throw refused("the replay starts below the count");
+  // What is open already stays as it is. A new gap opens only where all counted ids are held.
+  const added = delivery.missing.flatMap((range) => cut(range, previous.gaps));
+  const open = slotUnion([...previous.gaps, ...added.flatMap((range) => cut(range, [{ from: 0, to: floorSlot - 1 }]))]);
+  const isIn = (slot: number, ranges: readonly SlotRange[]) => ranges.some(({ from, to }) => slot >= from && slot <= to);
+  const slotOf = new Map(previous.counted.map(({ id, slot }) => [id, slot]));
+  const seen = new Set<string>();
+  const outcomes = trades.map(({ id, slot }): TradeOutcome => {
+    if (replayed !== null && !isIn(slot, [replayed])) throw refused("a trade at slot " + slot + " is outside the replay");
+    const before = slotOf.get(id);
+    if (before !== undefined && before !== slot) throw refused("one trade is at slot " + before + " and at slot " + slot);
+    if (before === undefined && slot < previous.floorSlot && !isIn(slot, open)) return "undecided";
+    // Set again to make it the newest: after a crash, this delivery is the one that comes again.
+    slotOf.delete(id);
+    slotOf.set(id, slot);
+    seen.add(id);
+    return before === undefined ? "counted" : "repeated";
+  });
+
+  const gaps = replayed === null || delivery.partial ? open : open.flatMap((range) => cut(range, [replayed]));
+  for (const [id, slot] of slotOf) {
+    if (slotOf.size + gaps.length <= limit) break;
+    if (seen.has(id) || isIn(slot, gaps)) continue;
+    slotOf.delete(id);
+    floorSlot = Math.max(floorSlot, slot + 1);
+  }
+  if (slotOf.size + gaps.length > limit) throw new RangeError("the trade count needs room for more than " + limit + " ids and gaps");
+  const lost = outcomes.includes("undecided") || added.some((range) => range.from < previous.floorSlot) || (replayed === null && delivery.partial);
+  const named = [previous.fromSlot, passed?.from, added[0]?.from, ...trades.map(({ slot }) => slot)];
+  const fromSlot = named.reduce<number | null>((lowest, slot) => (slot == null || (lowest !== null && lowest <= slot) ? lowest : slot), null);
+  const through = Math.max(previous.throughSlot ?? -1, passed?.through ?? -1);
+  return { outcomes, next: {
+    ...previous, gaps, floorSlot, partial: previous.partial || lost, fromSlot, throughSlot: through < (fromSlot ?? 0) ? null : through,
+    trades: previous.trades + outcomes.filter((outcome) => outcome === "counted").length,
+    counted: Array.from(slotOf, ([id, slot]) => ({ id, slot })),
+  } };
+}
+
+/** A copy with each field read once and in canonical order. Throws when a field is wrong. */
+function checkTradeCount(value: TradeCount): TradeCount {
+  const { version, network, address, trades, fromSlot, throughSlot, partial, gaps, floorSlot, counted } = value;
+  if (isOtherVersion(version)) throw new CheckpointError("unsupported-version", "trade count version " + version + " is not readable here");
+  const ids = ownElements(counted).map((entry) => (({ id, slot }) => ({ id, slot }))(entry as TradeCount["counted"][number]));
+  const isSound = version === CHECKPOINT_VERSION && (network === "devnet" || network === "localnet") && isSignature(address)
+    && [trades, fromSlot === null ? 0 : fromSlot, throughSlot === null ? 0 : throughSlot, floorSlot].every(isSlot) && typeof partial === "boolean"
+    && ids.every(({ id, slot }) => typeof id === "string" && id.length > 0 && isSlot(slot)) && new Set(ids.map(({ id }) => id)).size === ids.length && trades >= ids.length;
+  if (!isSound) throw new CheckpointError("corrupt", "trade count refused: a field is missing or malformed");
+  return { version, network, address, trades, fromSlot, throughSlot, partial, gaps: slotUnion(ownElements(gaps) as SlotRange[]), floorSlot, counted: ids };
+}
+
+/** Canonical text of a trade count with a SHA-256 checksum, as `encodeCheckpoint` makes for a checkpoint. */
+export function encodeTradeCount(count: TradeCount): string {
+  const text = JSON.stringify(checkTradeCount(count));
+  return text.slice(0, -1) + ",\"sha256\":\"" + digest(text) + "\"}";
+}
+
+/** Reads the text back. Text that is not the canonical form of a sound trade count is refused. It never reads as a fresh start. */
+export function decodeTradeCount(text: unknown): TradeCount {
+  try {
+    const count = checkTradeCount(JSON.parse(text as string) as TradeCount);
+    if (encodeTradeCount(count) === text) return count;
+  } catch (error) {
+    if (error instanceof CheckpointError && error.code === "unsupported-version") throw error;
+  }
+  throw new CheckpointError("corrupt", "trade count refused: not the canonical text of a sound trade count");
 }

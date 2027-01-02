@@ -36,3 +36,11 @@ export function ReadStatus({example,page}:{example:Example;page:Page}) {
   const [state,message] = observations[example as keyof typeof observations];
   return <StateBanner state={state}>{titles[page]} · Illustrative read condition · {message}</StateBanner>;
 }
+
+/** One live read. A failed read says so and never carries a stand-in value. */
+export type LiveReading<T> = {readonly status:"loading"} | {readonly status:"failed"; readonly reason:string} | {readonly status:"ready"; readonly value:T};
+export function LiveReadStatus({subject,reading}:{subject:string;reading:LiveReading<unknown>}) {
+  if (reading.status==="ready") return null;
+  return reading.status==="loading" ? <StateBanner state="loading">{subject} · Reading from devnet.</StateBanner>
+    : <StateBanner state="error">{subject} · {reading.reason} No fixture data is shown instead.</StateBanner>;
+}
