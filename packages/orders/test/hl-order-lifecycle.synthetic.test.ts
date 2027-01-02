@@ -250,6 +250,22 @@ test("an empty page cannot erase an earlier ambiguous trade", () => {
   assert.equal(collision.executedSize, null);
 });
 
+test("a mixed late page cannot overturn an earlier expiry proof", () => {
+  const late = { ...row, timeMs: 60_502, size: "1" };
+  const mixed = read([unmatched, late], 100, 60_502);
+  const expired = replay(signed, missing, read());
+  assert.equal(hl.view(expired).state, "expired");
+  for (const pair of permutations<hl.Event>([read(), mixed])) {
+    const result = hl.view(replay(signed, missing, ...pair));
+    checkUnknown(result, "contradictory-evidence");
+    assert.equal(result.executedSize, "1");
+  }
+  const numeric = read([{ ...row, size: "1", clientOrderId: null }]);
+  checkUnknown(hl.view(replay(signed, missing, numeric, opened)), "contradictory-evidence");
+  const inconsistent = replay(signed, { ...cancelled, executedSize: "0.4" }, read());
+  checkUnknown(hl.view(hl.record(inconsistent, read([unmatched]))), "contradictory-evidence");
+});
+
 test("a terminal report needs an execution figure before offering any retry", () => {
   const refused = hl.view(replay(signed, rejected));
   assert.equal(refused.state, "rejected");

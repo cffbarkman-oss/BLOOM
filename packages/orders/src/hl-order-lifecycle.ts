@@ -209,16 +209,18 @@ export function view(input: Order) {
     if (s.executedSize !== null) prove(units(s.executedSize));
   }
   // Empty pages cannot erase earlier evidence. A resting order may fill after expiry.
-  const ambiguous = history.filter(f => !belongs(f) && !f.known && f.coin === d.coin && f.side === d.side && f.timeMs >= start);
+  const unmatched = (f: Fill) => !f.known && f.coin === d.coin && f.side === d.side && f.timeMs >= start;
+  const ambiguous = history.filter(f => unmatched(f) && !belongs(f));
   let absence = false;
   for (const p of pages) {
     if (p.status !== "complete") continue;
     const listed = Object.fromEntries(p.fills.filter(belongs).map(f => [String(f.tradeId), true]));
     if (own.some(f => p.startMs <= f.timeMs && f.timeMs <= p.endMs && !Object.hasOwn(listed, String(f.tradeId)))) conflict = true;
     if (p.startMs > start) continue;
-    const through = (until: number) => p.endMs >= until && !ambiguous.some(f => f.timeMs <= until);
-    if (through(end)) prove(sum);
-    if (p.endMs >= deadline && !ambiguous.length && !p.fills.some(belongs)) absence = true;
+    if (p.endMs >= end && (exact !== null || !ambiguous.some(f => f.timeMs <= end))) prove(sum);
+    // Test each negative proof independently. Later bindings or ambiguity must
+    // never hide a conflict between that proof and a positive execution.
+    if (p.endMs >= deadline && !p.fills.some(f => f.clientOrderId === clientOrderId || unmatched(f))) absence = true;
   }
   const gone = evidence.filter(e => e.kind === "not-found").reduce((ms, e) => Math.max(ms, e.venueMs), -1);
   const expired = gone > deadline && absence;
@@ -245,7 +247,7 @@ export function view(input: Order) {
   if (cancelled) return result("cancelled");
   if (rejected) return result("rejected");
   if (seen >= 0 && gone >= seen) return result("unknown", "venue-lost-order");
-  if (expired && seen < 0) return result("expired");
+  if (expired && seen < 0 && !ambiguous.length) return result("expired");
   if (amount > 0n) return result("partially-filled");
   if (seen >= 0) return result("open");
   if (gone >= 0 || requested || evidence.some(e => e.kind === "answer-lost" || e.kind === "fills-read")) {
