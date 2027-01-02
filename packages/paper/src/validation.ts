@@ -8,17 +8,26 @@ import {
 const ASCII_CONTROL = /[\u0000-\u001f\u007f]/;
 
 /**
- * A paper identifier is `prefix` plus a non-blank opaque tail, stored exactly as given.
- * Surrounding whitespace and control characters are refused rather than trimmed, so two
- * spellings of one identifier can never both pass. An empty or non-string prefix
- * matches nothing (fail closed), since `startsWith("")` accepts every namespace.
+ * The one rule for every paper identifier: creator, asset and quote request ids as a whole, and
+ * the tail of a namespaced id. The text is opaque and stored exactly as given. Edge whitespace
+ * (whatever `trim` removes) and ASCII controls are refused and never cleaned. A padded spelling
+ * therefore cannot pass as a second identifier. Interior spaces are part of the identifier.
+ */
+export function identifier(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0 && value === value.trim() && !ASCII_CONTROL.test(value);
+}
+
+/**
+ * A namespaced paper id is `prefix` plus a tail that is itself an `identifier`, so whitespace
+ * directly after the prefix is refused too. An empty or non-string prefix matches nothing
+ * (fail closed), since `startsWith("")` accepts every namespace.
  */
 export function validId(value: unknown, prefix: string): boolean {
   return typeof prefix === "string" && prefix.length > 0 &&
-    typeof value === "string" && value === value.trim() && !ASCII_CONTROL.test(value) &&
-    value.startsWith(prefix) && value.slice(prefix.length).trim().length > 0;
+    identifier(value) && value.startsWith(prefix) && identifier(value.slice(prefix.length));
 }
 
+/** A blank check for free text (reasons, source labels). Identifiers need `identifier`. */
 export function nonempty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
@@ -58,7 +67,7 @@ export function checkContext(value: PaperResult, seed?: number): SimulatedResult
 export function checkAccount(account: PaperAccount): SimulatedResultsDisclosure {
   if (!isRecord(account)) throw new TypeError("Invalid paper account");
   const disclosure = checkContext(account);
-  if (!validId(account.id, "paper:account:") || !nonempty(account.creatorId) ||
+  if (!validId(account.id, "paper:account:") || !identifier(account.creatorId) ||
       account.quoteAsset !== PAPER_QUOTE_ASSET || !validTime(account.openedAtMs) ||
       (account.resetFrom !== null && !validId(account.resetFrom, "paper:account:"))) {
     throw new TypeError("Invalid paper account");
@@ -72,10 +81,10 @@ export function checkOrder(order: PaperOrder, seed: number): void {
   if (!Number.isSafeInteger(seed)) throw new TypeError("Expected a safe-integer paper simulation seed");
   checkContext(order, seed);
   if (!validId(order.id, "paper:order:") || !validId(order.accountId, "paper:account:") ||
-      !nonempty(order.baseAssetId) || order.baseAssetId === PAPER_QUOTE_ASSET ||
+      !identifier(order.baseAssetId) || order.baseAssetId === PAPER_QUOTE_ASSET ||
       (order.side !== "buy" && order.side !== "sell") ||
       typeof order.baseUnits !== "bigint" || order.baseUnits <= 0n ||
-      !nonempty(order.quoteRequestId) || !validTime(order.createdAtMs)) {
+      !identifier(order.quoteRequestId) || !validTime(order.createdAtMs)) {
     throw new TypeError("Invalid paper order");
   }
 }

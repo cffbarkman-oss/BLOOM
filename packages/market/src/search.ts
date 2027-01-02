@@ -80,15 +80,18 @@ const WORD_BREAKS = /[\t\n\v\f\r\u0085]/gu;
 const INVISIBLE = /[\p{Cc}\p{Cs}\p{Default_Ignorable_Code_Point}]/gu;
 /** Printable ASCII is what most names are, and only case can change in it. */
 const PLAIN_ASCII = /^[\x20-\x7e]*$/u;
+/** A leading, trailing or repeated space, which `normalize` removes. */
+const EXTRA_SPACE = /^ | $| {2}/u;
 /** NFKC runs again at the end, because dropping invisibles and lowercasing can
  * both leave composable sequences. Final sigma is the only context-dependent
  * lowercase mapping. Folding it keeps word prefixes matching. */
 const foldUnicode = (text: string): string => text.normalize("NFKC")
   .replace(WORD_BREAKS, " ").replace(INVISIBLE, "").toLowerCase().replaceAll("\u03c2", "\u03c3")
   .normalize("NFKC");
-/** Text-matching form, applied alike to queries and indexed text. */
-const normalize = (text: string): string => (PLAIN_ASCII.test(text) ? text.toLowerCase() : foldUnicode(text))
-  .replace(/\s+/gu, " ").trim();
+/** Text-matching form, applied alike to queries and indexed text. Plain ASCII
+ * without extra spaces only needs lowercasing. The full fold returns the same. */
+const normalize = (text: string): string => PLAIN_ASCII.test(text) && !EXTRA_SPACE.test(text)
+  ? text.toLowerCase() : foldUnicode(text).replace(/\s+/gu, " ").trim();
 const nonempty = (text: string): boolean => typeof text === "string" && text.trim() !== "";
 const nonnegative = (value: number): boolean => Number.isFinite(value) && value >= 0;
 const count = (value: number): boolean => Number.isSafeInteger(value) && value >= 0;
@@ -96,16 +99,17 @@ const observed = <T>(entry: Evidence<T>): T | null => entry.state === "observed"
 
 /** Canonical plain data gives the same snapshot bytes for equivalent input
  * ordering (including nested object properties). The named rank inputs above
- * are exhaustive; additional placement metadata cannot escape via evidence. */
+ * are exhaustive; additional placement metadata cannot escape via evidence.
+ * The copy is frozen all the way down, so an answer may share it. */
 function searchCopy<T>(value: T): T {
   const canonical = (item: unknown): unknown => {
     // Match the project repository's canonical numeric domain in both the
     // standalone index and its durable checkpoint.
     if (Object.is(item, -0)) throw new TypeError("Invalid search numeric representation");
-    if (Array.isArray(item)) return item.map(canonical);
+    if (Array.isArray(item)) return Object.freeze(item.map(canonical));
     if (item === null || typeof item !== "object") return item;
-    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
-      .map(([key, child]) => [key, canonical(child)]));
+    return Object.freeze(Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
+      .map(([key, child]) => [key, canonical(child)])));
   };
   return canonical(marketCopy(value)) as T;
 }
@@ -196,11 +200,41 @@ function compareMetric(left: number | null, right: number | null): number {
   return left > right ? -1 : left < right ? 1 : 0;
 }
 
+/** A matching document with what orders it. `metric` is read once per search,
+ * not once per comparison. */
+interface Candidate {
+  readonly document: SearchDocument;
+  readonly match: SearchMatch;
+  readonly metric: number | null;
+}
+
+/** The order `SearchResult.ordering` names. It is total, because project ids
+ * are unique, so two candidates never compare equal. */
+const compareCandidates = (a: Candidate, b: Candidate): number =>
+  Number(b.match === "exact-address") - Number(a.match === "exact-address")
+    || compareMetric(a.metric, b.metric)
+    || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.document.id, b.document.id);
+
+/** Offer one candidate to `best`, which stays sorted and never holds more than
+ * `limit`. Most candidates lose to the last one kept, after one comparison. */
+function keepBest(best: Candidate[], candidate: Candidate, limit: number): void {
+  if (best.length === limit) {
+    if (compareCandidates(candidate, best[limit - 1]) > 0) return;
+    best.pop();
+  }
+  let low = 0, high = best.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (compareCandidates(candidate, best[middle]) < 0) high = middle; else low = middle + 1;
+  }
+  best.splice(low, 0, candidate);
+}
+
 /** Detached snapshot, one record per project. Only the listed documents supplied by
  * the caller are indexed; listing filtering is performed before constructing it.
  */
 export class MarketSearchIndex {
-  private readonly documents: readonly SearchDocument[];
+  private documents: readonly SearchDocument[];
 
   constructor(documents: readonly SearchDocument[]) {
     if (!Array.isArray(documents)) throw new TypeError("Search documents require an array");
@@ -226,15 +260,34 @@ export class MarketSearchIndex {
     }).sort((a, b) => compareText(a.id, b.id));
   }
 
+  /** A new index of the documents held here under `keep`, which were validated and
+   * detached when this index was built, and of `added`, which are validated now. */
+  revise(keep: ReadonlySet<ProjectId>, added: readonly SearchDocument[]): MarketSearchIndex {
+    if (keep.size > 0 || added.length > 0 || this.documents.length > 0) requireReconCompliance("promotion");
+    const next = new MarketSearchIndex(added);
+    const kept = this.documents.filter(document => keep.has(document.id));
+    if (kept.length !== keep.size || next.documents.some(document => keep.has(document.id)))
+      throw new TypeError("Invalid or duplicate project id");
+    next.documents = [...kept, ...next.documents].sort((a, b) => compareText(a.id, b.id));
+    return next;
+  }
+
   snapshot(id: string): SearchIndexSnapshot {
     if (this.documents.length > 0) requireReconCompliance("promotion");
     if (!nonempty(id)) throw new TypeError("Missing search snapshot id");
     return marketCopy({ id, documents: this.documents });
   }
 
+  /** The answer of `search`, with the documents of this index instead of copies.
+   * They are frozen. For a caller that copies what it passes on anyway. */
+  rank(query: string, sort?: MarketSort, limit?: number): SearchResult {
+    return this.search(query, sort, limit, ranked => ranked);
+  }
+
   /** The result echoes the trimmed query. The order is total (project ids are
-   * unique), so it never depends on the order documents were supplied in. */
-  search(query: string, sort: MarketSort = "recency", limit = 50): SearchResult {
+   * unique), so it never depends on the order documents were supplied in.
+   * `copy` is for `rank`, so that both have the one approval check below. */
+  search(query: string, sort: MarketSort = "recency", limit = 50, copy: (ranked: SearchResult) => SearchResult = marketCopy): SearchResult {
     // The length bound applies to the input, before any normalization work.
     // NFKC expands one character to at most 18, so that work stays bounded too.
     const q = typeof query === "string" ? query.trim() : null;
@@ -245,17 +298,21 @@ export class MarketSearchIndex {
     // read. Unlike cross-entity factual search, this contract is all publication.
     requireReconCompliance("promotion");
     const folded = normalize(q);
-    const matches = this.documents.flatMap(document => {
+    // One pass: count every match, keep only the page. The order is total, so
+    // the page equals the head of all matches sorted.
+    const best: Candidate[] = [];
+    let total = 0;
+    for (const document of this.documents) {
       const matched = match(document, q, folded);
-      return matched === null ? [] : [{ ...document, match: matched }];
-    }).sort((a, b) => Number(b.match === "exact-address") - Number(a.match === "exact-address")
-      || compareMetric(rankedValue(a.rankingInputs[sort], sort), rankedValue(b.rankingInputs[sort], sort))
-      || MATCH_ORDER[a.match] - MATCH_ORDER[b.match] || compareText(a.id, b.id));
-    return marketCopy({
+      if (matched === null) continue;
+      total++;
+      keepBest(best, { document, match: matched, metric: rankedValue(document.rankingInputs[sort], sort) }, limit);
+    }
+    return copy({
       query: q, sort,
       ordering: ["exact-address", "selected-data-desc", "prefix", "approximate-prefix", "project-id-asc"],
-      rankingInputs: MARKET_SORTS,
-      total: matches.length, results: matches.slice(0, limit),
+      rankingInputs: [...MARKET_SORTS],
+      total, results: best.map(({ document, match }) => ({ ...document, match })),
     });
   }
 }

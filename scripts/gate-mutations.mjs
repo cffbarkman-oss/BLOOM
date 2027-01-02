@@ -115,12 +115,12 @@ function childEnvironment(home) {
 
 /**
  * True when check-all's own index, counts and map gates report package-derived aggregate drift
- * as a notice: a CI push to main (scripts/counts.mjs registersDriftNoticeOnly). There, main's
+ * as a notice: a CI push to main or the nightly run (counts.mjs registersDriftNoticeOnly). There, main's
  * aggregates may lag behind its fragments until the next registers refresh lands. The copies run without
  * GITHUB_EVENT_NAME and GITHUB_REF (childEnvironment), so their gates stay strict. Only in that
  * case runMutation renders the copy's aggregates from its fragments before the clean control,
  * so the planted case is the only drift the control and the mutated run meet. Wherever the real
- * gates are strict (pull requests, nightly, dispatch and local runs), the copy stays exactly as checked out.
+ * gates are strict (pull requests, dispatch and local runs), the copy stays exactly as checked out.
  */
 export function copyNeedsRegistersRefresh({ source = process.cwd(), env = process.env, mode } = {}) {
   return registersDriftNoticeOnly({ mode: registersMode({ root: source, env, mode }), env }); // throws on an unknown explicit mode
@@ -221,7 +221,7 @@ export function renderGateGuide(root = process.cwd()) {
     "", ...cadenceGuide(), "", "## Gates and planted violations", "",
     "| Gate | What the gate checks | Synthetic planted violation | Required mutation evidence |",
     "| --- | --- | --- | --- |",
-    ...rows, "", ...openGaps(),
+    ...rows, "", ...resolutionRule(), "", ...openGaps(),
     "",
   ].join("\n");
 }
@@ -381,6 +381,72 @@ function cadenceGuide() {
     "- **Unknown.** No run was made at that commit. A run at another commit does not carry over.",
     "",
     "A run with a `MISSED` or `ERROR` line exits nonzero. Do not report it as passing.",
+  ];
+}
+
+function resolutionRule() {
+  const gate = "unit tests";
+  gateNumber(gate);
+  return [
+    "## Recording a resolved round-four oracle cohort",
+    "",
+    "Dated owner rule (17 Dec 2026, B4 A): a pull request that fixes round-four oracle disagreements may add a",
+    "resolution entry that cites the pull request itself. The checks accept a changed cohort count only when",
+    "such an entry matches the change exactly. The frozen round-four rows never change: neither the finding rows",
+    "in `docs/audit/R4-FINDINGS.json` nor the counts and id-set pins in `scripts/oracle-diff-round4.mjs`.",
+    "A finding row is frozen as a whole. A fixed finding therefore keeps its `status` and every other field.",
+    "",
+    "Entries live in `docs/audit/R4-ORACLE-RESOLUTIONS.json`, a JSON array rendered with two-space indentation:",
+    "",
+    "```json",
+    "[",
+    "  {",
+    '    "finding": "R4-ORACLE-001",',
+    '    "fromCount": 40,',
+    '    "toCount": 0,',
+    '    "resolvedBy": "<queue item id>",',
+    '    "ruleRef": "owner 2026-12-17 B4 A"',
+    "  }",
+    "]",
+    "```",
+    "",
+    "To record a fix:",
+    "",
+    "1. Regenerate the area reports with their scripts and add the entry. `fromCount` is the frozen count",
+    "   and `toCount` is the count now. A resolution only removes disagreements, so `toCount` is the lower one.",
+    "   Every resolved row stays in its area report with verdict `agree`.",
+    "2. Run `node scripts/oracle-diff-round4.mjs`. The index then lists the live rows and the entry, with the",
+    "   reviewed rows that agree now as its `resolvedIds`.",
+    "3. Commit the entry and the index in one pull request: in one commit, or the entry first. Each subject",
+    "   names the cited queue item in a form that the `commit scope` gate accepts: `fix(review-<id>): `,",
+    "   `review(<id>): ` or `ci(<id>): `.",
+    "4. Run both checks on the last of these commits. An entry or index that is not committed yet fails them.",
+    "",
+    "`scripts/oracle-diff-round4.mjs --check` and `docs/audit/r4-repros/check-reported-evidence.synthetic.mjs`",
+    "apply the rule, and the `" + gate + "` gate runs both. Both count the rows of the area reports,",
+    "so a stale index passes neither. They still refuse:",
+    "",
+    "- a changed count with no entry, or with an entry for other counts;",
+    "- a second entry for the same finding;",
+    "- an entry for an unknown finding, or for a cohort whose count is still the frozen one;",
+    "- a disagreeing row outside the reviewed set, even if the count is right;",
+    "- a reviewed row that was deleted or renamed instead of resolved;",
+    "- an entry whose commit names another queue item or none;",
+    "- a row that disagrees again while a later pull request resolves another one, at the same count;",
+    "- any change to a cohort triaged as a documentation ambiguity, because it has no finding to cite.",
+    "",
+    "The evidence check also reads the finding rows and the values behind two findings. It refuses these as well:",
+    "",
+    "- any edit to a field of a frozen finding row, even with an entry;",
+    "- a live row of `R4-ORACLE-001` without two different `sqrt` values, one from each side;",
+    "- a live row of `R4-ORACLE-003` where the implementation has an ideal rate or the oracle has none.",
+    "",
+    "When a later pull request changes the same cohort again, it replaces the entry. The new one starts at the",
+    "frozen count again and cites the later item. That holds even if the change only restores ids that the",
+    "earlier pull request once recorded. An entry or index that was committed under a wrong subject is taken",
+    "back in one commit, both files together as they are on the base branch, and both are added again in the",
+    "next. If a merge of the base branch conflicts in the index, regenerate the index before you commit that",
+    "merge.",
   ];
 }
 

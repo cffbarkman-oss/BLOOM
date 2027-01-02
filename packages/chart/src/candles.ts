@@ -9,14 +9,15 @@
 
 export type Interval = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
 
-export const INTERVAL_SECONDS: Record<Interval, number> = {
+/** Frozen, because every chart surface and `isInterval` read this one table. */
+export const INTERVAL_SECONDS: Readonly<Record<Interval, number>> = Object.freeze({
   "1m": 60,
   "5m": 300,
   "15m": 900,
   "1h": 3_600,
   "4h": 14_400,
   "1d": 86_400,
-};
+});
 
 export function isInterval(value: unknown): value is Interval {
   return typeof value === "string" && Object.hasOwn(INTERVAL_SECONDS, value);
@@ -34,6 +35,26 @@ export interface Trade {
   quoteMint?: string;
   /** Independently supplied quote precision, absent/null when unknown. */
   quoteDecimals?: number | null;
+}
+
+/**
+ * A trade with the identity that its source gave it, such as a canonical event id. Two trades can
+ * share every other field: swaps in one second may have the same price and size. So only an equal id
+ * makes two deliveries one trade.
+ */
+export interface IdentifiedTrade extends Trade {
+  id: string;
+}
+
+/** What a chart learns after it has built its bars. Both lists are required, so a misspelt one is refused. */
+export interface TradeCorrections {
+  /**
+   * Trades that arrived late, arrived again or came back changed, in arrival order. A trade
+   * with a known id replaces the stored one: the last version wins. An identical copy changes nothing.
+   */
+  trades: readonly IdentifiedTrade[];
+  /** Ids a reorganisation dropped. An id that `trades` also holds was included again: it stays. */
+  removed: readonly string[];
 }
 
 export interface Candle {
@@ -77,6 +98,19 @@ function assertSingleQuoteMint(entries: readonly { quoteMint?: string; quoteDeci
   }
 }
 
+function assertTrade(trade: Trade): void {
+  if (!Number.isFinite(trade.price) || trade.price <= 0) {
+    throw new Error("trade price must be a positive finite number");
+  }
+  if (typeof trade.baseSize !== "bigint" || trade.baseSize < 0n ||
+      typeof trade.quoteSize !== "bigint" || trade.quoteSize < 0n) {
+    throw new Error("trade sizes must be nonnegative bigints");
+  }
+  if (!Number.isFinite(trade.timestamp) || trade.timestamp < 0) {
+    throw new Error("timestamp must be a finite nonnegative number");
+  }
+}
+
 /**
  * Builds candles from trades, sorted and bucketed. Trades may arrive unsorted.
  * Equal timestamps retain input order; event-backed callers provide replay-ordered trades.
@@ -91,13 +125,7 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
   const buckets = new Map<number, Candle>();
 
   for (const trade of [...trades].sort((a, b) => a.timestamp - b.timestamp)) {
-    if (!Number.isFinite(trade.price) || trade.price <= 0) {
-      throw new Error("trade price must be a positive finite number");
-    }
-    if (typeof trade.baseSize !== "bigint" || trade.baseSize < 0n ||
-        typeof trade.quoteSize !== "bigint" || trade.quoteSize < 0n) {
-      throw new Error("trade sizes must be nonnegative bigints");
-    }
+    assertTrade(trade);
     const time = bucketStart(trade.timestamp, interval);
     const existing = buckets.get(time);
     if (existing === undefined) {
@@ -126,6 +154,77 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
   return [...buckets.values()].sort((a, b) => a.time - b.time);
 }
 
+function assertTradeId(id: unknown): void {
+  if (typeof id !== "string" || id.length === 0) throw new Error("trade id must be a nonempty string");
+}
+
+/** Whether two copies of one trade say the same. An absent quote precision and null both mean unknown. */
+function sameTrade(left: IdentifiedTrade, right: IdentifiedTrade): boolean {
+  return left.timestamp === right.timestamp
+    && left.price === right.price
+    && left.baseSize === right.baseSize
+    && left.quoteSize === right.quoteSize
+    && left.quoteMint === right.quoteMint
+    && (left.quoteDecimals ?? null) === (right.quoteDecimals ?? null);
+}
+
+/**
+ * Applies corrections to a trade history and returns the corrected history in time order, as copies.
+ *
+ * Trades with equal timestamps keep their order in `history`. A replaced trade keeps the place of the
+ * trade it replaces, and a new one comes after them, as `buildCandles` places a trade that arrives
+ * last. A removed id that the history does not hold is ignored: a notice may name a trade this chart
+ * never had. Refused: a history that holds one id twice, because its bars counted that trade twice,
+ * and a correction in another quote mint or precision. The inputs are not changed.
+ */
+export function correctTrades(
+  history: readonly IdentifiedTrade[],
+  corrections: TradeCorrections,
+): IdentifiedTrade[] {
+  if (!Array.isArray(history)) throw new Error("trade history must be an array");
+  if (typeof corrections !== "object" || corrections === null ||
+      !Array.isArray(corrections.trades) || !Array.isArray(corrections.removed)) {
+    throw new Error("trade corrections must have a trades list and a removed list");
+  }
+  for (const trade of [...history, ...corrections.trades]) {
+    if (typeof trade !== "object" || trade === null) throw new Error("trade must be an object");
+    assertTradeId(trade.id);
+    assertTrade(trade);
+  }
+  assertSingleQuoteMint([...history, ...corrections.trades]);
+
+  // A key keeps its place in a Map when its value is replaced later.
+  const byId = new Map<string, IdentifiedTrade>();
+  for (const trade of history) {
+    if (byId.has(trade.id)) throw new Error("trade history holds trade " + trade.id + " twice");
+    byId.set(trade.id, { ...trade });
+  }
+  const included = new Set(corrections.trades.map((trade) => trade.id));
+  for (const id of corrections.removed) {
+    assertTradeId(id);
+    if (!included.has(id)) byId.delete(id);
+  }
+  for (const trade of corrections.trades) {
+    const known = byId.get(trade.id);
+    if (known === undefined || !sameTrade(known, trade)) byId.set(trade.id, { ...trade });
+  }
+  return [...byId.values()].sort((a, b) => a.timestamp - b.timestamp);
+}
+
+/** Whether two candles are the same bar. An absent quote precision and null both mean unknown. */
+export function sameCandle(left: Candle, right: Candle): boolean {
+  return left.time === right.time
+    && left.open === right.open
+    && left.high === right.high
+    && left.low === right.low
+    && left.close === right.close
+    && left.volumeBase === right.volumeBase
+    && left.volumeQuote === right.volumeQuote
+    && left.trades === right.trades
+    && left.quoteMint === right.quoteMint
+    && (left.quoteDecimals ?? null) === (right.quoteDecimals ?? null);
+}
+
 /**
  * Merges two candle series that may come from different sources.
  *
@@ -133,6 +232,9 @@ export function buildCandles(trades: Trade[], interval: Interval): Candle[] {
  * ordering on time - the merge cannot recover a true OHLC if the two sources disagree about
  * ordering, so this is for combining complementary sources (one for early history, one for live),
  * not for reconciling conflicting feeds.
+ *
+ * Trade counts are summed too. If one source reports no count for a shared bucket, the total is
+ * unknown and the merged candle carries none.
  */
 export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
   const candles = [...left, ...right];
@@ -145,7 +247,8 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
       merged.set(candle.time, { ...candle });
       continue;
     }
-    merged.set(candle.time, {
+    const counted = existing.trades !== undefined && candle.trades !== undefined;
+    const sum = {
       time: candle.time,
       open: existing.open,
       high: Math.max(existing.high, candle.high),
@@ -155,12 +258,20 @@ export function mergeCandles(left: Candle[], right: Candle[]): Candle[] {
       volumeQuote: existing.volumeQuote + candle.volumeQuote,
       ...(candle.quoteMint === undefined ? {} : { quoteMint: candle.quoteMint }),
       ...(candle.quoteDecimals === undefined ? {} : { quoteDecimals: candle.quoteDecimals }),
-      trades: existing.trades + candle.trades,
-    });
+      ...(counted ? { trades: existing.trades + candle.trades } : {}),
+    } as Candle;
+    // Two valid counts can add up past the safe integers, where the total is no longer exact.
+    assertCandle(sum);
+    merged.set(candle.time, sum);
   }
   return [...merged.values()].sort((a, b) => a.time - b.time);
 }
 
+/**
+ * The one rule for a bar. A trade count may be absent, because an untyped source may not report one.
+ * A present count must be a nonnegative safe integer. NaN never equals itself, so a bar with that
+ * count would conflict with its own copy.
+ */
 function assertCandle(candle: Candle): void {
   if (!Number.isFinite(candle.time) || candle.time < 0) {
     throw new Error("candle time must be a finite nonnegative number");
@@ -180,6 +291,9 @@ function assertCandle(candle: Candle): void {
   if (typeof candle.volumeBase !== "bigint" || candle.volumeBase < 0n ||
       typeof candle.volumeQuote !== "bigint" || candle.volumeQuote < 0n) {
     throw new Error("candle volumes must be nonnegative bigints");
+  }
+  if (candle.trades !== undefined && (!Number.isSafeInteger(candle.trades) || candle.trades < 0)) {
+    throw new Error("bar at " + candle.time + " trade count must be a nonnegative safe integer");
   }
 }
 

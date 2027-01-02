@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "Fixture-only Night Orchard read workspace and accessible presentation components.",
+  "description": "Night Orchard workspace with a synthetic fixture preview, a separate live devnet mode, and accessible presentation components.",
   "type": "module",
   "exports": {
     ".": {
@@ -13,7 +13,8 @@
   },
   "scripts": {
     "preview": "node dist/src/preview.js",
-    "test:browser": "node --test test/browser.mjs test/release.mjs test/release-two.mjs test/accessibility.synthetic.mjs"
+    "preview:archive": "node -e \"import('./dist/src/preview.js').then(({fixtureServer}) => fixtureServer().listen(4174, '127.0.0.1', () => console.log('Archive workspace at http://127.0.0.1:4174/#market')))\"",
+    "test:browser": "node --test test/browser.mjs test/release.mjs test/release-two.mjs test/accessibility.synthetic.mjs test/starting.synthetic.mjs"
   },
   "dependencies": {
     "@bark/api-client": "0.1.0",

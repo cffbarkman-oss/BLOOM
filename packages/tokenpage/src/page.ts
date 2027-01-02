@@ -11,6 +11,10 @@
  */
 
 import { assertCandles, type Candle, type Marker, markersInWindow } from "@bark/chart";
+import { buildJupiterPreviewSection, JUPITER_PREVIEW_STALE_AFTER_SECONDS, type JupiterPreviewInput, type JupiterPreviewSection } from "./jupiter-zero-fee-preview.js";
+import {
+  buildGraduationSection, GRADUATION_STALE_AFTER_SECONDS, type GraduationProgressInput, type GraduationSection,
+} from "./tokenpage-graduation-progress.js";
 
 export interface TokenIdentity {
   mint: string;
@@ -103,12 +107,17 @@ export interface TokenPage {
   flow: FlowSummary;
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
+  /** Curve progress and graduation state. Present only when the caller supplied graduation readings. */
+  graduation?: GraduationSection;
+  /** A read-only Jupiter preview of one swap, or the reason that there is none. Present only when the caller supplied one. */
+  jupiterPreview?: JupiterPreviewSection;
   /** Unix seconds when this view was composed. */
   generatedAt: number;
 }
 
 /**
- * The single rule for a token's phase: graduated once the raise meets the target.
+ * The rule for a token's phase from its launch amounts alone: graduated once the raise meets the target.
+ * A page that also has graduation readings follows those instead (`TokenPageInput.graduation`).
  *
  * Exported because a second copy of this comparison in the CLI would eventually disagree with this
  * one, and a product that shows two phases for one token has no phase at all.
@@ -135,9 +144,48 @@ export interface TokenPageInput {
   flow: FlowSummary;
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
+  /**
+   * The host's curve reading and graduation evidence for this mint. With them the page's `phase` is
+   * "graduated" only for a verified graduation, whatever the amounts in `launch` say. "curve" then means
+   * that no graduation is verified, and the section's own state says what is known.
+   */
+  graduation?: GraduationProgressInput;
+  /** The host's last Jupiter Router `/build` preview for this mint, without its transaction. */
+  jupiterPreview?: JupiterPreviewInput;
   now: number;
-  /** Optional display window for markers; defaults to the first and last candle. */
+  /**
+   * Optional display window for markers, both ends included. The default runs from the first candle's
+   * start to the last second of the newest candle, whose length is taken as the smallest gap between
+   * consecutive starts. One candle shows no gap, so only markers at its start are kept. With no
+   * candles every marker is kept.
+   */
   window?: { from: number; to: number };
+}
+
+/** The marker window a page uses when its caller names none. Expects candles `assertCandles` accepted. */
+function defaultMarkerWindow(candles: readonly Candle[]): { from: number; to: number } {
+  const first = candles[0];
+  const last = candles[candles.length - 1];
+  if (first === undefined || last === undefined) {
+    // No candle bounds the display, so no marker is outside it. markersInWindow refuses infinite
+    // bounds; the widest finite ones keep its validation and its sorting.
+    return { from: -Number.MAX_VALUE, to: Number.MAX_VALUE };
+  }
+  // One candle alone does not show its interval, and guessing one could place a later event inside
+  // it. So the window stays at that candle's start.
+  if (candles.length === 1) return { from: first.time, to: last.time };
+  // Buckets without trades have no candle, so a gap can span several intervals. The smallest gap is
+  // the closest estimate of the interval that the starts alone can show.
+  let gap = Number.POSITIVE_INFINITY;
+  let previous = first.time;
+  for (let position = 1; position < candles.length; position += 1) {
+    const time = candles[position]!.time;
+    gap = Math.min(gap, time - previous);
+    previous = time;
+  }
+  // Starts are whole Unix seconds. The floor of 0 keeps the window from ending before the last start
+  // if a caller passes fractional ones, which assertCandles allows.
+  return { from: first.time, to: last.time + Math.max(gap - 1, 0) };
 }
 
 const ORDER: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
@@ -172,11 +220,23 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     throw new Error("platform fee must be an integer within 0..10000 bps");
   }
 
-  const from = input.window?.from ?? input.candles[0]?.time ?? 0;
-  const to = input.window?.to ?? input.candles[input.candles.length - 1]?.time ?? 0;
+  // A caller's window is used as given; a bound it leaves out falls back to a candle's start.
+  const { from, to } = input.window == null ? defaultMarkerWindow(input.candles) : {
+    from: input.window.from ?? input.candles[0]?.time ?? 0,
+    to: input.window.to ?? input.candles[input.candles.length - 1]?.time ?? 0,
+  };
 
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
-  const phase = launchPhase(input.launch);
+  const byAmounts = launchPhase(input.launch);
+  const now = input.now;
+  const readings = input.graduation ?? null;
+  const at = { mint: input.tradeSubject.mint, atMs: Number.isFinite(now) ? now * 1000 : null };
+  const graduation = readings === null ? null : buildGraduationSection(readings, { ...at, staleAfterSeconds: GRADUATION_STALE_AFTER_SECONDS });
+  const swap = input.jupiterPreview ?? null;
+  const jupiterPreview = swap === null ? null : buildJupiterPreviewSection(swap, {
+    ...at, staleAfterSeconds: JUPITER_PREVIEW_STALE_AFTER_SECONDS, tokenDecimals: input.identity.decimals,
+  });
+  const phase: Phase = graduation === null ? byAmounts : graduation.state === "graduated" ? "graduated" : "curve";
   if (!Number.isInteger(input.launch.reservedReleasedBps) || input.launch.reservedReleasedBps < 0 || input.launch.reservedReleasedBps > 10_000) {
     throw new RangeError("reservedReleasedBps must be an integer within 0..10000 bps");
   }
@@ -199,7 +259,9 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     flow: input.flow,
     launch: input.launch,
     authenticity: input.authenticity,
-    generatedAt: input.now,
+    ...(graduation === null ? {} : { graduation }),
+    ...(jupiterPreview === null ? {} : { jupiterPreview }),
+    generatedAt: now,
   };
 }
 

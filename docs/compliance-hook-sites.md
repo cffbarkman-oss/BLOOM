@@ -169,16 +169,23 @@ register unchanged; search the file for the scope.
 | `packages/market/src/listing.ts` | `ListingService.delist` | `requireReconCompliance` | listing |
 | `packages/market/src/listing.ts` | `ListingService.review` | `requireReconCompliance` | listing |
 | `packages/market/src/search.ts` | `MarketSearchIndex` | `requireReconCompliance` | promotion |
+| `packages/market/src/search.ts` | `MarketSearchIndex.revise` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchIndex.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchIndex.snapshot` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchStore.get` | `requireReconCompliance` | promotion |
 | `packages/market/src/search.ts` | `MarketSearchStore.rebuild` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.alertObservation` | `requireReconCompliance` | publication |
 | `packages/market/src/service.ts` | `MarketService.delist` | `requireReconCompliance` | listing |
+| `packages/market/src/service.ts` | `MarketService.ensureSearchAvailable` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.listed` | `reconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.review` | `requireReconCompliance` | listing |
-| `packages/market/src/service.ts` | `MarketService.search` | `requireReconCompliance` | promotion |
 | `packages/market/src/service.ts` | `MarketService.updateIndex` | `reconCompliance` | promotion |
+| `packages/market/src/watchlist-privacy.ts` | `watchlistPrivacyPort` #1 | `requireReconCompliance` | privacy |
+| `packages/market/src/watchlist-privacy.ts` | `watchlistPrivacyPort` #2 | `requireReconCompliance` | privacy |
+| `packages/market/src/watchlist-privacy.ts` | `watchlistPrivacyPort` #3 | `requireReconCompliance` | privacy |
+| `packages/market/src/watchlist.ts` | `PrivateWatchlistStore.accountHistory` | `requireReconCompliance` | privacy |
+| `packages/market/src/watchlist.ts` | `PrivateWatchlistStore.closeAccount` | `requireReconCompliance` | privacy |
+| `packages/market/src/watchlist.ts` | `PrivateWatchlistStore.eraseAccount` | `requireReconCompliance` | privacy |
 | `packages/messaging/src/gates.ts` | `requireRoomCompliance` | `requireReconCompliance` | eligibility-restricted |
 | `packages/messaging/src/service.ts` | `MessagingService.#moderationPort` #1 | `requireReconCompliance` | privacy |
 | `packages/messaging/src/service.ts` | `MessagingService.#moderationPort` #2 | `requireReconCompliance` | privacy |

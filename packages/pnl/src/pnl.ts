@@ -78,16 +78,22 @@ function compareSize(a: bigint, b: bigint): number {
 // The same conservative rule as reporting-cost.ts: only the wrapped native mint implies a precision.
 const NATIVE_SOL_MINT = "So11111111111111111111111111111111111111112";
 
-/**
- * The quote identity of a fill is the pair (quoteMint, quoteDecimals); quote amounts can be netted
- * or summed only inside one identity. An absent mint is an identity of its own and never matches a
- * known mint. An unobserved precision (absent or null) never matches an observed one, except that
- * the native mint establishes 9.
- */
-function quoteIdentity(fill: Fill): string {
-  const decimals = fill.quoteDecimals ?? (fill.quoteMint === NATIVE_SOL_MINT ? 9 : null);
-  // The precision is the text after the last "|", so no mint spelling can forge another identity.
-  return (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|" + (decimals ?? "unobserved");
+/** Legacy fills may omit denomination evidence. Supplied fields must be well formed. */
+export function validQuoteMint(value: unknown): value is string | undefined {
+  return value === undefined || (typeof value === "string" && value !== "unknown"
+    && value.length > 0 && value.trim() === value);
+}
+
+export function validQuoteDecimals(value: unknown): value is number | undefined | null {
+  return value === undefined || value === null
+    || (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 255);
+}
+
+/** Match both quote mint and precision. Only native SOL implies a precision. */
+export function hasOtherQuote(a: Fill, b: Fill): boolean {
+  if (a.quoteMint !== b.quoteMint) return true;
+  const implied = a.quoteMint === NATIVE_SOL_MINT ? 9 : null;
+  return (a.quoteDecimals ?? implied) !== (b.quoteDecimals ?? implied);
 }
 
 /**
@@ -132,6 +138,230 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
     && isOrdinal(a.index) && isOrdinal(b.index) && a.index !== b.index;
 }
 
+/** A mixed position can be omitted from rankings only after every fill passed validation. */
+export class MixedQuoteError extends PnlError {}
+
+/** Copy FIFO inputs explicitly to include non-enumerable fields. */
+export function copyFill(fill: Fill, wallet: string, mint: string): Fill {
+  const { id, side, baseSize, quoteSize, quoteMint, quoteDecimals, at, slot, transactionIndex,
+    index, signature, source, reportSequence } = fill;
+  return { id, wallet, mint, side, baseSize, quoteSize, quoteMint, quoteDecimals, at, slot, transactionIndex,
+    index, signature, source, reportSequence };
+}
+
+function checkQuote(fill: Fill, first: Fill): void {
+  if (hasOtherQuote(fill, first)) {
+    throw new MixedQuoteError("fill " + fill.id + " has a different quote denomination from fill " + first.id
+      + "; mixed quote denominations cannot be netted into one position");
+  }
+}
+
+function checkTime(fill: Fill): void {
+  if (!Number.isFinite(fill.at) || fill.at < 0) throw new PnlError("fill timestamp must be a finite nonnegative number");
+}
+
+function checkSide(fill: Fill): void {
+  if (fill.side !== "buy" && fill.side !== "sell") throw new PnlError("fill side must be buy or sell");
+}
+
+function checkAmounts(fill: Fill): void {
+  if (typeof fill.baseSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown base amount");
+  if (typeof fill.quoteSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown quote amount");
+  if (fill.baseSize <= 0n) throw new PnlError("fill " + fill.id + " has a non-positive size");
+  if (fill.quoteSize < 0n) throw new PnlError("fill " + fill.id + " has a negative quote amount");
+  if (fill.quoteMint === "unknown") throw new PnlError("fill " + fill.id + " has an unknown quote denomination");
+  if (!validQuoteMint(fill.quoteMint)) {
+    throw new PnlError("fill " + fill.id + " quote mint must be a non-empty trimmed string");
+  }
+  if (!validQuoteDecimals(fill.quoteDecimals)) {
+    throw new PnlError("fill " + fill.id + " quote decimals must be an integer from 0 to 255");
+  }
+}
+
+function checkedFills(fills: readonly Fill[], wallet: string, mint: string): Fill[] {
+  const relevant: Fill[] = [];
+  fills.forEach(fill => {
+    if (typeof fill !== "object" || fill === null) throw new PnlError("expected a fill");
+    if (fill.wallet === wallet && fill.mint === mint) relevant.push(copyFill(fill, wallet, mint));
+  });
+  // Keep batch error precedence independent of the order used for matching.
+  relevant.forEach(checkTime);
+  relevant.forEach(checkSide);
+  relevant.forEach(checkAmounts);
+  for (const fill of relevant) checkQuote(fill, relevant[0]!);
+  return relevant;
+}
+
+function compareBySlot(a: Fill, b: Fill): number {
+  return compareChainOrder(a, b) || compareProvisional(a, b);
+}
+
+function compareByTime(a: Fill, b: Fill): number {
+  return a.at - b.at || compareBySlot(a, b);
+}
+
+function emptyBook() {
+  return {
+    lots: [] as Lot[], firstOpen: 0, baseHeld: 0n, costBasis: 0n, realizedPnl: 0n, unmatchedBase: 0n,
+    previous: undefined as Fill | undefined, lastKnown: undefined as Fill | undefined, orderUnknown: false,
+  };
+}
+
+/**
+ * In-memory FIFO for one wallet and mint. Other positions are ignored as in computePosition.
+ * Accepts both batches and individual fills. Snapshots take constant time.
+ * Ordered updates visit new fills and the lots they consume.
+ *
+ * A late fill can change any earlier match. Keep private copies for replay.
+ * The first slotless observation switches the position to timestamp order.
+ */
+export class IncrementalFifo {
+  readonly #wallet: string;
+  readonly #mint: string;
+  #history: Fill[] = [];
+  #first: Fill | undefined;
+  #useSlots = true;
+  #book = emptyBook();
+
+  constructor(wallet: string, mint: string, fills: readonly Fill[] = []) {
+    this.#wallet = wallet;
+    this.#mint = mint;
+    this.#append(checkedFills(fills, wallet, mint));
+  }
+
+  /** Refusal leaves the previous position intact. */
+  add(fill: Fill): void {
+    if (typeof fill !== "object" || fill === null) throw new PnlError("expected a fill");
+    const { wallet, mint } = fill;
+    if (typeof wallet !== "string" || typeof mint !== "string") throw new PnlError("expected a wallet and mint");
+    if (wallet !== this.#wallet || mint !== this.#mint) return;
+    const next = copyFill(fill, wallet, mint);
+    checkTime(next);
+    checkSide(next);
+    checkAmounts(next);
+    if (this.#first) checkQuote(next, this.#first);
+    this.#append([next]);
+  }
+
+  snapshot(): Position {
+    const { baseHeld, costBasis, realizedPnl, unmatchedBase, orderUnknown } = this.#book;
+    return {
+      mint: this.#mint, wallet: this.#wallet, baseHeld, costBasis, realizedPnl,
+      averageCost: baseHeld === 0n ? 0n : costBasis / baseHeld,
+      oversold: unmatchedBase > 0n, orderUnknown,
+    };
+  }
+
+  /** The cumulative shortfall can change in either direction when order changes. */
+  get unmatchedBase(): bigint {
+    return this.#book.unmatchedBase;
+  }
+
+  /** Sort each validated batch together. Rebuild at most once per boundary. */
+  #append(batch: Fill[]): void {
+    if (batch.length === 0) return;
+    this.#first ??= batch[0];
+    const useSlots = this.#useSlots && batch.every(fill => isOrdinal(fill.slot));
+    const compare = useSlots ? compareBySlot : compareByTime;
+    if (batch.length > 1) batch.sort(compare);
+    const previous = this.#book.previous;
+    const rebuild = previous !== undefined && (useSlots !== this.#useSlots || compare(previous, batch[0]!) > 0);
+    this.#useSlots = useSlots;
+    if (previous === undefined) {
+      this.#history = batch;
+    } else {
+      for (const fill of batch) this.#history.push(fill);
+    }
+    if (rebuild) {
+      this.#book = emptyBook();
+      this.#history.sort(compare);
+    }
+    for (const fill of rebuild ? this.#history : batch) this.#take(fill);
+  }
+
+  #take(fill: Fill): void {
+    const book = this.#book;
+    // Keep checking chain order across intervening legacy rows.
+    if (isOrdinal(fill.slot)) {
+      const known = book.lastKnown;
+      if (known && (!hasKnownOrder(known, fill) || compareChainOrder(known, fill) >= 0)) book.orderUnknown = true;
+      book.lastKnown = fill;
+    }
+    if (book.previous?.at === fill.at && !hasKnownOrder(book.previous, fill)) book.orderUnknown = true;
+    book.previous = fill;
+
+    if (fill.side === "buy") {
+      book.lots.push({ baseSize: fill.baseSize, quoteCost: fill.quoteSize });
+      book.baseHeld += fill.baseSize;
+      book.costBasis += fill.quoteSize;
+      return;
+    }
+
+    let remaining = fill.baseSize;
+    while (remaining > 0n && book.firstOpen < book.lots.length) {
+      const lot = book.lots[book.firstOpen]!;
+      const take = remaining < lot.baseSize ? remaining : lot.baseSize;
+      // Floor against the remaining lot. Its last slice releases every remaining quote unit.
+      const cost = take === lot.baseSize ? lot.quoteCost : (lot.quoteCost * take) / lot.baseSize;
+      book.costBasis -= cost;
+      book.realizedPnl -= cost;
+      lot.baseSize -= take;
+      lot.quoteCost -= cost;
+      remaining -= take;
+      if (lot.baseSize === 0n) book.firstOpen++;
+    }
+    if (book.firstOpen === book.lots.length) {
+      book.lots.length = 0;
+      book.firstOpen = 0;
+    }
+    // Credit only matched base, rounding proceeds once across all lots.
+    const matched = fill.baseSize - remaining;
+    book.baseHeld -= matched;
+    book.realizedPnl += (fill.quoteSize * matched) / fill.baseSize;
+    book.unmatchedBase += remaining;
+  }
+
+  /**
+   * Prefixes strictly before each nondecreasing instant, plus the whole history.
+   * Validate in input order before assigning fills to intervals.
+   */
+  static atBoundaries(fills: readonly Fill[], wallet: string, mint: string, instants: readonly number[]) {
+    const byTime = checkedFills(fills, wallet, mint).sort(compareByTime);
+    const fifo = new IncrementalFifo(wallet, mint);
+    let count = 0;
+    let largestSlot = -1;
+    let timestampConflict = false;
+    let orderUnknown = false;
+
+    function advance(instant: number): void {
+      const start = count;
+      const previousMax = largestSlot;
+      while (count < byTime.length && byTime[count]!.at < instant) {
+        const { slot } = byTime[count++]!;
+        if (!isOrdinal(slot)) continue;
+        // Across intervals slots must strictly increase. A split slot is also a conflict.
+        if (slot <= previousMax) timestampConflict = true;
+        if (slot > largestSlot) largestSlot = slot;
+      }
+      if (count > start) fifo.#append(byTime.slice(start, count));
+      orderUnknown ||= fifo.#book.orderUnknown;
+    }
+
+    const boundaries = [];
+    let previous = -Infinity;
+    for (const instant of instants) {
+      if (!Number.isFinite(instant) || instant < previous) {
+        throw new PnlError("FIFO boundaries must be finite and nondecreasing");
+      }
+      advance(instant);
+      previous = instant;
+      boundaries.push({ fills: count, realizedPnl: fifo.#book.realizedPnl, unmatchedBase: fifo.unmatchedBase });
+    }
+    advance(Infinity);
+    return { boundaries, whole: fifo.snapshot(), orderUnknown, timestampConflict };
+  }
+}
+
 /**
  * Computes a position from fills, oldest first.
  *
@@ -143,96 +373,8 @@ function hasKnownOrder(a: Fill, b: Fill): boolean {
  * Fills quoted in more than one denomination are refused: cost in one asset cannot be subtracted
  * from proceeds in another, and no conversion is attempted here.
  */
-export function computePosition(fills: Fill[], wallet: string, mint: string): Position {
-  const relevant = fills.filter((fill) => fill.wallet === wallet && fill.mint === mint);
-  if (relevant.some((fill) => !Number.isFinite(fill.at) || fill.at < 0)) {
-    throw new PnlError("fill timestamp must be a finite nonnegative number");
-  }
-  if (relevant.some((fill) => fill.side !== "buy" && fill.side !== "sell")) {
-    throw new PnlError("fill side must be buy or sell");
-  }
-  // A Fill is complete by contract. Event extraction diagnoses and excludes unknown amounts;
-  // direct callers cannot bypass that validation by passing an incomplete object.
-  for (const fill of relevant) {
-    if (typeof fill.baseSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown base amount");
-    if (typeof fill.quoteSize !== "bigint") throw new PnlError("fill " + fill.id + " has an unknown quote amount");
-    if (fill.baseSize <= 0n) throw new PnlError("fill " + fill.id + " has a non-positive size");
-    if (fill.quoteSize < 0n) throw new PnlError("fill " + fill.id + " has a negative quote amount");
-    if (fill.quoteMint === "unknown") throw new PnlError("fill " + fill.id + " has an unknown quote denomination");
-  }
-  // One position has one unit. A result netted across quote assets would be a number in no unit,
-  // so it is refused like an unknown denomination, not returned with a flag.
-  const mixed = relevant.find((fill) => quoteIdentity(fill) !== quoteIdentity(relevant[0]!));
-  if (mixed !== undefined) {
-    throw new PnlError("fill " + mixed.id + " has a different quote denomination from fill " + relevant[0]!.id
-      + "; mixed quote denominations cannot be netted into one position");
-  }
-  const useSlots = relevant.every((fill) => isOrdinal(fill.slot));
-  relevant.sort((a, b) => (useSlots ? 0 : a.at - b.at) || compareChainOrder(a, b) || compareProvisional(a, b));
-  let lastKnown: Fill | undefined;
-  const orderUnknown = relevant.some((fill, index) => {
-    if (isOrdinal(fill.slot)) {
-      // Do not lose the authoritative sequence at a legacy record without a slot.
-      // Checking the known subsequence is linear and does not mix clock and slot order
-      // into a pairwise comparator (which can be non-transitive).
-      if (lastKnown !== undefined
-        && (!hasKnownOrder(lastKnown, fill) || compareChainOrder(lastKnown, fill) >= 0)) return true;
-      lastKnown = fill;
-    }
-    if (index === 0) return false;
-    const previous = relevant[index - 1]!;
-    return (useSlots || previous.at === fill.at) && !hasKnownOrder(previous, fill);
-  });
-
-  const lots: Lot[] = [];
-  let realized = 0n;
-  let oversold = false;
-
-  for (const fill of relevant) {
-    if (fill.side === "buy") {
-      lots.push({ baseSize: fill.baseSize, quoteCost: fill.quoteSize });
-      continue;
-    }
-
-    let remaining = fill.baseSize;
-    while (remaining > 0n && lots.length > 0) {
-      const lot = lots[0]!;
-      const take = remaining < lot.baseSize ? remaining : lot.baseSize;
-      // cost released pro rata; the last slice takes the remainder so no lamport is lost to floor
-      const costReleased =
-        take === lot.baseSize
-          ? lot.quoteCost
-          : (lot.quoteCost * take) / lot.baseSize;
-      realized -= costReleased;
-      lot.baseSize -= take;
-      lot.quoteCost -= costReleased;
-      remaining -= take;
-      if (lot.baseSize === 0n) lots.shift();
-    }
-
-    // Round proceeds once per fill, not once per lot, and credit only the matched base units.
-    realized += (fill.quoteSize * (fill.baseSize - remaining)) / fill.baseSize;
-
-    if (remaining > 0n) {
-      // a sell larger than recorded holdings means the history is incomplete; the honest answer is
-      // to flag it rather than invent a cost basis
-      oversold = true;
-    }
-  }
-
-  const baseHeld = lots.reduce((sum, lot) => sum + lot.baseSize, 0n);
-  const costBasis = lots.reduce((sum, lot) => sum + lot.quoteCost, 0n);
-
-  return {
-    mint,
-    wallet,
-    baseHeld,
-    costBasis,
-    realizedPnl: realized,
-    averageCost: baseHeld === 0n ? 0n : costBasis / baseHeld,
-    oversold,
-    orderUnknown,
-  };
+export function computePosition(fills: readonly Fill[], wallet: string, mint: string): Position {
+  return new IncrementalFifo(wallet, mint, fills).snapshot();
 }
 
 export interface Valuation {
@@ -241,9 +383,14 @@ export interface Valuation {
   unrealizedPnl: bigint;
 }
 
-/** Values a position at a price expressed as a rational, to keep the arithmetic exact. */
+/**
+ * Values a position at a price expressed as a rational. The arithmetic stays exact.
+ *
+ * Zero is a valid price. A negative one is refused, since a holding cannot be worth less than nothing.
+ */
 export function valuePosition(position: Position, price: { numerator: bigint; denominator: bigint }): Valuation {
   if (price.denominator <= 0n) throw new PnlError("price denominator must be positive");
+  if (price.numerator < 0n) throw new PnlError("price numerator must not be negative");
   const marketValue = (position.baseHeld * price.numerator) / price.denominator;
   return { marketValue, unrealizedPnl: marketValue - position.costBasis };
 }
@@ -262,21 +409,36 @@ export interface Portfolio {
  * Aggregates per-mint positions into a portfolio.
  *
  * A mint with no price is reported as unvalued rather than valued at zero: a portfolio that silently
- * prices an asset at nothing will happily report a total loss.
+ * prices an asset at nothing will happily report a total loss. Only an own key of `prices` is a price. A mint
+ * can carry any name, and a plain object inherits values under names such as "constructor" and "toString".
  *
  * The totals are single numbers, so the wallet's fills must share one quote denomination. A wallet
  * whose mints are quoted in different assets is refused instead of summed into a total in no unit.
  */
 export function portfolio(
-  fills: Fill[],
+  fills: readonly Fill[],
   wallet: string,
   prices: Record<string, { numerator: bigint; denominator: bigint }> = {},
 ): Portfolio {
-  const mints = [...new Set(fills.filter((fill) => fill.wallet === wallet).map((fill) => fill.mint))].sort();
-  const positions = mints.map((mint) => computePosition(fills, wallet, mint));
-  const first = fills.find((fill) => fill.wallet === wallet);
-  if (first !== undefined
-    && fills.some((fill) => fill.wallet === wallet && quoteIdentity(fill) !== quoteIdentity(first))) {
+  // Group in input order. Use the same observed denomination for matching and aggregation.
+  const byMint = new Map<string, Fill[]>();
+  let first: Fill | undefined;
+  let mixed = false;
+  for (let i = 0; i < fills.length; i++) {
+    // Preserve legacy sparse input behaviour. Only holes after the first match were skipped.
+    if (first && !(i in fills)) continue;
+    const fill = fills[i]!;
+    if (fill.wallet !== wallet) continue;
+    const row = copyFill(fill, wallet, fill.mint);
+    first ??= row;
+    mixed ||= hasOtherQuote(row, first);
+    const group = byMint.get(row.mint);
+    if (group) group.push(row);
+    else byMint.set(row.mint, [row]);
+  }
+  // Report position errors before refusing a mixed total.
+  const positions = [...byMint.keys()].sort().map(mint => computePosition(byMint.get(mint)!, wallet, mint));
+  if (mixed) {
     throw new PnlError("portfolio for " + wallet + " spans more than one quote denomination;"
       + " its totals cannot be summed as one unit");
   }
@@ -285,12 +447,11 @@ export function portfolio(
   const unvalued: string[] = [];
   for (const position of positions) {
     realized += position.realizedPnl;
-    const price = prices[position.mint];
-    if (price === undefined || position.baseHeld === 0n) continue;
-    unrealized += valuePosition(position, price).unrealizedPnl;
-  }
-  for (const position of positions) {
-    if (position.baseHeld > 0n && prices[position.mint] === undefined) unvalued.push(position.mint);
+    // Looked up once, so a held mint is either in the total or in `unvalued`, never both or neither.
+    const price = Object.hasOwn(prices, position.mint) ? prices[position.mint] : undefined;
+    if (position.baseHeld === 0n) continue;
+    if (price === undefined) unvalued.push(position.mint);
+    else unrealized += valuePosition(position, price).unrealizedPnl;
   }
   return { wallet, positions, realizedPnl: realized, unrealizedPnl: unrealized, unvalued };
 }

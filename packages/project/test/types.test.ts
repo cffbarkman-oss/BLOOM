@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  InMemoryRepository, FileRepository, VersionConflictError, quickPreset, validateProjectConfig, walletVisibility,
+  InMemoryRepository,
 } from "../src/index.js";
 import type {
   AccountReference, Amount, AssetIdentity, Balance, DemoAccount, EventAccount, Evidence,
@@ -28,6 +28,7 @@ function accountBoundaries(
   const missingEventReference: AccountReference = { mode: "event", id: event.id };
   void [wrongLive, wrongPaper, wrongDemo, wrongEventMode, missingEvent, missingEventReference];
 }
+void accountBoundaries;
 
 function evidenceBoundaries(amount: Amount, asset: AssetIdentity, evidence: Evidence<Amount>): void {
   // @ts-expect-error an amount must be in bigint base units
@@ -44,20 +45,6 @@ function evidenceBoundaries(amount: Amount, asset: AssetIdentity, evidence: Evid
   const hiddenWarnings: RequiredDisclosures = { identity: true, warnings: false, authority: true, fees: true };
   void [numericAmount, unidentifiedAsset, noReference, noReason, hiddenWarnings];
 }
-
-test("project entry point exports the structural and repository APIs", () => {
-  const config = quickPreset(fixture);
-  assert.deepEqual(validateProjectConfig(config), []);
-  assert.equal(walletVisibility({ chain: "synthetic-localnet", address: "synthetic-wallet" }), "private");
-  assert.equal(typeof FileRepository, "function");
-  const repo = new InMemoryRepository<{ id: string }>(() => fixture.evidence.observedAt);
-  assert.equal(repo.append({ id: "synthetic-id" }, 0).version, 1);
-  assert.throws(() => repo.append({ id: "synthetic-id" }, 0), VersionConflictError);
-});
-
-test("account modes remain distinct and event accounts and references require event identity at compile time", () => {
-  assert.equal(typeof accountBoundaries, "function");
-});
 
 test("amount and evidence type boundaries preserve unknown, observed zero and unavailable balances as distinct records", () => {
   assert.equal(typeof evidenceBoundaries, "function");

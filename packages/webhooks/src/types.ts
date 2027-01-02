@@ -19,11 +19,20 @@ export interface WebhookSubscription {
   readonly scopes: readonly WebhookScope[];
 }
 export interface SubscriptionInput { readonly url: string; readonly scopes: readonly WebhookScope[] }
+/** How many subscriptions one owner holds, and the most that this owner may hold. `allowed` promises no free place:
+ * all owners also share `maxSubscriptions`, and this view does not show how much of it is left. */
+export interface WebhookSubscriptionUsage {
+  readonly synthetic: true;
+  readonly used: number;
+  readonly allowed: number;
+}
 export interface DeliveryLog {
   readonly synthetic: true;
   readonly deliveryId: string;
   readonly eventId: string;
   readonly kind: WebhookScope;
+  /** Sends so far to the URL this row was queued for. An occurrence queued again for a new URL starts from zero
+   * there and keeps its `deliveryId`. */
   readonly attempt: number;
   readonly at: number;
   readonly outcome: "delivered" | "retry" | "dead-letter" | "cancelled";

@@ -70,6 +70,18 @@ export interface PrivacyStorePort {
   pseudonymize(subject: string, receiptRef: string): void;
 }
 
+/** Why a disposal kept a request. "request-open" means that it is not complete. */
+export type PrivacyDisposalReason = "request-open" | PrivacyRetentionBlock;
+
+/** Counts only. It holds no subject, request id, time or content. */
+export interface PrivacyDisposalSummary {
+  readonly synthetic: true;
+  readonly disposed: number;
+  readonly retained: number;
+  /** The retained requests by reason. A reason that kept no request is absent. */
+  readonly reasons: Readonly<Partial<Record<PrivacyDisposalReason, number>>>;
+}
+
 /** Explicit per-store durations in seconds. Unknown/absent is never zero. */
 export type PrivacyRetentionConfig = Readonly<Partial<Record<string, bigint | "unresolved">>>;
 
@@ -110,6 +122,20 @@ function outcome(storeId: PrivacyStoreId, status: PrivacyStoreStatus,
   reason?: PrivacyStoreReason): PrivacyStoreOutcome {
   return Object.freeze({ storeId, status, ...(reason === undefined ? {} : { reason }) });
 }
+type PrivacyRetentionBlock = Extract<PrivacyStoreReason, "retention-unresolved" |
+  "legal-hold" | "hold-unknown" | "trigger-unknown" | "retention-window">;
+/** The one retention rule: the reason to keep data at `now`, or undefined if there is none. */
+function retentionBlock({ triggerAt, hold }: PrivacyRetentionFacts, duration: bigint | undefined,
+  now: bigint): PrivacyRetentionBlock | undefined {
+  if (duration === undefined) return "retention-unresolved";
+  if (hold !== false) return hold === true ? "legal-hold" : "hold-unknown";
+  if (!isTime(triggerAt) || triggerAt > now) return "trigger-unknown";
+  return now < triggerAt + duration ? "retention-window" : undefined;
+}
+/** Names the receipt reference of one store within one request. */
+function refKey(requestId: string, storeId: PrivacyStoreId): string {
+  return JSON.stringify([requestId, storeId]);
+}
 function lexical(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -143,8 +169,9 @@ function scopedRows(subject: string, rows: readonly PrivacyExportRow[]): Privacy
     }
   }
   // Stable ordering makes the bytes hashed by a manifest consumer reproducible.
-  result.sort((a, b) => lexical(JSON.stringify(a), JSON.stringify(b)));
-  return Object.freeze(result);
+  // Each key is built once, not once per comparison.
+  return Object.freeze(result.map(row => ({ row, key: JSON.stringify(row) }))
+    .sort((a, b) => lexical(a.key, b.key)).map(({ row }) => row));
 }
 
 /**
@@ -191,6 +218,12 @@ export class PrivacyRequests {
   readonly #adapters = new Map<PrivacyStoreId, PrivacyStorePort>();
   readonly #retention = new Map<string, bigint>();
   readonly #records = new Map<string, PrivacyRequestRecord>();
+  /**
+   * Request ids per subject, oldest first. Only create() adds one and only
+   * disposeExpired() removes one, each together with its record. An update
+   * keeps the id, so an entry cannot go stale.
+   */
+  readonly #subjectRequests = new Map<string, string[]>();
   readonly #bundles = new Map<string, PrivacyExportBundle>();
   readonly #active = new Map<string, string>();
   readonly #retentionRefs = new Map<string, string>();
@@ -214,8 +247,14 @@ export class PrivacyRequests {
     }
   }
 
-  #observe(now: bigint): void {
+  /** Refuses an invalid time and one before the last observed time. Moves nothing. */
+  #checkTime(now: bigint): void {
     if (!isTime(now) || now < this.#lastTime) throw new RangeError("privacy clock unavailable");
+  }
+
+  /** Moves the clock and drops expired bundles. A call with an unknown id must not get here. */
+  #observe(now: bigint): void {
+    this.#checkTime(now);
     this.#lastTime = now;
     for (const [id, bundle] of this.#bundles) {
       if (now >= BigInt(bundle.manifest.expiresAt)) this.#bundles.delete(id);
@@ -237,6 +276,9 @@ export class PrivacyRequests {
       createdAt: now, updatedAt: now, stores: Object.freeze([]),
     });
     this.#records.set(record.id, record);
+    const requests = this.#subjectRequests.get(subject);
+    if (requests) requests.push(record.id);
+    else this.#subjectRequests.set(subject, [record.id]);
     this.#active.set(activeKey, record.id);
     if (kind === "delete") this.#withdrawBundles(subject);
     return record;
@@ -252,21 +294,77 @@ export class PrivacyRequests {
     return this.#records.get(id) ?? null;
   }
 
+  /**
+   * An id of another subject is as unknown here as one never issued.
+   * Both answer null without moving the clock, so neither shows that it exists.
+   */
   bundle(subject: string, id: string, now: bigint): PrivacyExportBundle | null {
     requireReconCompliance("privacy");
     if (!isTime(now) || now < this.#lastTime) return null;
+    const record = this.get(subject, id);
+    if (record === null) return null;
     this.#observe(now);
-    if (this.get(subject, id)?.kind !== "export") return null;
-    return this.#bundles.get(id) ?? null;
+    return record.kind === "export" ? this.#bundles.get(id) ?? null : null;
   }
 
-  /** Trusted worker: no requester-submitted subject, rule, clock or adapter. */
+  /**
+   * Trusted worker: no requester-submitted subject, rule, clock or adapter.
+   * An invalid or earlier time is refused for every id. An unknown id then
+   * answers null without moving the clock.
+   */
   run(id: string, now: bigint): PrivacyRequestRecord | null {
     requireReconCompliance("privacy");
-    this.#observe(now);
+    this.#checkTime(now);
     const record = this.#records.get(id);
-    if (!record || record.status === "complete") return record ?? null;
+    if (!record) return null;
+    this.#observe(now);
+    if (record.status === "complete") return record;
     return record.kind === "export" ? this.#runExport(record, now) : this.#runDelete(record, now);
+  }
+
+  /**
+   * Explicit disposal by a trusted admin, never a step of run(). The facts are
+   * the outcome of the review that this store's disposition asks for. They go
+   * through the same rule and configured window as every other store. A request
+   * counts from its completion if that is later than the trigger, so it never
+   * goes before its own bundle expires.
+   *
+   * An open request stays, whatever the facts say. It is only counted, like a
+   * status read. A deletion request never completes here. So it stays, and with
+   * it the export interlock. All expired requests leave in one step, and only
+   * after every check has passed.
+   */
+  disposeExpired(subject: string, facts: PrivacyRetentionFacts, now: bigint): PrivacyDisposalSummary {
+    if (!isSubject(subject)) throw new TypeError("invalid privacy subject");
+    this.#checkTime(now);
+    const { triggerAt, hold } = facts;
+    const duration = this.#retention.get("retention.privacy-requests.seconds");
+    const requests = this.#subjectRequests.get(subject) ?? [];
+    const expired: PrivacyRequestRecord[] = [];
+    const reasons: Partial<Record<PrivacyDisposalReason, number>> = {};
+    for (const id of requests) {
+      const record = this.#records.get(id)!;
+      // A finished request only replays: run() checks the compliance approval,
+      // moves the clock and changes nothing in the request. A subclass with a
+      // stricter run() thereby guards disposal as well.
+      const reason = record.status !== "complete" || this.run(id, now)?.status !== "complete" ? "request-open"
+        : retentionBlock({ hold, triggerAt: isTime(triggerAt) && triggerAt < record.updatedAt
+          ? record.updatedAt : triggerAt }, duration, now);
+      if (reason === undefined) expired.push(record);
+      else reasons[reason] = (reasons[reason] ?? 0) + 1;
+    }
+    // No other code runs from here on, so nobody sees a request half removed.
+    for (const { id, kind } of expired) {
+      const activeKey = JSON.stringify([subject, kind]);
+      if (this.#active.get(activeKey) === id) this.#active.delete(activeKey);
+      this.#bundles.delete(id);
+      this.#records.delete(id);
+    }
+    const retained = requests.filter(id => this.#records.has(id));
+    if (retained.length > 0) this.#subjectRequests.set(subject, retained);
+    else this.#subjectRequests.delete(subject);
+    return Object.freeze({ synthetic: true, disposed: expired.length, retained: retained.length,
+      reasons: Object.freeze(reasons) });
   }
 
   #adapter(def: PrivacyStoreDefinition): PrivacyStorePort | undefined {
@@ -336,13 +434,12 @@ export class PrivacyRequests {
   }
 
   #withdrawBundles(subject: string): void {
-    for (const id of this.#bundles.keys()) {
-      if (this.#records.get(id)?.subject === subject) this.#bundles.delete(id);
-    }
+    for (const id of this.#subjectRequests.get(subject) ?? []) this.#bundles.delete(id);
   }
 
   #ownRows(subject: string): readonly PrivacyExportRow[] {
-    return [...this.#records.values()].filter(record => record.subject === subject).flatMap(record => {
+    return (this.#subjectRequests.get(subject) ?? []).flatMap(id => {
+      const record = this.#records.get(id)!;
       const row = (entries: readonly (readonly [string, PrivacyJsonScalar | bigint])[]): PrivacyExportRow => ({
         fields: entries.map(([name, value]) => ({ name, value, subject, disclosure: "subject-only" })),
       });
@@ -355,6 +452,25 @@ export class PrivacyRequests {
         ])),
       ];
     });
+  }
+
+  /**
+   * All three exits of #runDelete save here. A store this run did not reach
+   * keeps its earlier outcome, and has none if no run reached it. A receipt
+   * reference is dropped only after its outcome is saved: until then every
+   * retry sends the same one.
+   */
+  #saveDelete(record: PrivacyRequestRecord, now: bigint, complete: boolean,
+    reached: readonly PrivacyStoreOutcome[]): PrivacyRequestRecord {
+    const saved = this.#update(record, now, complete, PRIVACY_STORES.flatMap(def =>
+      reached.find(store => store.storeId === def.id) ??
+      record.stores.find(store => store.storeId === def.id) ?? []));
+    for (const store of saved.stores) {
+      if (store.status === "retained-pseudonymous") {
+        this.#retentionRefs.delete(refKey(record.id, store.storeId));
+      }
+    }
+    return saved;
   }
 
   #runDelete(record: PrivacyRequestRecord, now: bigint): PrivacyRequestRecord {
@@ -392,17 +508,9 @@ export class PrivacyRequests {
       let tombstoned = previous?.status === "tombstoned";
       try {
         requireReconCompliance("privacy");
-        const facts = adapter.retentionFacts(record.subject);
-        if (facts.hold !== false) {
-          stores.push(blocked(facts.hold === true ? "legal-hold" : "hold-unknown"));
-          continue;
-        }
-        if (!isTime(facts.triggerAt) || facts.triggerAt > now) {
-          stores.push(blocked("trigger-unknown"));
-          continue;
-        }
-        if (now < facts.triggerAt + duration) {
-          stores.push(blocked("retention-window"));
+        const kept = retentionBlock(adapter.retentionFacts(record.subject), duration, now);
+        if (kept !== undefined) {
+          stores.push(blocked(kept));
           continue;
         }
         requireReconCompliance("privacy");
@@ -413,13 +521,12 @@ export class PrivacyRequests {
         if (def.disposition === "retain-history") {
           // Stable across retries of this request/store; avoid subject hashes
           // which would be dictionary-reversible or globally linkable.
-          const key = JSON.stringify([record.id, def.id]);
+          const key = refKey(record.id, def.id);
           const ref = this.#retentionRefs.get(key) ?? randomUUID();
           this.#retentionRefs.set(key, ref);
           requireReconCompliance("privacy");
           adapter.pseudonymize(record.subject, ref);
           stores.push(outcome(def.id, "retained-pseudonymous", "history-required"));
-          this.#retentionRefs.delete(key);
         } else {
           requireReconCompliance("privacy");
           adapter.purge(record.subject);
@@ -428,6 +535,10 @@ export class PrivacyRequests {
       } catch (error) {
         if (error instanceof CompliancePendingError) {
           this.#withdrawBundles(record.subject);
+          // The run still fails, but a retry must not repeat a finished effect.
+          // Without a written tombstone this store counts as not reached.
+          if (tombstoned) stores.push(outcome(def.id, "tombstoned"));
+          this.#saveDelete(record, now, false, stores);
           throw error;
         }
         // Tombstone may have committed before an adapter failed: never expose
@@ -436,8 +547,13 @@ export class PrivacyRequests {
         stores.push(outcome(def.id, tombstoned ? "tombstoned" : "unavailable", "adapter-failed"));
       }
     }
-    requireReconCompliance("privacy");
-    return this.#update(record, now, stores.every(
+    try {
+      requireReconCompliance("privacy");
+    } catch (error) {
+      this.#saveDelete(record, now, false, stores);
+      throw error;
+    }
+    return this.#saveDelete(record, now, stores.every(
       s => s.status === "purged" || s.status === "retained-pseudonymous"), stores);
   }
 }

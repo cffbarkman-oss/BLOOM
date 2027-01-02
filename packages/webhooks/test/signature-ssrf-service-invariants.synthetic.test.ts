@@ -467,7 +467,7 @@ test("repeated enqueue is idempotent per subscription, so a widened audience add
   assert.equal(service.enqueue({ ...event, recipientIds: ["carol"] }, 12), 2);
 });
 
-test("an accepted update cancels queued copies, a refused one keeps them", async () => {
+test("a real change cancels queued copies, an unchanged or refused update keeps them", async () => {
   const { service, requests } = recording();
   const { subscription } = service.create("alice", input);
   assert.equal(service.enqueue(event, 10), 1);
@@ -478,15 +478,23 @@ test("an accepted update cancels queued copies, a refused one keeps them", async
   // Repeating an identical update returns the same view each time.
   assert.deepEqual(service.update("alice", subscription.id, input), subscription);
   assert.deepEqual(service.update("alice", subscription.id, input), subscription);
-  // Current behaviour, for follow-up: even an unchanged update cancels the queued copy, and the
-  // cancelled row then dedupes the same occurrence, so the subscriber never receives it.
+  // An update that changes nothing leaves the queued copy alone, so the subscriber still receives it, once.
   assert.equal(service.enqueue({ ...event, id: "observation-two" }, 11), 1);
-  service.update("alice", subscription.id, input);
-  assert.equal(await service.runDue(11), 0);
-  assert.equal(service.enqueue({ ...event, id: "observation-two" }, 12), 0);
+  assert.deepEqual(service.update("alice", subscription.id, input), subscription);
+  assert.equal(service.enqueue({ ...event, id: "observation-two" }, 11), 0);
+  assert.equal(await service.runDue(11), 1);
   assert.equal(await service.runDue(12), 0);
-  assert.deepEqual(service.logs("alice", subscription.id)!.map(row => row.outcome), ["delivered", "cancelled"]);
-  assert.equal(requests.length, 1);
+  assert.deepEqual(service.logs("alice", subscription.id)!.map(row => row.outcome), ["delivered", "delivered"]);
+  assert.equal(JSON.parse(requests[1]!.body).eventId, "observation-two");
+  // A change of either field cancels what waits, and nothing more is sent.
+  assert.equal(service.enqueue({ ...event, id: "observation-three" }, 13), 1);
+  service.update("alice", subscription.id, { ...input, scopes: ["project.observed", "alert.fired"] });
+  assert.equal(await service.runDue(13), 0);
+  assert.equal(service.enqueue({ ...event, id: "observation-four" }, 14), 1);
+  service.update("alice", subscription.id, { url: "https://receiver.example/moved", scopes: ["project.observed", "alert.fired"] });
+  assert.equal(await service.runDue(14), 0);
+  assert.deepEqual(service.logs("alice", subscription.id)!.map(row => row.outcome), ["delivered", "delivered", "cancelled", "cancelled"]);
+  assert.equal(requests.length, 2);
 });
 
 test("callers hold copies: mutating inputs, results or the source event changes nothing stored", async () => {
@@ -570,19 +578,20 @@ test("only a complete 2xx status counts as delivered, and an unusable status is 
   }
 });
 
-test("current behaviour: a URL that grows past the length limit when canonicalised is stored but undeliverable", () => {
-  // For follow-up: the limit is checked on the supplied text, but the longer percent-encoded href is
-  // what is stored. The transport validates that href again and refuses every attempt.
+test("a URL that grows past the length limit when canonicalised is refused, never stored", () => {
+  // The limit holds for the percent-encoded href, because that is what is stored and what the transport checks again.
   const base = "https://receiver.example/";
-  const supplied = base + "\u00E9".repeat(400);
-  assert.ok(supplied.length < 2_048);
+  const supplied = base + "\u00E9".repeat(400), href = base + "%C3%A9".repeat(400);
+  assert.ok(supplied.length < 2_048 && href.length > 2_048);
+  assert.equal(validateWebhookUrl(supplied).href, href);
+  refusedUrl(href, "canonical href");
   const { service } = recording();
-  const { subscription } = service.create("alice", { ...input, url: supplied });
-  assert.equal(subscription.url, base + "%C3%A9".repeat(400));
-  assert.ok(subscription.url.length > 2_048);
-  refusedUrl(subscription.url, "stored href");
-  refuses(() => service.update("alice", subscription.id, { url: subscription.url, scopes: subscription.scopes }), "own view");
-  // A shorter path of the same kind stays valid after a round trip.
+  refuses(() => service.create("alice", { ...input, url: supplied }), "create");
+  assert.deepEqual(service.list("alice"), []);
+  // A shorter path of the same kind is stored, and its own view stays valid after a round trip.
   const short = service.create("alice", { ...input, url: base + "\u00E9" }).subscription;
   assert.equal(validateWebhookUrl(short.url).href, short.url);
+  refuses(() => service.update("alice", short.id, { ...input, url: supplied }), "update");
+  assert.deepEqual(service.list("alice"), [short]);
+  assert.deepEqual(service.update("alice", short.id, { url: short.url, scopes: short.scopes }), short);
 });

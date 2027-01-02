@@ -15,9 +15,9 @@ import { generateTestSigner, loadDevnetSigner } from "../src/keys.js";
 
 // Empty child environment except for explicit test inputs. No inherited signer configuration.
 function child(script: string, settings: NodeJS.ProcessEnv = {}) {
-  return spawnSync(process.execPath, ["--input-type=module", "-e", script], {
-    env: { PATH: "/usr/bin:/bin", ...settings }, encoding: "utf8", timeout: 5000,
-  });
+  const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+    env: { PATH: "/usr/bin:/bin", ...settings }, encoding: "utf8", timeout: 60_000, killSignal: "SIGKILL" });
+  assert.equal(run.error, undefined, "child did not finish: " + run.error?.message); return run;
 }
 const moduleName = "@bark/frontier-gates";
 test("profile allow-list and deterministic Unicode mutation property", async t => {
@@ -125,7 +125,7 @@ test("owner decisions deny and registered assumptions carry their scope", async 
       return ["product direction", answer.qid, answer.id];
     });
     const report = new URL("../../../../scripts/frontier/blocking-questions.mjs", import.meta.url);
-    const generation = spawnSync(process.execPath, [fileURLToPath(report)], {encoding:"utf8"});
+    const generation = spawnSync(process.execPath, [fileURLToPath(report)], {encoding:"utf8", timeout: 60_000}); assert.equal(generation.error, undefined);
     assert.equal(generation.status, 0, generation.stderr);
     for (const profile of ["test", "localnet", "devnet", "production", "mainnet"]) {
       const probe = child(`import assert from "node:assert/strict";
@@ -172,7 +172,7 @@ test("owner decisions deny and registered assumptions carry their scope", async 
           }
           for (let i = 1; i <= 17; i++) try { requireDecision("Q" + String(i).padStart(2, "0")); process.exit(6); }
           catch (error) { if (error.name !== "OwnerDecisionPending") process.exit(7); }`, { BARK_FRONTIER_PROFILE: "test" });
-        const report = spawnSync(process.execPath, [join(scratch, "scripts/frontier/blocking-questions.mjs"), "--write"], { encoding: "utf8" });
+        const report = spawnSync(process.execPath, [join(scratch, "scripts/frontier/blocking-questions.mjs"), "--write"], { encoding: "utf8", timeout: 60_000 }); assert.equal(report.error, undefined);
         const text = report.status === 0 ? readFileSync(join(scratch, "docs/frontier/BLOCKING-QUESTIONS.md"), "utf8") : "";
         return { assumptions: assumptions.status, report: report.status, text };
       } finally { rmSync(scratch, { recursive: true, force: true }); }

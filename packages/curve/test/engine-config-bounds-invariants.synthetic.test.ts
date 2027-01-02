@@ -40,14 +40,14 @@ test("safe quantities and nearly equal decimal prices survive a detached snapsho
   assert.deepEqual(result, synthetic);
 });
 
-test("each allocation can hold the sole token at either quote bound", () => {
+test("one token cannot fund both reserves at either quote bound", () => {
   for (const field of allocations) {
     for (const netQuoteEquivalent of [1, limit]) {
       const input = {
         ...synthetic, maxSupply: 1, saleInventory: 0, teamTokens: 0, netPoolTokens: 0,
         [field]: 1, netQuoteEquivalent,
       };
-      assert.deepEqual(parseConfigurationA({ ...input }), input);
+      expectRejection(input, field === "saleInventory" ? "netPoolTokens:" : "saleInventory:");
     }
   }
 });
@@ -131,7 +131,7 @@ test("hostile fields cannot run coercion hooks or supply a planning label", () =
 // Numeric monotonicity needs an implemented engine.
 type Method = "quoteBuy" | "quoteSell";
 
-function expectPending(method: Method, call: () => unknown): void {
+function expectPending(method: Method | "priceAt", call: () => unknown): void {
   assert.throws(call, (error: unknown) => {
     assert.ok(error instanceof FrontierPendingError);
     assert.equal(error.item, "F1");
@@ -174,6 +174,22 @@ test("increasing sells stay pending through full redemption of backed positions"
         checkRequest(engine, "quoteSell", state, input);
       }
     }
+  }
+});
+
+test("interior prices stay pending between trades on backed positions", () => {
+  const engine = new StubCurveEngine();
+  const params = structuredClone(toy.params);
+  const oneSold = { ...toy.opening, tokensSold: 1n, actualQuoteReserve: 1n };
+  for (const backed of [oneSold, toy.afterBuy2, toy.afterBuy5]) {
+    assert.ok(0n < backed.tokensSold && backed.tokensSold < params.saleInventory);
+    const state = { ...backed };
+    expectPending("quoteBuy", () => engine.quoteBuy(params, state, { side: "buy", amountIn: 1n, rounding: "floor" }));
+    expectPending("priceAt", () => engine.priceAt(params, state.tokensSold));
+    expectPending("quoteSell", () => engine.quoteSell(params, state, { side: "sell", amountIn: 1n, rounding: "floor" }));
+    expectPending("priceAt", () => engine.priceAt(params, state.tokensSold));
+    assert.deepEqual(state, backed);
+    assert.deepEqual(params, toy.params);
   }
 });
 

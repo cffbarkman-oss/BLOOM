@@ -18,7 +18,15 @@
  * Everything here is pure and deterministic. Solana only: mints are base58 public keys.
  */
 
-import { assertCandles, bucketStart, INTERVAL_SECONDS, isInterval, type Candle, type Interval } from "./candles.js";
+import {
+  assertCandles,
+  bucketStart,
+  INTERVAL_SECONDS,
+  isInterval,
+  sameCandle,
+  type Candle,
+  type Interval,
+} from "./candles.js";
 
 export interface BarIdentity {
   /** Base token mint (base58). */
@@ -194,19 +202,6 @@ export function assertBarSeries(series: BarSeries): void {
   }
 }
 
-function sameBar(left: Candle, right: Candle): boolean {
-  return left.time === right.time
-    && left.open === right.open
-    && left.high === right.high
-    && left.low === right.low
-    && left.close === right.close
-    && left.volumeBase === right.volumeBase
-    && left.volumeQuote === right.volumeQuote
-    && left.trades === right.trades
-    && left.quoteMint === right.quoteMint
-    && left.quoteDecimals === right.quoteDecimals;
-}
-
 /**
  * Combines two series of the same identity, for example a backfill and a live feed of the same
  * source version. Different identities are refused with the differing fields. A bucket present in
@@ -233,7 +228,7 @@ export function combineBarSeries(left: BarSeries, right: BarSeries): BarSeriesCo
       bars.push({ ...b });
       j += 1;
     } else {
-      if (!sameBar(a, b)) times.push(a.time);
+      if (!sameCandle(a, b)) times.push(a.time);
       bars.push({ ...a });
       i += 1;
       j += 1;

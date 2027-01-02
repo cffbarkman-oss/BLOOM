@@ -11,16 +11,6 @@ function summarizeUnchecked(samples: unknown) {
 
 const NON_FINITE = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
 
-test("a NaN event time is refused, not read as zero lag", () => {
-  assert.throws(() => summarizeStream([{ eventTimeMs: Number.NaN, receivedAtMs: 1_000 }]),
-    (error: unknown) => error instanceof RangeError && /sample 0: eventTimeMs must be a finite number/.test(error.message));
-});
-
-test("a NaN receive time is refused, never giving a NaN duration", () => {
-  assert.throws(() => summarizeStream([{ eventTimeMs: 1_000, receivedAtMs: Number.NaN }]),
-    (error: unknown) => error instanceof RangeError && /sample 0: receivedAtMs must be a finite number/.test(error.message));
-});
-
 test("every non-finite stamp in either field is refused with its position", () => {
   for (const bad of NON_FINITE) {
     const good = { eventTimeMs: 1_000, receivedAtMs: 1_010 };
@@ -102,7 +92,7 @@ test("the caller's array and samples are left untouched", () => {
 
 test("valid edge stamps still summarise: single sample, zero, negatives, fractions, skew", () => {
   assert.deepEqual(summarizeStream([{ eventTimeMs: 0, receivedAtMs: 0 }]), {
-    count: 1, durationMs: 0, eventsPerSecond: 0, lagP50Ms: 0, lagP95Ms: 0, lagMaxMs: 0, clockSkewCount: 0, maxGapMs: 0,
+    count: 1, durationMs: 0, eventsPerSecond: null, lagP50Ms: 0, lagP95Ms: 0, lagMaxMs: 0, clockSkewCount: 0, maxGapMs: 0,
   });
   const summary = summarizeStream([
     { eventTimeMs: -5, receivedAtMs: -2 },

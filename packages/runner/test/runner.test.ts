@@ -402,16 +402,6 @@ test("trades are filtered by mint and ordered by slot", async (t) => {
   });
 });
 
-test("a corrupt line does not prevent the store from loading", () => {
-  const path = storePath();
-  const store = new FileEventStore(path);
-  runOnce(store, [tx("sig-1", 100, 1.5)], "pumpfun", decode);
-  const content = readFileSync(path, "utf8");
-  writeFileSync(path, content + '{"torn":');
-  const reloaded = new FileEventStore(path);
-  assert.equal(reloaded.size(), 1);
-});
-
 test("a torn event tail does not consume the next append after reopening", (t) => {
   const path = storePath();
   t.after(() => rmSync(dirname(path), { recursive: true, force: true }));

@@ -315,7 +315,7 @@ test("gate mutation copies render the aggregates first only where check-all repo
   assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: push }), true);
   assert.equal(copyNeedsRegistersRefresh({ mode: "pr", env: push }), false);
   assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: {} }), false);
-  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_EVENT_NAME: "schedule" } }), false);
+  assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_EVENT_NAME: "schedule" } }), true);
   assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_EVENT_NAME: "workflow_dispatch" } }), false);
   assert.equal(copyNeedsRegistersRefresh({ mode: "main", env: { ...push, GITHUB_REF: "refs/heads/other" } }), false);
 });

@@ -231,6 +231,20 @@ export interface GlobalConfig {
   trailing: Uint8Array;
 }
 
+/**
+ * Narrows a decoded u64 rate to its public `number` field, or refuses the account.
+ *
+ * Beyond the safe integer range one double stands for several integers, so a plain Number() would
+ * report a rate that the account does not hold. Such a value is never rounded or clamped.
+ */
+function exactRate(value: bigint, field: string): number {
+  const narrowed = Number(value);
+  if (!Number.isSafeInteger(narrowed)) {
+    throw new AccountDecodeError("Global account " + field + " is not a safe integer: " + value);
+  }
+  return narrowed;
+}
+
 function readKeys(reader: ByteReader, count: number): PublicKey[] {
   const keys: PublicKey[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -277,11 +291,11 @@ export function decodeGlobalConfig(
     initialVirtualSolReserves: reader.u64(),
     initialRealTokenReserves: reader.u64(),
     tokenTotalSupply: reader.u64(),
-    feeBasisPoints: Number(reader.u64()),
+    feeBasisPoints: reader.u64(),
     withdrawAuthority: new PublicKey(reader.bytes(32)),
     enableMigrate: reader.bool(),
     poolMigrationFee: reader.u64(),
-    creatorFeeBasisPoints: Number(reader.u64()),
+    creatorFeeBasisPoints: reader.u64(),
     feeRecipients: readKeys(reader, 7),
     setCreatorAuthority: new PublicKey(reader.bytes(32)),
     adminSetCreatorAuthority: new PublicKey(reader.bytes(32)),
@@ -292,7 +306,7 @@ export function decodeGlobalConfig(
     reservedFeeRecipients: readKeys(reader, 7),
     isCashbackEnabled: reader.bool(),
     buybackFeeRecipients: readKeys(reader, 8),
-    buybackBasisPoints: Number(reader.u64()),
+    buybackBasisPoints: reader.u64(),
     initialVirtualQuoteReserves: reader.u64(),
     whitelistedQuoteMints: readKeys(reader, 1),
     creatorFeeConfigurable: reader.bool(),
@@ -308,9 +322,12 @@ export function decodeGlobalConfig(
   const block0TaxBpsRaw = hasExtension ? Uint8Array.from(reader.bytes(8)) : null;
   // Buffer.slice can alias caller memory; keep the returned evidence independent.
   const trailing = reader.rest().map((byte) => byte);
-  return checked<GlobalConfig>(read, {
+  const layout: GlobalConfig["layout"] = trailing.length > 0 ? "extended-unknown" : hasExtension ? "v2" : "v1";
+  // The A8 rule runs before the rates are narrowed. A changed program can leave any bytes in the
+  // rate slots. Refusing on those first would leave the venue unpaused.
+  const decoded = checked(read, {
     ...config,
-    layout: trailing.length > 0 ? "extended-unknown" : hasExtension ? "v2" : "v1",
+    layout,
     minConfigurableCreatorFeeBps: null,
     block0TaxBps: null,
     minConfigurableCreatorFeeBpsRaw,
@@ -318,6 +335,12 @@ export function decodeGlobalConfig(
     ...(trailing.length === 0 ? {} : { unknownTail: describeUnknownTail(trailing) }),
     trailing,
   });
+  return {
+    ...decoded,
+    feeBasisPoints: exactRate(decoded.feeBasisPoints, "fee_basis_points"),
+    creatorFeeBasisPoints: exactRate(decoded.creatorFeeBasisPoints, "creator_fee_basis_points"),
+    buybackBasisPoints: exactRate(decoded.buybackBasisPoints, "buyback_basis_points"),
+  };
 }
 
 /** Applies the A8 read rule to a decoded pump.fun account before it is returned. */

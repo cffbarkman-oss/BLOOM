@@ -56,32 +56,38 @@ export interface CostEstimate {
  *
  * Returns a number of cents rounded up, because a price that quietly rounds down is a price that
  * undershoots on every invoice.
+ *
+ * Only an own key of COST_TERMS names a vendor: an inherited name such as "toString" would read a
+ * function as terms and price as NaN. Each usage field is read once, so the value that passes the
+ * checks is the value that is billed. Users and signatures both stop at the safe integer limit.
  */
 export function estimateMonthlyCost(vendor: string, usage: Usage): CostEstimate {
-  const terms = COST_TERMS[vendor];
-  if (terms === undefined) throw new Error("no published terms for " + vendor);
-  if (usage.maus < 0 || usage.signaturesPerUserPerDay < 0) throw new Error("usage cannot be negative");
+  const terms = typeof vendor === "string" && Object.hasOwn(COST_TERMS, vendor) ? COST_TERMS[vendor] : undefined;
+  if (terms === undefined) throw new Error("no published terms for " + String(vendor));
+  const { maus, signaturesPerUserPerDay } = usage;
+  if (maus < 0 || signaturesPerUserPerDay < 0) throw new Error("usage cannot be negative");
 
   const days = usage.days ?? 30;
-  if (!Number.isFinite(days) || days <= 0 || !Number.isFinite(usage.maus) || !Number.isFinite(usage.signaturesPerUserPerDay)) {
+  if (!Number.isFinite(days) || days <= 0 || !Number.isFinite(maus) || !Number.isFinite(signaturesPerUserPerDay)) {
     throw new RangeError("expected finite usage and positive observation duration");
   }
-  const signatures = Math.ceil(usage.maus * usage.signaturesPerUserPerDay * days);
+  const signatures = Math.ceil(maus * signaturesPerUserPerDay * days);
 
   if (!Number.isSafeInteger(signatures)) throw new RangeError("signature count exceeds supported range");
+  if (maus > Number.MAX_SAFE_INTEGER) throw new RangeError("user count exceeds supported range");
 
   let usd = terms.baseUsd;
   if (terms.perSignatureUsd !== null) {
     const billable = Math.max(0, signatures - terms.freeSignatures);
     usd += billable * terms.perSignatureUsd;
   }
-  const billableMau = Math.max(0, usage.maus - terms.includedMau);
+  const billableMau = Math.max(0, maus - terms.includedMau);
   if (terms.perMauUsd !== null) {
     usd += billableMau * terms.perMauUsd;
   }
 
   // only the meters a vendor actually uses count: Turnkey has no MAU allowance to test against
-  const mauWithin = terms.perMauUsd === null || usage.maus <= terms.freeMau;
+  const mauWithin = terms.perMauUsd === null || maus <= terms.freeMau;
   const signaturesWithin = terms.perSignatureUsd === null || signatures <= terms.freeSignatures;
   const withinFreeTier = mauWithin && signaturesWithin && terms.baseUsd === 0;
 
@@ -93,9 +99,26 @@ export function estimateMonthlyCost(vendor: string, usage: Usage): CostEstimate 
   };
 }
 
-/** Ranks vendors by monthly cost for one usage profile. */
+/**
+ * Ranks vendors by monthly cost for one usage profile, cheapest first.
+ *
+ * The order is total. Equal prices fall to the vendor name by UTF-16 code unit, so neither the order
+ * of the list nor the machine's locale can move a vendor. A vendor listed twice is refused: its two
+ * entries would tie on price and on name. The usage is read once, so every vendor is priced on the
+ * same numbers.
+ */
 export function rankByCost(usage: Usage, vendors: string[] = Object.keys(COST_TERMS)): CostEstimate[] {
-  return vendors
-    .map((vendor) => estimateMonthlyCost(vendor, usage))
-    .sort((a, b) => a.usdPerMonth - b.usdPerMonth);
+  if (!Array.isArray(vendors)) throw new TypeError("expected a list of vendor names");
+  const { maus, signaturesPerUserPerDay, days } = usage;
+  const ranked: CostEstimate[] = [];
+  const count = vendors.length;
+  // By index, because map() skips a hole. Here a hole is refused as an unknown vendor.
+  for (let at = 0; at < count; at += 1) {
+    const estimate = estimateMonthlyCost(vendors[at]!, { maus, signaturesPerUserPerDay, days });
+    if (ranked.some((listed) => listed.vendor === estimate.vendor)) {
+      throw new RangeError("vendor listed twice: " + estimate.vendor);
+    }
+    ranked.push(estimate);
+  }
+  return ranked.sort((a, b) => a.usdPerMonth - b.usdPerMonth || (a.vendor < b.vendor ? -1 : 1));
 }

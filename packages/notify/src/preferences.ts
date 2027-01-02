@@ -1,4 +1,4 @@
-import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationConfig, type Preference } from "./types.js";
+import { NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, type NotificationConfig, type Preference, type SocialShare } from "./types.js";
 
 // Stay within the four-digit Gregorian year range, with room to schedule a
 // digest across the end of a day (Intl works with millisecond instants).
@@ -11,6 +11,10 @@ const DAY = 86400;
 export function isNotificationTime(value: unknown): value is number {
   return boundedInteger(value, 0, MAX_NOTIFICATION_TIME);
 }
+/** A user, event or subject ID. */
+export function validId(id: unknown): id is string {
+  return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9:._-]{0,199}$/.test(id);
+}
 
 /** Take one snapshot of a caller-owned plain object. Only enumerable,
  * string-keyed data properties from the allowed list qualify. Symbol keys,
@@ -19,7 +23,7 @@ export function isNotificationTime(value: unknown): value is number {
  * check and the stored copy read the snapshot, never the caller's object, so
  * a getter or Proxy cannot pass validation with one value and be stored with
  * another. */
-function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
+export function record(value: unknown, allowed: readonly string[]): Readonly<Record<string, unknown>> | undefined {
   try {
     if (value === null || typeof value !== "object" || Array.isArray(value)) return undefined;
     const prototype = Object.getPrototypeOf(value);
@@ -40,19 +44,45 @@ function record(value: unknown, allowed: readonly string[]): Readonly<Record<str
     return undefined;
   }
 }
-function boundedInteger(value: unknown, min: number, max: number): value is number {
+export function boundedInteger(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && !Object.is(value, -0) && value >= min && value <= max;
+}
+/** The values of a caller-owned array, each read once by index, never through its
+ * iterator or methods. A hole or a getter gives undefined, never a valid ID. */
+export function listValues(value: unknown, limit = 2 ** 32 - 1): readonly unknown[] | undefined {
+  try {
+    const length: unknown = Array.isArray(value) ? value.length : undefined;
+    if (!boundedInteger(length, 0, limit)) return undefined;
+    return Array.from({ length }, (_, position): unknown => Object.getOwnPropertyDescriptor(value, position)?.value);
+  } catch {
+    return undefined;
+  }
 }
 
 /** No implicit duration or live-data enablement. */
 export function parseNotificationConfig(value: unknown): NotificationConfig {
-  const fields = record(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries"]);
+  const fields = record(value, ["synthetic", "retentionSeconds", "dedupeWindowSeconds", "maxEntries", "social"]);
   if (!fields || fields.synthetic !== true || !boundedInteger(fields.retentionSeconds, 1, MAX_NOTIFICATION_TIME) ||
     !boundedInteger(fields.dedupeWindowSeconds, 0, fields.retentionSeconds) || !boundedInteger(fields.maxEntries, 1, 100000)) {
     throw new Error("Invalid synthetic notification configuration");
   }
-  return Object.freeze({ synthetic: true, retentionSeconds: fields.retentionSeconds,
-    dedupeWindowSeconds: fields.dedupeWindowSeconds, maxEntries: fields.maxEntries });
+  const plain = { synthetic: true as const, retentionSeconds: fields.retentionSeconds,
+    dedupeWindowSeconds: fields.dedupeWindowSeconds, maxEntries: fields.maxEntries };
+  if (fields.social === undefined) return Object.freeze(plain);
+  const social = record(fields.social, ["maxEntries", "maxEntriesPerActor"]);
+  // A share of the whole store would reserve nothing. A share of 0 takes in no social notice.
+  if (!social || !boundedInteger(social.maxEntries, 0, plain.maxEntries - 1) ||
+    !boundedInteger(social.maxEntriesPerActor, Math.min(1, social.maxEntries), social.maxEntries)) {
+    throw new Error("Invalid synthetic notification configuration");
+  }
+  return Object.freeze({ ...plain, social: Object.freeze({ maxEntries: social.maxEntries, maxEntriesPerActor: social.maxEntriesPerActor }) });
+}
+
+/** The social limits in force. A configuration from before the share existed
+ * still reserves half of every store for the other notices. */
+export function socialShareOf({ maxEntries, social }: NotificationConfig): SocialShare {
+  const half = Math.floor(maxEntries / 2);
+  return social ?? { maxEntries: half, maxEntriesPerActor: Math.ceil(half / 2) };
 }
 
 function civilMinute(value: unknown): number {
@@ -61,6 +91,16 @@ function civilMinute(value: unknown): number {
   }
   return Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 }
+/** More than the canonical zones Intl lists (418 on Node 22), so real use seldom
+ * evicts. Intl ignores case in zone names, so one zone has many accepted
+ * spellings and only a cap bounds what callers can make the process keep. */
+const MAX_CIVIL_FORMATTERS = 512;
+/** Building a formatter costs far more than using one, and one schedule check
+ * needs it two or more times. Keyed by the caller's exact spelling, least
+ * recently used first. Holds zone names that Intl accepted, never a refused
+ * name and never who asked. A formatter is immutable and stays in this module. */
+const civilFormatters = new Map<string, Intl.DateTimeFormat>();
+
 /** An IANA zone name only: no offset strings ("+01:00"), no padding and no
  * relative path segments. ICU's unknown-zone sentinel and the tzdata
  * "Factory" zone are refused even where Intl accepts them, because they
@@ -70,12 +110,22 @@ function civilFormatter(zone: unknown): Intl.DateTimeFormat {
     /^(?:etc\/unknown|factory)$/i.test(zone)) {
     throw new Error("Invalid notification time zone");
   }
-  try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  } catch {
-    throw new Error("Invalid notification time zone");
+  let formatter = civilFormatters.get(zone);
+  if (formatter !== undefined) {
+    civilFormatters.delete(zone);
+  } else {
+    try {
+      formatter = new Intl.DateTimeFormat("en-GB", { timeZone: zone, calendar: "gregory", numberingSystem: "latn",
+        year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    } catch {
+      throw new Error("Invalid notification time zone");
+    }
+    if (civilFormatters.size >= MAX_CIVIL_FORMATTERS) {
+      civilFormatters.delete(civilFormatters.keys().next().value as string);
+    }
   }
+  civilFormatters.set(zone, formatter);
+  return formatter;
 }
 
 /** Validate and detach caller-owned configuration before storing it.

@@ -7,7 +7,9 @@
  *
  * - Volume: each bar bucket's volume must equal the exact bigint sum of the source volumes
  *   inside `[startMs, endMs)`. A gap holds no source bar. Every source bar is counted by exactly
- *   one bucket.
+ *   one bucket. A bar counted by k buckets gives one finding that carries k, never one per claim,
+ *   so overlapping buckets in an untrusted result cannot multiply the findings. Only the output is
+ *   bounded: time still grows with the number of bars each bucket spans.
  * - Envelope: each bar bucket's high must be >= the highest source high and its low must be <=
  *   the lowest of the source lows. A breach (`high-below-source`, `low-above-source`) means a traded
  *   price is hidden. A wider envelope (`high-above-source`, `low-below-source`) is reported too,
@@ -15,17 +17,19 @@
  * - Open, close and source counts must match the first bar, the last bar and the number of bars.
  * - Grid: status, coverage, bucket bounds, `partial` and `expectedSourceBars` must match what
  *   `resampleOhlcv` gives for these bars, intervals and window, when the result names one.
- * - The coverage summary of the result comes from `summarizeResampleCoverage`, so gaps
- *   stay gaps: they are counted, never filled, and add no volume.
+ * - The coverage figures count what the result's own bucket list holds, by the same rules as
+ *   `summarizeResampleCoverage`, so gaps stay gaps: they are counted, never filled, and add no
+ *   volume. That function refuses a list that contradicts the reported range. The audit reports
+ *   each contradiction as a finding instead. Its figures may then not describe that range.
  *
  * Fail closed. Source bars `resampleOhlcv` refuses (misaligned, duplicate, inconsistent, outside
  * the result's window) throw its `ResampleError`. A result shape the resampler could never
- * produce throws a `TypeError` or `RangeError`. An empty audit is not "safe": it says only that
- * nothing was observed.
+ * produce, such as an `empty` result with buckets, throws a `TypeError` or `RangeError`. An empty
+ * audit is not "safe": it says only that nothing was observed.
  *
  * Pure: no clock, no I/O, inputs are not mutated.
  */
-import { summarizeResampleCoverage, type ResampleCoverageSummary } from "./coverage-summary.js";
+import { tallyResampleBuckets, type ResampleCoverageSummary } from "./coverage-summary.js";
 import { resampleOhlcv, type OhlcvBar, type ResampleOptions, type ResampleResult } from "./resample.js";
 
 export type ResampleAuditFindingCode =
@@ -59,16 +63,19 @@ export interface ResampleAuditFinding {
   subject: "result" | "bucket" | "source";
   /** Bucket position in the result, or source bar position in the caller's input; null for `result`. */
   position: number | null;
-  /** What the source bars give. Prices and volume in minor units; bucket bounds as "start..end" ms. */
+  /**
+   * What the source bars give. Prices and volume in minor units; bucket bounds as "start..end" ms.
+   * `source-double-counted`: 1. `source-unbucketed`: the bar's start in ms.
+   */
   expected: bigint | number | boolean | string | null;
-  /** What the audited result says. */
+  /** What the audited result says. `source-double-counted`: how many buckets count the bar. */
   actual: bigint | number | boolean | string | null;
 }
 
 export interface OhlcvResampleAudit {
   /** Status of the audited result. */
   status: ResampleResult["status"];
-  /** Bucket coverage of the audited result, from `summarizeResampleCoverage`. */
+  /** What the audited bucket list holds. With findings present it may not describe the reported range. */
   coverage: ResampleCoverageSummary;
   /** Source bars supplied. */
   sourceBars: number;
@@ -82,7 +89,7 @@ export interface OhlcvResampleAudit {
   envelopeConserved: boolean;
   /** No finding at all: the result is exactly what these source bars give. */
   exact: boolean;
-  /** Every finding, result level first, then by bucket position, then by source time. */
+  /** Every finding, result level first, then by bucket position, then by source time (at most one per source bar). */
   findings: ResampleAuditFinding[];
 }
 
@@ -153,7 +160,7 @@ function referenceOptions(result: ResampleResult): ResampleOptions {
  */
 export function summarizeOhlcvResampleAudit(bars: readonly OhlcvBar[], result: ResampleResult): OhlcvResampleAudit {
   // Shape checks first: status, bucket array, holes, kinds, partial flags and bar volumes.
-  const coverage = summarizeResampleCoverage(result);
+  const coverage = tallyResampleBuckets(result);
   // Validates every source bar and both intervals, and gives the bucket grid the result must match.
   const reference = resampleOhlcv(bars, referenceOptions(result));
 
@@ -188,7 +195,8 @@ export function summarizeOhlcvResampleAudit(bars: readonly OhlcvBar[], result: R
     resultFinding("bucket-count-mismatch", referenceBuckets.length, auditedBuckets.length);
   }
 
-  const claimed: boolean[] = sorted.map(() => false);
+  // How many buckets, gaps included, count each source bar. Reported once per bar after the loop.
+  const claims: number[] = sorted.map(() => 0);
   for (let position = 0; position < auditedBuckets.length; position += 1) {
     const bucket = auditedBuckets[position]!;
     const where = "bucket " + position;
@@ -211,12 +219,7 @@ export function summarizeOhlcvResampleAudit(bars: readonly OhlcvBar[], result: R
     // Source bars inside [startMs, endMs). An inverted bucket holds none.
     const first = lowerBound(sorted, startMs);
     const last = Math.max(first, lowerBound(sorted, endMs));
-    for (let source = first; source < last; source += 1) {
-      if (claimed[source]) {
-        findings.push({ code: "source-double-counted", subject: "source", position: sorted[source]!.position, expected: 1, actual: 2 });
-      }
-      claimed[source] = true;
-    }
+    for (let source = first; source < last; source += 1) claims[source]! += 1;
     const held = last - first;
 
     if (bucket.kind === "gap") {
@@ -266,9 +269,12 @@ export function summarizeOhlcvResampleAudit(bars: readonly OhlcvBar[], result: R
   }
 
   for (let source = 0; source < sorted.length; source += 1) {
-    if (!claimed[source]) {
-      const { bar, position } = sorted[source]!;
+    const { bar, position } = sorted[source]!;
+    const count = claims[source]!;
+    if (count === 0) {
       findings.push({ code: "source-unbucketed", subject: "source", position, expected: bar.startMs, actual: null });
+    } else if (count > 1) {
+      findings.push({ code: "source-double-counted", subject: "source", position, expected: 1, actual: count });
     }
   }
 

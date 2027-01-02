@@ -14,6 +14,8 @@
  * position is refused first, and so is a signature the checkpoint lists at another slot. The
  * processed-signature list of the checkpoint slot is bounded. Going over the bound is a named
  * refusal, CheckpointLimitError. It is checked before the callback and on every file read and write.
+ * The result also carries every transaction the batch skipped below its cursor slot, so a host sees
+ * each hole.
  *
  * Not here: wiring into the runner poll loop, locking between writers (one writer per file, as the
  * checkpoint contract says) and sweeping temp files a crash left behind (they are 0600, uniquely
@@ -38,50 +40,53 @@ import { dirname } from "node:path";
 import { transactionPosition } from "@bark/stream";
 import {
   CheckpointError,
+  CheckpointLimitError,
+  MAX_SLOT_SIGNATURES,
   advanceCheckpoint,
   decodeCheckpoint,
+  decodeTradeCount,
   encodeCheckpoint,
   pendingAfter,
   resumeCursor,
+  type CheckpointBoundOptions,
   type CheckpointStore,
   type CheckpointTransaction,
   type CheckpointedBatch,
   type IndexerCheckpoint,
 } from "./checkpoint.js";
+import { summarizeBatchOutcome, type BatchOutcomeSummary } from "./recovery-report.js";
 
-/**
- * Default bound on `slotSignatures`: 65,536 signatures in one slot. A block's compute-cost limit
- * keeps a real slot far below that. Only a malformed or hostile feed should reach it. At the 128-character signature limit the file then stays under about 8.6 MB.
- */
-export const MAX_SLOT_SIGNATURES = 65_536;
-
-export type CheckpointLimitErrorCode =
-  /** The checkpoint slot would list more processed signatures than the bound. */
-  | "slot-signatures-over-limit"
-  /** The checkpoint file is larger than any checkpoint within the bound can be. */
-  | "file-over-limit";
-
-/** A refusal because a checkpoint would exceed its configured size. Raise the bound to continue. */
-export class CheckpointLimitError extends Error {
-  constructor(
-    readonly code: CheckpointLimitErrorCode,
-    readonly limit: number,
-    readonly actual: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "CheckpointLimitError";
-  }
-}
-
-export interface CheckpointBoundOptions {
-  /** Most processed signatures one checkpoint slot may hold; defaults to MAX_SLOT_SIGNATURES. */
-  readonly maxSlotSignatures?: number;
-}
+// The bound belongs to the checkpoint contract. It stays importable from here, where it was first defined.
+export { CheckpointLimitError, MAX_SLOT_SIGNATURES, type CheckpointBoundOptions, type CheckpointLimitErrorCode } from "./checkpoint.js";
 
 export interface BoundedCheckpointedBatch<T extends CheckpointTransaction, R> extends CheckpointedBatch<T, R> {
   /** Later copies of a signature already in this batch, dropped before the cursor filter. */
   readonly repeated: number;
+}
+
+/** What `runBoundedCheckpointedBatch` returns: the batch, and everything it left below the cursor. */
+export interface BoundedBatchResult<T extends CheckpointTransaction, R> extends BoundedCheckpointedBatch<T, R> {
+  /**
+   * The skipped transactions below the cursor slot, each signature once, in input order. The callback
+   * did not get them, nothing shows that an earlier batch processed them, and no later batch delivers
+   * them. They are part of `skipped`. Pass them to `recordCheckpointHoles`, or process them.
+   */
+  readonly olderSkipped: readonly T[];
+  /**
+   * `summarizeBatchOutcome` for this batch, its input list and the bound it ran under. Its `reconcile`
+   * mark is present exactly when `olderSkipped` is not empty.
+   */
+  readonly outcome: BatchOutcomeSummary;
+}
+
+export interface BoundedBatchOptions<T extends CheckpointTransaction> extends CheckpointBoundOptions {
+  /**
+   * Gets `olderSkipped` when it is not empty. It runs after every refusal, but before the callback and
+   * the checkpoint write. Record the transactions durably here. A process that dies after its commit
+   * never returns a result, and the next page starts after the new cursor. A returned promise is
+   * awaited. A throw or a rejection stops the batch and leaves the store untouched.
+   */
+  readonly onOlderSkipped?: (older: readonly T[]) => unknown;
 }
 
 function boundOf(options: CheckpointBoundOptions): number {
@@ -195,8 +200,13 @@ export class FileCheckpointStore implements CheckpointStore {
     if (text.length > most) {
       throw new CheckpointLimitError("file-over-limit", most, text.length, "checkpoint file has " + text.length + " characters; the bound allows " + most);
     }
-    checkBound(decodeCheckpoint(text), this.maxSlotSignatures);
+    this.check(text);
     return text;
+  }
+
+  /** Throws for text that this file must not hold. */
+  protected check(text: string): void {
+    checkFits(decodeCheckpoint(text), text, this.maxSlotSignatures);
   }
 
   /**
@@ -207,7 +217,7 @@ export class FileCheckpointStore implements CheckpointStore {
    * and the error is still thrown.
    */
   write(text: string): void {
-    checkFits(decodeCheckpoint(text), text, this.maxSlotSignatures);
+    this.check(text);
     // A link placed here after this check is replaced by the rename, never followed.
     entryAt(this.path);
     // A fresh random name each time. An exclusive create of a fixed name would fail forever after
@@ -240,6 +250,17 @@ export class FileCheckpointStore implements CheckpointStore {
         }
       }
       throw error;
+    }
+  }
+}
+
+/** One trade count in one file, for `createTradeCounter`, as safe as a checkpoint and under the same size bound. */
+export class FileTradeCountStore extends FileCheckpointStore {
+  protected override check(text: string): void {
+    decodeTradeCount(text);
+    const most = maxTextLength(this.maxSlotSignatures);
+    if (text.length > most) {
+      throw new CheckpointLimitError("file-over-limit", most, text.length, "trade count text has " + text.length + " characters; the bound allows " + most);
     }
   }
 }
@@ -300,13 +321,16 @@ function checkAgainstCovered(previous: IndexerCheckpoint, transactions: readonly
  * FileCheckpointStore was made with. If only its write refused, after the callback, every run would
  * deliver the same batch again. The checkpoint is written only after the callback has completed. The
  * counts describe the batch as it was handed in, even if the caller's array changes meanwhile.
+ *
+ * A transaction below the cursor slot is still not delivered, and the checkpoint still advances past
+ * it. The result carries it in `olderSkipped`, and `outcome` marks the batch for reconciliation.
  */
 export async function runBoundedCheckpointedBatch<T extends CheckpointTransaction, R>(
   store: CheckpointStore,
   transactions: readonly T[],
   handle: (pending: T[]) => R | Promise<R>,
-  options: CheckpointBoundOptions = {},
-): Promise<BoundedCheckpointedBatch<T, R>> {
+  options: BoundedBatchOptions<T> = {},
+): Promise<BoundedBatchResult<T, R>> {
   const limit = boundOf(options);
   const cursor = await resumeCursor(store);
   const previous = cursor.kind === "after" ? cursor.checkpoint : null;
@@ -325,7 +349,14 @@ export async function runBoundedCheckpointedBatch<T extends CheckpointTransactio
   }
   const skipped = once.length - pending.length;
   const repeated = transactions.length - once.length;
+  const batch = { cursor, pending, skipped, repeated, checkpoint: next, written: text !== null };
+  const olderSkipped = Object.freeze(previous === null ? [] : once.filter((tx) => tx.slot < previous.slot));
+  // Also before the callback, which may change the transactions it gets. On a FileCheckpointStore
+  // the lower of the two bounds holds.
+  const maxSlotSignatures = store instanceof FileCheckpointStore ? Math.min(limit, store.maxSlotSignatures) : limit;
+  const outcome = summarizeBatchOutcome({ ...batch, result: undefined }, { maxSlotSignatures }, transactions);
+  if (olderSkipped.length > 0) await options.onOlderSkipped?.(olderSkipped);
   const result = await handle([...pending]);
   if (text !== null) await store.write(text);
-  return { cursor, pending, skipped, repeated, result, checkpoint: next, written: text !== null };
+  return { ...batch, result, olderSkipped, outcome };
 }

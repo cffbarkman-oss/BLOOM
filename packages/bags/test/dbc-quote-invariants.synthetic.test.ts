@@ -75,7 +75,7 @@ function refused(overrides: Partial<DbcQuoteRequest>, code: DbcQuoteErrorCode) {
   }
 }
 
-test("missing DBC config refuses both sides", () => {
+test("missing DBC config is refused on both sides", () => {
   refused({ config: null }, "unknown-config");
 });
 

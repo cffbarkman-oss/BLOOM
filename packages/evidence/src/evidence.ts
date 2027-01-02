@@ -47,8 +47,17 @@ export const UNKNOWN_PROVENANCE: Omit<Provenance, "method"> = Object.freeze({
  * It screens wording that Bark or a source authors. Identifiers are not wording:
  * see `passes` below. */
 const FORBIDDEN = /safe|clean|trusted|scam/i;
+/** Draws nothing: zero-width characters, soft hyphen, variation selectors, blank
+ * fillers. Emoji and Persian need some of them, so they are dropped only while
+ * matching. The text itself stays as supplied. A caller's own format check, such
+ * as a market address, still sees every character. */
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
+/** Breaks or reorders the text around it: C0 and C1 controls, line and paragraph
+ * separators, bidirectional controls. No wording needs one, so none is admitted. */
+const DISRUPTIVE = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u;
 export function neutralText(text: string): boolean {
-  return text.trim().length > 0 && !FORBIDDEN.test(text.normalize("NFKC")) && !/[\u0000-\u001f\u007f]/.test(text);
+  const seen = text.normalize("NFKC").replace(INVISIBLE, "");
+  return seen.trim().length > 0 && !FORBIDDEN.test(seen) && !DISRUPTIVE.test(text);
 }
 
 /** Base58 account addresses (32 to 44 characters) and transaction signatures
@@ -122,8 +131,10 @@ export function coverage(examined: number | null, total: number | null): Coverag
   return Object.freeze({ examined, total });
 }
 
+/** True only when a known, non-empty population was examined in full.
+ * Zero of zero is a valid count pair, but an empty check is never a full check. */
 export function isComplete(value: Coverage): boolean {
-  return value.examined !== null && value.total !== null && value.examined === value.total;
+  return value.examined !== null && value.total !== null && value.total > 0 && value.examined === value.total;
 }
 
 export type Context = Omit<Provenance, "method">;

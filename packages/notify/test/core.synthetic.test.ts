@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS, NOTIFICATION_RULES, NotificationEngine,
   nextNotificationTime, notificationReleaseStatus, parseNotificationConfig, parsePreference,
   type NotificationConfig, type NotificationEvent, type Preference,
 } from "../src/index.js";
-
 const config: NotificationConfig = { synthetic: true, retentionSeconds: 604800, dedupeWindowSeconds: 300, maxEntries: 10000 };
 function time(iso: string): number { return Date.parse(iso) / 1000; }
 const now = time("2026-07-01T12:00:00Z");
@@ -335,4 +335,146 @@ test("non-test launch and social notification publication refuses new events and
     if (prior === undefined) delete process.env.BARK_FRONTIER_PROFILE;
     else process.env.BARK_FRONTIER_PROFILE = prior;
   }
+});
+
+test("a cancelled notice does not mute the next one after a new opt-in", () => {
+  const quietHours = { timeZone: "UTC", start: "12:00", end: "13:00" };
+  for (const channel of NOTIFICATION_CHANNELS) {
+    const store = new NotificationEngine(config);
+    const ids = (at: number) => channel === "in-app" ? store.listInbox("user-a", at).map(row => row.id)
+      : store.listOutbox(at).filter(row => row.channel === channel).map(row => row.id);
+    store.setPreference("user-a", preference({ channel, quietHours }));
+    // Neighbours that the cancel must not touch: another user, category, subject window.
+    store.setPreference("user-b", preference({ channel, quietHours }));
+    store.setPreference("user-a", preference({ channel, category: "lifecycle", quietHours }));
+    store.ingest(event("event-1", { recipientIds: ["user-a", "user-b"] }), now);
+    store.ingest(event("event-2", { kind: "lifecycle" }), now);
+    store.setPreference("user-a", preference({ channel, enabled: false }));
+    store.setPreference("user-a", preference({ channel }));
+    store.ingest(event("event-1", { recipientIds: ["user-a"] }), now + 1);
+    assert.equal(ids(now + 1).length, channel === "in-app" ? 0 : 2, "the cancelled event itself never comes back");
+    store.ingest(event("event-3", { observedAt: now + 1, recipientIds: ["user-a", "user-b"] }), now + 1);
+    store.ingest(event("event-4", { observedAt: now + 1, kind: "lifecycle" }), now + 1);
+    assert.equal(ids(now + 1).length, channel === "in-app" ? 1 : 3, "only the reopened window admits a notice");
+    store.ingest(event("event-5", { observedAt: now + 2 }), now + 2);
+    assert.equal(ids(now + 2).length, channel === "in-app" ? 1 : 3, "the new notice opens its own window");
+  }
+});
+
+test("the inbox index matches a plain model over acks, cancels, revoked access and expiry", () => {
+  // "user:subject" pairs that may currently see wallet notices.
+  const access = new Set<string>();
+  const store = new NotificationEngine({ synthetic: true, retentionSeconds: 60, dedupeWindowSeconds: 0, maxEntries: 10000 },
+    { synthetic: true, enabled: true, allows: (user, subject) => access.has(`${user}:${subject}`) });
+  const users = ["user-a", "user-b", "user-c", "user-d"];
+  const categories = ["lifecycle", "claims", "support", "wallet-activity"] as const;
+  type Row = { user: string; category: string; subject: string; at: number; notBefore: number; expiresAt: number; acknowledgedAt: number | null };
+  const model = new Map<string, Row>();
+  // Enabled "user:category" pairs. A quiet pair holds notices from 12:01 to 12:02.
+  const enabled = new Map<string, { quiet: boolean }>();
+  const quietStart = now + 60, quietEnd = now + 120;
+  let seed = 7, ingested = 0, listed = 0, held = 0, acked = 0, cancelled = 0, revoked = 0, expired = 0;
+  const next = (bound: number) => (seed = seed * 48271 % 2147483647) % bound;
+  const enable = (user: string, category: typeof categories[number], on: boolean, at: number) => {
+    const quiet = next(2) === 0;
+    store.setPreference(user, { category, channel: "in-app", enabled: on,
+      ...(quiet ? { quietHours: { timeZone: "UTC", start: "12:01", end: "12:02" } } : {}) });
+    if (on) { enabled.set(`${user}:${category}`, { quiet }); return; }
+    enabled.delete(`${user}:${category}`);
+    for (const [id, row] of model) {
+      if (row.user === user && row.category === category && row.notBefore > at) { model.delete(id); cancelled++; }
+    }
+  };
+  for (const user of users) for (const category of categories) enable(user, category, true, now);
+  for (let step = 0; step < 1000; step++) {
+    const at = now + Math.floor(step / 5);
+    const category = categories[next(4)]!, subject = `subject-${next(3)}`, pair = `${users[next(4)]!}:${subject}`;
+    if (next(3) === 0) access.delete(pair); else access.add(pair);
+    const chosen = users.filter(() => next(2) === 0);
+    // Late observations expire early, so expiry order is not insertion order.
+    const observedAt = at - next(55);
+    const eventId = `event-${step}`;
+    store.ingest(event(eventId, { kind: category, subjectId: subject, observedAt, recipientIds: chosen }), at);
+    for (const [id, row] of model) {
+      if (row.expiresAt <= at) expired++;
+      else if (row.category === "wallet-activity" && !access.has(`${row.user}:${row.subject}`)) revoked++;
+      else continue;
+      model.delete(id);
+    }
+    for (const user of chosen) {
+      const saved = enabled.get(`${user}:${category}`);
+      if (!saved || (category === "wallet-activity" && !access.has(`${user}:${subject}`))) continue;
+      const notBefore = saved.quiet && at >= quietStart && at < quietEnd ? quietEnd : at;
+      if (notBefore >= observedAt + 60) continue;
+      const id = createHash("sha256").update(JSON.stringify([user, eventId, "in-app"])).digest("hex");
+      model.set(id, { user, category, subject, at, notBefore, expiresAt: observedAt + 60, acknowledgedAt: null });
+      ingested++;
+    }
+    if (next(5) === 0) enable(users[next(4)]!, categories[next(4)]!, next(3) !== 0, at);
+    for (const user of users) {
+      const own = [...model].filter(([, row]) => row.user === user);
+      const expected = own.filter(([, row]) => row.notBefore <= at)
+        .sort(([a, x], [b, y]) => y.at - x.at || a.localeCompare(b)).map(([id, row]) => [id, row.at, row.acknowledgedAt]);
+      const rows = store.listInbox(user, at);
+      assert.deepEqual(rows.map(row => [row.id, row.createdAt, row.acknowledgedAt]), expected);
+      listed += rows.length;
+      held += own.length - rows.length;
+    }
+    const target = [...model.keys()][next(Math.max(model.size, 1))];
+    if (target) {
+      const row = model.get(target)!;
+      const other = users.find(user => user !== row.user)!;
+      assert.equal(store.ackInbox(other, target, at), undefined);
+      if (row.notBefore <= at) { row.acknowledgedAt ??= at; acked++; }
+      assert.equal(store.ackInbox(row.user, target, at)?.acknowledgedAt, row.acknowledgedAt ?? undefined);
+    }
+  }
+  assert(ingested > 500 && listed > 5000 && held > 500 && acked > 300 && cancelled > 20 && revoked > 50 && expired > 300,
+    `the run must exercise real rows: ${JSON.stringify({ ingested, listed, held, acked, cancelled, revoked, expired })}`);
+  store.prune(now + 1000);
+  for (const user of users) assert.deepEqual(store.listInbox(user, now + 1000), []);
+});
+
+test("a user's inbox read does no work for the claim notices of other users", t => {
+  const steps = (others: number): number => {
+    const store = new NotificationEngine(config);
+    const recipientIds = ["user-a", ...Array.from({ length: others }, (_, i) => `other-${i}`)];
+    for (const user of recipientIds) store.setPreference(user, preference({ category: "claims" }));
+    for (const [i, id] of ["first", "second", "third"].entries()) {
+      store.ingest(event(id, { kind: "claims", subjectId: `subject-${i}`, recipientIds }), now);
+    }
+    // Count every entry that any Map or Set walk visits during one read.
+    const walks = [new Map().entries(), new Set().values()].map(iterator => t.mock.method(Object.getPrototypeOf(iterator), "next"));
+    const rows = store.listInbox("user-a", now + 1);
+    const visited = walks.reduce((sum, walk) => sum + walk.mock.callCount(), 0);
+    for (const walk of walks) walk.mock.restore();
+    assert.equal(rows.length, 3);
+    return visited;
+  };
+  const alone = steps(0);
+  assert(alone >= 3, "the counter must see the reader's own rows");
+  assert.equal(steps(400), alone);
+});
+
+test("a skipped store walk never delays an expiry in any store", () => {
+  const store = new NotificationEngine({ synthetic: true, retentionSeconds: 100, dedupeWindowSeconds: 10, maxEntries: 2 });
+  store.setPreference("user-a", preference({ category: "claims" }));
+  store.setPreference("user-a", preference({ category: "claims", channel: "email" }));
+  const claim = (id: string, observedAt: number, at: number) => store.ingest(event(id, { kind: "claims", observedAt }), at);
+  const inbox = (at: number) => store.listInbox("user-a", at).map(row => row.createdAt - now);
+  const outbox = (at: number) => store.listOutbox(at).map(row => row.createdAt - now);
+  claim("long", now, now);
+  // The window ends at 10 s, well before any row expires.
+  claim("muted", now + 9, now + 9);
+  assert.deepEqual([inbox(now + 9), outbox(now + 9)], [[0], [0]]);
+  // Two event identities are the limit here, so this one is refused until "long" and "muted" expire.
+  assert.throws(() => claim("refused", now + 10, now + 10), /capacity/);
+  assert.deepEqual([inbox(now + 99), outbox(now + 99)], [[0], [0]]);
+  assert.deepEqual([inbox(now + 100), outbox(now + 100)], [[], []]);
+  // An old observation arrives last and expires first.
+  claim("late", now + 21, now + 109);
+  assert.deepEqual([inbox(now + 120), outbox(now + 120)], [[109], [109]]);
+  assert.deepEqual([inbox(now + 121), outbox(now + 121)], [[], []]);
+  claim("fresh", now + 121, now + 121);
+  assert.deepEqual([inbox(now + 121), outbox(now + 121)], [[121], [121]]);
 });

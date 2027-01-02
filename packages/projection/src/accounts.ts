@@ -204,7 +204,26 @@ export function migrationDestination(programId: string): string | null {
   }
 }
 
-/** Shared admission for both deterministic pipeline quarantine and direct replay. */
+/** Instruction data that is not whole hexadecimal text. The code says what is wrong, never the data. */
+export class VenueInstructionHexError extends Error {
+  override readonly name = "VenueInstructionHexError";
+  constructor(readonly code: "not-text" | "not-hex" | "odd-length", eventId: string) {
+    super("Venue instruction data is not whole hexadecimal text (" + code + "): " + eventId);
+  }
+}
+/** Buffer.from(text, "hex") stops at the first bad digit and drops an odd last one, so a broken tail
+ * would leave a shorter instruction that still decodes. Empty text is whole: zero bytes. */
+function instructionData(event: FixtureEvent, payload: InstructionPayload): Uint8Array {
+  const dataHex: unknown = payload.dataHex;
+  if (typeof dataHex !== "string") throw new VenueInstructionHexError("not-text", event.id);
+  if (/[^0-9a-fA-F]/.test(dataHex)) throw new VenueInstructionHexError("not-hex", event.id);
+  if (dataHex.length % 2 !== 0) throw new VenueInstructionHexError("odd-length", event.id);
+  return Buffer.from(dataHex, "hex");
+}
+
+/** Shared admission for both deterministic pipeline quarantine and direct replay. The data is checked
+ * here too, for a caller that skipped payload admission: broken text throws VenueInstructionHexError.
+ * A program or source that is not admitted is refused before its data is even read. */
 export function decodeVenueInstruction(event: FixtureEvent, payload: InstructionPayload,
   venue: VenueDefinition | undefined): VenueInstructionResult {
   if (!venue?.decodeInstruction) return {status: "unsupported", reason: "No registered venue instruction decoder"};
@@ -214,7 +233,7 @@ export function decodeVenueInstruction(event: FixtureEvent, payload: Instruction
     return {status: "unsupported", reason: "Venue instruction source does not match program"};
   }
   const result = venue.decodeInstruction({programId: event.programId, slot: event.slot, signature: event.signature,
-    data: Buffer.from(payload.dataHex, "hex"), accounts: payload.accounts});
+    data: instructionData(event, payload), accounts: payload.accounts});
   if (result.status === "unsupported") return result;
   const fact = result.value;
   if (fact.programId !== event.programId || fact.signature !== event.signature || fact.slot !== event.slot ||

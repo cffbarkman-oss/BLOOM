@@ -3,14 +3,19 @@ import type { EligibilityMatrix, EligibilityRow } from "./types.js";
 
 const loaded = new WeakSet<EligibilityMatrix>();
 
-/** Parsed JSON records only: exact own data fields, no accessor or inherited values. */
+/**
+ * Parsed JSON records only: exact own data fields, no accessor or inherited values.
+ * The own keys and the listed names are compared as sets, so a repeated name counts once.
+ */
 export function exactRecord(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || types.isProxy(value) || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) return false;
-  return Reflect.ownKeys(value).length === keys.length && keys.every(key => {
+  // Check both directions by name. Equal counts would let a repeated name hide an unlisted field.
+  return Reflect.ownKeys(value).every(key => typeof key === "string" && keys.includes(key)) && keys.every(key => {
     const field = Object.getOwnPropertyDescriptor(value, key);
-    return field !== undefined && field.enumerable && "value" in field;
+    // `in` would also find a planted Object.prototype.value and pass an accessor.
+    return field !== undefined && field.enumerable && Object.hasOwn(field, "value");
   });
 }
 
@@ -72,7 +77,7 @@ function decode(input: unknown): EligibilityMatrix {
   }
   for (let i = 0; i < entries.length; i++) {
     const field = Object.getOwnPropertyDescriptor(entries, String(i));
-    if (!field || !field.enumerable || !("value" in field)) throw new Error("invalid matrix row array");
+    if (!field || !field.enumerable || !Object.hasOwn(field, "value")) throw new Error("invalid matrix row array");
     const decoded = row(field.value);
     const key = JSON.stringify([decoded.service, decoded.country, decoded.ageTier, decoded.verificationLevel]);
     if (scopes.has(key)) throw new Error("duplicate matrix scope");

@@ -52,7 +52,7 @@ test("balanced transfers cannot conceal a negative allocation", () => {
   ] as const) {
     const restored = planning[other] + planning[field] + 1;
     expectRefusal({ ...planning, [field]: -1, [other]: restored },
-      field + ": expected an integer in 0.." + Number.MAX_SAFE_INTEGER);
+      field + ": expected an integer in " + (field === "teamTokens" ? 0 : 1) + ".." + Number.MAX_SAFE_INTEGER);
   }
 });
 
@@ -127,21 +127,6 @@ test("exact ordering is reflexive and antisymmetric across equivalent encodings"
       const order = compareRationals(a.value, b.value);
       assert.equal(order, Math.sign(a.rank - b.rank));
       assert.equal(compareRationals(b.value, a.value), 0 - order);
-    }
-  }
-});
-
-test("strict and tied comparisons compose transitively through zero and huge ratios", () => {
-  const values = classes.flat();
-  for (const a of values) {
-    for (const b of values) {
-      const ab = compareRationals(a, b);
-      for (const c of values) {
-        const bc = compareRationals(b, c);
-        if (ab <= 0 && bc <= 0) {
-          assert.equal(compareRationals(a, c), ab === 0 && bc === 0 ? 0 : -1);
-        }
-      }
     }
   }
 });

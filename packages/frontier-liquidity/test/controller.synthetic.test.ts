@@ -100,11 +100,11 @@ function bankAt(b: Binding, step: Checkpoint): Account[] {
   state.writeBigUInt64LE(90_000n, 264);
   state.writeBigInt64LE(migrationTime, 272);
   state.writeBigUInt64LE(b.accrued, 280);
-  const mint = () => { const data = Buffer.alloc(82); data[45] = 1; return data; };
+  const mint = (supply: bigint) => { const data = Buffer.alloc(82); data.writeBigUInt64LE(supply, 36); data[45] = 1; return data; };
   const owner = custody.address.toString();
   const rows: [string, string, Buffer][] = [
     [b.program, loader, executable], [programData, loader, pd], [b.state, b.program, state],
-    [b.principalMint, tokenProgram, mint()], [b.feeMint, tokenProgram, mint()],
+    [b.principalMint, tokenProgram, mint(b.principal + 5n)], [b.feeMint, tokenProgram, mint(b.initialFeeBalance + 7n)],
     [vault, tokenProgram, tokenAccount(b.principalMint, owner, step.position === vault ? b.principal : 0n)],
     [successor, tokenProgram, tokenAccount(b.principalMint, owner, step.position === successor ? b.principal : 0n)],
     [b.fees, tokenProgram, tokenAccount(b.feeMint, owner, b.initialFeeBalance-step.claimed)],

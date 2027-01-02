@@ -148,7 +148,18 @@ export interface Resolution {
   considered: LabelRecord[];
 }
 
+/** How long a label counts as current when the caller gives no TTL: 30 days. */
+export const DEFAULT_LABEL_TTL_SECONDS = 30 * 86_400;
+
+/** Inclusive: labels exactly this far apart in confidence still conflict. */
 const CONFLICT_BAND = 0.2;
+
+/**
+ * Absorbs binary64 rounding at the edge of the band, where 0.8 - 0.6 gives 0.20000000000000007.
+ * Within 0..1 the rounding error stays below 1e-15, so every gap of 0.2 on paper is inside.
+ * A gap wider by more than 1e-12, such as 0.8 against 0.599999, stays outside.
+ */
+const CONFLICT_BAND_TOLERANCE = 1e-12;
 
 /**
  * True when resolve can rank the value: an object with string text fields,
@@ -212,12 +223,16 @@ function strongestFirst(a: LabelRecord, b: LabelRecord): number {
  * A NaN clock or TTL would make every label look fresh.
  * Records resolve cannot rank (see `isRankable`) are skipped, not considered. That includes a
  * null entry or a NaN confidence. Validate at the boundary (the store does) to report them.
+ *
+ * `best` is the strongest claim, never a verified identity. That includes a creator label with
+ * confidence 1. Only labels of this address are compared, so a rival creator of the same token does
+ * not show up here. `gateCreatorLabel` decides who created a token.
  */
 export function resolve(
   records: LabelRecord[],
   address: string,
   now: number,
-  ttlSeconds = 30 * 86_400,
+  ttlSeconds = DEFAULT_LABEL_TTL_SECONDS,
 ): Resolution {
   if (!Array.isArray(records)) throw new TypeError("resolve: records must be an array");
   if (typeof address !== "string") throw new TypeError("resolve: address must be a string");
@@ -244,7 +259,7 @@ export function resolve(
       record !== best &&
       record.kind === best.kind &&
       record.label !== best.label &&
-      best.confidence - record.confidence <= CONFLICT_BAND,
+      best.confidence - record.confidence <= CONFLICT_BAND + CONFLICT_BAND_TOLERANCE,
   );
 
   return {

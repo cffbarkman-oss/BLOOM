@@ -332,7 +332,7 @@ test("tracking deletion revokes inbox and ACK access on replay", async t => {
   assert.equal(first.body.items.length, 1);
   const notice = first.body.items[0]!;
   assert.deepEqual(notice, { synthetic: true, id: notice.id, category: "wallet-activity",
-    title: "Wallet activity", body: "Wallet activity observed.", href: base, createdAt: now, acknowledgedAt: null });
+    title: "Wallet activity", body: "Wallet activity observed.", href: base, createdAt: now, acknowledgedAt: null, read: "unknown" });
   const ack = "/notifications/inbox/" + notice.id + "/ack";
   assert.equal((await remove(server, tracked.id)).status, 200);
   assert.deepEqual((await inbox()).body.items, []);

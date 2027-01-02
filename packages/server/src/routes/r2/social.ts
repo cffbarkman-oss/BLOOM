@@ -2,8 +2,8 @@ import { requireReconCompliance } from "@bark/compliance";
 /** R2 project/community, profile and own moderation reads. Visibility is owned
  * by the existing query services. This adapter accepts no write or bulk audit port. */
 import {
-  buildR2Community, buildR2Moderation, buildR2Profile, missingSocialFact, observedSocialFact, socialTimestamp,
-  type LaunchpadMode, type RouteMatch, type R1MarkupNode, type R2Announcement, type R2Discussion, type R2CommunityEvent,
+  buildR2Community, buildR2Moderation, buildR2Profile, missingSocialFact, observedSocialFact, socialTimestamp, wholeSeconds,
+  type LaunchpadMode, type Page, type RouteMatch, type R1MarkupNode, type R2Announcement, type R2Discussion, type R2CommunityEvent,
   type R2ModerationAppeal, type R2ModerationCases, type R2ModerationState, type R2Participation,
   type R2Preferences, type R2ProfileIdentity, type R2SocialAttribution, type R2SocialFact, type R2Subscription,
 } from "@bark/api";
@@ -48,6 +48,8 @@ export interface R2SocialPorts {
 }
 
 const LIMIT = 50;
+/** Fixed stand-in for refused text. It never hints at the text, its length or the rule. */
+const WITHHELD = "Text withheld by the display check.";
 function invalid(): never { throw new Error("invalid synthetic social source"); }
 
 function isId(value: unknown): value is string {
@@ -64,24 +66,35 @@ function inputId(value: unknown): string {
   try { assertNoSecrets(value); } catch { throw new R2ReadError("bad_request"); }
   return value;
 }
-function text(value: unknown): string {
+/** The exact text, or null when the display check refuses it. A value that is not a string is a
+ * malformed source and throws. The caller decides what a refusal costs, never the whole panel. */
+function text(value: unknown): string | null {
   if (typeof value !== "string") return invalid();
-  assertNoSecrets(value);
-  // Treat displayed strings as inert text. The domain has already selected sanitized typed markup.
-  sanitize(value);
+  try {
+    assertNoSecrets(value);
+    // Displayed strings are inert: the domain has already selected typed markup. Only the character
+    // check applies, so this copy, which is never shown, breaks up the link grammar.
+    sanitize(value.replaceAll("](", "] ("));
+  } catch { return null; }
   return value;
 }
 function choice<const T extends string>(value: T, choices: readonly T[]): T {
   return choices.includes(value) ? value : invalid();
 }
-function markup(node: MarkupNode): R1MarkupNode {
+function markup(node: MarkupNode): R1MarkupNode | null {
   const label = text(node.text);
   switch (node.kind) {
-    case "text": case "strong": case "emphasis": case "code": return { kind: node.kind, text: label };
+    case "text": case "strong": case "emphasis": case "code": return label === null ? null : { kind: node.kind, text: label };
     // No executable href, media or private link transport is approved.
-    case "link": return { kind: "text", text: label };
+    case "link": return label === null ? null : { kind: "text", text: label };
     default: return invalid();
   }
+}
+/** Every node, or null when any text is refused. All nodes are read before that is decided,
+ * so a malformed node still throws when it follows a refused one. */
+function content(nodes: readonly MarkupNode[]): readonly R1MarkupNode[] | null {
+  const shown = nodes.map(markup);
+  return shown.every(node => node !== null) ? shown : null;
 }
 function attribution(source: Attribution): R2SocialAttribution {
   const common = {
@@ -101,20 +114,43 @@ function attribution(source: Attribution): R2SocialAttribution {
 function queryId(value: string, kind: "post" | "community-event"): string {
   return new RegExp("^" + kind + "-[0-9a-f]{64}$").test(value) ? value : invalid();
 }
-function postView(source: CommunityPost, projectId: string): R2Announcement | R2Discussion {
+/** The social HTTP route generates this exact id from a hash of the principal and idempotency key.
+ * The secret check cannot tell it from a key. Any other value still goes through that check. */
+function recordId(value: unknown): string {
+  return typeof value === "string" && /^social-record-[0-9a-f]{64}$/.test(value) ? value : id(value);
+}
+/** One post in scope, or null when its text is refused. Scope and shape checks throw before
+ * that null is returned. Unsafe text never hides a foreign or malformed post. */
+function postView(source: CommunityPost, projectId: string): R2Announcement | R2Discussion | null {
   if (source.projectId !== projectId) return invalid();
-  const base = { id: queryId(source.id, "post"), projectId, content: source.content.map(markup), createdAt: socialTimestamp(source.createdAt),
+  const shown = content(source.content);
+  const base = { id: queryId(source.id, "post"), projectId, createdAt: socialTimestamp(source.createdAt),
     attribution: attribution(source.attribution) };
   switch (source.kind) {
-    case "announcement": return { ...base, kind: "announcement", authorRole: choice(source.authorRole, ["creator"]) };
-    case "chat": return { ...base, kind: "chat" };
+    case "announcement": {
+      const authorRole = choice(source.authorRole, ["creator"]);
+      return shown === null ? null : { ...base, content: shown, kind: "announcement", authorRole };
+    }
+    case "chat": return shown === null ? null : { ...base, content: shown, kind: "chat" };
     default: return invalid();
   }
 }
+/** One page of one kind. A withheld post is left out and the coverage says the list is incomplete. */
+function postsFact<K extends CommunityPost["kind"]>(page: Page<CommunityPost>, projectId: string, kind: K, observedAt: number) {
+  if (page.items.length > LIMIT) return invalid();
+  const views = page.items.map(post => post.kind === kind ? postView(post, projectId) : invalid());
+  const shown = views.filter((view): view is Extract<R2Announcement | R2Discussion, { kind: K }> => view !== null);
+  return observedSocialFact(shown, "community.synthetic-query", observedAt,
+    page.nextCursor !== undefined || shown.length < views.length);
+}
 
+/** A feed sequence is a counter, not a time. A fraction is malformed and is never rounded. */
+function sequenceView(value: number): string {
+  return Number.isSafeInteger(value) && value >= 0 ? value.toString() : invalid();
+}
 function eventView(source: CommunityEvent, projectId: string): R2CommunityEvent {
   if (source.projectId !== projectId || source.source !== "bark") return invalid();
-  const base = { id: queryId(source.id, "community-event"), projectId, sequence: socialTimestamp(source.sequence), recordedAt: socialTimestamp(source.recordedAt) };
+  const base = { id: queryId(source.id, "community-event"), projectId, sequence: sequenceView(source.sequence), recordedAt: socialTimestamp(source.recordedAt) };
   if (source.kind === "community-post") return { ...base, kind: "community-post" };
   if (source.kind === "community-visibility-changed") return { ...base, kind: "community-visibility-changed", refresh: "project-posts" };
   return invalid();
@@ -131,7 +167,7 @@ function bound(binding: R2SocialBinding | null, credentialId: string, mode: Laun
     binding.viewer.credential.id === credentialId && binding.viewer.credential.scopes.includes("read") &&
     isId(binding.viewer.principalId) && Array.isArray(binding.projectIds) && Array.isArray(binding.profileIds) &&
     binding.projectIds.every(isId) && binding.profileIds.every(isId) &&
-    Number.isSafeInteger(binding.observedAt) && binding.observedAt >= 0;
+    wholeSeconds(binding.observedAt) !== null;
 }
 
 async function communityView(binding: R2SocialBinding, projectId: string) {
@@ -139,22 +175,10 @@ async function communityView(binding: R2SocialBinding, projectId: string) {
   const queries = binding.community;
   if (!queries) throw new R2ReadError("not_implemented");
   requireReconCompliance("publication");
-  const announcements = await panel(() => {
-    const page = queries.announcements(binding.viewer, projectId, { limit: LIMIT });
-    if (page.items.length > LIMIT) return invalid();
-    return observedSocialFact(page.items.map(post => {
-      const dto = postView(post, projectId);
-      return dto.kind === "announcement" ? dto : invalid();
-    }), "community.synthetic-query", binding.observedAt, page.nextCursor !== undefined);
-  });
-  const discussion = await panel(() => {
-    const page = queries.chat(binding.viewer, projectId, { limit: LIMIT });
-    if (page.items.length > LIMIT) return invalid();
-    return observedSocialFact(page.items.map(post => {
-      const dto = postView(post, projectId);
-      return dto.kind === "chat" ? dto : invalid();
-    }), "community.synthetic-query", binding.observedAt, page.nextCursor !== undefined);
-  });
+  const announcements = await panel(() =>
+    postsFact(queries.announcements(binding.viewer, projectId, { limit: LIMIT }), projectId, "announcement", binding.observedAt));
+  const discussion = await panel(() =>
+    postsFact(queries.chat(binding.viewer, projectId, { limit: LIMIT }), projectId, "chat", binding.observedAt));
   const feed = await panel(() => {
     const page = queries.feed(binding.viewer, projectId, { limit: LIMIT });
     if (page.items.length > LIMIT) return invalid();
@@ -199,8 +223,11 @@ async function profileView(binding: R2SocialBinding, target: string) {
     // Missing and hidden share the same response; never expose the reason for absence.
     if (profile === null) return missingSocialFact();
     if (profile.id !== target) return invalid();
-    return observedSocialFact({ handle: text(profile.handle), displayName: text(profile.displayName), bio: profile.bio.map(markup) },
-      "social.synthetic-profile", observedAt);
+    const handle = text(profile.handle), displayName = text(profile.displayName);
+    const bio = content(profile.bio) ?? [{ kind: "text", text: WITHHELD }];
+    // A refused name withholds the whole identity. A refused bio costs only the bio.
+    if (handle === null || displayName === null) return missingSocialFact();
+    return observedSocialFact({ handle, displayName, bio }, "social.synthetic-profile", observedAt);
   });
   // Owner-only preference reads; no "does somebody else mute me" endpoint.
   const communityPreferences = own && binding.preferences
@@ -225,29 +252,30 @@ async function profileView(binding: R2SocialBinding, target: string) {
     reputation: reputationFact, subscription: subscriptionFact });
 }
 
+/** A refused reason is replaced, never dropped with its case. The user still sees that they were moderated. */
 function actionView(source: ModerationState | SocialModerationState): R2ModerationState {
   const a = source.action;
-  const action = { id: id(a.id), action: choice(a.action, ["hide", "remove", "restrict"]),
+  const action = { id: recordId(a.id), action: choice(a.action, ["hide", "remove", "restrict"]),
     targetClass: choice(a.target.kind, ["post", "participant", "profile"]),
     role: choice(a.role, ["creator", "project-moderator", "bark-moderator", "independent-reviewer"]),
     ground: choice(a.ground, ["spam", "harassment", "threatening-content", "prohibited-link", "impersonation-report", "scam-report"]),
-    reason: text(a.reason), createdAt: socialTimestamp(a.createdAt) };
+    reason: text(a.reason) ?? WITHHELD, createdAt: socialTimestamp(a.createdAt) };
   if (source.state === "active") return { state: "active", action };
   if (source.state !== "reversed") return invalid();
   return { state: "reversed", action, reversal: {
     role: choice(source.reversal.role, ["creator", "project-moderator", "bark-moderator", "independent-reviewer"]),
-    reason: text(source.reversal.reason), createdAt: socialTimestamp(source.reversal.createdAt),
+    reason: text(source.reversal.reason) ?? WITHHELD, createdAt: socialTimestamp(source.reversal.createdAt),
   } };
 }
 
 function appealView(source: AppealRecord, viewer: CommunityIdentity): R2ModerationAppeal {
   if (source.appeal.appellantId !== viewer.principalId) return invalid();
-  const appeal = { id: id(source.appeal.id), actionId: id(source.appeal.actionId), reason: text(source.appeal.reason),
-    createdAt: socialTimestamp(source.appeal.createdAt) };
+  const appeal = { id: recordId(source.appeal.id), actionId: recordId(source.appeal.actionId),
+    reason: text(source.appeal.reason) ?? WITHHELD, createdAt: socialTimestamp(source.appeal.createdAt) };
   if (source.state === "pending") return { state: "pending", appeal };
   if (source.state !== "decided") return invalid();
   return { state: "decided", appeal, decision: { outcome: choice(source.decision.outcome, ["upheld", "overturned"]),
-    reason: text(source.decision.reason), createdAt: socialTimestamp(source.decision.createdAt) } };
+    reason: text(source.decision.reason) ?? WITHHELD, createdAt: socialTimestamp(source.decision.createdAt) } };
 }
 
 async function moderationView(binding: R2SocialBinding, projectId: string | null) {

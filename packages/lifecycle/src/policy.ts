@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Evidence } from "@bark/project";
-import { checkIntegerLiterals, evidence, record, text } from "./codec.js";
+import { checkIntegerLiterals, elements, evidence, record, text } from "./codec.js";
 
 export interface StepTimeoutPolicy {
   /** Provider-disclosed policy label, not a lifecycle transition trigger. */
@@ -33,8 +33,9 @@ function duration(value: unknown): number {
 }
 
 function list<T>(value: unknown, parse: (entry: unknown) => T): T[] {
-  if (!Array.isArray(value)) throw new LifecyclePolicyError("expected policy array");
-  return Array.from(value, parse);
+  const found = elements(value);
+  if (found === undefined) throw new LifecyclePolicyError("expected policy array");
+  return found.map(entry => parse(entry));
 }
 
 function timeout(value: unknown): StepTimeoutPolicy {
@@ -63,12 +64,13 @@ function provider(value: unknown): ProviderTimingPolicy {
 export function parseLifecyclePolicy(value: unknown): LifecyclePolicyConfig {
   try {
     const v = record(value, ["providerPolicies"], ["synthetic"]);
-    if (Object.hasOwn(v, "synthetic") && v.synthetic !== true) {
+    const { synthetic } = v;
+    if (Object.hasOwn(v, "synthetic") && synthetic !== true) {
       throw new LifecyclePolicyError("invalid synthetic marker");
     }
     return {
       providerPolicies: evidence(v.providerPolicies, entries => unique(list(entries, provider), item => item.providerId)),
-      ...(v.synthetic === true ? { synthetic: true } : {}),
+      ...(synthetic === true ? { synthetic } : {}),
     };
   } catch (error) {
     throw new LifecyclePolicyError("invalid lifecycle policy configuration", { cause: error });
@@ -81,21 +83,26 @@ export function loadLifecyclePolicy(
   let input: unknown;
   try {
     const json = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(path));
+    checkIntegerLiterals(json); // First: a JSON.parse error quotes the file in its message.
     input = JSON.parse(json);
-    checkIntegerLiterals(json);
   } catch (error) {
     throw new LifecyclePolicyError("cannot read lifecycle policy configuration", { cause: error });
   }
   return parseLifecyclePolicy(input);
 }
 
-/** Disclose the exact configured policy for a provider; never fall back to another provider. */
+/**
+ * Disclose the exact configured policy for a provider; never fall back to another provider.
+ * parseLifecyclePolicy runs again here, so a configuration that skipped it cannot pass on an unknown
+ * status, an observation without evidence, an impossible duration, or the first of two contradictory
+ * entries.
+ */
 export function providerTimingPolicy(config: LifecyclePolicyConfig, providerId: string): Evidence<ProviderTimingPolicy> {
-  const policies = config.providerPolicies;
-  if (policies.status !== "observed") return structuredClone(policies);
+  const policies = parseLifecyclePolicy(config).providerPolicies; // A detached copy.
+  if (policies.status !== "observed") return policies;
   const policy = policies.value.find(entry => entry.providerId === providerId);
   if (policy === undefined) {
     return { status: "unavailable", reason: "no configured timing policy for this provider" };
   }
-  return structuredClone({ status: "observed", value: policy, evidence: policies.evidence });
+  return { status: "observed", value: policy, evidence: policies.evidence };
 }

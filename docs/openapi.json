@@ -52845,6 +52845,38 @@
                 },
                 "orderUnknown": {
                   "type": "boolean"
+                },
+                "quote": {
+                  "type": "object",
+                  "properties": {
+                    "mint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "decimals": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mint",
+                    "decimals"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero."
                 }
               },
               "required": [
@@ -52855,7 +52887,8 @@
                 "averageCost",
                 "realizedPnl",
                 "oversold",
-                "orderUnknown"
+                "orderUnknown",
+                "quote"
               ],
               "additionalProperties": false
             }
@@ -52864,6 +52897,62 @@
             "type": "string",
             "pattern": "^-?(0|[1-9][0-9]*)$",
             "description": "Exact integer base units, not a display amount or JSON number."
+          },
+          "realizedPnlByQuote": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "object",
+                  "properties": {
+                    "mint": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "decimals": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "mint",
+                    "decimals"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The quote asset of these amounts. Null means the indexed trades never said; it is not SOL and not zero."
+                },
+                "positions": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "realizedPnl": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)$",
+                  "description": "Exact integer base units, not a display amount or JSON number."
+                }
+              },
+              "required": [
+                "quote",
+                "positions",
+                "realizedPnl"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Realized PnL per quote asset, in the order the positions first name them. Never add two entries: each has its own unit. With a null mint the asset of that total is unknown."
           },
           "labels": {
             "anyOf": [
@@ -53081,6 +53170,7 @@
           "unknownCostTrades",
           "positions",
           "realizedPnl",
+          "realizedPnlByQuote",
           "labels",
           "missing"
         ],
@@ -113642,6 +113732,15 @@
                 "type": "null"
               }
             ]
+          },
+          "read": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unread",
+              "unknown"
+            ],
+            "description": "Unknown means the notice may already have been read before a service restart. It is never unread."
           }
         },
         "required": [
@@ -113652,7 +113751,8 @@
           "body",
           "href",
           "createdAt",
-          "acknowledgedAt"
+          "acknowledgedAt",
+          "read"
         ],
         "additionalProperties": false
       },
@@ -113661,6 +113761,28 @@
         "properties": {
           "synthetic": {
             "const": true
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "stale",
+              "unknown"
+            ],
+            "description": "How much of this user's read history the service knows. Unless it is complete, notices may be missing and an empty inbox does not mean nothing new."
+          },
+          "unread": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unread notices in the whole inbox, the same on every page. Null means not known, never zero."
           },
           "items": {
             "type": "array",
@@ -113674,6 +113796,8 @@
         },
         "required": [
           "synthetic",
+          "coverage",
+          "unread",
           "items"
         ],
         "additionalProperties": false

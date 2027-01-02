@@ -3,7 +3,7 @@ import { decodeBondingCurve, deriveBondingCurveAddress, matchesDiscriminator, DI
   BONDING_CURVE_V1_LENGTH, BONDING_CURVE_V2_LENGTH, BONDING_CURVE_CURRENT_LENGTH, type BondingCurveAccount } from "@bark/pumpfun";
 import { renderCurve } from "../render.js";
 import { existsSync, readFileSync } from "node:fs";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, flagLine, layoutFlag, readNetwork, serializeJson } from "./shared.js";
 
 const curveContract = {
   program: PUMP_PROGRAM_ID.toBase58(),
@@ -13,13 +13,15 @@ const curveContract = {
     length >= BONDING_CURVE_CURRENT_LENGTH,
 };
 
+/** Reads a live curve. On the mainnet path the decoder refuses an unknown layout, so nothing is priced from it. */
 async function loadCurve(
   rpc: SolanaRpc,
   argument: string,
+  network: ReturnType<typeof readNetwork>,
 ): Promise<BondingCurveAccount> {
   const direct = await rpc.getAccountInfo(argument);
   if (direct !== null && direct.owner === curveContract.program) {
-    return decodeBondingCurve(argument, readProgramAccountData(direct, curveContract));
+    return decodeBondingCurve(argument, readProgramAccountData(direct, curveContract), { network });
   }
 
   const derived = deriveBondingCurveAddress(argument);
@@ -31,14 +33,16 @@ async function loadCurve(
       1,
     );
   }
-  return decodeBondingCurve(derived.address.toBase58(), readProgramAccountData(account, curveContract));
+  return decodeBondingCurve(derived.address.toBase58(), readProgramAccountData(account, curveContract), { network });
 }
 
-async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPath = ""): Promise<void> {
+async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPath: string, rpcUrl: string): Promise<void> {
   let curve;
+  let flag: ReturnType<typeof layoutFlag> = {};
   if (accountPath.length > 0) {
     // Raw offline fixture inspection: bytes alone cannot establish owner provenance.
-    // The fixture decoder is not a qualified RPC account observation.
+    // The fixture decoder is not a qualified RPC account observation. A file names no network, so
+    // it is never refused or flagged here. An unknown layout still shows in the report's own layout field.
     if (!existsSync(accountPath)) fail("curve: no such account fixture: " + accountPath, 2);
     let fixture: { address?: string; data?: string };
     try {
@@ -55,7 +59,8 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
     }
     curve = decodeBondingCurve(fixture.address ?? target, bytes);
   } else {
-    curve = await loadCurve(rpc, target);
+    curve = await loadCurve(rpc, target, readNetwork(rpcUrl, rpc.host));
+    flag = layoutFlag(curve.layout);
   }
   if (json) {
     process.stdout.write(
@@ -63,6 +68,7 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
         {
           address: curve.address.toBase58(),
           layout: curve.layout,
+          ...flag,
           complete: curve.complete,
           virtualTokenReserves: curve.virtualTokenReserves,
           virtualQuoteReserves: curve.virtualQuoteReserves,
@@ -76,12 +82,12 @@ async function runCurve(rpc: SolanaRpc, target: string, json: boolean, accountPa
     );
     return;
   }
-  process.stdout.write(renderCurve(curve) + String.fromCharCode(10));
+  process.stdout.write(flagLine(flag) + renderCurve(curve) + String.fromCharCode(10));
 }
 
-async function commandCurve(args: Args, rpc: SolanaRpc): Promise<void> {
-      const accountAt = process.argv.indexOf("--account");
-    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (process.argv[accountAt + 1] ?? "") : "");
+async function commandCurve(args: Args, rpc: SolanaRpc, argv: readonly string[] = process.argv): Promise<void> {
+      const accountAt = argv.indexOf("--account");
+    await runCurve(rpc, args.target, args.json, accountAt >= 0 ? (argv[accountAt + 1] ?? "") : "", args.rpcUrl);
       return;
     }
 

@@ -205,20 +205,15 @@ test("unknown, misspelled and inherited names are refused as states and as event
   }
 });
 
-test("a missing state or discriminant is denied and a missing event always throws", () => {
+test("a missing state, event or discriminant is denied", () => {
   const legal = syntheticEvent("validation-recorded");
   for (const state of [undefined, null, {}, ["draft"]]) {
     assert.equal(canTransition(state as unknown as LifecycleState, legal), false);
     assert.deepEqual(evaluateTransitionGuard(state as unknown as LifecycleState, legal), ILLEGAL);
   }
-  for (const event of [{}, { type: undefined }, { type: null }, { type: ["validation-recorded"] }, []]) {
+  for (const event of [undefined, null, {}, { type: undefined }, { type: null }, { type: ["validation-recorded"] }, []]) {
     assert.equal(canTransition("draft", event as unknown as LifecycleEvent), false);
     assert.deepEqual(evaluateTransitionGuard("draft", event as unknown as LifecycleEvent), ILLEGAL);
-  }
-  // Current behaviour: null and undefined raise a TypeError rather than return a denial. Still fail closed.
-  for (const event of [undefined, null]) {
-    assert.throws(() => canTransition("draft", event as unknown as LifecycleEvent), TypeError);
-    assert.throws(() => evaluateTransitionGuard("draft", event as unknown as LifecycleEvent), TypeError);
   }
 });
 
@@ -320,22 +315,16 @@ test("deny keeps its reason verbatim and has no way to allow", () => {
   assert.deepEqual(extra, { allowed: false, reason: "synthetic" });
 });
 
-test("a table row injected at runtime changes membership but still cannot open its guard", () => {
-  // Current behaviour: GUARDS is frozen but TRANSITION_TABLE is not, so only the guard still denies here.
-  assert.equal(Object.isFrozen(TRANSITION_TABLE), false);
+test("a table row cannot be injected at runtime, so its pair stays illegal", () => {
+  // GUARDS and TRANSITION_TABLE are both frozen. frozen-table-policy.synthetic.test.ts covers the other writes.
+  assert.ok(Object.isFrozen(TRANSITION_TABLE));
   const rows = TRANSITION_TABLE as unknown as LifecycleTransition[];
-  const size = rows.length;
   const event = syntheticEvent("graduation-observed");
-  rows.push({
+  assert.throws(() => rows.push({
     from: "draft", event: "graduation-observed", to: "graduated", guard: "observeGraduation",
     evidenceRequirement: [], permittedNextActions: [],
-  });
-  try {
-    assert.equal(canTransition("draft", event), true);
-    assert.deepEqual(evaluateTransitionGuard("draft", event), PENDING);
-  } finally {
-    rows.length = size;
-  }
+  }), TypeError);
+  assert.equal(rows.length, 41);
   assert.equal(canTransition("draft", event), false);
   assert.deepEqual(evaluateTransitionGuard("draft", event), ILLEGAL);
 });

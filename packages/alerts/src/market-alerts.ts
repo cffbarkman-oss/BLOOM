@@ -307,9 +307,6 @@ export class MarketAlertService {
     uuid(id);
     return this.#ownerLists(ownerId)?.get(id) ?? null;
   }
-  #ownerPopulation(): number {
-    return this.#tombstones.size + [...this.#owners.keys()].filter(subject => !this.#tombstones.has(subject)).length;
-  }
   #makeList(id: string, input: MarketWatchlistInput): MarketWatchlist {
     return Object.freeze({ synthetic: true, id, assets: input.assets, rules: Object.freeze(
       input.rules.map(rule => Object.freeze({ ...rule, id: randomUUID() }))) });
@@ -329,7 +326,7 @@ export class MarketAlertService {
     if (this.#tombstones.has(ownerId)) return invalid();
     const input = inputOf(value);
     if ((current?.size ?? 0) >= this.#maxWatchlists || this.#states.size + input.rules.length > MAX_TOTAL_RULES ||
-      (!current && this.#ownerPopulation() >= this.#maxOwners)) return limit();
+      (!current && this.#owners.size >= this.#maxOwners)) return limit();
     requireReconCompliance("privacy");
     const lists = current ?? new Map<string, MarketWatchlist>();
     const list = this.#makeList(randomUUID(), input);
@@ -527,8 +524,8 @@ export class MarketAlertService {
       },
       tombstone: (subject: string) => {
         requireReconCompliance("privacy"); owner(subject);
-        if (this.#tombstones.has(subject)) return;
-        if (!this.#owners.has(subject) && this.#ownerPopulation() >= this.#maxOwners) limit();
+        // Capacity never refuses a deletion, even when the service is full.
+        // An owner with lists keeps its place until purge.
         this.#tombstones.add(subject);
       },
       purge: (subject: string) => {

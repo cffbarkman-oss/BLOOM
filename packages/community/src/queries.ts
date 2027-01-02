@@ -4,7 +4,7 @@ import { clampLimit, paginate } from "@bark/api";
 import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import type { EventEnvelope } from "@bark/stream";
-import { hasRole, isVisible, replayCommunity, requireRead } from "./moderation.js";
+import { currentCommunity, hasRole, isVisible, requireRead } from "./moderation.js";
 import type { CommunityState } from "./moderation.js";
 import type { PreferenceStore } from "./preferences.js";
 import type { CommunityRepository } from "./repository.js";
@@ -28,8 +28,8 @@ export type CommunityEvent =
   | (LocalEnvelope<{ readonly refresh: "project-posts" }> & { readonly kind: "community-visibility-changed" });
 
 function page<T extends { id: string }>(items: T[], options: PageOptions): Page<T> {
-  // Same stable id-cursor semantics as the existing API.
-  return paginate(items.reverse(), clampLimit(options.limit), options.cursor);
+  // Same stable id-cursor semantics as the existing API. The page is the caller's own copy.
+  return structuredClone(paginate(items.reverse(), clampLimit(options.limit), options.cursor));
 }
 
 function projectOf(record: CommunityRecord, state: CommunityState): string | undefined {
@@ -83,13 +83,13 @@ export class CommunityQueries {
 
   announcements(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<Announcement> {
     requireRead(identity);
-    const state = replayCommunity(this.repository.all());
+    const { state } = currentCommunity(this.repository);
     return page(this.visible(identity, projectId, state).filter((post): post is Announcement => post.kind === "announcement"), options);
   }
 
   chat(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<ChatMessage> {
     requireRead(identity);
-    const state = replayCommunity(this.repository.all());
+    const { state } = currentCommunity(this.repository);
     return page(this.visible(identity, projectId, state).filter((post): post is ChatMessage => post.kind === "chat"), options);
   }
 
@@ -98,8 +98,7 @@ export class CommunityQueries {
    * Visibility changes invalidate a project's snapshot, without target or actor. */
   feed(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<CommunityEvent> {
     requireRead(identity);
-    const records = this.repository.all();
-    const state = replayCommunity(records);
+    const { state, records } = currentCommunity(this.repository);
     // Retained invalidation events and ordinal metadata must not disclose
     // publication activity when the channel has no approved Q05 scope.
     if (reconCompliance("publication").state !== "allow") return page([], options);
@@ -129,7 +128,7 @@ export class CommunityQueries {
   /** Affected users see grounds and their own appeal state; never others' cases. */
   ownModeration(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<AffectedAction> {
     requireRead(identity);
-    const state = replayCommunity(this.repository.all());
+    const { state } = currentCommunity(this.repository);
     return page([...state.actions.values()].filter(({ action }) => action.projectId === projectId &&
       (action.target.kind === "participant" ? action.target.principalId === identity.principalId :
         state.posts.get(action.target.postId)?.authorId === identity.principalId))
@@ -138,7 +137,7 @@ export class CommunityQueries {
 
   ownAppeals(identity: CommunityIdentity, projectId: string, options: PageOptions = {}) {
     requireRead(identity);
-    const state = replayCommunity(this.repository.all());
+    const { state } = currentCommunity(this.repository);
     return page([...state.appeals.values()].filter(record => record.appeal.appellantId === identity.principalId &&
       state.actions.get(record.appeal.actionId)?.action.projectId === projectId)
       .map(record => ({ id: record.appeal.id, record })), options);
@@ -146,27 +145,27 @@ export class CommunityQueries {
 
   /** Host-only pending queue, no content, author or thread export. */
   abuseMetrics(identity: CommunityIdentity) {
-    return abuseMetrics(identity, [...replayCommunity(this.repository.all()).abuseEvidence.values()]);
+    return abuseMetrics(identity, [...currentCommunity(this.repository).state.abuseEvidence.values()]);
   }
 
   abuseReviewExport(identity: CommunityIdentity) {
-    return abuseReviewExport(identity, [...replayCommunity(this.repository.all()).abuseEvidence.values()]);
+    return abuseReviewExport(identity, [...currentCommunity(this.repository).state.abuseEvidence.values()]);
   }
 
   ownAbuseHolds(identity: CommunityIdentity, projectId: string) {
     requireRead(identity); requireReconCompliance("privacy");
-    const state = replayCommunity(this.repository.all());
-    return [...state.abuseHolds.values()].filter(hold => {
+    const { state } = currentCommunity(this.repository);
+    return structuredClone([...state.abuseHolds.values()].filter(hold => {
       const post = state.posts.get(hold.id);
       return post?.projectId === projectId && post.authorId === identity.principalId;
-    });
+    }));
   }
 
   ownAbuseAppeals(identity: CommunityIdentity, projectId: string) {
     requireRead(identity); requireReconCompliance("privacy");
-    const state = replayCommunity(this.repository.all());
-    return [...state.abuseAppeals.values()].filter(record => record.appeal.appellantId === identity.principalId &&
-      state.posts.get(record.appeal.actionId)?.projectId === projectId);
+    const { state } = currentCommunity(this.repository);
+    return structuredClone([...state.abuseAppeals.values()].filter(record => record.appeal.appellantId === identity.principalId &&
+      state.posts.get(record.appeal.actionId)?.projectId === projectId));
   }
 
   /** Restricted audit pull. Local creators/moderators do not get bulk raw originals;
@@ -174,8 +173,7 @@ export class CommunityQueries {
   audit(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<CommunityRecord> {
     requireRead(identity);
     if (!hasRole(identity, "bark-moderator", projectId)) throw new Error("Bark moderator grant required for audit");
-    const records = this.repository.all();
-    const state = replayCommunity(records);
+    const { state, records } = currentCommunity(this.repository);
     return page(records.filter(record => projectOf(record, state) === projectId), options);
   }
 }

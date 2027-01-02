@@ -13,8 +13,8 @@ import { currentLocale, negotiateLocale, translate, withLocale, type Locale } fr
 import { createServer as createHttpServer, IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { apiError, clampLimit, decodeCursor, encodeCursor, isExhausted, LIMIT_POLICY_V1, mapRequestError, paginate, rateLimitHeaders, type ErrorCode, type RequestFailureCode } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Scope, type VerifyFailure } from "@bark/auth";
-import { deriveTokenMetrics } from "@bark/market-intel";
-import { computePosition, fillsFromEvents } from "@bark/pnl";
+import { deriveTokenMetrics, TokenMetricsFold } from "@bark/market-intel";
+import { computePosition, fillsFromEvents, type ExtractionResult } from "@bark/pnl";
 import type { OrderRecord } from "@bark/execution";
 import type { Resolution as LabelResolution } from "@bark/labels";
 import { renderCandlesSvg, INTERVAL_SECONDS, isInterval } from "@bark/chart";
@@ -44,11 +44,14 @@ import { createRateLimiter, keySubject, type RateLimiterOptions } from "./rate-l
 import { createLogger, newRequestId, currentRequestId, withRequestId, observabilityMetrics,
   renderOperationalHealthMetrics,
   type Logger, type ObservabilityMetrics, type PipelineHealth } from "@bark/telemetry";
-import { healthMetricsSnapshot, healthSnapshot } from "./health.js";
+import { coverageProblem, healthMetricsSnapshot, healthSnapshot, readStoreHealth } from "./health.js";
 import { createHttpSecurity, type HttpSecurityOptions } from "./http-security.js";
 import { resolveHttpMethod } from "./http-methods.js";
-import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimitsOptions } from "./http-limits.js";
+import { bodyLimitExceeded, declaredBodyTooLarge, hasFramedBody, markRequestExpired, resolveHttpLimits, setBodyLimit, type HttpLimits, type HttpLimitsOptions } from "./http-limits.js";
+import { orderRepresentation, streamTradeStatus, takeStreamPlace, TRADE_STATUS_TYPE, tradeStatus } from "./server-trade-status.js";
 import type { Duplex } from "node:stream";
+
+export { TRADE_STATUS_TYPE, type TradeStatus, type TradeStatusName, type TradeStatusReason } from "./server-trade-status.js";
 
 /**
  * What a caller must supply for a token page, plus whether risk was actually checked.
@@ -156,6 +159,8 @@ export interface ServerOptions {
   /**
    * Persisted orders, when this process has a store. Absent means the order route answers 501 with
    * that reason rather than 404 - "no store here" and "no such order" are different facts.
+   * The route also serves trade progress from this port, as a snapshot or a stream (server-trade-status.ts).
+   * An open stream calls get() twice a second, so it must be a cheap local read.
    */
   orders?: { get(requestId: string): OrderRecord | null };
   /**
@@ -180,6 +185,16 @@ interface RouteContext {
   metricsEnabled: boolean;
   indexer: { status(): SchedulerStatus } | null;
   pipeline: { status(): PipelineHealth } | null;
+  streams: {
+    /** Open trade-status streams by key id, over the whole server. */
+    readonly open: Map<string, number>;
+    readonly limits: HttpLimits;
+    /** Whether the credential of this request would still pass now. */
+    readonly authorized: () => boolean;
+    readonly closing: () => boolean;
+    /** The response is under way; the time it stays open is not a request latency. */
+    readonly answered: () => void;
+  };
 }
 
 /** Bigints become strings: JSON has no integer wide enough for lamports. */
@@ -291,13 +306,14 @@ export function createServer(options: ServerOptions): Server {
   const observability = options.observability ?? observabilityMetrics;
   // Exact opt-in, read at construction. Nothing exposes the scrape by default.
   const metricsEnabled = process.env.BARK_METRICS_ENABLED === "1";
-  const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute);
-  const r1 = createR1Handler(options.keys, options.r1, limiter.consumeRoute);
+  const launchpad = createLaunchpadHandler(options.launchpad, limiter.consumeRoute, now);
+  const r1 = createR1Handler(options.keys, options.r1, limiter.consumeRoute, now);
   const r2 = createR2Handler(options.keys, options.r2, limiter.consumeRoute);
   // Listing removals must be read from the same authoritative workspace by
   // every configured marketplace/search projection.
   if (options.listing?.synthetic === true &&
       ((options.market !== undefined && options.market.service.listingWorkflow !== options.listing.workflow) ||
+       (options.market?.live !== undefined && options.market.live.service.listingWorkflow !== options.listing.workflow) ||
        (options.r2?.synthetic === true && options.r2.market !== undefined &&
         options.r2.market.service.listingWorkflow !== options.listing.workflow) ||
        (options.search?.synthetic === true && (options.search.sources?.listingWorkflow !== options.listing.workflow ||
@@ -307,7 +323,7 @@ export function createServer(options: ServerOptions): Server {
   const rankings = createRankingHandler(options.keys, options.rankings, limiter.consumeRoute, now);
   const paper = createPaperHandler(options.keys, options.paperRecords, limiter.consumeRoute, now);
   const listing = createListingHandler(options.keys, options.listing, limiter.consumeRoute, now);
-  const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute);
+  const market = createMarketHandler(options.keys, options.market, limiter.consumeRoute, now);
   const social = createSocialHandler(options.keys, options.social, limiter.consumeRoute, now);
   const search = createSearchHandler(options.keys, options.search, limiter.consumeRoute, now);
   // Never route workspace effects into a separate social projection.
@@ -331,10 +347,15 @@ export function createServer(options: ServerOptions): Server {
   const webhooks = createWebhookHandler(options.keys, options.webhooks, limiter.consumeRoute, now);
 
   let inFlight = 0;
+  const openStreams = new Map<string, number>();
+  let listened = false;
 
-  // Used only to avoid writing parser-level errors in the middle of a response.
-  const activeSockets = new WeakMap<Duplex, number>();
+  // For each connection, how to release every request that still counts in `inFlight`. It also
+  // keeps parser-level errors from being written in the middle of a response.
+  const activeSockets = new WeakMap<Duplex, Set<() => void>>();
   const closingSockets = new WeakSet<Duplex>();
+  // Closing because of a 429: the rest of the input is thrown away, and the 429 arrives whole.
+  const limitedSockets = new WeakSet<Duplex>();
   const server = createHttpServer({
     maxHeaderSize: limits.headerBytes,
     headersTimeout: limits.headersTimeoutMs,
@@ -351,7 +372,14 @@ export function createServer(options: ServerOptions): Server {
       res.shouldKeepAlive = false;
       return;
     }
-    if (socket) activeSockets.set(socket, (activeSockets.get(socket) ?? 0) + 1);
+    let active = socket && activeSockets.get(socket);
+    if (socket && !active) {
+      const releases = active = new Set<() => void>();
+      activeSockets.set(socket, releases);
+      // On Node 22 an answer that is still queued when the connection closes gets no "close" event.
+      // Without this, its request would count as in flight for ever.
+      socket.once("close", () => { for (const release of releases) release(); });
+    }
     setBodyLimit(req, limits.bodyBytes);
     const origin = singleHeader(req, "origin") ?? undefined;
     const commonHeaders = security.headers(origin);
@@ -366,6 +394,7 @@ export function createServer(options: ServerOptions): Server {
     let started = false;
     let finished = false;
     let sentHeaders = false;
+    let answeredMs: number | undefined;
     let at = Date.now() / 1000;
     let headers: Record<string, string> = {};
     const start = () => {
@@ -409,8 +438,9 @@ export function createServer(options: ServerOptions): Server {
       // Any early response to an incomplete framed body closes the transport
       // rather than leaving Node to drain input the handler declined to read.
       // Bodyless requests may still be inside the parser callback; preserve
-      // their ordinary keep-alive behavior.
-      const mustClose = bodyLimitExceeded(req) ||
+      // their ordinary keep-alive behavior. A 429 always ends the connection, so a client
+      // over its budget cannot make the server refuse a long queue request by request.
+      const mustClose = code === 429 || bodyLimitExceeded(req) ||
         (socket !== undefined && !req.complete && hasFramedBody(req));
       if (mustClose) res.shouldKeepAlive = false;
       const enforced = { ...commonHeaders, "x-request-id": requestId,
@@ -435,6 +465,10 @@ export function createServer(options: ServerOptions): Server {
       }
       if (socket && (mustClose || (!Array.isArray(provided) && Object.entries((provided as Record<string, unknown> | undefined) ?? {})
         .some(([name, value]) => name.toLowerCase() === "connection" && value === "close")))) closingSockets.add(socket);
+      if (socket && code === 429 && !limitedSockets.has(socket)) {
+        limitedSockets.add(socket);
+        closeAfterAnswer(socket, limits.keepAliveTimeoutMs, limits.requestTimeoutMs);
+      }
       sentHeaders = true;
       return (originalWriteHead as unknown as (...args: unknown[]) => ServerResponse)(code, ...rest);
     }) as typeof res.writeHead;
@@ -448,7 +482,9 @@ export function createServer(options: ServerOptions): Server {
       observe(() => logger.log(status >= 500 ? "error" : status >= 400 || outcome === "aborted" ? "warn" : "info",
         "request.end", { method, route, status: sentHeaders ? status : null, durationMs, errorCode, outcome }));
       // Aborts have observed duration but no completed HTTP status.
-      observe(() => observability.request(route, outcome === "finished" ? status : Number.NaN, durationMs));
+      // A stream counts with the time to its answer, so its open time cannot distort route latency.
+      const latencyMs = answeredMs ?? durationMs;
+      observe(() => observability.request(route, outcome === "finished" ? status : Number.NaN, latencyMs));
       // Preserve legacy completion-observer semantics.
       if (outcome === "aborted") return;
       const record: RequestRecord = Object.freeze({
@@ -456,7 +492,7 @@ export function createServer(options: ServerOptions): Server {
         method,
         route,
         status,
-        durationMs,
+        durationMs: latencyMs,
         at: at * 1000,
       });
       observe(() => limiter.completed(req, status, now));
@@ -473,17 +509,18 @@ export function createServer(options: ServerOptions): Server {
     }, limits.requestTimeoutMs);
     deadline.unref?.();
     res.on("finish", () => { clearTimeout(deadline); end("finished"); });
-    res.on("close", () => {
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      active?.delete(release);
       clearTimeout(deadline);
       if (!finished) markRequestExpired(req);
-      if (socket) {
-        const remaining = (activeSockets.get(socket) ?? 1) - 1;
-        if (remaining === 0) activeSockets.delete(socket);
-        else activeSockets.set(socket, remaining);
-      }
       inFlight -= 1;
       end("aborted");
-    });
+    };
+    active?.add(release);
+    res.on("close", release);
 
     try {
       at = now();
@@ -668,6 +705,7 @@ export function createServer(options: ServerOptions): Server {
 
       // Verify once, before selecting the caller's quota. Rejected credentials remain anonymous.
       let keyId: string | null = null;
+      let authorized = () => false;
       let authError: string | null = null;
       let authStatus = 401;
       if (match?.route.auth === "key") {
@@ -680,9 +718,15 @@ export function createServer(options: ServerOptions): Server {
           } else {
             // writes need trade scope; reads need only read
             const requiredScope: Scope = match.route.requiredScope ?? match.route.intelScope ?? (method === "POST" ? "trade" : "read");
-            const verified = options.keys.verify(parsed.key, { now: at, requiredScope });
-            if (verified.ok) keyId = verified.key.id;
-            else {
+            const keys = options.keys;
+            const verified = keys.verify(parsed.key, { now: at, requiredScope });
+            if (verified.ok) {
+              keyId = verified.key.id;
+              authorized = () => {
+                const again = keys.verify(parsed.key, { now: now(), requiredScope });
+                return again.ok && again.key.id === keyId;
+              };
+            } else {
               authError = translate("error.key-verification", { reason: authReason(verified.reason) });
               // A valid key without the explicit administrative grant is forbidden.
               if (match.route.requiredScope === "admin" && verified.reason === "insufficient-scope") authStatus = 403;
@@ -742,6 +786,8 @@ export function createServer(options: ServerOptions): Server {
         pipeline: options.pipeline ?? null,
         orders: options.orders ?? null,
         labels: options.labels ?? null,
+        streams: { open: openStreams, limits, authorized, closing: () => listened && !server.listening,
+          answered: () => { answeredMs = performance.now() - startedAt; } },
       };
       dispatch(match.route.path, ctx, requestId, headers, keyId);
     } catch {
@@ -749,6 +795,7 @@ export function createServer(options: ServerOptions): Server {
     }
   })));
 
+  server.on("listening", () => { listened = true; });
   server.setTimeout(limits.idleTimeoutMs);
   // Never silently truncate headers at the count boundary. The parser's finite
   // byte ceiling bounds the list and permits duplicate-header validation.
@@ -763,7 +810,10 @@ export function createServer(options: ServerOptions): Server {
   // public envelope, common security headers and closure, never raw parser
   // bytes or exception details. Do not interleave with an active response.
   server.on("clientError", (error, socket) => {
-    if (socket.destroyed || !socket.writable || closingSockets.has(socket) || activeSockets.has(socket) ||
+    // What follows a 429 is never read as a request, so a parse error in it must not cut the 429 off.
+    // closeAfterAnswer ends this connection. After a transport error it is destroyed already.
+    if (limitedSockets.has(socket)) return;
+    if (socket.destroyed || !socket.writable || closingSockets.has(socket) || (activeSockets.get(socket)?.size ?? 0) > 0 ||
         (error as NodeJS.ErrnoException).code === "ECONNRESET") {
       socket.destroy();
       return;
@@ -786,6 +836,48 @@ export function createServer(options: ServerOptions): Server {
   // configurable so a test can simulate a stuck request without a second server implementation
   Object.defineProperty(server, "inFlight", { value: () => inFlight, enumerable: false, configurable: true });
   return server;
+}
+
+/**
+ * Makes the answer under way the last one of its connection, and lets the client read all of it.
+ *
+ * Node destroys the socket once it has written a last answer. If the client is still sending, the
+ * kernel then resets the connection, and a reset can discard an answer that the client has not read yet.
+ * So the server only ends its own side, and throws away what still arrives until the client ends too or
+ * `lingerMs` has passed. That input never reaches the HTTP parser: none of it is handled, and it costs
+ * no request objects.
+ *
+ * If the client reads nothing, the last answer never leaves. The idle timeout does not help, because all
+ * input restarts it. So the connection ends after `answerMs + lingerMs` in any case. An answer in front
+ * can take the whole of `answerMs`, and the last one then still has its linger time.
+ *
+ * A request that was already under way behind this answer gets no answer, as behind every other closing
+ * answer here. RFC 9112 (section 9.6) warns clients that pipeline about this.
+ */
+function closeAfterAnswer(socket: IncomingMessage["socket"], lingerMs: number, answerMs: number): void {
+  const destroyAfter = (ms: number): void => {
+    const timer = setTimeout(() => { socket.destroy(); }, ms);
+    timer.unref();
+    socket.once("close", () => { clearTimeout(timer); });
+  };
+  destroyAfter(answerMs + lingerMs);
+  const discard = (): void => {
+    // Node holds the input back while answers wait to be sent. It resumes the socket itself later.
+    if (socket.isPaused()) return;
+    socket.off("resume", discard);
+    socket.removeAllListeners("data");
+    socket.on("data", () => {});
+  };
+  // Take the input over right after a "resume", when the socket is known to be reading. Node's parser
+  // reads the handle directly, and a handle taken over while it is stopped would never start again.
+  socket.on("resume", discard);
+  socket.pause();
+  socket.resume();
+  // Node's HTTP server calls this once the last answer is written.
+  socket.destroySoon = () => {
+    socket.end();
+    destroyAfter(lingerMs);
+  };
 }
 
 /** Parse one route-scoped position. Unknown positions in a well-formed cursor restart
@@ -825,6 +917,9 @@ function historyHeaders(continuation: HistoryContinuation): Record<string, strin
 function viewMayBeStale(store: FileEventStore): boolean {
   return store.markerHistoryPage("", 1).stale === true;
 }
+
+/** One function for every request: the store recognises a kept fold by it. */
+const createTokenMetrics = (mint: string): TokenMetricsFold => new TokenMetricsFold(mint);
 
 /** The same stale marker as the history routes, for routes whose body has no `stale` field. */
 function staleViewHeaders(stale: boolean): Record<string, string> {
@@ -940,14 +1035,41 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       );
       return;
     }
-    const record = ctx.orders.get(params.requestId ?? "");
+    const orders = ctx.orders;
     // An order answers only to the key that created it. Another key's order, an order bound to no
     // key (principal null: stored before the binding existed, or registered without a key) and an
     // unknown id all get this one answer, so a caller cannot learn which ids exist
     // (CLAUDE-server-api-008, owner pick P11 of 9 Dec 2026).
-    const owner = record === null ? null : record.principal;
-    if (record === null || principal === null || typeof owner !== "string" || owner === "" || owner !== principal) {
+    const ownOrder = (): OrderRecord | null => {
+      const found = orders.get(params.requestId ?? "");
+      const owner = found === null ? null : found.principal;
+      return typeof owner !== "string" || owner === "" || owner !== principal ? null : found;
+    };
+    const record = ownOrder();
+    if (record === null || principal === null) {
       json(res, 404, apiError("not_found", translate("error.order-not-found"), requestId), { ...headers, "cache-control": "no-store" });
+      return;
+    }
+    const representation = orderRepresentation(ctx.req.headers.accept);
+    if (representation === "snapshot") {
+      json(res, 200, tradeStatus(record),
+        { ...headers, "content-type": TRADE_STATUS_TYPE, "content-language": "en", "cache-control": "no-store" });
+      return;
+    }
+    if (representation === "stream") {
+      const { open, limits, authorized, closing, answered } = ctx.streams;
+      const release = takeStreamPlace(open, principal);
+      if (release === null) {
+        tooManyRequests(res, requestId, { ...headers, "Retry-After": "5", "cache-control": "no-store" });
+        return;
+      }
+      streamTradeStatus({ res, headers, first: tradeStatus(record), closing, limits, release,
+        // Every read repeats the key check and the ownership check, so a revoked key gets nothing more.
+        read: () => {
+          const current = authorized() ? ownOrder() : null;
+          return current === null ? null : tradeStatus(current);
+        } });
+      answered();
       return;
     }
     // An order record changes as the order progresses; never serve it from a cache. The body is a
@@ -959,35 +1081,69 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
   if (path === "/wallets/:address") {
     const address = params.address ?? "";
     // fills come from the same events the rest of the server reads; a trade without a trader is
-    // counted as unattributed rather than silently dropped
-    const extraction = fillsFromEvents([...store.snapshot()], address);
-    const stale = viewMayBeStale(store);
-    const mints = [...new Set(extraction.fills.map((fill) => fill.mint))].sort();
+    // counted as unattributed rather than silently dropped. The counts cover every event, so every
+    // event is read; each is judged on its own, so the batches add up to one read of the whole store.
+    const extraction: Required<ExtractionResult> = {
+      fills: [], missingTrader: 0, missingSide: 0, malformed: 0, unknownCost: 0, grossQuote: 0,
+    };
+    store.snapshotBatches((events) => {
+      const batch = fillsFromEvents(events, address);
+      for (const fill of batch.fills) extraction.fills.push(fill);
+      extraction.missingTrader += batch.missingTrader;
+      extraction.missingSide += batch.missingSide;
+      extraction.malformed += batch.malformed;
+      extraction.unknownCost += batch.unknownCost;
+      extraction.grossQuote += batch.grossQuote;
+    });
+    const { storeState, storeHistory } = readStoreHealth(store);
+    // Keep the stale marker even if the coverage probe failed.
+    const stale = storeState === "stale-unknown" || (storeHistory === null && viewMayBeStale(store));
+    // One pass groups the fills by mint; each group keeps the extraction order.
+    const fillsByMint = new Map<string, typeof extraction.fills>();
+    for (const fill of extraction.fills) {
+      const group = fillsByMint.get(fill.mint);
+      if (group === undefined) fillsByMint.set(fill.mint, [fill]);
+      else group.push(fill);
+    }
+    const mints = [...fillsByMint.keys()].sort();
     // Quote amounts add up only inside one quote identity (quoteMint, quoteDecimals), by the rule
     // computePosition applies: an absent mint is its own identity and the native mint establishes 9.
-    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }): string =>
-      (fill.quoteMint === undefined ? "absent" : "mint:" + fill.quoteMint) + "|"
-        + (fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : "unobserved"));
-    const positions: ReturnType<typeof computePosition>[] = [];
+    // The caller is told the same pair. There null means the trades never said, and never means SOL.
+    const quoteOf = (fill: { quoteMint?: string; quoteDecimals?: number | null }) => ({
+      mint: fill.quoteMint ?? null,
+      decimals: fill.quoteDecimals ?? (fill.quoteMint === "So11111111111111111111111111111111111111112" ? 9 : null),
+    });
+    type Quote = ReturnType<typeof quoteOf>;
+    // The precision is the text after the last "|", so no mint spelling can forge another identity.
+    const identityOf = (quote: Quote): string =>
+      (quote.mint === null ? "absent" : "mint:" + quote.mint) + "|" + (quote.decimals ?? "unobserved");
+    const positions: (ReturnType<typeof computePosition> & { quote: Quote })[] = [];
+    // One total per quote identity, in order of first appearance.
+    const totals = new Map<string, { quote: Quote; positions: number; realizedPnl: bigint }>();
     let mixedQuoteMint = false;
-    let mixedQuoteTotal = false;
-    let totalQuote: string | undefined;
     for (const mint of mints) {
-      const mintFills = extraction.fills.filter((fill) => fill.mint === mint);
+      const mintFills = fillsByMint.get(mint)!;
       const quote = quoteOf(mintFills[0]!);
+      const identity = identityOf(quote);
+      let position: ReturnType<typeof computePosition>;
       try {
-        positions.push(computePosition(mintFills, address, mint));
+        position = computePosition(mintFills, address, mint);
       } catch (error) {
         // A mint traded against two quote assets has no PnL in any unit. It is left out and named
         // below, so one such mint cannot fail the request. Any other failure is not absorbed.
-        if (mintFills.every((fill) => quoteOf(fill) === quote)) throw error;
+        if (mintFills.every((fill) => identityOf(quoteOf(fill)) === identity)) throw error;
         mixedQuoteMint = true;
         continue;
       }
-      if (totalQuote !== undefined && totalQuote !== quote) mixedQuoteTotal = true;
-      totalQuote = quote;
+      positions.push({ ...position, quote });
+      const total = totals.get(identity);
+      if (total === undefined) totals.set(identity, { quote, positions: 1, realizedPnl: position.realizedPnl });
+      else {
+        total.positions += 1;
+        total.realizedPnl += position.realizedPnl;
+      }
     }
-    // The wire contract carries one total. Across quote assets it is not in one unit; see `missing`.
+    // The older single total stays on the wire. Across quote assets it is not in one unit; see `missing`.
     const realizedPnl = positions.reduce((sum, position) => sum + position.realizedPnl, 0n);
 
     // labels are served only when a store exists; null means "no store", never "unlabelled"
@@ -999,9 +1155,12 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
     if (positions.some((position) => position.orderUnknown)) missing.push("exact PnL (unknown fill order)");
     if (mixedQuoteMint) missing.push("exact PnL (mixed quote denominations)");
     if (positions.some((position) => position.oversold)) missing.push("exact PnL (sells exceed recorded buys)");
-    if (mixedQuoteTotal) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
+    if (totals.size > 1) missing.push("total PnL (positions in more than one quote denomination; not in a single unit)");
     if (extraction.malformed > 0) missing.push("exact PnL (malformed trades)");
     if (extraction.unknownCost > 0) missing.push("exact PnL (unknown trade costs excluded)");
+    if (extraction.grossQuote > 0) missing.push("exact PnL (venue fees not included)");
+    if (storeHistory === null) missing.push("exact PnL and holdings (trade history unknown)");
+    else if (storeState === "degraded" || coverageProblem(storeHistory)) missing.push("exact PnL and holdings (trade history has known gaps)");
     if (stale) missing.push("history (last verified view; freshness unknown)");
 
     json(
@@ -1016,6 +1175,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
         unknownCostTrades: extraction.unknownCost,
         positions,
         realizedPnl,
+        realizedPnlByQuote: [...totals.values()],
         // labels are null only when no store exists; a zero unrealised figure would read as a
         // valuation nobody computed, so that field is absent and named instead
         labels,
@@ -1035,21 +1195,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       return;
     }
     const cursor = url.searchParams.get("cursor") ?? undefined;
-    if (url.searchParams.getAll("cursor").length > 1 ||
-        (cursor !== undefined && decodeCursor(cursor, path) === null)) {
+    const after = cursor === undefined ? undefined : decodeCursor(cursor, path);
+    if (url.searchParams.getAll("cursor").length > 1 || after === null) {
       const failure = mapRequestError("invalid_cursor", requestId);
       json(res, failure.status, failure.body, { ...headers, "cache-control": "no-store" });
       return;
     }
 
-    // The store retains discovery summaries for the current accepted event view.
-    // Refresh and replay invalidation are owned by the store, not the HTTP process.
-    const summaries = store.tradeObservationSummaries();
+    // The store keeps the ordered discovery facts of the current accepted event view and copies only
+    // this page, plus the one row that tells paginate that more follow. Refresh and replay are owned
+    // by the store, not the HTTP process.
+    const observed = store.newestTradeObservations(clampLimit(limitParam) + 1, after);
     const stale = viewMayBeStale(store);
-    const ordered = summaries
-      .sort((a, b) => b.firstTradeAt - a.firstTradeAt || (a.mint < b.mint ? -1 : a.mint > b.mint ? 1 : 0))
-      .map(draft => ({ id: draft.mint, draft }));
-    const { items, nextCursor } = paginate(ordered, limitParam, cursor, path);
+    const { items, nextCursor } = paginate(observed.items.map(draft => ({ id: draft.mint, draft })), limitParam, undefined, path);
     const launches = items
       .map(({ draft }) => ({
         mint: draft.mint,
@@ -1065,7 +1223,7 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
       200,
       {
         launches,
-        total: summaries.length,
+        total: observed.total,
         ...(nextCursor === undefined ? {} : { nextCursor }),
         // named rather than omitted: a null creator means no launch event is indexed, not "no creator"
         missing: launches.some((launch) => launch.creator === null) ? ["creator (no launch event indexed)"] : [],
@@ -1084,22 +1242,19 @@ function dispatch(path: string, ctx: RouteContext, requestId: string, headers: R
 
     // search over what is indexed: a mint with trades. Identity is not in the event stream, so a
     // result names the mint and its activity rather than inventing a symbol nobody stored.
-    const summaries = store.tradeObservationSummaries();
+    const { items, total } = store.searchTradeObservations(query, limit);
     const stale = viewMayBeStale(store);
-    const results = summaries
-      .filter(({ mint }) => query.length === 0 || mint.includes(query))
-      .map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }))
-      .sort((a, b) => b.trades - a.trades || a.mint.localeCompare(b.mint))
-      .slice(0, limit);
-    json(res, 200, { query, results, total: summaries.length }, { ...headers, ...staleViewHeaders(stale) });
+    const results = items.map(({ mint, trades, searchLastTradeAt }) => ({ mint, trades, lastTradeAt: searchLastTradeAt }));
+    json(res, 200, { query, results, total }, { ...headers, ...staleViewHeaders(stale) });
     return;
   }
 
   if (path === "/tokens/:mint/metrics") {
     // derived entirely from stored events, so a mint with trades has metrics without registration
     const mint = params.mint ?? "";
-    const trades = store.tradeSnapshotFor(mint);
-    json(res, 200, deriveTokenMetrics(trades, mint), { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
+    const { fold, trades } = store.tradeFoldFor(mint, createTokenMetrics);
+    const metrics = fold === undefined ? deriveTokenMetrics(trades, mint) : fold.result();
+    json(res, 200, metrics, { ...headers, ...staleViewHeaders(viewMayBeStale(store)) });
     return;
   }
 

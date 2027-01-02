@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { decodeCursor, paginate } from "@bark/api";
+import { clampLimit, decodeCursor, paginate } from "@bark/api";
 import { CompliancePendingError, reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import { assertTime, requireRead } from "./moderation.js";
@@ -28,17 +28,33 @@ const defaults: SocialVisibility = { isHidden: () => false };
 type Preference = Extract<SocialRecord, { kind: "preference" }>;
 type Hold = { readonly postId: string; readonly authorId: string; readonly evidence: AbuseEvidence };
 
+/** The lists that each post is on: all posts, its author's and its link's. An edit
+ * can change neither author nor link, so a post keeps its place in all three. */
+type PostList = "all" | "author" | "link";
+interface PostEntry {
+  readonly revisions: readonly Post[];
+  /** On each list, the id of the post first published just before this one. */
+  readonly older: Readonly<Record<PostList, string | undefined>>;
+}
+
+/** Read-only: a caller may still hold one state while the service moves on to the next. */
 interface State {
-  profiles: Map<string, ProfileData>;
-  wallets: Map<string, Extract<SocialRecord, { kind: "wallet" }>>;
-  follows: Map<string, Follow>;
-  friendships: Map<string, Friendship>;
-  preferences: Map<string, Preference>;
-  posts: Map<string, Post[]>;
-  holds: Map<string, Hold>;
-  abuseAppeals: Map<string, AppealRecord>;
-  guarded: boolean;
-  lastAt: number;
+  readonly ids: ReadonlySet<string>;
+  readonly lastId: string;
+  readonly profiles: ReadonlyMap<string, ProfileData>;
+  readonly wallets: ReadonlyMap<string, Extract<SocialRecord, { kind: "wallet" }>>;
+  readonly follows: ReadonlyMap<string, Follow>;
+  readonly friendships: ReadonlyMap<string, Friendship>;
+  /** Every pair that was ever friends. A revoked or renewed request does not tell. */
+  readonly onceFriends: ReadonlySet<string>;
+  readonly preferences: ReadonlyMap<string, Preference>;
+  readonly posts: ReadonlyMap<string, PostEntry>;
+  /** The newest post id on each list, by list key. PostEntry.older leads on from there. */
+  readonly newest: ReadonlyMap<string, string>;
+  readonly holds: ReadonlyMap<string, Hold>;
+  readonly abuseAppeals: ReadonlyMap<string, AppealRecord>;
+  readonly guarded: boolean;
+  readonly lastAt: number;
 }
 
 function invalid(): never { throw new SocialInputError("Invalid social input"); }
@@ -195,6 +211,20 @@ const blocked = (s: State, left: string, right: string) =>
   s.preferences.get(preferenceKey(left, right, "block"))?.enabled === true ||
   s.preferences.get(preferenceKey(right, left, "block"))?.enabled === true;
 const muted = (s: State, viewer: string, target: string) => s.preferences.get(preferenceKey(viewer, target, "mute"))?.enabled === true;
+const current = (s: State, postId: string) => s.posts.get(postId)?.revisions.at(-1);
+/** Could a feed ever have listed this post for the viewer? That takes a relation and a
+ * visibility on record, each from any time. A held revision was never listed, and it is
+ * always the last one. What is hidden, muted, blocked or private now changes nothing. */
+function everListed(s: State, viewer: string, { revisions }: PostEntry, home: boolean): boolean {
+  const { id, authorId } = revisions[0]!, followed = s.follows.has(directed(viewer, authorId));
+  return (!home || followed) && (s.holds.has(id) ? revisions.slice(0, -1) : revisions).some(({ visibility }) =>
+    viewer === authorId || visibility === "public" || (visibility === "followers" && followed) ||
+    (visibility === "friends" && s.onceFriends.has(pair(viewer, authorId))));
+}
+/** List keys. The kind is part of a key: an author, an asset and a project may share one id. */
+const everyPost = "all";
+const byAuthor = (id: string) => JSON.stringify(["author", id]);
+const onLink = ({ kind, id }: SocialLink) => JSON.stringify([kind, id]);
 function relationTarget(s: State, actor: string, target: string): void {
   identifier(actor); identifier(target);
   if (actor === target) invalid();
@@ -225,17 +255,21 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 
 /** Pure replay validates every entry (including superseded revisions), exact DTO
  * shape, cross-record identity/state transitions and sanitizer consistency.
- * A valid local journal is not evidence of external identity or authorization. */
-function replay(records: readonly SocialRecord[]): State {
-  const state: State = {
-    profiles: new Map(), wallets: new Map(), follows: new Map(), friendships: new Map(),
-    preferences: new Map(), posts: new Map(), holds: new Map(), abuseAppeals: new Map(), guarded: false, lastAt: 0,
+ * A valid local journal is not evidence of external identity or authorization.
+ * `from`, the replay of every earlier record, is copied and never changed:
+ * entries are replaced, not edited, so copying the containers is enough. */
+function replay(records: readonly SocialRecord[], from?: State): State {
+  const state = {
+    ids: new Set(from?.ids), lastId: from?.lastId ?? "",
+    profiles: new Map(from?.profiles), wallets: new Map(from?.wallets), follows: new Map(from?.follows),
+    friendships: new Map(from?.friendships), onceFriends: new Set(from?.onceFriends), preferences: new Map(from?.preferences),
+    posts: new Map(from?.posts), newest: new Map(from?.newest),
+    holds: new Map(from?.holds), abuseAppeals: new Map(from?.abuseAppeals), guarded: from?.guarded ?? false, lastAt: from?.lastAt ?? 0,
   };
-  const ids = new Set<string>();
   for (const record of records) {
     identifier(record.id); time(record.at);
-    if (ids.has(record.id) || record.at < state.lastAt) invalid();
-    ids.add(record.id); state.lastAt = record.at;
+    if (state.ids.has(record.id) || record.at < state.lastAt) invalid();
+    state.ids.add(record.id); state.lastId = record.id; state.lastAt = record.at;
     const base = { id: record.id, at: record.at };
     let canonical: SocialRecord;
     switch (record.kind) {
@@ -274,6 +308,7 @@ function replay(records: readonly SocialRecord[]): State {
         if (next === friendship(state, actorId, targetId)) invalid();
         canonical = { ...base, kind: "friendship", actorId, targetId, action, friendship: next };
         state.friendships.set(pair(actorId, targetId), next);
+        if (next.state === "accepted") state.onceFriends.add(pair(actorId, targetId));
         break;
       }
       case "preference": {
@@ -288,8 +323,7 @@ function replay(records: readonly SocialRecord[]): State {
       case "post": {
         const { post, original } = record;
         if (!state.profiles.has(post.authorId) || state.holds.has(post.id)) denied();
-        const history = state.posts.get(post.id) ?? [];
-        const prior = history.at(-1);
+        const entry = state.posts.get(post.id), prior = entry?.revisions.at(-1);
         const hosts = historicalHosts(post.content);
         const next = prior ? editData(prior, { text: original, evidenceReferences: post.evidenceReferences, visibility: post.visibility }, record.at, hosts, false)
           : postData(post.authorId, post.id, { kind: post.kind, text: original, link: post.link,
@@ -306,7 +340,13 @@ function replay(records: readonly SocialRecord[]): State {
           if (assessment.reasons.length) state.holds.set(post.id, { postId: post.id, authorId: post.authorId,
             evidence: { synthetic: true, id: record.id, at: record.at, assessment, appeal: "unfiled" } });
         } else if (state.guarded) invalid();
-        state.posts.set(post.id, [...history, next]);
+        if (entry) state.posts.set(post.id, { ...entry, revisions: [...entry.revisions, next] });
+        else {
+          const author = byAuthor(next.authorId), link = onLink(next.link);
+          state.posts.set(post.id, { revisions: [next],
+            older: { all: state.newest.get(everyPost), author: state.newest.get(author), link: state.newest.get(link) } });
+          for (const key of [everyPost, author, link]) state.newest.set(key, post.id);
+        }
         break;
       }
       case "abuse-appeal": {
@@ -351,6 +391,7 @@ export class SocialService {
   private readonly moderation: SocialVisibility;
   private readonly abuse?: AbusePolicy;
   private writeFailed = false;
+  private kept?: State;
   constructor(private readonly repository: CommunityRepository<SocialRecord>, private readonly clock: () => number, options: SocialOptions = {}) {
     const hosts = options.allowedHosts ?? [];
     validateAllowedHosts(hosts);
@@ -370,8 +411,20 @@ export class SocialService {
 
   private state(): State {
     if (this.writeFailed) throw new Error("Social journal write failed; reopen and validate before reads or writes");
-    try { return replay(this.repository.all()); }
+    try { return this.load(); }
     catch (error) { throw new Error("Invalid social journal", { cause: error }); }
+  }
+  /** The replay of the whole journal as it is now. The kept replay is only a
+   * start: on every call the journal must confirm it ends where that replay
+   * ended, and names what came after. Without that, everything is replayed.
+   * A refused record leaves the kept replay as it was, so it is refused again. */
+  private load(): State {
+    const kept = this.kept, reader = this.repository.all; // the one used is the one vouched for
+    const since = (s: State) => this.repository.since?.(s.ids.size, s.lastId, reader);
+    const added = kept && since(kept);
+    const s = !added ? replay(reader.call(this.repository)) : added.length ? replay(added, kept) : kept;
+    if (added ?? since(s)) this.kept = s;
+    return s;
   }
   private actor(identity: CommunityIdentity): string {
     try { requireRead(identity); identifier(identity.principalId); }
@@ -384,7 +437,7 @@ export class SocialService {
     return { id: "social-event-" + randomUUID(), at };
   }
   private append(record: SocialRecord, publication = false): void {
-    replay([...this.repository.all(), record]);
+    replay([record], this.load());
     // A current policy check must precede the effect even after the journal
     // adapter has run. A refusal is not an uncertain append acknowledgment.
     if (publication) requireReconCompliance("publication");
@@ -403,26 +456,37 @@ export class SocialService {
       .map(item => ({ walletId: item.walletId, association: "user-statement" as const })),
       ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
-  private labels(target: SocialTarget) {
-    return (this.moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  /** One read of moderation, for a call that asks about a whole list. A port
+   * without views is asked live. An incomplete view is refused: without its
+   * answer, a removed post would read as "not removed". */
+  private moderationView(): SocialVisibility {
+    const view = this.moderation.view?.();
+    if (!view) return this.moderation;
+    if ((this.moderation.isRemovedFromListings && !view.isRemovedFromListings) || (this.moderation.labels && !view.labels)) {
+      throw new Error("Social moderation view is incomplete");
+    }
+    return view;
   }
-  private postView(post: Post): Post {
-    const moderationLabels = this.labels({ kind: "post", id: post.id });
+  private labels(target: SocialTarget, moderation = this.moderation) {
+    return (moderation.labels?.(target) ?? []).map(ground => ({ ground, status: "reported-not-verified" as const }));
+  }
+  private postView(post: Post, moderation = this.moderation): Post {
+    const moderationLabels = this.labels({ kind: "post", id: post.id }, moderation);
     return structuredClone({ ...post, ...(moderationLabels.length ? { moderationLabels } : {}) });
   }
   private excluded(s: State, viewer: string, owner: string): boolean {
     return blocked(s, viewer, owner) || muted(s, viewer, owner);
   }
-  private visible(s: State, viewer: string, owner: string, shown: Visibility): boolean {
-    if (this.excluded(s, viewer, owner) || this.moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
+  private visible(s: State, viewer: string, owner: string, shown: Visibility, moderation = this.moderation): boolean {
+    if (this.excluded(s, viewer, owner) || moderation.isHidden({ kind: "profile", id: owner }) !== false) return false;
     return viewer === owner || shown === "public" ||
       (shown === "followers" && follows(s, viewer, owner)) ||
       (shown === "friends" && friendship(s, viewer, owner)?.state === "accepted");
   }
-  private postVisible(s: State, viewer: string, post: Post): boolean {
+  private postVisible(s: State, viewer: string, post: Post, moderation = this.moderation): boolean {
     // Historic structurally valid records remain replayable. Policy-held
     // revisions, like moderated revisions, cannot appear in a normal view.
-    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility) && this.moderation.isHidden({ kind: "post", id: post.id }) === false &&
+    return !s.holds.has(post.id) && this.visible(s, viewer, post.authorId, post.visibility, moderation) && moderation.isHidden({ kind: "post", id: post.id }) === false &&
       contentAllowed(post.content, this.hosts);
   }
   private assess(s: State, post: Post): AbuseAssessment | undefined {
@@ -432,14 +496,19 @@ export class SocialService {
     }
     const policy = this.abuse;
     const horizon = Math.max(policy.windowSeconds, policy.duplicateWindowSeconds);
-    const prior: AbusePrior[] = [];
-    for (const history of s.posts.values()) {
-      const current = history.at(-1)!;
-      if (current.id !== post.id && current.link.kind === post.link.kind && current.link.id === post.link.id &&
-          post.updatedAt - current.updatedAt < horizon && this.postVisible(s, post.authorId, current)) {
-        prior.push({ authorId: current.authorId, at: current.updatedAt, content: current.content, accountCreatedAt: null });
-      }
+    // The whole thread, not only its newest posts: an edit can make an old post recent.
+    const recent: Post[] = [];
+    for (let id = s.newest.get(onLink(post.link)); id !== undefined;) {
+      const { revisions, older } = s.posts.get(id)!, other = revisions.at(-1)!;
+      if (other.id !== post.id && post.updatedAt - other.updatedAt < horizon) recent.push(other);
+      id = older.link;
     }
+    // One view for the whole thread, taken at the first question. A thread that
+    // raises none reads no moderation, as before.
+    let view: SocialVisibility | undefined;
+    const moderation: SocialVisibility = { isHidden: target => (view ??= this.moderationView()).isHidden(target) };
+    const prior: AbusePrior[] = recent.reverse().filter(other => this.postVisible(s, post.authorId, other, moderation))
+      .map(other => ({ authorId: other.authorId, at: other.updatedAt, content: other.content, accountCreatedAt: null }));
     return assessAbuse({ now: post.updatedAt, authorId: post.authorId, accountCreatedAt: null,
       prior, content: post.content, room: false }, policy);
   }
@@ -594,7 +663,7 @@ export class SocialService {
   edit(identity: CommunityIdentity, postId: string, input: SocialEditInput): Post {
     const authorId = this.actor(identity), s = this.state();
     identifier(postId);
-    const previous = s.posts.get(postId)?.at(-1);
+    const previous = current(s, postId);
     if (!previous || previous.authorId !== authorId || s.holds.has(postId) || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
     const base = this.base(s);
     const post = editData(previous, input, base.at, this.hosts);
@@ -606,7 +675,7 @@ export class SocialService {
 
   post(identity: CommunityIdentity, postId: string): Post | null {
     const viewer = this.actor(identity); identifier(postId);
-    const s = this.state(), post = s.posts.get(postId)?.at(-1);
+    const s = this.state(), post = current(s, postId);
     if (!post || !this.postVisible(s, viewer, post)) return null;
     if (viewer !== post.authorId) requireReconCompliance("publication");
     const result = this.postView(post);
@@ -628,7 +697,7 @@ export class SocialService {
 
   ownHistory(identity: CommunityIdentity, postId: string): readonly Post[] {
     const viewer = this.actor(identity); identifier(postId);
-    const history = this.state().posts.get(postId);
+    const history = this.state().posts.get(postId)?.revisions;
     if (!history || history[0]?.authorId !== viewer) return denied();
     return structuredClone(history);
   }
@@ -639,21 +708,43 @@ export class SocialService {
     else if (kind === "profile" || kind === "asset") identifier(targetId);
     else invalid();
     const scope = socialFeedScope(viewer, kind, targetId);
-    if (options.cursor !== undefined && decodeCursor(options.cursor, scope) === null) invalid();
+    const { cursor } = options, limit = options.limit ?? 50;
+    const last = cursor === undefined ? undefined : decodeCursor(cursor, scope);
+    if (last === null) invalid();
     const s = this.state();
+    // The walk and the page items read this one view. It ends with the call.
+    const moderation = this.moderationView();
     // Stable newest-created order (append ordinal breaks equal timestamps); edits
-    // do not reorder old posts. Visibility filtering precedes cursor selection.
-    const ordered = [...s.posts.values()].reverse().map(history => history.at(-1)!)
-      .filter(post => reconCompliance("publication").state === "allow" && (kind === "home" ? follows(s, viewer, post.authorId) :
-        kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId) &&
-        this.postVisible(s, viewer, post) &&
-        this.moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
-        this.moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true);
-    const page = paginate(ordered, options.limit ?? 50, options.cursor, scope);
-    const items = page.items.map(post => this.postView(post));
+    // do not reorder old posts. A profile or asset feed walks only its own list.
+    const [list, key] = kind === "home" ? ["all", everyPost] as const :
+      kind === "profile" ? ["author", byAuthor(targetId!)] as const : ["link", onLink({ kind: "asset", id: targetId! })] as const;
+    const onList = ({ authorId, link }: Post) => kind === "home" ||
+      (kind === "profile" ? authorId === targetId : link.kind === "asset" && link.id === targetId);
+    const listed = (post: Post) => onList(post) && (kind !== "home" || follows(s, viewer, post.authorId)) &&
+      reconCompliance("publication").state === "allow" &&
+      this.postVisible(s, viewer, post, moderation) &&
+      moderation.isRemovedFromListings?.({ kind: "profile", id: post.authorId }) !== true &&
+      moderation.isRemovedFromListings?.({ kind: "post", id: post.id }) !== true;
+    // The page starts right behind its cursor's post, also when this feed no longer
+    // shows that post. So nothing repeats, nothing is skipped, and the page does not
+    // tell that the post was hidden. Cursors are not signed: anyone can write one for
+    // an id they know. If this feed can never have listed that post for this viewer,
+    // the page starts at the newest post, as it does for an unknown id.
+    const from = last === undefined ? undefined : s.posts.get(last);
+    let next = from && onList(from.revisions[0]!) && everListed(s, viewer, from, kind === "home") ? from.older[list] : s.newest.get(key);
+    // Walk only as far as this page needs: its own posts and one more, which
+    // tells paginate() that a next page exists.
+    const found: Post[] = [], enough = clampLimit(limit) + 1;
+    while (next !== undefined && found.length < enough) {
+      const { revisions, older } = s.posts.get(next)!, post = revisions.at(-1)!;
+      if (listed(post)) found.push(post);
+      next = older[list];
+    }
+    const page = paginate(found, limit, undefined, scope);
+    const items = page.items.map(post => this.postView(post, moderation));
     // Host projection callbacks cannot restore an earlier permitted view.
     return reconCompliance("publication").state === "allow" ? { ...page, items } :
-      paginate([], options.limit ?? 50, options.cursor, scope);
+      paginate([], limit, undefined, scope);
   }
 
   /** Trusted host only: independent of visibility, so an appeal can identify its affected author. */
@@ -661,7 +752,7 @@ export class SocialService {
     identifier(target.id);
     const s = this.state();
     if (target.kind === "profile") return s.profiles.get(target.id)?.id ?? null;
-    if (target.kind === "post") return s.posts.get(target.id)?.at(-1)?.authorId ?? null;
+    if (target.kind === "post") return current(s, target.id)?.authorId ?? null;
     return invalid();
   }
 
@@ -672,14 +763,14 @@ export class SocialService {
     if (target.kind === "profile") return structuredClone(s.profiles.get(target.id)?.bio ?? null);
     // The heuristic queue's evidence does not grant a new raw-content
     // inspection or extend an earlier manual report to a held revision.
-    if (target.kind === "post") return s.holds.has(target.id) ? null : structuredClone(s.posts.get(target.id)?.at(-1)?.content ?? null);
+    if (target.kind === "post") return s.holds.has(target.id) ? null : structuredClone(current(s, target.id)?.content ?? null);
     return invalid();
   }
 
   /** Trusted host only, not a read DTO. Consent must bind the exact current revision. */
   currentPost(postId: string): Post | null {
     identifier(postId);
-    const post = this.state().posts.get(postId)?.at(-1);
+    const post = current(this.state(), postId);
     return post ? structuredClone(post) : null;
   }
 }

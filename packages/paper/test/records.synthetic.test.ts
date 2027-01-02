@@ -287,3 +287,34 @@ function compileTimeModeSeparation(records: PaperRecords, order: PaperOrderRecor
   records.createOrder(liveIntent);
   records.createOrder(demoIntent);
 }
+
+test("record simulation applies the supplied event time to future quotes", () => {
+  const rejectedSetup = setup();
+  const rejectedOrder = rejectedSetup.records.createOrder(intent(rejectedSetup.account));
+  const before = rejectedSetup.records.snapshot(rejectedSetup.account.id);
+  const eventMs = 2_000;
+  const rejected = rejectedSetup.records.simulate(rejectedSetup.account.id, rejectedOrder.id,
+    quote(rejectedOrder, 255n, eventMs + 60_001), eventMs);
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.reason, "invalid-quote");
+  assert.equal(rejected.fill, null);
+  assert.equal(rejected.updatedAtMs, eventMs);
+  assert.deepEqual(rejectedSetup.records.snapshot(rejectedSetup.account.id).balance, before.balance);
+  assert.deepEqual(rejectedSetup.records.snapshot(rejectedSetup.account.id).fills, []);
+
+  const boundary = setup();
+  const boundaryOrder = boundary.records.createOrder(intent(boundary.account));
+  assert.equal(boundary.records.simulate(boundary.account.id, boundaryOrder.id,
+    quote(boundaryOrder, 255n, eventMs + 60_000), eventMs).status, "filled");
+
+  const fallback = setup();
+  const fallbackOrder = fallback.records.createOrder(intent(fallback.account));
+  assert.equal(fallback.records.simulate(fallback.account.id, fallbackOrder.id,
+    quote(fallbackOrder, 255n, fallbackOrder.createdAtMs + 86_400_000)).status, "filled");
+
+  const late = setup();
+  const lateOrder = late.records.createOrder(intent(late.account));
+  const lateMs = lateOrder.createdAtMs + 2 * 86_400_000;
+  assert.equal(late.records.simulate(late.account.id, lateOrder.id,
+    quote(lateOrder, 255n, lateMs), lateMs).status, "filled");
+});
