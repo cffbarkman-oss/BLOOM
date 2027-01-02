@@ -1,6 +1,6 @@
 /** Offline inspection of the instruction bundle returned by buildJupiterRouter. */
 import {
-  ASSOCIATED_TOKEN_PROGRAM, ByteReader, COMPUTE_BUDGET_PROGRAM_ID, findAssociatedTokenAddress,
+  applyBps, ASSOCIATED_TOKEN_PROGRAM, ByteReader, COMPUTE_BUDGET_PROGRAM_ID, findAssociatedTokenAddress,
   isTokenProgram, NATIVE_SOL_MINT, PublicKey, SPL_TOKEN_PROGRAM, summarizeComputeBudget,
   SYSTEM_PROGRAM, toHex,
 } from "@bark/solana";
@@ -18,7 +18,7 @@ export interface JupiterRouterBuildPolicy {
 }
 
 export type JupiterRouterBuildCheck =
-  | { readonly ok: true; readonly payer: string; readonly build: JupiterRouterBuild }
+  | { readonly ok: true; readonly payer: string; readonly enforcedMinimum: string; readonly build: JupiterRouterBuild }
   | { readonly ok: false; readonly reason: "invalid-build" | "bark-fee-account" | "invalid-swap" | "unexpected-instruction" };
 
 // Jupiter Swap IDL. ExactIn V2 has fixed offsets before the variable route plan.
@@ -88,6 +88,9 @@ function checkSwap(build: JupiterRouterBuild) {
   if (inAmount.toString() !== build.inAmount || quotedOut.toString() !== build.outAmount ||
       slippageBps !== build.slippageBps || platformFeeBps !== 0 || positiveSlippageBps !== 0 ||
       !checkRouteSteps(data)) return;
+  // The instruction encodes the quote and slippage only. It rounds down.
+  const enforced = applyBps(quotedOut, 10_000 - slippageBps, "floor");
+  if (enforced === 0n && slippageBps !== 10_000) return;
 
   const { accounts } = swap;
   const mintIndex = shared ? 6 : 3;
@@ -107,6 +110,7 @@ function checkSwap(build: JupiterRouterBuild) {
       source.pubkey !== userTokenAccount(taker, inputMint, inputProgram) ||
       destination.pubkey !== userTokenAccount(taker, outputMint, outputProgram)) return;
   return {
+    enforcedMinimum: enforced.toString(),
     input: { mint: inputMint, address: source.pubkey, program: inputProgram },
     output: { mint: outputMint, address: destination.pubkey, program: outputProgram },
   };
@@ -165,6 +169,7 @@ function freezeSnapshot<T>(value: T): T {
 
 /**
  * Pass the original request, adapter build and independent host policy.
+ * Use enforcedMinimum for consent (output base units as decimal text).
  * Use only the returned snapshot. This checks Router fields and explicit accounts.
  * It cannot attest to a compiled message, live lookup tables or downstream CPI effects.
  */
@@ -191,7 +196,11 @@ export function checkJupiterRouterBuild(
     if (build.otherInstructions.length || !checkBudget(build.computeBudgetInstructions) || !checkSetup(build, accounts)) {
       return { ok: false, reason: "unexpected-instruction" };
     }
-    return freezeSnapshot({ ok: true, payer, build } as const);
+    // Trade review reads otherAmountThreshold from the checked build.
+    const { enforcedMinimum } = accounts;
+    return freezeSnapshot({
+      ok: true, payer, enforcedMinimum, build: { ...build, otherAmountThreshold: enforcedMinimum },
+    } as const);
   } catch {
     return { ok: false, reason: "invalid-build" };
   }
