@@ -302,7 +302,7 @@ const tokenPage = (mint: string, decimals = 6) => ({page: {identity: {mint, symb
   authenticity: {verified: false, warnings: []}, generatedAt: NOW / 1000}, missing: []});
 const json = (body: unknown, headers: Record<string, string> = {}, status = 200) => Response.json(body, {status, headers: {"Cache-Control": "no-store", ...headers}});
 
-/** The live form of the list. Its rows give the time of the last chain event, and no age. */
+/** The live form of the list. Its rows give the chain's time of the last trade, and no age. */
 const LIVE_TYPE = "application/vnd.bark.live-market+json", SECOND = NOW / 1000;
 const liveRow = ({match: _match, streamCoverage: _coverage, projectionAge: _age, fieldAges: _ages, ...facts}: Json, observedAt: unknown = SECOND - 4): Json => ({...facts, observedAt});
 const snapshot = (change: Json = {}, items: readonly unknown[] = [liveRow(row(MOTH, "MOTH", "Moth Lamp")), liveRow(row(FERN, "FERN", "Fern Bell"))]): Json => ({kind: "snapshot", synthetic: false,
@@ -2108,6 +2108,23 @@ test("a live feed whose last trade is an hour old is live, not stale", async t =
   assert.deepEqual([feedLine(), says("No live devnet token matches this search.")], [live, true]);
 });
 
+test("a trade at most five seconds ahead of the answer has age 0, and a later one has no age", async t => {
+  const net = new Devnet();
+  net.live = snapshot({}, [liveRow(row(MOTH, "MOTH", "Moth Lamp"), null)]);
+  await openToken(t, net);
+  const unknown = "confirmed · Age unknown", seconds = (age: number) => `confirmed · Last event ${age} s before the answer`;
+  assert.deepEqual(observations(), [unknown]);
+  for (const [ahead, text] of [[-1, seconds(1)], [0, seconds(0)], [1, seconds(0)], [5, seconds(0)], [6, unknown], [3_600, unknown]] as const) {
+    net.live = snapshot({}, [liveRow(row(MOTH, "MOTH", "Moth Lamp"), SECOND + ahead)]);
+    await searchFor(net);
+    assert.deepEqual(observations(), [text], ahead + " s ahead");
+    assert.equal(feedLine(), "Feed live · Its source confirmed this list at 2026-12-30T08:59:58Z.", "the feed keeps its own time");
+    // The chain's own time stays as it came.
+    const {results} = await liveReads("https://bark.test", net.fetch).search("");
+    assert.deepEqual([results[0]!.projectionAge.observedAt, results[0]!.projectionAge.asOf], [SECOND + ahead, SECOND]);
+  }
+});
+
 test("a host without the live form does not offer the read, and a plain answer leaves the feed unknown", async t => {
   const net = new Devnet(), lists = () => net.reads.filter(url => url.pathname === "/market/discovery").length;
   net.answer = path => path === "/market/discovery" ? refusedWith("not_implemented", 501) : null;
@@ -2224,10 +2241,12 @@ test("a late feed state is ignored, and a new visit forgets the old one", async 
 test("the feed state is exactly the reported one, for any mix of fields", async () => {
   const codes = fc.constantFrom("feed-stale", "expired", "clock-mismatch", "refresh-failed", "bank-behind", "unheard-of");
   const seconds = fc.oneof({weight: 9, arbitrary: fc.integer({min: 0, max: 8_640_000_000_000})}, {weight: 1, arbitrary: fc.constantFrom(-1, 0.5, 8_640_000_000_001, null, "1")});
-  const seen = {live: 0, stale: 0, unavailable: 0, refused: 0};
+  const seen = {live: 0, stale: 0, unavailable: 0, refused: 0}, future = {close: 0, far: 0};
   await fc.assert(fc.asyncProperty(fc.record({kind: fc.constantFrom("snapshot", "snapshot", "unavailable", "updates"), other: fc.constantFrom(null, null, null, "live", "stale", "unavailable"),
     synthetic: fc.constantFrom(false, false, false, false, false, true, null), network: fc.constantFrom("solana-devnet", "solana-devnet", "solana-devnet", "solana-devnet", "solana-localnet"), staleReasons: fc.array(codes, {maxLength: 2}),
-    reason: codes, observedAt: seconds, asOf: seconds, last: fc.oneof(fc.integer({min: 0, max: 8_640_000_000_000}), fc.constant(null))}), async ({last, other, ...parts}) => {
+    reason: codes, observedAt: seconds, asOf: seconds, made: fc.oneof({weight: 1, arbitrary: fc.integer({min: 0, max: 8_640_000_000_000})}, {weight: 1, arbitrary: fc.constant(null)}, {weight: 3, arbitrary: fc.record({ahead: fc.integer({min: -5, max: 10})})})}), async ({made, other, ...parts}) => {
+    // Some trades are close to the answer, before or after it.
+    const last = typeof made === "object" && made !== null ? Math.max(0, Number(parts.asOf) + made.ahead) : made, ahead = last === null ? NaN : last - Number(parts.asOf);
     const body = {...parts, status: other ?? (parts.kind === "unavailable" ? "unavailable" : parts.staleReasons.length > 0 ? "stale" : "live")};
     const answer = {...snapshot({}, [liveRow(row(MOTH, "MOTH", "Moth Lamp"), last)]), ...body};
     const result = await liveReads("https://bark.test", async () => json(answer, {"Content-Type": LIVE_TYPE})).search("").catch(() => null);
@@ -2242,8 +2261,10 @@ test("the feed state is exactly the reported one, for any mix of fields", async 
     assert.equal(result!.results.length, body.kind === "unavailable" ? 0 : 1);
     if (body.kind === "snapshot") {
       const {ageSeconds, freshness} = liveToken(result!.results[0]!)!.age;
-      assert.deepEqual([ageSeconds, freshness], [last === null || last > Number(body.asOf) ? null : Number(body.asOf) - last, "unknown"]);
+      assert.deepEqual([ageSeconds, freshness], [ahead <= 5 ? Math.max(0, -ahead) : null, "unknown"]);
+      if (ahead > 0) future[ahead <= 5 ? "close" : "far"]++;
     }
   }), {seed: 69, numRuns: 1_000});
   assert.ok(Object.values(seen).every(count => count > 40), JSON.stringify(seen));
+  assert.ok(Object.values(future).every(count => count > 15), JSON.stringify(future));
 });

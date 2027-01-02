@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inspect } from "node:util";
 import type { FetchLike } from "@bark/rpc";
-import { concatBytes, PublicKey, SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM } from "@bark/solana";
+import { concatBytes, decodeBase58, encodeBase58, PublicKey, SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM } from "@bark/solana";
 import {
   LiveBalanceFeed, readBalanceRpc, type LiveBalanceFeedOptions, type LiveBalanceSnapshot, type LiveBalanceView,
   type TokenBalance, type TradingWarning,
 } from "../src/index.js";
+import { isPublicAddress } from "../src/projection-live-balances.js";
 
 /*
  * Synthetic and offline. `Chain` is a small in-memory cluster. It answers the four reads as a node
@@ -1019,4 +1020,45 @@ test("a clock that gives no time rejects the refresh and leaves the feed usable"
   now = NOW;
   await feed.refresh();
   assert.equal(feed.read().status, "live");
+});
+
+test("a public address is the base58 form of exactly 32 bytes", () => {
+  // The rule before one decode was enough: the text also had to come back from its own bytes.
+  const roundTrips = (text: string): boolean => {
+    if (text.length > 44) return false;
+    try { return new PublicKey(text).toBase58() === text; } catch { return false; }
+  };
+  const check = (text: string, expected: boolean, label: string): void => {
+    assert.equal(isPublicAddress(text), expected, label);
+    assert.equal(roundTrips(text), expected, label + ", by the round trip");
+  };
+  for (let fill = 0; fill < 256; fill += 1) {
+    for (const second of [0, 1, 255]) check(at(fill, second), true, "32 bytes of " + fill + " and " + second);
+    check(encodeBase58(new Uint8Array(31).fill(fill)), false, "31 bytes of " + fill);
+    check(encodeBase58(new Uint8Array(33).fill(fill)), false, "33 bytes of " + fill);
+  }
+  for (let zeros = 0; zeros <= 32; zeros += 1) check(encodeBase58(new Uint8Array(32).fill(7).fill(0, 0, zeros)), true, zeros + " leading zeros");
+  // 2^256 has 44 characters, as many as an address can have. Only the byte count refuses it.
+  const over = encodeBase58(Uint8Array.of(1, ...new Uint8Array(32)));
+  assert.equal(over.length, 44);
+  check(over, false, "2^256 needs 33 bytes");
+  for (const length of [0, 1, 31, 33, 44, 45]) check("1".repeat(length), false, length + " ones");
+  for (const char of ["0", "O", "I", "l", " ", "\u0000", "\u0131", "\ud83d"]) {
+    for (const where of [0, 20, ALICE.length - 1]) check(ALICE.slice(0, where) + char + ALICE.slice(where + 1), false, JSON.stringify(char) + " at " + where);
+  }
+  const untouched = new Proxy({}, { get() { throw new Error("read"); } });
+  for (const value of [undefined, null, 32, 32n, true, Symbol("a"), [ALICE], new String(ALICE), new PublicKey(ALICE), bytes32(1), untouched]) {
+    assert.equal(isPublicAddress(value), false);
+  }
+
+  // Every conversion on this path allocates one limb array, so the count shows a second conversion.
+  const original = globalThis.Uint16Array;
+  const limbArrays = (run: () => unknown): number => {
+    let count = 0;
+    globalThis.Uint16Array = new Proxy(original, { construct(target, args) { count += 1; return Reflect.construct(target, args); } });
+    try { run(); } finally { globalThis.Uint16Array = original; }
+    return count;
+  };
+  assert.equal(limbArrays(() => decodeBase58(ALICE)), 1);
+  assert.equal(limbArrays(() => assert.ok(isPublicAddress(ALICE))), 1);
 });

@@ -13,7 +13,7 @@
 import { assertCandles, type Candle, type Marker, markersInWindow } from "@bark/chart";
 import { buildJupiterPreviewSection, JUPITER_PREVIEW_STALE_AFTER_SECONDS, type JupiterPreviewInput, type JupiterPreviewSection } from "./jupiter-zero-fee-preview.js";
 import {
-  buildGraduationSection, GRADUATION_STALE_AFTER_SECONDS, type GraduationProgressInput, type GraduationSection,
+  buildGraduationSection, GRADUATION_STALE_AFTER_SECONDS, own, type GraduationProgressInput, type GraduationSection,
 } from "./tokenpage-graduation-progress.js";
 
 export interface TokenIdentity {
@@ -93,7 +93,14 @@ export interface LaunchState {
   reservedReleasedBps: number;
 }
 
-export type Phase = "curve" | "graduated";
+/**
+ * Where the launch is, as far as this page can prove.
+ *
+ * - "target-reached": the raise met its target. No graduation is verified, so this never means graduated.
+ * - "graduated": a finalized migration into a pool is verified. Launch amounts alone never give it.
+ * - "unknown": the graduation readings do not say, or they were refused. It is not a calmer "curve".
+ */
+export type Phase = "curve" | "target-reached" | "graduated" | "unknown";
 
 export interface TokenPage {
   identity: TokenIdentity;
@@ -116,20 +123,38 @@ export interface TokenPage {
 }
 
 /**
- * The rule for a token's phase from its launch amounts alone: graduated once the raise meets the target.
- * A page that also has graduation readings follows those instead (`TokenPageInput.graduation`).
+ * The rule for a token's phase from its launch amounts alone: target-reached once the raise meets the target,
+ * and curve below it. Amounts cannot show a graduation, because a full curve still has to migrate into a pool.
+ * A page that also has graduation readings follows those instead (`graduationPhase`).
  *
  * Exported because a second copy of this comparison in the CLI would eventually disagree with this
  * one, and a product that shows two phases for one token has no phase at all.
  */
-export function launchPhase(launch: { raisedLamports: bigint; targetLamports: bigint }): Phase {
-  if (typeof launch !== "object" || launch === null || typeof launch.targetLamports !== "bigint" || launch.targetLamports <= 0n) {
+export function launchPhase(launch: { raisedLamports: bigint; targetLamports: bigint }): "curve" | "target-reached" {
+  const targetLamports = typeof launch === "object" && launch !== null ? launch.targetLamports : undefined;
+  if (typeof targetLamports !== "bigint" || targetLamports <= 0n) {
     throw new RangeError("targetLamports must be a positive bigint");
   }
-  if (typeof launch.raisedLamports !== "bigint" || launch.raisedLamports < 0n) {
+  const raisedLamports = launch.raisedLamports;
+  if (typeof raisedLamports !== "bigint" || raisedLamports < 0n) {
     throw new RangeError("raisedLamports must be a nonnegative bigint");
   }
-  return launch.raisedLamports >= launch.targetLamports ? "graduated" : "curve";
+  return raisedLamports >= targetLamports ? "target-reached" : "curve";
+}
+
+/**
+ * The phase of a page that has graduation readings: the state of its section, whatever its launch amounts say.
+ *
+ * "graduated" needs the verified migration next to the state. Anything else is unknown: a refused section,
+ * an unfamiliar state, or a section without its migration.
+ */
+export function graduationPhase(section: Pick<GraduationSection, "state" | "migration">): Phase {
+  const state = own(section, "state");
+  if (state === "graduated") {
+    const migration = own(section, "migration");
+    return typeof migration === "object" && migration !== null ? "graduated" : "unknown";
+  }
+  return state === "on-curve" ? "curve" : state === "target-reached" ? "target-reached" : "unknown";
 }
 
 export interface TokenPageInput {
@@ -145,9 +170,9 @@ export interface TokenPageInput {
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
   /**
-   * The host's curve reading and graduation evidence for this mint. With them the page's `phase` is
-   * "graduated" only for a verified graduation, whatever the amounts in `launch` say. "curve" then means
-   * that no graduation is verified, and the section's own state says what is known.
+   * The host's curve reading and graduation evidence for this mint. With them the page's `phase` follows the
+   * section that they give, whatever the amounts in `launch` say. See `graduationPhase`. Without them it is
+   * "curve" or "target-reached", because nothing else can verify a graduation.
    */
   graduation?: GraduationProgressInput;
   /** The host's last Jupiter Router `/build` preview for this mint, without its transaction. */
@@ -227,7 +252,8 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   };
 
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
-  const byAmounts = launchPhase(input.launch);
+  const launch = input.launch;
+  const byAmounts = launchPhase(launch);
   const now = input.now;
   const readings = input.graduation ?? null;
   const at = { mint: input.tradeSubject.mint, atMs: Number.isFinite(now) ? now * 1000 : null };
@@ -236,8 +262,8 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   const jupiterPreview = swap === null ? null : buildJupiterPreviewSection(swap, {
     ...at, staleAfterSeconds: JUPITER_PREVIEW_STALE_AFTER_SECONDS, tokenDecimals: input.identity.decimals,
   });
-  const phase: Phase = graduation === null ? byAmounts : graduation.state === "graduated" ? "graduated" : "curve";
-  if (!Number.isInteger(input.launch.reservedReleasedBps) || input.launch.reservedReleasedBps < 0 || input.launch.reservedReleasedBps > 10_000) {
+  const phase: Phase = graduation === null ? byAmounts : graduationPhase(graduation);
+  if (!Number.isInteger(launch.reservedReleasedBps) || launch.reservedReleasedBps < 0 || launch.reservedReleasedBps > 10_000) {
     throw new RangeError("reservedReleasedBps must be an integer within 0..10000 bps");
   }
 
@@ -257,7 +283,7 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     highestRisk: sortedRisks[0] ?? null,
     concentration: input.concentration,
     flow: input.flow,
-    launch: input.launch,
+    launch,
     authenticity: input.authenticity,
     ...(graduation === null ? {} : { graduation }),
     ...(jupiterPreview === null ? {} : { jupiterPreview }),
