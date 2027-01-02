@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/orderentry",
   "path": "packages/orderentry",
-  "tests": 91,
+  "tests": 153,
   "readmeRow": "| [@bark/orderentry](packages/orderentry) | Order entry state machine: quote freshness, cost preview and signing guards. | none |",
-  "indexRow": "| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 91 | - | #10 |",
+  "indexRow": "| [@bark/orderentry](../packages/orderentry/README.md) | Order entry state machine: quote freshness, cost preview and signing guards. | 153 | - | #10 |",
   "section": [
     "### @bark/orderentry",
     "",
@@ -15,8 +15,10 @@
     "**Public API:**",
     "",
     "- `@bark/orderentry` ([src/index.ts](../packages/orderentry/src/index.ts))",
-    "  - From [src/entry.ts](../packages/orderentry/src/entry.ts): `EntryStatus`, `OrderEntry`, `OrderEntryError`, `Preview`, `Quote`, `preview`.",
+    "  - From [src/entry.ts](../packages/orderentry/src/entry.ts): `EntryStatus`, `MarketBuyPreview`, `MarketBuyQuote`, `MarketBuyReview`, `MarketBuyTicket`, `OrderEntry`, `OrderEntryError`, `Preview`, `Quote`, `preview`.",
     "  - From [src/fee-preview.ts](../packages/orderentry/src/fee-preview.ts): `AssetUnits`, `CostAmount`, `CostStatus`, `FeePreview`, `FeePreviewError`, `FeePreviewInput`, `FeePreviewRefusal`, `FeePreviewRow`, `FeePreviewTotal`, `MissingCost`, `VenueFeeInput`, `feePreview`.",
+    "  - From [src/hyperliquid-order-preview.ts](../packages/orderentry/src/hyperliquid-order-preview.ts): `HYPERLIQUID_PREVIEW_CONFIG`, `HyperliquidFeeEstimate`, `HyperliquidFeeRates`, `HyperliquidMarkQuote`, `HyperliquidOrderDraft`, `HyperliquidOrderPreview`, `HyperliquidOrderSide`, `HyperliquidPreviewConfig`, `HyperliquidPreviewError`, `HyperliquidPreviewRefusal`, `describeHyperliquidPreview`, `isHyperliquidPreviewFresh`, `previewHyperliquidOrder`.",
+    "  - From [src/marketplace-order-session.ts](../packages/orderentry/src/marketplace-order-session.ts): `MarketplaceOrderAttempt`, `MarketplaceOrderConfirmation`, `MarketplaceOrderInput`, `MarketplaceOrderPorts`, `MarketplaceOrderSession`, `MarketplaceOrderView`, `MarketplaceSellTicket`, `openMarketplaceOrder`, `resumeMarketplaceOrder`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

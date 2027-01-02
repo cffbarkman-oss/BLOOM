@@ -23,6 +23,23 @@ const fullView: Required<PageHtmlView> = {
   spread: { low: 0.5, high: 0.75, lowVenue: "venue a", highVenue: "venue b", ratio: 1.5 },
   venuesCapturedAt: "2026-12-28T12:00:00.000Z",
   observedAt: "2026-12-29T00:00:30.000Z",
+  tradePanel: {
+    network: "devnet",
+    reading: {
+      network: "devnet",
+      mint: "SyntheticMint111",
+      tokenDecimals: 6,
+      quote: { mint: "SyntheticQuote111", symbol: "synSOL", decimals: 9 },
+      price: { status: "observed", value: { quoteUnits: 3n, tokenUnits: 2n }, source: "synthetic price", observedAt: 1_798_502_425 },
+      liquidity: { status: "observed", value: { quoteAtomic: 5n }, source: "synthetic pool", observedAt: 1_798_502_425 },
+      trades: { status: "observed", source: "synthetic trades", observedAt: 1_798_502_425, value: [{
+        network: "devnet", mint: "SyntheticMint111", side: "buy", tokenUnits: 7n, quoteUnits: 8n, at: 1_798_502_400, signature: "5".repeat(88),
+      }] },
+      buying: { status: "observed", value: true, source: "synthetic venue", observedAt: 1_798_502_425 },
+      selling: { status: "unavailable", reason: "synthetic pause" },
+    },
+    previewPath: "/market/preview",
+  },
   facts: [{ label: "trades", value: "3" }],
   risks: [{ id: "mint-authority", severity: "high", sentence: "synthetic risk sentence" }],
   authenticity: { verified: false, warnings: ["synthetic caution"] },
@@ -130,6 +147,28 @@ describe("HTML escaping", () => {
       "spread.highVenue": 1,
       venuesCapturedAt: 1,
       observedAt: 0, // read as a time, never printed as text
+      // With a changed network or mint it is a reading of something else, and none of it is printed.
+      "tradePanel.network": 0,
+      "tradePanel.reading.network": 0,
+      "tradePanel.reading.mint": 0,
+      "tradePanel.reading.quote.mint": 1,
+      "tradePanel.reading.quote.symbol": 5, // price, its amounts, liquidity, payment asset and trade
+      "tradePanel.reading.price.status": 0, // any other status is unknown
+      "tradePanel.reading.price.source": 1,
+      "tradePanel.reading.liquidity.status": 0,
+      "tradePanel.reading.liquidity.source": 1,
+      "tradePanel.reading.trades.status": 0,
+      "tradePanel.reading.trades.source": 1,
+      // A changed trade is malformed or of another token, so it is counted and not printed.
+      "tradePanel.reading.trades.value.0.network": 0,
+      "tradePanel.reading.trades.value.0.mint": 0,
+      "tradePanel.reading.trades.value.0.side": 0,
+      "tradePanel.reading.trades.value.0.signature": 0,
+      "tradePanel.reading.buying.status": 0,
+      "tradePanel.reading.buying.source": 1,
+      "tradePanel.reading.selling.status": 0,
+      "tradePanel.reading.selling.reason": 1,
+      "tradePanel.previewPath": 0, // not a path on this site, so never a link
       "facts.0.label": 1,
       "facts.0.value": 1,
       "risks.0.id": 1,

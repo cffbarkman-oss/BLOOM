@@ -1,5 +1,6 @@
 import type { RiskFactor } from "./page.js";
 import { isStaticChartSvg } from "@bark/chart";
+import { buildTradePanel, type TradePanelFact, type TradePanelInput, type TradePanelTrades } from "./tokenpage-trade-panel.js";
 
 const NL = String.fromCharCode(10);
 
@@ -82,6 +83,11 @@ export interface PageHtmlView {
    * observed a value, which is `venuesCapturedAt`.
    */
   observedAt?: string;
+  /**
+   * The marketplace panel: the host's last test-network reading for this token and where a trade preview
+   * opens. The reading must name this page's `mint`, or none of it is shown. Absent means no panel.
+   */
+  tradePanel?: TradePanelInput;
   /** Rendered label/value pairs, in the order a reader should meet them. */
   facts: Array<{ label: string; value: string }>;
   risks: RiskFactor[];
@@ -180,7 +186,8 @@ function spreadText(spread: PageHtmlView["spread"]): string {
 }
 
 /**
- * A venue snapshot older than this many seconds is labelled stale; the page prints the limit too.
+ * A venue snapshot or a marketplace reading older than this many seconds is labelled stale; the page
+ * prints the limit too.
  *
  * Proposal: 60 is the example that docs/TOKEN_PAGE_SPEC.md section 4.3 gives for a price, and the spread
  * in this section compares prices. The spec leaves the exact limits to later tuning. Change it here.
@@ -213,6 +220,13 @@ function ageText(seconds: number): string {
   return minutes > 0 ? minutes + " min " + (seconds % 60) + " s" : seconds + " s";
 }
 
+/** When the page is read, in Unix milliseconds: the later of its two times. Null when that is unknown. */
+function pageTimeMs(view: PageHtmlView): number | null {
+  const generated = instantMs(view.generatedAt);
+  const observed = view.observedAt === undefined ? generated : instantMs(view.observedAt);
+  return observed === null || generated === null ? observed : Math.max(observed, generated);
+}
+
 /**
  * How old the venue snapshot is, and whether that is past the limit. Null when it carries no time at all.
  *
@@ -224,10 +238,8 @@ function snapshotAge(view: PageHtmlView): { text: string; stale: boolean } | nul
   if (view.venuesCapturedAt === undefined) return null;
   const captured = instantMs(view.venuesCapturedAt);
   if (captured === null) return { text: "Snapshot age unknown: the capture time is not a full ISO 8601 time with a zone.", stale: false };
-  const generated = instantMs(view.generatedAt);
-  const observed = view.observedAt === undefined ? generated : instantMs(view.observedAt);
-  if (observed === null) return { text: "Snapshot age unknown: the page has no readable time to measure it at.", stale: false };
-  const at = generated === null ? observed : Math.max(observed, generated);
+  const at = pageTimeMs(view);
+  if (at === null) return { text: "Snapshot age unknown: the page has no readable time to measure it at.", stale: false };
   const seconds = Math.ceil((at - captured) / 1000);
   const time = new Date(at).toISOString();
   if (seconds < 0) return { text: "Snapshot age unknown: the capture time is later than the page's time, " + time + ".", stale: false };
@@ -272,6 +284,102 @@ function venuesSection(view: PageHtmlView): string[] {
     ...body,
     '    <p class="muted">' + captured + "</p>",
     ...(age === null ? [] : ['    <p class="muted">' + escapeHtml(age.text) + "</p>"]),
+    "  </section>",
+  ];
+}
+
+/** Escaped text that can wrap inside a long run, such as a mint, so that a narrow screen still fits the table. */
+function wrappable(value: string): string {
+  return value.split(/([^\s.,]{16})(?=[^\s.,])/u).filter((part) => part !== "").map(escapeHtml).join("<wbr>");
+}
+
+/** The one mark for "take care" in the panel. The words carry the meaning, and the colour only repeats it. */
+function warning(text: string): string {
+  return '<span class="risk medium"><strong>' + escapeHtml(text) + "</strong></span>";
+}
+
+function smallLine(text: string): string {
+  return '<br><small class="muted">' + wrappable(text) + "</small>";
+}
+
+interface FactWords {
+  readonly text: string;
+  /** The value itself is a warning. */
+  readonly careful?: boolean;
+  readonly note?: string;
+}
+
+const FACT_WARNING = { current: null, stale: "Stale", "age-unknown": "Age unknown", unknown: "Unknown", unavailable: "Unavailable" } as const;
+
+/**
+ * One marketplace fact as a table cell. The warning comes first, then the value, the link, a note, and the
+ * age with its source. A fact without a value prints its warning and the reason.
+ */
+function factCell<T>(fact: TradePanelFact<T>, words: (value: T) => FactWords, link = ""): string {
+  const label = FACT_WARNING[fact.status];
+  if (fact.value === null) return warning(label ?? "Unknown") + link + (fact.reason === null ? "" : smallLine(fact.reason));
+  const { text, careful, note } = words(fact.value);
+  const age = fact.ageSeconds === null ? "The time of this reading does not fit the page's time." : "Read " + ageText(fact.ageSeconds) + " ago.";
+  return (label === null ? "" : warning(label) + ": ") + (careful === true ? warning(text) : wrappable(text)) + link +
+    (note === undefined ? "" : smallLine(note)) + smallLine(age + " Source: " + fact.source);
+}
+
+/** Buying or selling, with its preview link. A disabled link has no address and is announced as disabled. */
+function sideCell(side: "buy" | "sell", offered: TradePanelFact<boolean>, href: string | null): string {
+  const name = "Preview a " + side;
+  // "Not available" would read like "Unavailable", which is about a source that could not be read.
+  return factCell(offered, (open) => open ? { text: "Available" } : { text: "Closed", careful: true, note: "The venue takes no " + side + " orders now." },
+    "<br>" + (href === null ? '<span class="muted"><a role="link" aria-disabled="true">' + name + "</a> (off)</span>"
+      : '<a href="' + escapeHtml(href) + '">' + name + "</a>"));
+}
+
+function tradesWords({ lines, total, leftOut }: TradePanelTrades): FactWords {
+  const text = total > lines.length ? "The newest " + lines.length + " of " + total + " trades"
+    : total > 0 ? total + (total === 1 ? " trade" : " trades")
+    : leftOut > 0 ? "No trade could be shown" : "No trades in this reading";
+  return leftOut === 0 ? { text } : { text, note: leftOut + " more not shown: unreadable, or for another token or network." };
+}
+
+/**
+ * The Marketplace section, or no lines at all when the caller supplied no panel.
+ *
+ * The panel is built here from the page's own mint and time, so no caller can print a reading of another
+ * token. The Bark fee stands in every state. A static page cannot update itself, so its time comes first,
+ * and the reason for a disabled link comes before the figures.
+ */
+function tradePanelSection(view: PageHtmlView): string[] {
+  // Captured JSON may carry a null the type forbids. Like a missing field, it is no panel.
+  if (view.tradePanel === undefined || view.tradePanel === null) return [];
+  const atMs = pageTimeMs(view);
+  const panel = buildTradePanel(view.tradePanel, { mint: view.mint, atMs, staleAfterSeconds: VENUE_SNAPSHOT_STALE_AFTER_SECONDS });
+  const row = (label: string, cell: string): string => "      <tr><th>" + label + "</th><td>" + cell + "</td></tr>";
+  const lines = panel.trades.value?.lines ?? [];
+  return [
+    "  <section>",
+    "    <h2>Marketplace" + (panel.network === null ? "" : " (" + panel.network + ")") + "</h2>",
+    '    <p class="muted">Test network data. This panel is read-only: it signs nothing and sends nothing.<br>' +
+      (atMs === null ? "This page has no readable time, so no age is known."
+        : "Ages are as of " + new Date(atMs).toISOString().slice(0, 19).replace("T", " ") + " UTC. This page does not update itself. " +
+          "A reading over " + VENUE_SNAPSHOT_STALE_AFTER_SECONDS + " s old is stale.") + "</p>",
+    ...(panel.withheld === null ? [] : ["    <p>" + warning("Not shown") + ": " + escapeHtml(panel.withheld) + "</p>"]),
+    ...(panel.linksOff === null ? [] : ["    <p>" + warning("Preview links are off") + ". " + escapeHtml(panel.linksOff) + "</p>"]),
+    "    <table>",
+    row("Latest price", factCell(panel.price, (value) => ({ text: value.perToken + " per token", note: "Based on " + value.from + "." }))),
+    row("Available liquidity", factCell(panel.liquidity, (value) => ({ text: value, note: "What the pool holds to pay sellers." }))),
+    row("Bark fee", panel.barkFeeBps + "% (" + panel.barkFeeBps + " bps)" + smallLine("Venue and network fees are extra and not shown here.")),
+    row("Buying", sideCell("buy", panel.buying, panel.buyHref)),
+    row("Selling", sideCell("sell", panel.selling, panel.sellHref)),
+    ...(panel.quote === null ? [] : [row("Payment asset", wrappable(panel.quote.symbol) + smallLine("Mint " + panel.quote.mint))]),
+    row("Recent trades", factCell(panel.trades, tradesWords)),
+    "    </table>",
+    ...(lines.length === 0 ? [] : [
+      "    <table>",
+      '      <tr><th scope="col">Time (UTC)</th><th scope="col">Trade</th></tr>',
+      ...lines.map((line) => row(escapeHtml(line.time),
+        (line.side === null ? "Side unknown" : line.side === "buy" ? "Buy" : "Sell") + ": " + wrappable(line.amounts) +
+        smallLine("Transaction " + line.signature))),
+      "    </table>",
+    ]),
     "  </section>",
   ];
 }
@@ -331,6 +439,9 @@ export function renderHtmlPage(view: PageHtmlView): string {
     : '  <section><h2>Chart</h2><p class="muted">' +
       (chartReason === null ? "No trades for this mint in this store." : "Not shown: " + escapeHtml(chartReason)) +
       "</p></section>";
+  // Only the panel adds links. The style block is fixed by the server's hash of it, so the dark colour
+  // scheme is what gives them a colour that can be read on this background.
+  const tradePanel = tradePanelSection(view);
 
   return [
     "<!doctype html>",
@@ -338,6 +449,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "  <head>",
     '    <meta charset="utf-8">',
     '    <meta name="viewport" content="width=device-width, initial-scale=1">',
+    ...(tradePanel.length === 0 ? [] : ['    <meta name="color-scheme" content="dark">']),
     "    <title>" + escapeHtml(leadingCodePoints(view.mint, 8)) + " - Bark</title>",
     "    <style>",
     "      body { background: #12100e; color: #efe6d8; font: 15px/1.5 ui-sans-serif, system-ui; margin: 2rem auto; max-width: 960px; padding: 0 1rem; }",
@@ -365,6 +477,7 @@ export function renderHtmlPage(view: PageHtmlView): string {
     "    </table>",
     "  </section>",
   ]
+    .concat(tradePanel)
     .concat(venuesSection(view))
     .concat(riskItems.length > 0 ? ['  <section>', "    <h2>Risks (supplied, not fetched)</h2>", "    <ul>", ...riskItems, "    </ul>", "  </section>"] : [])
     .concat([

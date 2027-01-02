@@ -4,5 +4,8 @@ export type { CashbackProgram, PreciseCashbackProgram, ReferralProgram, CreatorF
 export type * from "./types.js";
 export * from "./store.js";
 export * from "./status.js";
+export type { ClaimTrace } from "./claim-facts.js";
+export * from "./claim-evidence-replay.js";
+export * from "./devnet-trade-receipt.js";
 export * from "./config.js";
 export * from "./stubs.js";

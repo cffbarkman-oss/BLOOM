@@ -82,9 +82,9 @@ function sameStamp(a: BigIntStats, b: BigIntStats): boolean {
 }
 
 /** Stable bounded observation of a stopped writer's file. Never treats absence as empty. */
-function readJson(path: string): unknown {
+export function readStableFile(path: string, maxBytes: number): Buffer {
   const initial = stamp(path);
-  if (initial.size > BigInt(MAX_JSON_BYTES)) throw new Error("Snapshot size limit");
+  if (initial.size > BigInt(maxBytes)) throw new Error("Snapshot size limit");
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   let bytes: Buffer;
   try {
@@ -100,7 +100,10 @@ function readJson(path: string): unknown {
       throw new Error("Snapshot changed");
     }
   } finally { closeSync(fd); }
-  return JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes));
+  return bytes;
+}
+function readJson(path: string): unknown {
+  return JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(readStableFile(path, MAX_JSON_BYTES)));
 }
 
 /** Resolve even an absent live path through its nearest existing ancestor.

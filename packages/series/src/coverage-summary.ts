@@ -19,6 +19,8 @@
  * Each refusal is a `TypeError` or `RangeError` with a stable `reason`. A chart can branch on
  * `resampleCoverageRefusal(error)` to explain why it shows no coverage figure.
  *
+ * `uncoveredMs` answers the same question for data without buckets: how much of a time range nobody observed.
+ *
  * Pure: no clock, no I/O, input is not mutated.
  */
 import { isResampleRange, positiveSafeInteger, RESAMPLE_MAX_BUCKETS, resampleGrid, type ResampleResult } from "./resample.js";
@@ -230,4 +232,25 @@ export function summarizeResampleCoverage(result: ResampleResult): ResampleCover
   const summary = tallyResampleBuckets(result);
   if (result.status === "resampled") requireReportedGrid(result);
   return summary;
+}
+
+/** Half-open time `[startMs, endMs)` in which everything was observed. */
+export interface ObservedRange {
+  readonly startMs: number;
+  readonly endMs: number;
+}
+
+/**
+ * How many milliseconds of `range` nobody observed. The observed ranges may overlap, touch and come in any order.
+ * Every range must pass `isResampleRange`, except that `range` may start before the epoch.
+ */
+export function uncoveredMs(observed: readonly ObservedRange[], range: ObservedRange): number {
+  let missing = 0;
+  let reachedMs = range.startMs;
+  for (const { startMs, endMs } of [...observed].sort((a, b) => a.startMs - b.startMs)) {
+    if (startMs >= range.endMs) break;
+    missing += Math.max(0, startMs - reachedMs);
+    reachedMs = Math.max(reachedMs, endMs);
+  }
+  return missing + Math.max(0, range.endMs - reachedMs);
 }

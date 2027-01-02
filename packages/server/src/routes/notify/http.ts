@@ -6,7 +6,7 @@ import {
   type ErrorCode, type NotificationAcknowledgement, type NotificationInboxItem, type NotificationInboxPage, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore } from "@bark/auth";
-import { NotificationEngine, notificationCategoryAllows, type InboxItem } from "@bark/notify";
+import { NotificationEngine, notificationCategoryAllows, notificationReadView, type LabelledNotification } from "@bark/notify";
 import { principalSubject, keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
@@ -35,10 +35,11 @@ function inboxScope(userId: string): string {
   return "notifications:inbox:" + createHash("sha256").update(userId, "utf8").digest("hex");
 }
 
-function wireItem(item: InboxItem): NotificationInboxItem {
+function wireItem({ item, read }: LabelledNotification): NotificationInboxItem {
   return {
     synthetic: true, id: item.id, category: item.category, title: item.title, body: item.body,
-    href: item.href, createdAt: item.createdAt, acknowledgedAt: item.acknowledgedAt,
+    href: item.href, createdAt: item.createdAt, acknowledgedAt: item.acknowledgedAt, read,
+    ...(item.alert === undefined ? {} : { alert: item.alert }),
   };
 }
 
@@ -108,10 +109,12 @@ export function createNotificationHandler(keys: KeyStore | undefined, options: N
 
       if (!write) {
         // Retained copy is subject to the current publication guard before
-        // paging and serialization, independent of its earlier visibility.
-        const items = options.backend.listInbox(userId, Math.floor(currentAt))
-          .filter(item => notificationCategoryAllows(item.category)).map(wireItem);
-        const page: NotificationInboxPage = { synthetic: true, ...paginate(items, limitText === null ? 50 : Number(limitText), cursor, scope) };
+        // counting, paging and serialization, independent of its earlier visibility.
+        const inbox = options.backend.readNotifications(userId, Math.floor(currentAt));
+        const { coverage, unread, items } = notificationReadView(
+          inbox.items.filter(({ item }) => notificationCategoryAllows(item.category)), inbox.coverage);
+        const page: NotificationInboxPage = { synthetic: true, coverage, unread,
+          ...paginate(items.map(wireItem), limitText === null ? 50 : Number(limitText), cursor, scope) };
         return reply(200, page);
       }
       // A receipt must not restore or acknowledge a withdrawn publication.

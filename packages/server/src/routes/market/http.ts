@@ -1,6 +1,7 @@
 import { translate } from "@bark/i18n";
 import { localizeStoredError } from "../../localized-error.js";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
+import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
@@ -9,17 +10,22 @@ import {
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Verification } from "@bark/auth";
-import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, ObservedCandle } from "@bark/market";
+import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, MarketCandleResult, ObservedCandle } from "@bark/market";
 import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
 import { keySubject, type ConsumeRouteWindow } from "../../rate-limit.js";
+import {
+  asksForLive, createLiveMarket, LIVE_MARKET_TYPE, type LiveMarketSource, type LiveMarketVersion, type LivePosition,
+} from "../../server-live-market-portfolio.js";
 
 /** Only explicit read/data administration ports; no venue, signer or transaction capability. */
 export interface MarketOptions {
   readonly service: Pick<MarketService, "search" | "discovery" | "project" | "holders" | "evidence" | "quote" | "review" | "delist"> & Partial<Pick<MarketService, "listingWorkflow" | "candles">>;
   readonly idempotency: IdempotencyStore;
+  /** Default off. Serves GET /market/discovery as LIVE_MARKET_TYPE; the plain JSON never reads it. */
+  readonly live?: LiveMarketSource;
 }
 
 export interface MarketResponse {
@@ -42,8 +48,8 @@ function queryKeys(url: URL, allowed: readonly string[]): void {
     if (!allowed.includes(key) || url.searchParams.getAll(key).length !== 1) badInput();
 }
 
-function listingQuery(url: URL, search: boolean): { query: string; sort?: MarketSort; limit?: number } {
-  queryKeys(url, search ? ["q", "sort", "limit"] : ["sort", "limit"]);
+function listingQuery(url: URL, own: readonly string[]): { query: string; sort?: MarketSort; limit?: number } {
+  queryKeys(url, [...own, "sort", "limit"]);
   const query = (url.searchParams.get("q") ?? "").trim();
   const sort = url.searchParams.get("sort");
   const limitText = url.searchParams.get("limit");
@@ -53,6 +59,13 @@ function listingQuery(url: URL, search: boolean): { query: string; sort?: Market
     return badInput();
   return { query, sort: sort === null ? undefined : sort as MarketSort,
     limit: limitText === null ? undefined : Number(limitText) };
+}
+
+/** The live list takes at most one position: a page of a snapshot, or the snapshot to continue from. */
+function liveQuery(url: URL): LivePosition & { readonly sort: MarketSort } {
+  const { sort = "recency", limit = DEFAULT_LIMIT } = listingQuery(url, ["cursor", "resume"]);
+  const [cursor, resume] = [url.searchParams.get("cursor") ?? undefined, url.searchParams.get("resume") ?? undefined];
+  return cursor !== undefined && resume !== undefined ? badInput() : { sort, limit, cursor, resume };
 }
 
 function identifier(value: string | null | undefined): value is string {
@@ -95,9 +108,27 @@ function candleQuery(url: URL, address: string | undefined) {
   return { asset: { chain, address }, request, width, limit, cursor };
 }
 
+type CandleRatio = ObservedCandle["priceRatios"]["open"];
+/** One validated row as the cursor scope hashes it: amounts as text, keys in code-unit order. */
+function scopeRow(row: ObservedCandle) {
+  const ratio = (value: CandleRatio) =>
+    value === null ? null : { denominator: value.denominator, numerator: value.numerator };
+  const { close, high, low, open } = row.priceRatios;
+  return {
+    close: row.close, coverage: row.coverage, finality: row.finality, high: row.high, low: row.low, open: row.open,
+    orderingUncertain: row.orderingUncertain,
+    priceRatios: { close: ratio(close), high: ratio(high), low: ratio(low), open: ratio(open) },
+    priceRounding: row.priceRounding, priceStatus: row.priceStatus, quoteMint: row.quoteMint, status: row.status,
+    time: row.time, trades: row.trades, volumeBase: units(row.volumeBase), volumeQuote: units(row.volumeQuote),
+  };
+}
+function units(value: bigint | null): string | null {
+  return value === null ? null : value.toString();
+}
+
 /** Select only declared display fields from the current host-bound read model. */
-function candleDto(row: ObservedCandle) {
-  const ratio = (value: ObservedCandle["priceRatios"]["open"]) =>
+function candleDto(row: ObservedCandle | ReturnType<typeof scopeRow>) {
+  const ratio = (value: CandleRatio) =>
     value === null ? null : { numerator: value.numerator, denominator: value.denominator };
   return {
     time: row.time, open: row.open, high: row.high, low: row.low, close: row.close,
@@ -152,6 +183,22 @@ function validateCandle(row: ObservedCandle, time: number, commitment: MarketCan
       !PRICE_FIELDS.every(field => validPricePair(row[field], row.priceRatios?.[field]))) return fail();
 }
 
+/** The same hash as `fingerprint("market:candles:v1", asset.address, checkedBody({ ...base, candles }))`.
+ * Cursors already handed out depend on that. The call would copy and sort every row. Here each literal has its keys
+ * in code-unit order already, and validation has settled every value. A new key must keep that order, and it ends
+ * all open cursors. */
+function candleScope(base: MarketCandleQuery & Omit<MarketCandleResult, "candles"> &
+  Pick<MarketCandleResult["stats"], "asset">, candles: readonly ReturnType<typeof scopeRow>[]): string {
+  const { commitment, disclosure, from, interval, stats, synthetic, to } = base;
+  const asset = { address: base.asset.address, chain: base.asset.chain };
+  return createHash("sha256").update(JSON.stringify(["market:candles:v1", asset.address, {
+    asset, candles, commitment, disclosure, from, interval,
+    stats: { asset, coverage: stats.coverage, disclosure: stats.disclosure, finality: stats.finality, from: stats.from,
+      to: stats.to, trades: stats.trades, usd: stats.usd, volumeBase: units(stats.volumeBase) },
+    synthetic, to,
+  }])).digest("hex");
+}
+
 /** The continuation identifies the last bucket in the same immutable observed
  * result. Content-addressing detects late updates or commitment upgrades even
  * before the prior page's position; no partial page is silently reinterpreted. */
@@ -160,11 +207,10 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
   const { from, to } = request;
   const result = await service(asset, request);
   if (result === null) return null;
-  const stats = result.stats;
-  if (!Array.isArray(result.candles) || result.candles.length !== (to - from) / width)
+  const { candles: rows, stats } = result;
+  if (!Array.isArray(rows) || rows.length !== (to - from) / width)
     throw new Error("inconsistent market candle range");
-  for (let i = 0; i < result.candles.length; i++) validateCandle(result.candles[i]!, from + i * width, request.commitment, asset.address);
-  const candles = result.candles.map(candleDto);
+  for (let i = 0; i < rows.length; i++) validateCandle(rows[i]!, from + i * width, request.commitment, asset.address);
   if (result.synthetic !== true || result.disclosure !== MARKET_CANDLE_DISCLOSURE ||
       stats.asset.chain !== asset.chain || stats.asset.address !== asset.address ||
       stats.from !== Math.max(0, to - 86_400) || stats.to !== to ||
@@ -174,10 +220,14 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
         : !validUnits(stats.volumeBase) || stats.coverage !== "partial" ||
           stats.finality !== (request.commitment === "finalized" ? "finalized" : "provisional")))
     throw new Error("inconsistent market candle snapshot");
-  const base = { synthetic: true, disclosure: MARKET_CANDLE_DISCLOSURE, asset, ...request,
+  const base = { synthetic: true as const, disclosure: MARKET_CANDLE_DISCLOSURE, asset, ...request,
     stats: { asset, from: stats.from, to: stats.to, volumeBase: stats.volumeBase, trades: stats.trades,
       finality: stats.finality, coverage: stats.coverage, usd: stats.usd, disclosure: stats.disclosure } };
-  const scope = fingerprint("market:candles:v1", asset.address, checkedBody({ ...base, candles }));
+  // The only page: there is no cursor to check and none to hand out, so nothing needs the scope.
+  if (cursor === null && rows.length <= limit) return { ...base, candles: rows.map(candleDto), nextCursor: null };
+  // The page is copied from the hashed rows, so it always shows what its cursor stands for.
+  const candles = rows.map(scopeRow);
+  const scope = candleScope(base, candles);
   let start = 0;
   if (cursor !== null) {
     const position = decodeCursor(cursor, scope);
@@ -187,7 +237,7 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
   }
   const items = candles.slice(start, start + limit);
   const nextCursor = start + items.length < candles.length ? encodeCursor(String(items.at(-1)!.time), scope) : null;
-  return { ...base, candles: items, nextCursor };
+  return { ...base, candles: items.map(candleDto), nextCursor };
 }
 
 function quoteRequest(url: URL): RouteQuoteRequest {
@@ -224,12 +274,16 @@ function checkedBody(body: unknown): unknown {
   })) as unknown;
 }
 
-/** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here. */
+/** Isolated listing/discovery adapter. The legacy POST trade gate does not apply here.
+ * `clock` is the host clock in Unix seconds. An admin write reads it once its body has arrived. */
 export function createMarketHandler(keys: KeyStore | undefined, options: MarketOptions | undefined,
-  consumeWindow: ConsumeRouteWindow, clock?: () => number) {
+  consumeWindow: ConsumeRouteWindow, clock: () => number) {
   // A reservation or completion failure can leave a changed listing state.
   // Do not run the same uncertain key again during this process. TODO(Q08): durable store.
   const uncertainKeys = new Set<string>();
+  // Public marketplace lists that a client may still page through or continue from. Bounded; gone with the process.
+  const liveVersions = new Map<string, LiveMarketVersion>();
+  const live = options?.live === undefined ? null : createLiveMarket(options.live, liveVersions);
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number,
     requestId: string): Promise<MarketResponse> => {
     const admin = match.route.marketScope === "admin";
@@ -262,8 +316,10 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
           return error(400, "bad_request", translate("error.a-single-idempotency-key-is-required"));
         queryKeys(url, []);
         const { body } = await readBody(req);
-        // Verify the same key again on the host clock once the body has arrived (a key can expire during upload).
-        const current = clock === undefined ? identity : adminKey(keys, parsed, Math.max(now, clock()));
+        // The key can expire, be revoked or lose its scope while the body arrives. Verify it again before
+        // the body is judged or any receipt, reservation or listing is touched. No await may come between
+        // this check and the listing call. An unreadable clock refuses the key.
+        const current = adminKey(keys, parsed, Math.max(now, clock()));
         if (!current?.ok || current.key.id !== principalId) return adminRefusal(current, error);
         const path = match.route.path;
         let reason: DelistReason | undefined;
@@ -332,13 +388,17 @@ export function createMarketHandler(keys: KeyStore | undefined, options: MarketO
       }
       if (match.route.path === "/market/search" || match.route.path === "/market/discovery") {
         const search = match.route.path === "/market/search";
-        const { query, sort, limit } = listingQuery(url, search);
-        if (!options) return unconfigured();
+        const position = !search && asksForLive(req.headers.accept, LIVE_MARKET_TYPE) ? liveQuery(url) : null;
+        const { query, sort, limit } = position === null ? listingQuery(url, search ? ["q"] : []) : { ...position, query: "" };
+        // A missing live source is never answered from the other service.
+        if (!options || (position !== null && live === null)) return unconfigured();
         requireReconCompliance("promotion");
-        const result = search ? await options.service.search(query, sort, limit)
+        const result = position !== null && live !== null ? live(position, now)
+          : search ? await options.service.search(query, sort, limit)
           : await options.service.discovery(sort, limit);
         requireReconCompliance("promotion");
-        return reply(200, result);
+        const response = reply(200, result);
+        return position === null ? response : { ...response, headers: { ...headers, "content-type": LIVE_MARKET_TYPE } };
       }
       if (projectId === undefined) return badInput();
       if (match.route.path === "/market/projects/:projectId/quote") {

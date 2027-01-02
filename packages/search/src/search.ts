@@ -5,6 +5,15 @@ import {
   MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, MAX_QUERY_LENGTH, MAX_TEXT_LENGTH, MAX_TICKER_LENGTH, MAX_TITLE_LENGTH,
   confusableSkeleton, foldTitle, tokenize, tokenizeBody, wellFormed,
 } from "./tokenizer.js";
+import { resolveAssetQuery, type AssetQuery } from "./paste-resolve.js";
+import {
+  MAX_LIVE_ASSETS, MAX_LIVE_ASSET_BATCH, liveAssetDocument, liveAssetHit, liveAssetOptions, readLiveAsset, symbolKey,
+  withLatestFacts, type LiveAsset, type LiveAssetAudience, type LiveAssetIntake, type LiveAssetMatch, type LiveAssetObservation,
+  type LiveAssetRefusal, type LiveAssetResponse, type LiveAssetSearchOptions,
+} from "./search-live-assets.js";
+import { liveMarketPage, liveMarketRequest, type LiveMarketOptions, type LiveMarketRequest, type LiveMarketResponse,
+} from "./search-live-market-buyers.js";
+import { ownBridgeTransferAnswer, type OwnBridgeTransferList, type OwnBridgeTransferResponse } from "./own-bridge-transfer-search.js";
 import { SEARCH_KINDS, type SearchAudience, type SearchComponents, type SearchDocument, type SearchFacetOptions,
   type SearchFacets, type SearchHit, type SearchKind, type SearchResponse } from "./types.js";
 
@@ -161,6 +170,9 @@ function canSearch(doc: Readonly<SearchDocument>, audience: SearchAudience): boo
   try { return audience.canView(doc) === true; } catch { return false; }
 }
 
+const boundAudience = (audience: SearchAudience): boolean => Boolean(audience) &&
+  (audience.viewerId === null || identity(audience.viewerId)) && typeof audience.canView === "function";
+
 function compareNullableDescending<T extends number | boolean>(a: T | null, b: T | null): number {
   if (a === b) return 0;
   if (a === null) return 1;
@@ -168,7 +180,9 @@ function compareNullableDescending<T extends number | boolean>(a: T | null, b: T
   return Number(b) - Number(a);
 }
 
-function compareHits(a: SearchHit, b: SearchHit): number {
+type Ranked = Pick<SearchHit, "id" | "subjectId" | "components">;
+
+function compareHits(a: Ranked, b: Ranked): number {
   const left = a.components, right = b.components;
   return Number(right.verifiedMatch) - Number(left.verifiedMatch) ||
     Number(right.exactAddress) - Number(left.exactAddress) ||
@@ -209,6 +223,7 @@ export class SearchIndex {
       throw new Error("Invalid privacy binding");
     }
     this.#privacy = privacy;
+    this.#liveText?.bindPrivacy(privacy);
   }
 
   private subjectActive(ownerId: string | null): boolean {
@@ -218,6 +233,12 @@ export class SearchIndex {
   readonly #words = new Postings();
   readonly #skeletons = new Postings();
   readonly #addresses = new Postings();
+  /** Live assets by chain and mint. `asset` is null after a withdrawal: the slot
+   * stays, so that a late older observation cannot bring the asset back. */
+  readonly #liveAssets = new Map<string, { readonly slot: number; readonly asset: LiveAsset | null }>();
+  /** Text rows of the shown live assets. They are kept apart from `#documents`,
+   * so `search` never returns one. Created on first use. */
+  #liveText: SearchIndex | undefined;
 
   upsert(doc: SearchDocument): void {
     if (!doc || doc.synthetic !== true || !kindSet.has(doc.kind) || !identity(doc.id))
@@ -274,6 +295,7 @@ export class SearchIndex {
         { name: "visibility", subject: ownerId, disclosure: "subject-only", value: doc.visibility },
       ] });
     }
+    if (this.#liveText) for (const row of this.#liveText.privacyRows(ownerId)) rows.push(row);
     return rows;
   }
 
@@ -287,6 +309,10 @@ export class SearchIndex {
       if (doc.ownerId !== ownerId) continue;
       this.remove(doc.kind, doc.id);
       removed.push({ kind: doc.kind, id: doc.id });
+    }
+    if (this.#liveText) for (const row of this.#liveText.removeOwner(ownerId)) {
+      this.#liveAssets.delete(row.id);
+      removed.push(row);
     }
     return removed;
   }
@@ -305,8 +331,7 @@ export class SearchIndex {
       synthetic: true, rankingVersion: RANKING_VERSION, items, total: items.length, suggestions,
       ...(options?.facets === true ? { facets: facetsOf(items) } : {}),
     });
-    if (!audience || !(audience.viewerId === null || identity(audience.viewerId)) ||
-        typeof audience.canView !== "function") return respond([], []);
+    if (!boundAudience(audience)) return respond([], []);
 
     // Run an all-word prefix intersection. Name/ticker skeleton matches can
     // contribute alongside ordinary text; never pass an address to the word index.
@@ -398,5 +423,132 @@ export class SearchIndex {
       if (suggestions.length === MAX_SUGGESTIONS) break;
     }
     return respond(items, suggestions);
+  }
+
+  /** Every row this audience may see, under the checks and the order of `search`. */
+  private browse(audience: SearchAudience): Ranked[] {
+    if (!boundAudience(audience)) return [];
+    return [...this.#documents.values()].filter(({ doc }) => this.subjectActive(doc.ownerId) && canSearch(doc, audience))
+      .map(({ doc }) => ({ id: position(doc.kind, doc.id), subjectId: doc.id, components: {
+        verifiedMatch: false, exactAddress: false, textMatch: 0 as const, recency: doc.observedAt, barkLaunched: doc.barkLaunched } }))
+      .sort(compareHits);
+  }
+
+  private liveText(): SearchIndex {
+    if (this.#liveText === undefined) {
+      const text = new SearchIndex();
+      if (this.#privacy !== undefined) text.bindPrivacy(this.#privacy);
+      this.#liveText = text;
+    }
+    return this.#liveText;
+  }
+
+  /** Take what a trusted host read about devnet or localnet assets. One bad
+   * row is reported and does not stop the others. An observation that may not be
+   * shown always withdraws the asset; it then needs a newer slot to come back.
+   * An asset missing from a batch is left alone: it goes stale, not away. */
+  observeLiveAssets(batch: readonly LiveAssetObservation[]): LiveAssetIntake {
+    if (!Array.isArray(batch) || batch.length > MAX_LIVE_ASSET_BATCH) throw new RangeError("invalid live asset batch");
+    const text = this.liveText();
+    const refused: { index: number; reason: LiveAssetRefusal }[] = [];
+    let indexed = 0, withheld = 0, superseded = 0;
+    for (let index = 0; index < batch.length; index++) {
+      const reading = readLiveAsset(batch[index]!);
+      const prior = reading.id === null ? undefined : this.#liveAssets.get(reading.id);
+      if (reading.asset === null) {
+        // As in upsert: a malformed update cannot leave stale content searchable.
+        if (reading.id !== null && prior !== undefined) {
+          text.remove("token", reading.id);
+          this.#liveAssets.set(reading.id, { slot: prior.slot, asset: null });
+        }
+        refused.push({ index, reason: reading.reason });
+        continue;
+      }
+      const { id, asset } = reading;
+      const doc = liveAssetDocument(asset);
+      const shown = asset.state === "visible" && asset.visibility !== "private" && asset.visibility !== "unknown" &&
+        this.subjectActive(asset.ownerId) && searchDocumentAllows(doc);
+      if (shown && !reading.finalized) {
+        refused.push({ index, reason: "commitment" });
+      } else if (prior === undefined && this.#liveAssets.size >= MAX_LIVE_ASSETS) {
+        refused.push({ index, reason: "full" });
+      } else if (!shown) {
+        text.remove("token", id);
+        this.#liveAssets.set(id, { slot: Math.max(asset.slot, prior?.slot ?? 0), asset: null });
+        withheld++;
+      } else if (prior !== undefined && (asset.slot < prior.slot || (prior.asset === null && asset.slot === prior.slot))) {
+        superseded++;
+      } else {
+        const old = prior?.asset;
+        if (!old || old.name.value !== asset.name.value || old.symbol.value !== asset.symbol.value ||
+            old.origin !== asset.origin || old.ownerId !== asset.ownerId || old.visibility !== asset.visibility) text.upsert(doc);
+        this.#liveAssets.set(id, { slot: asset.slot, asset: old ? withLatestFacts(old, asset) : asset });
+        indexed++;
+      }
+    }
+    return { indexed, withheld, superseded, refused };
+  }
+
+  /** The live assets this audience may see, best match first. Null browses all of
+   * them. An address matches only the asset with exactly that mint. */
+  private liveMatches(input: AssetQuery | null, audience: LiveAssetAudience): readonly LiveAssetMatch[] {
+    if (input?.kind === "not-recognised") return [];
+    const bound: SearchAudience = {
+      viewerId: audience?.viewerId ?? null,
+      // A missing audience throws here, and `canSearch` denies on any exception.
+      canView: doc => audience.canView(this.#liveAssets.get(doc.id)!.asset!),
+    };
+    const text = this.liveText();
+    const found = input === null ? text.browse(bound)
+      : input.kind === "text" ? text.search(input.text, bound).items
+      : text.search(input.kind === "mint" ? input.mint : input.address, bound).items.filter(item => item.components.exactAddress);
+    return found.map(item => ({ asset: this.#liveAssets.get(item.subjectId)!.asset!, components: item.components }));
+  }
+
+  /** Find live assets by name, symbol, exact mint or venue link. Visibility comes
+   * first, as in `search`: an asset the viewer may not see changes no result,
+   * total or symbol flag. An address finds only the asset with that mint, never
+   * one that has the address in its name or symbol. Order: `LIVE_ASSET_ORDER`. */
+  searchLiveAssets(query: string, audience: LiveAssetAudience, options: LiveAssetSearchOptions): LiveAssetResponse {
+    const checked = liveAssetOptions(options);
+    const input = resolveAssetQuery(query);
+    const loaded = this.#liveAssets.size > 0;
+    const matches = this.liveMatches(input, audience);
+    const assets = matches.map(match => match.asset);
+    const symbols = new Map<string, number>();
+    const keys = assets.map(symbolKey);
+    for (const key of keys) if (key !== null) symbols.set(key, (symbols.get(key) ?? 0) + 1);
+    return {
+      query: input, loaded, total: matches.length,
+      items: assets.slice(0, checked.limit).map((asset, i) => {
+        const key = keys[i]!;
+        return liveAssetHit(asset, matches[i]!.components, key !== null && symbols.get(key)! > 1, checked);
+      }),
+    };
+  }
+
+  /** Browse or search the live assets as a buyer. Filter by tradability, liquidity
+   * and risk, then sort and page. Visibility and compliance come first, as in
+   * `searchLiveAssets`, so an asset the viewer may not see changes no result,
+   * count, flag or cursor. Rules and fields: search-live-market-buyers.ts. */
+  searchLiveMarket(request: LiveMarketRequest, audience: LiveAssetAudience, options: LiveMarketOptions): LiveMarketResponse {
+    const checked = liveMarketRequest(request, options);
+    const input = checked.browse ? null : resolveAssetQuery(checked.query);
+    // Read the audience once, so results and cursor belong to the same viewer.
+    const viewerId = audience?.viewerId ?? null, canView = audience?.canView;
+    const matches = this.liveMatches(input, { viewerId, canView: asset => canView.call(audience, asset) });
+    return liveMarketPage(matches, checked, { query: input, viewerId, loaded: this.#liveAssets.size > 0 });
+  }
+
+  /** Find the bridge transfers of one signed-in user by provider, asset and status.
+   * `read` gives the host's current list for exactly this user. It is called once,
+   * and only for a user whom the privacy sidecar allows. The list never enters
+   * the index, so no other search can find a transfer. This is the user's private
+   * history, not a publication. Rules and fields: own-bridge-transfer-search.ts. */
+  searchOwnBridgeTransfers(query: string, viewerId: string | null, read: () => OwnBridgeTransferList,
+    options: LiveAssetSearchOptions): OwnBridgeTransferResponse {
+    const checked = liveAssetOptions(options);
+    const permitted = identity(viewerId) && this.subjectActive(viewerId);
+    return ownBridgeTransferAnswer(resolveAssetQuery(query), permitted ? viewerId : null, read, checked);
   }
 }
