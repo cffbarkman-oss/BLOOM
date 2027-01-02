@@ -1026,6 +1026,7 @@ test("T-W20: a throwing or unclear limits port refuses and sends nothing", () =>
     () => ({ allowed: false, retryAfterSeconds: 0.5 }), () => ({ allowed: false, retryAfterSeconds: Number.POSITIVE_INFINITY }),
     () => ({ allowed: false, retryAfterSeconds: "60" }),
     () => ({ allowed: true, get retryAfterSeconds(): number { throw new Error("limiter down"); } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, get saved(): boolean { throw new Error("limiter down"); } }),
   ];
   for (const answer of broken) {
     consume = answer;
@@ -1075,6 +1076,17 @@ test("T-W20: a limits port that answers later refuses at once, and its rejection
     () => ({ allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
     () => ({ allowed: true, retryAfterSeconds: Promise.reject(down()) }),
     () => ({ allowed: Promise.reject(down()), retryAfterSeconds: Promise.reject(down()) }),
+    // the other field is missing or throws, and the promise is still dropped
+    () => ({ allowed: Promise.reject(down()) }),
+    () => ({ retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: Promise.reject(down()), get retryAfterSeconds() { throw down(); } }),
+    () => ({ get allowed() { throw down(); }, retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: { get then() { throw down(); } }, retryAfterSeconds: Promise.reject(down()) }),
+    // so is one beside a clear yes, in a list, or in a field of a promise
+    () => ({ ...yes, saved: Promise.reject(down()) }),
+    () => [Promise.reject(down())],
+    () => Object.assign(Promise.reject(down()), { allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    () => ({ get then() { throw down(); }, allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
   ];
   for (const answer of late) {
     consume = answer;
@@ -1088,7 +1100,7 @@ test("T-W20: a limits port that answers later refuses at once, and its rejection
   assert.equal(h.deliveries.length, 1, "only the setup message was sent");
   assert.deepEqual(h.store.snapshot(), before);
   assert.equal(JSON.stringify(h.store.accessLog()).includes("synthetic-contact"), false, "the host's error text is not kept");
-  consume = () => yes;
+  consume = () => ({ ...yes, remaining: 4 }); // a plain extra field is fine
   assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
 });
 

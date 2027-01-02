@@ -261,7 +261,8 @@ export interface AlphaLimitDecision {
  * Spends one unit of `budget` for `subject` at `now` (integer Unix seconds), or refuses and spends
  * nothing. The host backs it with its shared token buckets. For a `personId` it uses the `contactKey`
  * of W37. Synchronous and atomic. A spend is never returned, even when the send then fails. The store
- * passes ids only, never a code. Any other answer, a promise included, refuses the request.
+ * passes ids only, never a code. Any other answer, a promise included, refuses the request. So does a
+ * promise or a throw in any field of the answer.
  */
 export interface AlphaLimitsPort {
   consume(budget: AlphaBudget, subject: string, now: number): AlphaLimitDecision;
@@ -523,13 +524,38 @@ interface Invitation {
 }
 
 /**
- * True for a promise. A synchronous port must not answer with one, so its result is never used. Its
- * rejection is caught here and dropped: an unhandled one would end the process and print the host's error.
+ * True for a promise, and for any value whose `then` throws. A synchronous port must not answer with one,
+ * so its result is never used. Its rejection is caught here and dropped: an unhandled one would end the
+ * process and print the host's error.
  */
 function dropPromise(value: unknown): boolean {
-  if (value === null || typeof value !== "object" || typeof (value as { then?: unknown }).then !== "function") return false;
-  void Promise.resolve(value).catch(() => undefined);
+  try {
+    if (value === null || typeof value !== "object" || typeof (value as { then?: unknown }).then !== "function") return false;
+    void Promise.resolve(value).catch(() => undefined);
+  } catch {
+    // the host's error may name the contact, so it is not logged or returned
+  }
   return true;
+}
+
+/**
+ * A port answer's own fields, each read once. Null when the answer is not an object, or when it or any
+ * field is a promise or throws. One bad field never stops the read of the others, because each
+ * of them may hold a promise that has to be dropped.
+ */
+function readAnswer(answer: unknown): Readonly<Record<string, unknown>> | null {
+  if (answer === null || typeof answer !== "object") return null;
+  const fields = Object.create(null) as Record<string, unknown>;
+  let clear = !dropPromise(answer);
+  for (const field of Object.getOwnPropertyNames(answer)) {
+    try {
+      fields[field] = (answer as Record<string, unknown>)[field];
+      if (dropPromise(fields[field])) clear = false;
+    } catch {
+      clear = false;
+    }
+  }
+  return clear ? fields : null;
 }
 
 function live(invitation: Invitation, now: number): boolean {
@@ -1204,19 +1230,14 @@ export class AlphaAccessStore {
   /** Spends one unit of a budget. Null only for a clear yes; every other answer is a logged refusal. */
   private overBudget(budget: AlphaBudget, subject: string, now: number, operation: AccessLogEntry["operation"], inviteId: string):
     RateLimited | Refused<"limits-unavailable"> | null {
-    let allowed: unknown;
-    let retryAfterSeconds: unknown;
+    let decision: Readonly<Record<string, unknown>> | null = null;
     try {
-      const decision: unknown = this.limits.consume(budget, subject, now);
-      if (!dropPromise(decision) && decision !== null && typeof decision === "object"
-        && Object.hasOwn(decision, "allowed") && Object.hasOwn(decision, "retryAfterSeconds")) {
-        ({ allowed, retryAfterSeconds } = decision as Record<string, unknown>);
-        dropPromise(allowed);
-        dropPromise(retryAfterSeconds);
-      }
+      decision = readAnswer(this.limits.consume(budget, subject, now));
     } catch {
       // the host's error may name the contact, so it is not logged or returned
     }
+    const allowed = decision?.["allowed"];
+    const retryAfterSeconds = decision?.["retryAfterSeconds"];
     if (allowed === true && retryAfterSeconds === 0) return null;
     if (allowed === false && isSafeTime(retryAfterSeconds) && retryAfterSeconds > 0) {
       return { ...this.answer(now, operation, "rate-limited", "rate-limited", inviteId), retryAfterSeconds };
