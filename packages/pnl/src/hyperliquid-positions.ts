@@ -2,11 +2,13 @@
  * Display model of the open perpetual positions of one Hyperliquid account on the venue's main dex.
  *
  * It only shapes data that the caller has already read. Nothing here opens a connection, reads a clock, signs,
- * places or closes an order, or changes leverage. There is no liquidation price in the result.
+ * places or closes an order, or changes leverage.
  *
  *   - Figures stay the decimal strings of the venue, digit for digit. No float is made.
  *   - A figure that did not arrive is "unknown" and carries no number. So a surface cannot draw it as
  *     zero. A zero that the venue did send stays a zero.
+ *   - The liquidation price is the venue's own and is never worked out here. The venue often sends none. That
+ *     price is then unknown, which does not mean that the position is safe.
  *   - The account and each mark are judged by their own age, with the limits of the liquidation view in
  *     `@bark/simulate`. An account answer that is too old gives no positions, only the reason.
  *   - An answer that cannot be read is refused as a whole. So an empty list only means that this account had
@@ -59,6 +61,11 @@ export type HyperliquidFigure =
   | { readonly status: "observed"; readonly value: string }
   | { readonly status: "unknown"; readonly reason: "missing" };
 
+/** A whole number above zero, so 20 for 20x. */
+export type HyperliquidLeverageFigure =
+  | { readonly status: "observed"; readonly value: number }
+  | { readonly status: "unknown"; readonly reason: "missing" };
+
 export type HyperliquidMarkFigure =
   | { readonly status: "observed"; readonly value: string; readonly receivedAtMs: number }
   | { readonly status: "unknown"; readonly reason: HyperliquidMarkProblem };
@@ -79,6 +86,15 @@ export interface HyperliquidPositionView {
    */
   readonly margin: HyperliquidFigure;
   readonly marginMode: "cross" | "isolated" | "unknown";
+  /**
+   * The venue's estimate at `venueTimeMs`. Funding moves it. With cross margin, the other positions do too.
+   * Unknown when the venue sent none or a zero. Never show that as "none" or as safe.
+   */
+  readonly liquidationPrice: HyperliquidFigure;
+  /** The setting of the account for this coin. Collateral added to an isolated position does not change it. */
+  readonly leverage: HyperliquidLeverageFigure;
+  /** The highest setting that the venue allows for this coin. */
+  readonly maxLeverage: HyperliquidLeverageFigure;
   /** At the venue's own mark at `venueTimeMs`. Negative for a loss. Funding payments are not in it. */
   readonly unrealizedPnl: HyperliquidFigure;
 }
@@ -147,6 +163,14 @@ function price(value: unknown, what: string): HyperliquidFigure {
   return isZero(read.value) ? { status: "unknown", reason: "missing" } : read;
 }
 
+function leverageOf(value: unknown, what: string): HyperliquidLeverageFigure {
+  if (value === undefined || value === null) return { status: "unknown", reason: "missing" };
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1) {
+    refuse(what + " must be a whole number above zero");
+  }
+  return { status: "observed", value };
+}
+
 function timeProblem(atMs: number, nowMs: number): HyperliquidTimeProblem | undefined {
   if (atMs - nowMs > AHEAD_MS) return "clock-skew";
   return nowMs - atMs > MAX_AGE_MS ? "stale" : undefined;
@@ -179,19 +203,14 @@ function markAt(mark: HyperliquidMarkFigure, nowMs: number): HyperliquidMarkFigu
   return reason === undefined ? mark : { status: "unknown", reason };
 }
 
-function marginModeOf(leverage: unknown): HyperliquidPositionView["marginMode"] {
-  if (leverage === undefined || leverage === null) return "unknown";
-  const { type } = fields(leverage, "leverage");
-  return type === "cross" || type === "isolated" ? type : "unknown";
-}
-
 /** The position of one entry, or nothing for a size of zero, which is a closed position. */
 function readPosition(entry: unknown, marks: readonly CapturedMark[]): readonly HyperliquidPositionView[] {
-  const { coin, szi, entryPx, marginUsed, leverage, unrealizedPnl } =
+  const { coin, szi, entryPx, marginUsed, leverage, maxLeverage, liquidationPx, unrealizedPnl } =
     fields(fields(entry, "position entry").position, "position");
   if (typeof coin !== "string" || coin === "") refuse("a position has no coin");
   const signedSize = decimal(szi, "position size");
   if (isZero(signedSize)) return [];
+  const { type, value } = fields(leverage ?? {}, "leverage");
   return [{
     coin,
     side: signedSize.startsWith("-") ? "short" : "long",
@@ -199,7 +218,10 @@ function readPosition(entry: unknown, marks: readonly CapturedMark[]): readonly 
     entry: price(entryPx, "entry price"),
     mark: markOf(coin, marks),
     margin: figure(marginUsed, "margin"),
-    marginMode: marginModeOf(leverage),
+    marginMode: type === "cross" || type === "isolated" ? type : "unknown",
+    liquidationPrice: price(liquidationPx, "liquidation price"),
+    leverage: leverageOf(value, "leverage"),
+    maxLeverage: leverageOf(maxLeverage, "maximum leverage"),
     unrealizedPnl: figure(unrealizedPnl, "unrealized PnL"),
   }];
 }
