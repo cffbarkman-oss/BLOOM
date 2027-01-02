@@ -12,7 +12,7 @@ import { discoveryRows, evidenceAge, marketAge, pipelineRows, projectionAge, typ
 import { assertEvidence, marketCopy } from "./data.js";
 import { ListingConflictError, type DelistReason, type ListingHistory, type ListingService, type ListingStatus } from "./listing.js";
 import type { ListingWorkflow } from "./listing-workflow.js";
-import { liveRows, liveSource, projectsToRead, type KnownLiveRows, type LiveMarketplace } from "./live-marketplace.js";
+import { liveRows, liveSource, projectsToRead, type HeldLiveRow, type HeldLiveRows, type LiveCoverage, type LiveMarketplace } from "./live-marketplace.js";
 import { liveListings, type HeldListingEvents, type LiveListings } from "./market-live-listing-fills.js";
 import type { SellListingNetwork } from "./market-sell-listings.js";
 import { MarketSearchIndex, type MarketSearchStore, type MarketSort, type RankingInputs, type SearchDocument } from "./search.js";
@@ -156,7 +156,11 @@ export class MarketService {
   private readonly inputs: ReadonlyMap<ProjectId, MarketProjectInputs>;
   /** Set exactly when the rows are live. */
   private readonly live: LiveMarketplace | undefined;
-  private readonly knownLiveRows: KnownLiveRows = { confirmed: new WeakMap(), finalized: new WeakMap() };
+  /** The rows of the newest live model that could be read, each with the project it was made of. A later model with
+   * the same project object gets the same row object. Search documents and times that were made of it can thus be reused. */
+  private heldLiveRows: HeldLiveRows = { confirmed: new Map(), finalized: new Map() };
+  /** The stream coverage of `rows` when they are live. A live row does not state it. Set together with `rows`. */
+  private liveCoverage: LiveCoverage | undefined;
   private readonly tools: EvidenceTools;
   private readonly quotes: RouteQuoteService;
   private readonly freshnessLimit: number | null;
@@ -164,7 +168,8 @@ export class MarketService {
   private indexedIds: ReadonlySet<ProjectId> = new Set();
   private indexUnavailable = false;
   /** Search index of exactly these row objects. Rows are private copies that are
-   * replaced, never changed. Listing state is not kept: every search asks for it. */
+   * replaced, never changed. Listing state is not kept: every search asks for it.
+   * With a live source it outlasts a new model. The next search replaces it. */
   private view: { readonly listed: readonly MarketRow[]; readonly index: MarketSearchIndex } | undefined;
   /** Latest observation time (one number) of a row object that was a search hit. */
   private readonly latest = new WeakMap<MarketRow, number | null>();
@@ -213,8 +218,11 @@ export class MarketService {
   /** The feed only counts an error of its listener. So the flag goes up first, and an error leaves the reads closed. */
   private readLive(live: LiveMarketplace, model: LiveReadModel): void {
     this.candleSnapshotUnavailable = true;
-    const { confirmed, finalized } = liveRows(live, model, new Map(projectsToRead(model, this.knownLiveRows)), this.knownLiveRows);
-    this.replaceRows(confirmed, finalized);
+    const held = this.heldLiveRows;
+    const next = { confirmed: new Map<ProjectId, HeldLiveRow>(), finalized: new Map<ProjectId, HeldLiveRow>() };
+    const { confirmed, finalized, coverage } = liveRows(live, model, new Map(projectsToRead(model, held)), held, next);
+    this.replaceRows(confirmed, finalized, coverage);
+    this.heldLiveRows = next;
   }
 
   /** Host composition can verify that read paths share the mutation authority. */
@@ -293,7 +301,7 @@ export class MarketService {
     this.indexUnavailable = false;
   }
 
-  private replaceRows(confirmed: readonly MarketRow[], finalized: readonly MarketRow[]): void {
+  private replaceRows(confirmed: readonly MarketRow[], finalized: readonly MarketRow[], liveCoverage?: LiveCoverage): void {
     this.candleSnapshotUnavailable = true;
     const rows = this.options.commitment === "confirmed" ? confirmed : finalized;
     const next = new Map(rows.map(row => [row.id, row]));
@@ -303,7 +311,9 @@ export class MarketService {
     const nextCandleTracks = { confirmed: track(confirmed, "confirmed"), finalized: track(finalized, "finalized") };
     this.updateIndex(next);
     this.rows = next;
-    this.view = undefined; // Frees memory. Reuse compares row objects, so it does not rely on this.
+    this.liveCoverage = liveCoverage;
+    // Synthetic rows are all new, so nothing of their view could be used again. Most live rows are the same objects.
+    if (this.live === undefined) this.view = undefined;
     this.candleTracks = nextCandleTracks;
     this.candleSeries = new Map();
     this.candleSnapshotUnavailable = false;
@@ -369,9 +379,11 @@ export class MarketService {
     return fromProjection(this.tools, "projection.stage", row.facts.stage, stage => stage);
   }
 
-  private stream(row: MarketRow): Evidence<StreamCoverage> {
-    return row.streamCoverage === null ? this.missing("projection.stream-coverage")
-      : this.tools.evidence("fact", "projection.stream-coverage", { state: "observed", value: row.streamCoverage }, {
+  /** `live` is the `liveCoverage` that came with the row. */
+  private stream(row: MarketRow, live: LiveCoverage | undefined): Evidence<StreamCoverage> {
+    const value = live === undefined ? row.streamCoverage : live[row.commitment];
+    return value === null ? this.missing("projection.stream-coverage")
+      : this.tools.evidence("fact", "projection.stream-coverage", { state: "observed", value }, {
         source: "projection", observedAt: null, coverage: UNKNOWN_COVERAGE, confidence: null,
       });
   }
@@ -432,8 +444,10 @@ export class MarketService {
     const matches = this.index !== undefined && this.indexedIds.size === listed.length &&
       listed.every(row => this.indexedIds.has(row.id));
     const index = matches ? this.index! : this.currentIndex(rowsSnapshot, listed);
-    const hits = index.search(query, sort, limit);
+    // Not a copy: the whole answer is copied once, below.
+    const hits = index.rank(query, sort, limit);
     const asOf = this.asOf();
+    const { liveCoverage } = this;
     if (this.rows !== rowsSnapshot) return { result: undefined as never, confirmed: false };
     let confirmed = true;
     const result = marketCopy({
@@ -448,7 +462,7 @@ export class MarketService {
         const { detail, visible } = this.confirmedListing(row);
         if (!visible) confirmed = false;
         return { ...hit, listing: this.listingEvidence(detail), commitment: row.commitment, stage,
-          group: row.interpretation.group, streamCoverage: this.stream(row),
+          group: row.interpretation.group, streamCoverage: this.stream(row, liveCoverage),
           projectionAge: marketAge(latest, asOf, this.freshnessLimit), fieldAges: this.fieldAges(hit, stage, asOf) };
       }),
     });
@@ -522,6 +536,7 @@ export class MarketService {
   }
 
   project(projectId: ProjectId): MarketProjectPage | null {
+    const { liveCoverage } = this;
     const row = this.published(this.rows.get(projectId));
     if (!row) return null;
     const input = this.inputs.get(projectId) ?? {};
@@ -553,7 +568,7 @@ export class MarketService {
     const asOf = this.asOf();
     const age = (entry: Evidence<unknown>) => evidenceAge(entry, asOf, this.freshnessLimit);
     return marketCopy({ ...document, listing: this.listing(projectId), commitment: row.commitment,
-      stage, group: row.interpretation.group, streamCoverage: this.stream(row),
+      stage, group: row.interpretation.group, streamCoverage: this.stream(row, liveCoverage),
       priceUsd, liquidityUsd, chart: chartView, history,
       projectionAge: projectionAge(row, asOf, this.freshnessLimit),
       fieldAges: { ...this.fieldAges(document, stage, asOf), priceUsd: age(priceUsd), liquidityUsd: age(liquidityUsd),

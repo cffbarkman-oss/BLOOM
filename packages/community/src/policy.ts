@@ -106,6 +106,65 @@ function cutLongMarks(text: string): string {
   }
   return text;
 }
+// What draws nothing. That is every default-ignorable character (joiners, fillers, selectors and
+// tags), the blank Braille cell, the annotation marks and the musical null notehead.
+const INVISIBLE = String.raw`\p{Default_Ignorable_Code_Point}\u2800\ufff9-\ufffb\u{1d159}`;
+const ANY_INVISIBLE = new RegExp(`[${INVISIBLE}]`, "u");
+const INVISIBLE_RUN = new RegExp(`[${INVISIBLE}]+`, "gu");
+const ANY_VISIBLE = new RegExp(`[^\\s${INVISIBLE}]`, "u");
+
+// One pictograph with its selector and skin tone, and the flags of England, Scotland and Wales:
+// the only flags that Unicode recommends spelling with invisible tags.
+const PICTOGRAPH = String.raw`\p{Extended_Pictographic}[\ufe0e\ufe0f]?\p{Emoji_Modifier}?`;
+const TAG_FLAG = String.raw`\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f}`;
+// A letter or digit of a script that spells with the two joiners.
+const JOINING = `(?=[\\p{L}\\p{N}])[${["Arab", "Syrc", "Nkoo", "Adlm", "Mong", "Deva", "Beng", "Guru", "Gujr", "Orya", "Taml",
+  "Telu", "Knda", "Mlym", "Sinh", "Khmr", "Mymr", "Java", "Bali"].map(script => `\\p{scx=${script}}`).join("")}]`;
+/** Every place where an invisible character does a job in writing. Each part begins at a character
+ * that it needs or at the start of a run, so a long text is read in linear time. */
+const SPELLED = new RegExp([
+  TAG_FLAG,
+  String.raw`[0-9#*]\ufe0f\u20e3`, // a keycap
+  String.raw`${PICTOGRAPH}(?:\u200d${PICTOGRAPH})*`,
+  // One joiner that touches such a letter: after it and its marks, or before it ("NFT" with a Persian
+  // plural). Of two joiners in a row, one always fits neither part.
+  String.raw`[\u200c\u200d](?<=${JOINING}\p{M}*[\u200c\u200d])`,
+  String.raw`(?<![\u200c\u200d])[\u200c\u200d](?=${JOINING})`,
+  String.raw`\p{Ideographic}[\ufe00-\ufe02\u{e0100}-\u{e01ef}]`, // a variant of a Han character
+  String.raw`(?=\p{L})\p{scx=Mong}[\u180b-\u180d\u180f]`, // a variant of a Mongolian letter
+  String.raw`[\u1780-\u17a2][\u17b4\u17b5]`, // a Khmer consonant with its inherent vowel written out
+  // Korean letters on their own: a filler stands for the missing consonant or vowel.
+  String.raw`[\u1100-\u115e\ua960-\ua97c]\u1160|\u115f(?:[\u1161-\u11a7\ud7b0-\ud7c6]|\u1160[\u11a8-\u11ff\ud7cb-\ud7fb])`,
+  String.raw`(?<![\s\u2800])[\s\u2800]*[\u2801-\u28ff][\s\u2800-\u28ff]*`, // blank cells of a Braille text or picture
+].join("|"), "gu");
+
+/** Why new text may not be posted, or null. A reader must see something, also of each link, and an
+ * invisible character must belong to an emoji or to the spelling of a script. Elsewhere it only hides
+ * a difference. Not for stored posts: their text stays as it was written. */
+export function hiddenTextReason(content: readonly MarkupNode[]): string | null {
+  const text = content.map(node => node.text).join("");
+  if (!ANY_VISIBLE.test(text) || content.some(node => node.kind === "link" && !ANY_VISIBLE.test(node.text))) return "No visible text";
+  return ANY_INVISIBLE.test(text) && ANY_INVISIBLE.test(text.replace(SPELLED, "")) ? "Invisible character outside emoji and script spelling" : null;
+}
+
+const IGNORED = new RegExp(`(${TAG_FLAG})|[\\s${INVISIBLE}]+`, "gu");
+/** A key to find the same text again, never for display or storage. Two texts have the same key if they
+ * show the same characters in the same order. Spaces, invisible characters, compatibility forms, case
+ * and marks beyond the 32nd on one letter do not count. Spaces cannot count, because a filler can look
+ * like a space. The three tag flags stay, because without their tags they are one black flag. */
+export function comparableText(text: string): string {
+  return text.replace(IGNORED, "$1").replace(LONG_MARKS, "$1").normalize("NFKC")
+    .replace(/\s+/gu, "").toLowerCase().toUpperCase().normalize("NFKC");
+}
+
+/** What a mention, an address or a host name in this text can read as: as written, with the invisible
+ * characters gone, and with a gap in their place. A check must look at every one of them. Removing
+ * alone can glue a name to the word before it. A gap alone can split a name. */
+export function textReadings(text: string): readonly string[] {
+  const read = (gap: string) => text.replace(INVISIBLE_RUN, gap).replace(LONG_MARKS, "$1").normalize("NFKC");
+  return [...new Set([text, read(""), read(" ")])];
+}
+
 /** What a reader sees: every node's text joined in order, as a renderer shows it,
  * with characters that draw nothing removed and compatibility forms folded. A
  * link split across emphasis markers, or broken by a zero-width character or a
