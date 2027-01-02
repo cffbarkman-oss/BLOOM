@@ -640,11 +640,11 @@ See [environment contract](../env.md) and [.env.example](../../.env.example) for
 | `NODE_ENV` | `scripts/frontier/r1-devnet-smoke.mjs:9` |
 | `NODE_OPTIONS` | `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:28` |
 | `NODE_TEST_CONTEXT` | `packages/alerts/test/network-channels.test.ts:84`, `packages/community/test/creator-rankings-partial.synthetic.test.ts:321`, `packages/community/test/creator-rankings.synthetic.test.ts:186`, `packages/compliance/src/recon.ts:29`, `packages/frontier-gates/src/profile.ts:19`, `packages/paper/src/leaderboard-access.ts:15`, `packages/support/test/retention-cli.synthetic.test.ts:9`, `scripts/audit-regressions.synthetic.test.mjs:45`, `scripts/flaky.mjs:337`, `scripts/flaky.synthetic.test.mjs:27`, `scripts/oracle-diff-f2.mjs:66`, `scripts/oracle-diff-f3.synthetic.test.mjs:32`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:183`, `scripts/oracle-diff-f4-lifecycle.synthetic.test.mjs:185` |
-| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:124`, `packages/eval/test/tree-hygiene.synthetic.test.ts:256`, `packages/eval/test/tree-hygiene.synthetic.test.ts:82`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:30`, `scripts/verify-chain.mjs:26` |
+| `PATH` | `packages/cli/src/operator-doctor.ts:143`, `packages/cli/src/operator-doctor.ts:392`, `packages/eval/test/tree-hygiene.synthetic.test.ts:124`, `packages/eval/test/tree-hygiene.synthetic.test.ts:256`, `packages/eval/test/tree-hygiene.synthetic.test.ts:82`, `packages/frontier-gates/test/guards.test.ts:19`, `packages/frontier-gates/test/guards.test.ts:313`, `packages/frontier-localnet/src/harness.localnet.ts:179`, `packages/frontier-localnet/src/selection.ts:7`, `packages/frontier-settlement/test/settlement-program.synthetic.test.ts:139`, `scripts/frontier/devnet-e2e-rehearsal.mjs:994`, `scripts/gate-mutations.mjs:102`, `scripts/gate-mutations.mjs:44`, `scripts/registers-fragments.synthetic.test.mjs:30`, `scripts/verify-chain.mjs:26` |
 | `SOLANA_RPC_URL` | `packages/cli/src/legacy-args.ts:51` |
 | `TEMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `TMP` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
-| `TMPDIR` | `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
+| `TMPDIR` | `packages/frontier-settlement/test/settlement-program.synthetic.test.ts:139`, `scripts/with-tmpdir.mjs:53`, `scripts/with-tmpdir.synthetic.test.mjs:114`, `scripts/with-tmpdir.synthetic.test.mjs:32` |
 | `UPDATE_GOLDEN` | `packages/cli/test/page-contract.test.ts:45`, `packages/cli/test/page-html-golden.test.ts:38` |
 | `USER` | `packages/cli/src/commands/label.ts:20` |
 
@@ -1094,6 +1094,7 @@ The aggregate tests do not qualify live providers, relays or transaction submiss
 | [packages/harness/src/service-fixtures.synthetic.ts](../../packages/harness/src/service-fixtures.synthetic.ts) | `createServer((handler/options))`, `fetch((constructed or configured))`, `listen(0, bind: 127.0.0.1)` |
 | [packages/projection/src/sources/rpc.ts](../../packages/projection/src/sources/rpc.ts) | `fetch(url)`, `fetchImpl(url)` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `fetchImpl(url)` |
+| [packages/rpc/src/live-reads.ts](../../packages/rpc/src/live-reads.ts) | `fetchImpl(url)` |
 | [packages/rpc/src/read-plan.ts](../../packages/rpc/src/read-plan.ts) | `fetchImpl(url)` |
 | [packages/server/src/server.ts](../../packages/server/src/server.ts) | `createHttpServer((handler/options))` |
 | [packages/solana/src/rpc.ts](../../packages/solana/src/rpc.ts) | `fetch(input)`, `fetchImpl(this.#endpoint)` |
@@ -1262,7 +1263,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `JSON.parse`, `URL`, `parseModelCardHoldoutReport` |
 | [packages/evidence/src/render.ts](../../packages/evidence/src/render.ts) | `JSON.stringify`, `json` |
 | [packages/evidence/test-kit/repository.ts](../../packages/evidence/test-kit/repository.ts) | `JSON.parse` |
-| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `validateCopyTradeConfig` |
+| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `BigInt`, `validateCopyTradeConfig` |
 | [packages/execution/src/dca.ts](../../packages/execution/src/dca.ts) | `BigInt` |
 | [packages/execution/src/order-state.ts](../../packages/execution/src/order-state.ts) | `BigInt` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `deserialize` |
@@ -1367,6 +1368,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/orderentry/src/hyperliquid-order-preview.ts](../../packages/orderentry/src/hyperliquid-order-preview.ts) | `BigInt` |
 | [packages/orderentry/src/marketplace-order-session.ts](../../packages/orderentry/src/marketplace-order-session.ts) | `BigInt`, `JSON.stringify` |
 | [packages/orderentry/src/marketplace-sell-review.ts](../../packages/orderentry/src/marketplace-sell-review.ts) | `BigInt` |
+| [packages/orders/src/hl-order-lifecycle.ts](../../packages/orders/src/hl-order-lifecycle.ts) | `BigInt`, `JSON.stringify`, `normalize` |
 | [packages/orders/src/orders.ts](../../packages/orders/src/orders.ts) | `validateOrder` |
 | [packages/paper/src/config.ts](../../packages/paper/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parsePaperConfig`, `parseRanks` |
 | [packages/paper/src/record-reporting.ts](../../packages/paper/src/record-reporting.ts) | `JSON.stringify` |
@@ -1416,6 +1418,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/rewards/src/milestones.ts](../../packages/rewards/src/milestones.ts) | `validateCreatorFeeSchedule` |
 | [packages/rewards/src/referral.ts](../../packages/rewards/src/referral.ts) | `BigInt`, `validateReferralProgram` |
 | [packages/rpc/src/fetcher.ts](../../packages/rpc/src/fetcher.ts) | `.decode`, `.text`, `Buffer.from`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
+| [packages/rpc/src/live-reads.ts](../../packages/rpc/src/live-reads.ts) | `.decode`, `.text`, `JSON.parse`, `JSON.stringify`, `TextDecoder` |
 | [packages/runner/src/history-read.ts](../../packages/runner/src/history-read.ts) | `JSON.stringify` |
 | [packages/runner/src/history.ts](../../packages/runner/src/history.ts) | `Buffer.alloc`, `JSON.parse`, `JSON.stringify`, `parseBlocks`, `parseGapRows`, `text` |
 | [packages/runner/src/runner.ts](../../packages/runner/src/runner.ts) | `decode`, `decodeAttemptLimit` |
