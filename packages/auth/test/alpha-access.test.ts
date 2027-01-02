@@ -1027,6 +1027,12 @@ test("T-W20: a throwing or unclear limits port refuses and sends nothing", () =>
     () => ({ allowed: false, retryAfterSeconds: "60" }),
     () => ({ allowed: true, get retryAfterSeconds(): number { throw new Error("limiter down"); } }),
     () => ({ allowed: true, retryAfterSeconds: 0, get saved(): boolean { throw new Error("limiter down"); } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, get [Symbol("saved")](): boolean { throw new Error("limiter down"); } }),
+    // a yes has plain values only, so a promise cannot hide deeper in it
+    () => ({ allowed: true, retryAfterSeconds: 0, saved: { audit: Promise.resolve() } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, [Symbol("saved")]: [Promise.resolve()] }),
+    () => ({ allowed: true, retryAfterSeconds: 0, saved: () => 0 }),
+    () => Object.assign(() => 0, { allowed: true, retryAfterSeconds: 0 }),
   ];
   for (const answer of broken) {
     consume = answer;
@@ -1057,6 +1063,8 @@ test("T-W20: a limits port that answers later refuses at once, and its rejection
   const down = () => new Error("limiter down for synthetic-contact");
   const yes = { allowed: true, retryAfterSeconds: 0 };
   class OtherPromise<T> extends Promise<T> {}
+  /** Takes no executor, so the language's own `then` cannot make its result with it. */
+  class SelfMadePromise extends Promise<never> { constructor() { super((_resolve, reject) => { reject(down()); }); } }
   const pending: (() => void)[] = [];
   let consume: () => unknown = () => yes;
   const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
@@ -1087,21 +1095,104 @@ test("T-W20: a limits port that answers later refuses at once, and its rejection
     () => [Promise.reject(down())],
     () => Object.assign(Promise.reject(down()), { allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
     () => ({ get then() { throw down(); }, allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    // a symbol key hides nothing, and neither does a field that is not enumerable
+    () => ({ ...yes, [Symbol("saved")]: Promise.reject(down()) }),
+    () => Object.defineProperty({ ...yes }, Symbol("saved"), { value: Promise.reject(down()) }),
+    () => Object.defineProperty({ ...yes }, "saved", { value: Promise.reject(down()) }),
+    // a `then` getter with a new rejected promise on every read: own, inherited, and in a field
+    () => ({ ...yes, get then() { return Promise.reject(down()); } }),
+    () => Object.assign(Object.create({ get then() { return Promise.reject(down()); } }) as object, yes),
+    () => ({ ...yes, saved: { get then() { return Promise.reject(down()); } } }),
+    // a promise that hides its `then`, or whose class or `constructor` breaks it
+    () => Object.assign(Promise.reject(down()), yes, { then: undefined }),
+    () => Object.defineProperty(Promise.reject(down()), "then", { get() { throw down(); } }),
+    () => ({ ...yes, saved: Object.defineProperty(Promise.reject(down()), "then", { get() { throw down(); } }) }),
+    () => new SelfMadePromise(),
+    () => Object.assign(Promise.reject(down()), yes, { then: undefined, constructor: 1 }),
+    () => ({ ...yes, saved: Object.defineProperty(Promise.reject(down()), "constructor", { configurable: true, get() { return Promise.reject(down()); } }) }),
+    // another library's `then` that is async, inherited, or passes a rejected promise on
+    () => ({ ...yes, then: async () => { throw down(); } }),
+    () => Object.assign(Object.create({ then: async () => { throw down(); } }) as object, yes),
+    () => ({ then: (resolve: (value: unknown) => void) => { resolve(Promise.reject(down())); } }),
+    () => ({ then: (_resolve: unknown, reject: (reason: unknown) => void) => { reject(Promise.reject(down())); } }),
+    // a rejected promise on a function, or one thrown by the port, a field or a `then`
+    () => Object.assign(() => 0, { ...yes, saved: Promise.reject(down()) }),
+    () => { throw Promise.reject(down()); },
+    () => ({ ...yes, get saved() { throw Promise.reject(down()); } }),
+    () => ({ then: () => { throw Promise.reject(down()); } }),
+  ];
+  const operations: readonly [string, () => unknown][] = [
+    ["confirmation", () => h.store.requestConfirmation({ code: issued.code })],
+    ["redemption", () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE })],
   ];
   for (const answer of late) {
     consume = answer;
-    writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "limits-unavailable" });
-    writesNothing(h, () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }),
-      { ok: false, reason: "limits-unavailable" });
-    for (const reject of pending.splice(0)) reject();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(unhandled, [], "a rejection was left unhandled: " + answer.toString());
+    for (const [operation, run] of operations) {
+      writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+      for (const reject of pending.splice(0)) reject();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.deepEqual(unhandled, [], operation + " left a rejection unhandled: " + answer.toString());
+    }
   }
   assert.equal(h.deliveries.length, 1, "only the setup message was sent");
   assert.deepEqual(h.store.snapshot(), before);
   assert.equal(JSON.stringify(h.store.accessLog()).includes("synthetic-contact"), false, "the host's error text is not kept");
-  consume = () => ({ ...yes, remaining: 4 }); // a plain extra field is fine
+  // plain extra fields are fine, also under a symbol
+  consume = () => ({ ...yes, limit: 5, remaining: 4, note: null, [Symbol("trace")]: "synthetic-trace" });
   assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
+});
+
+test("T-W20: a limits answer is read once, its `then` runs once and later, and its promise stays as it was", async () => {
+  const yes = { allowed: true, retryAfterSeconds: 0 };
+  let consume: () => unknown = () => yes;
+  const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  const operations: readonly (() => unknown)[] = [
+    () => h.store.requestConfirmation({ code: issued.code }),
+    () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }),
+  ];
+  let reads = 0;
+  const calls: { self: unknown; handlers: string[] }[] = [];
+  /** Passes itself on. That would never end if the store followed it. */
+  const then = function (this: unknown, ...handlers: ((value: unknown) => void)[]): void {
+    calls.push({ self: this, handlers: handlers.map(handler => typeof handler) });
+    if (calls.length < 10) handlers[0]!(this);
+  };
+  const counted = { get then() { reads++; return then; } };
+  const own = Object.defineProperties({ ...yes }, Object.getOwnPropertyDescriptors(counted));
+  const inherited = Object.assign(Object.create(counted) as object, yes);
+  const foreign: [unknown, unknown][] = [[own, own], [inherited, inherited], [{ ...yes, saved: counted }, counted], [{ ...yes, [Symbol("saved")]: counted }, counted]];
+  for (const [answer, self] of foreign) {
+    consume = () => answer;
+    for (const run of operations) {
+      reads = 0;
+      calls.length = 0;
+      writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+      assert.equal(calls.length, 0, "the host's `then` never runs inside the operation");
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(reads, 1);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0]!.self, self);
+      assert.deepEqual(calls[0]!.handlers, ["function", "function"]);
+    }
+  }
+
+  class OtherPromise<T> extends Promise<T> {}
+  const shared = OtherPromise.resolve(yes);
+  const marked = Object.defineProperty(Promise.resolve(yes), "constructor", { value: OtherPromise, configurable: true });
+  const before = Object.getOwnPropertyDescriptor(marked, "constructor");
+  for (const promise of [shared, marked]) {
+    for (const answer of [promise, { ...yes, saved: promise }]) {
+      consume = () => answer;
+      for (const run of operations) writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+    }
+  }
+  assert.equal(Object.hasOwn(shared, "constructor"), false);
+  assert.ok(shared.then() instanceof OtherPromise, "the host can still use its promise");
+  assert.deepEqual(Object.getOwnPropertyDescriptor(marked, "constructor"), before);
+  assert.equal(h.deliveries.length, 1, "only the setup message was sent");
 });
 
 test("T-W20: the refusal log is bounded and counts dropped entries", () => {

@@ -262,7 +262,7 @@ export interface AlphaLimitDecision {
  * nothing. The host backs it with its shared token buckets. For a `personId` it uses the `contactKey`
  * of W37. Synchronous and atomic. A spend is never returned, even when the send then fails. The store
  * passes ids only, never a code. Any other answer, a promise included, refuses the request. So does a
- * promise or a throw in any field of the answer.
+ * field that throws or that holds an object, a promise or a function.
  */
 export interface AlphaLimitsPort {
   consume(budget: AlphaBudget, subject: string, now: number): AlphaLimitDecision;
@@ -523,38 +523,79 @@ interface Invitation {
   redeemedWith: { readonly requestId: string; readonly confirmationHash: string } | null;
 }
 
-/**
- * True for a promise, and for any value whose `then` throws. A synchronous port must not answer with one,
- * so its result is never used. Its rejection is caught here and dropped: an unhandled one would end the
- * process and print the host's error.
- */
-function dropPromise(value: unknown): boolean {
-  try {
-    if (value === null || typeof value !== "object" || typeof (value as { then?: unknown }).then !== "function") return false;
-    void Promise.resolve(value).catch(() => undefined);
-  } catch {
-    // the host's error may name the contact, so it is not logged or returned
-  }
-  return true;
+/** The language's own `then`, because a promise can hide or replace the one that it shows. */
+const promiseThen = Promise.prototype.then;
+const ignore = (): void => undefined;
+
+function isObject(value: unknown): value is object {
+  return (typeof value === "object" && value !== null) || typeof value === "function";
 }
 
 /**
- * A port answer's own fields, each read once. Null when the answer is not an object, or when it or any
- * field is a promise or throws. One bad field never stops the read of the others, because each
- * of them may hold a promise that has to be dropped.
+ * Handles the rejection of a real promise, and is false for any other value. The promise's own code does
+ * not run: its `then` is not read, and `constructor` shows the plain class during the call. The language
+ * makes the result of `then` with that class, and a subclass or a getter there could stop it.
  */
-function readAnswer(answer: unknown): Readonly<Record<string, unknown>> | null {
-  if (answer === null || typeof answer !== "object") return null;
-  const fields = Object.create(null) as Record<string, unknown>;
-  let clear = !dropPromise(answer);
-  for (const field of Object.getOwnPropertyNames(answer)) {
+function handled(value: unknown): boolean {
+  try {
+    const special = value instanceof Promise
+      && (Object.getPrototypeOf(value) !== Promise.prototype || Object.hasOwn(value, "constructor"));
+    const own = special ? Reflect.getOwnPropertyDescriptor(value, "constructor") : undefined;
+    if (special) Reflect.defineProperty(value, "constructor", { value: Promise, configurable: true });
     try {
-      fields[field] = (answer as Record<string, unknown>)[field];
-      if (dropPromise(fields[field])) clear = false;
-    } catch {
+      void Reflect.apply(promiseThen, value, [ignore, ignore]);
+    } finally {
+      if (special) Reflect.deleteProperty(value, "constructor");
+      if (own !== undefined) Reflect.defineProperty(value as object, "constructor", own);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Handles the rejection of a promise of any make, because an unhandled one would end the process and print
+ * the host's error. True for a real promise. Any other value is asked for its `then` once, through `readThen`.
+ */
+function dropRejection(value: object, readThen: () => unknown): boolean {
+  if (handled(value)) return true;
+  const then = readThen();
+  if (typeof then === "function") {
+    // another library's promise: its `then` runs after this operation, and what it returns, passes on or throws is handled too
+    void Promise.resolve().then(() => handled(Reflect.apply(then, value, [handled, handled]))).catch(handled);
+  } else {
+    handled(then);
+  }
+  return false;
+}
+
+/**
+ * A port answer's own fields, symbol keys included, each read once. Null when the answer is a promise or
+ * not an object, or when a field throws or holds an object. So a clear answer has plain values only, and
+ * it cannot hide a promise. A bad field never stops the read of the others, because each of them may hold
+ * a rejected promise. An object in a field is refused, and its own fields are not searched.
+ */
+function readAnswer(answer: unknown): Readonly<Record<PropertyKey, unknown>> | null {
+  if (!isObject(answer)) return null;
+  const fields = Object.create(null) as Record<PropertyKey, unknown>;
+  let clear = typeof answer === "object";
+  const keys = Reflect.ownKeys(answer);
+  // an inherited `then` counts as well, and reading it in this loop keeps it to one read
+  if (!keys.includes("then")) keys.push("then");
+  for (const key of keys) {
+    try {
+      const value = (answer as Record<PropertyKey, unknown>)[key];
+      fields[key] = value;
+      if (!isObject(value)) continue;
       clear = false;
+      dropRejection(value, () => (value as { then?: unknown }).then);
+    } catch (error) {
+      clear = false;
+      handled(error);
     }
   }
+  if (dropRejection(answer, () => fields["then"])) clear = false;
   return clear ? fields : null;
 }
 
@@ -1230,11 +1271,12 @@ export class AlphaAccessStore {
   /** Spends one unit of a budget. Null only for a clear yes; every other answer is a logged refusal. */
   private overBudget(budget: AlphaBudget, subject: string, now: number, operation: AccessLogEntry["operation"], inviteId: string):
     RateLimited | Refused<"limits-unavailable"> | null {
-    let decision: Readonly<Record<string, unknown>> | null = null;
+    let decision: Readonly<Record<PropertyKey, unknown>> | null = null;
     try {
       decision = readAnswer(this.limits.consume(budget, subject, now));
-    } catch {
+    } catch (error) {
       // the host's error may name the contact, so it is not logged or returned
+      handled(error);
     }
     const allowed = decision?.["allowed"];
     const retryAfterSeconds = decision?.["retryAfterSeconds"];
