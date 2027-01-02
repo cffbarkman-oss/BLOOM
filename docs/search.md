@@ -42,19 +42,45 @@ or an impersonation verdict. Post text is not a name. Address lookup uses
 the original exact, case-sensitive address string, outside the normalized
 word/skeleton postings.
 
+### Profile handles
+
+A profile result has a `handle`. No other kind of result has one. The
+community service gives each handle to one profile only. Anybody can copy it
+into a display name or a bio. So the handle is the only exact name of a profile:
+
+- `alice`, `@alice` and `@Alice` all ask for the handle `alice`. The whole
+  handle must match. Its words, a part of it or a look-alike never do.
+- Text match is 3 only for the owner. Copies in display names, bios and posts
+  get 2 at most. The owner therefore comes before every profile that copies it.
+- When two visible profiles claim one handle, a row is out of date. Then
+  neither is an exact match until the next refresh.
+- Tokens, projects and rooms keep their own exact names. Among exact names the
+  later components decide. A profile has no source time, so a token with one
+  stays ahead.
+- A handle that equals the name of a visible verified project gets the
+  `similar name` label, like a display name.
+
+Visibility is checked first, as for every result. A viewer who may not see
+the profile gets the same answer as if the handle had no owner. A profile row
+from another host may lack a handle. It claims none, and its display name
+stays its exact name. A handle made only of underscores has no word, so a
+query for it is refused as empty.
+
+### Rank order
+
 `search-rank-v1` sorts lexicographically, without learned weights:
 
 | Component | Precedence |
 | --- | --- |
 | Verified identity match | A currently visible verified project matching the complete name/ticker or skeleton first |
 | Exact address | Exact original address first |
-| Text match | 3 = exact name/ticker; 2 = all words exact; 1 = prefix or skeleton match; 0 = address only |
+| Text match | 3 = exact name/ticker, or the exact handle of a profile; 2 = all words exact; 1 = prefix or skeleton match; 0 = address only |
 | Recency | Observed whole Unix seconds, newest first; unknown last |
 | Bark launched | Observed true, then observed false, then unknown |
 | ID | Stable kind-qualified ID ascending |
 
 The verified identity override is the stated prompt guard. Other visible
-names/tickers matching that verified name or ticker get only the label
+names/tickers/handles matching that verified name or ticker get only the label
 `similar name`; the token explicitly associated with the same verified
 project and same address is not a competing name. An absent or hidden
 verified project cannot change another result's label. The label is not
@@ -70,7 +96,8 @@ a bound principal and explicit synthetic service configuration. Supply
 `q` and optionally `limit` (1–200, default 50) and `cursor`.
 There is no request body. The response contains a synthetic marker,
 ranking version, visible matches with explainable rank components, the
-total visible match count and visible-only suggestions. The optional
+total visible match count and visible-only suggestions. Only profiles have
+the optional `handle`. The optional
 next-page cursor is scoped to the query and viewer. It is a position, not a
 snapshot or grant; the same visibility and ranking rules apply at each read.
 
