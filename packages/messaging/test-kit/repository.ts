@@ -15,7 +15,7 @@ const owner = actor("synthetic-owner"), member = actor("synthetic-member"), outs
 const moderator: CommunityIdentity = { ...actor("synthetic-moderator"), roles: [{ role: "bark-moderator" }] };
 
 const options: MessagingOptions = {
-  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2,
+  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2, inviteMax: 20,
   relationship: () => "others",
   eligibility: room => room.kind === "group" ? { eligible: true, reason: "eligible" } :
     { eligible: false, reason: "eligibility-unknown" },

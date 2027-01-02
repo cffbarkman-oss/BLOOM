@@ -105,7 +105,7 @@ test("privacy and consent decisions survive reopening all social and messaging j
       const messages = MessagingBackend.file({
         domain: path("messages"), moderation: path("message-mod"),
       }, social, clock, {
-        retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2,
+        retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2, inviteMax: 20,
         holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 20,
       });
       return { social, messages };

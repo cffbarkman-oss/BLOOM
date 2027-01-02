@@ -40,7 +40,7 @@ export function socialFixture(clock: () => number = () => 1_700_000_000): {
   const reviewers = { isAssigned: (principalId: string) => principalId === reviewer.principalId };
   const backend = SocialBackend.memory(clock, { reviewers, workspace: { synthetic: true, slaSeconds: { low: 120, medium: 60, high: 30 }, reviewers } });
   const messaging = MessagingBackend.memory(backend, clock, {
-    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3,
+    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3, inviteMax: 15,
     holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10, reviewers,
   });
 

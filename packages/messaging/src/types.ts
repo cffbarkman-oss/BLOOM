@@ -149,6 +149,10 @@ export interface MessagingOptions {
   readonly roomMax: number;
   /** Strictly smaller than the account budget, for unsolicited requests. */
   readonly requestMax: number;
+  /** Most room invites that one person may send in the window, over all their
+   * rooms. A new invite after the person left counts again. Separate from the
+   * account budget, and there is no default. */
+  readonly inviteMax: number;
   /** Host-bound community relationship, not a supplied claim of friendship. */
   readonly relationship: (identity: CommunityIdentity, peerId: string) => "friends" | "others" | "blocked" | "unknown";
   readonly eligibility: (room: Room, identity: CommunityIdentity, now: number) => Eligibility;

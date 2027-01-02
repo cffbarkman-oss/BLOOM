@@ -33,7 +33,7 @@ function setup(overrides: Partial<MessagingOptions> = {}) {
   const repo = new InMemoryCommunityRepository<MessagingRecord>(() => new Date(at * 1000).toISOString());
   const key = (a: string, b: string) => [a, b].sort().join(":");
   const options: MessagingOptions = {
-    retentionSeconds: 20, windowSeconds: 10, accountMax: 10, roomMax: 10, requestMax: 2,
+    retentionSeconds: 20, windowSeconds: 10, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 10,
     allowedHosts: ["synthetic.example"],
     relationship: (actor, peerId) => relations.get(key(actor.principalId, peerId)) ?? "others",
     eligibility: room => room.kind === "group" ? { eligible: true, reason: "eligible" } : gate,
