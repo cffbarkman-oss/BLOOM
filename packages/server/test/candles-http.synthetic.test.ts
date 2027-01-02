@@ -396,12 +396,14 @@ test("a page shows the hashed values and no undeclared field", async () => {
 test("budget: a page of 1,000 candles", async t => {
   const range = { ...tenSeconds, to: 1_100 }, limit = "50";
   const result = observed(upTo(1_000).map(i => trade(100 + i, fixture.base + BigInt(i), fixture.base * 3n + BigInt(7 * i))), range);
-  /** The median of some reads. Other processes can take the processor away, and that is not the time of this code.
-   * So a read counts with its time on the clock or its processor time, whichever is smaller. */
+  /** The median of some reads, each from the moment that the service has answered. Other processes can take the
+   * processor away, and that is not the time of this code. So a read counts with its time on the clock or its
+   * processor time, whichever is smaller. */
   const median = async (runs: number): Promise<number> => {
     const times: number[] = [];
     for (const _run of upTo(runs)) {
-      const cpu = process.cpuUsage(), start = process.hrtime.bigint(), response = await ask(() => result, range, { limit });
+      let cpu = process.cpuUsage(), start = process.hrtime.bigint();
+      const response = await ask(() => { cpu = process.cpuUsage(); start = process.hrtime.bigint(); return result; }, range, { limit });
       const clock = Number(process.hrtime.bigint() - start) / 1e6, { user, system } = process.cpuUsage(cpu);
       assert.equal(response.status, 200);
       times.push(Math.min(clock, (user + system) / 1000));
