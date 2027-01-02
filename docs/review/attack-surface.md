@@ -1262,7 +1262,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `JSON.parse`, `URL`, `parseModelCardHoldoutReport` |
 | [packages/evidence/src/render.ts](../../packages/evidence/src/render.ts) | `JSON.stringify`, `json` |
 | [packages/evidence/test-kit/repository.ts](../../packages/evidence/test-kit/repository.ts) | `JSON.parse` |
-| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `validateCopyTradeConfig` |
+| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `BigInt`, `validateCopyTradeConfig` |
 | [packages/execution/src/dca.ts](../../packages/execution/src/dca.ts) | `BigInt` |
 | [packages/execution/src/order-state.ts](../../packages/execution/src/order-state.ts) | `BigInt` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `deserialize` |
