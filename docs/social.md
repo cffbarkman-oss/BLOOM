@@ -147,6 +147,30 @@ cannot consult or decide a case. Reviewer access is scoped metadata,
 not an unrestricted export of raw originals or wallet associations.
 TODO(Q06): independent roster and escalation, real reviewer workflow.
 
+A hide also keeps the text of its post from coming back. While a hide or
+removal of a post is in force, its author cannot show the same text in the
+same thread. `publish` and `edit` then throw `SocialDeniedError`, and nothing
+is written. Once every such action is reversed or overturned, the text is
+accepted again. An open or upheld appeal lifts nothing. The HTTP service answers
+403 and keeps that answer for its `Idempotency-Key`. So a new attempt after a
+reversal needs a new key.
+
+- **Same text:** the characters that a reader sees, compared with
+  [`comparableText`](community.md). Case, spaces, markup and invisible
+  characters do not count, nor does the address behind a link. A changed word,
+  punctuation mark or look-alike letter makes another text.
+- **Which texts:** every text that the hidden post has had, also before the hide.
+- **Same thread:** the same asset or the same project, for Ruffs and theses alike.
+- **Still accepted:** the text from another author or in another thread. An
+  author may also edit the hidden post itself, which stays hidden.
+- **Earlier copies:** a hide covers one post, so a copy posted before it stays
+  visible. Its author can make that copy private, but not public again.
+- **Unknown state:** if moderation cannot be read, a repeat of an earlier text is
+  refused. Moderation is asked only about earlier posts with the same text.
+
+A heuristic abuse hold is not a hide and does not block its text. Neither does
+a label, a listing removal or a hide of the whole profile.
+
 An owner may append an explicit promotional-reuse grant or revocation
 for one exact post revision. No record is not consent; repeating the same
 instruction for the same revision is a no-op. Revocation remains audited.
