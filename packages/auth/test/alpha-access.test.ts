@@ -1048,6 +1048,50 @@ test("T-W20: a throwing or unclear limits port refuses and sends nothing", () =>
   assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
 });
 
+test("T-W20: a limits port that answers later refuses at once, and its rejection never ends the process", async t => {
+  const unhandled: unknown[] = [];
+  const keep = (error: unknown): void => { unhandled.push(error); };
+  process.on("unhandledRejection", keep);
+  t.after(() => { process.off("unhandledRejection", keep); });
+  const down = () => new Error("limiter down for synthetic-contact");
+  const yes = { allowed: true, retryAfterSeconds: 0 };
+  class OtherPromise<T> extends Promise<T> {}
+  const pending: (() => void)[] = [];
+  let consume: () => unknown = () => yes;
+  const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  const before = h.store.snapshot();
+  const late: (() => unknown)[] = [
+    () => Promise.reject(down()),
+    async () => { throw down(); },
+    () => new Promise((_resolve, reject) => { pending.push(() => reject(down())); }),
+    () => OtherPromise.reject(down()),
+    () => ({ then: (_resolve: unknown, reject: (error: Error) => void) => { reject(down()); } }),
+    // the fields of a yes on a promise, or a promise in a field, are not an answer either
+    () => Object.assign(Promise.reject(down()), yes),
+    () => Object.assign(Promise.resolve(yes), yes),
+    () => ({ allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    () => ({ allowed: true, retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: Promise.reject(down()), retryAfterSeconds: Promise.reject(down()) }),
+  ];
+  for (const answer of late) {
+    consume = answer;
+    writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "limits-unavailable" });
+    writesNothing(h, () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }),
+      { ok: false, reason: "limits-unavailable" });
+    for (const reject of pending.splice(0)) reject();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(unhandled, [], "a rejection was left unhandled: " + answer.toString());
+  }
+  assert.equal(h.deliveries.length, 1, "only the setup message was sent");
+  assert.deepEqual(h.store.snapshot(), before);
+  assert.equal(JSON.stringify(h.store.accessLog()).includes("synthetic-contact"), false, "the host's error text is not kept");
+  consume = () => yes;
+  assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
+});
+
 test("T-W20: the refusal log is bounded and counts dropped entries", () => {
   const h = harness();
   openWave(h);

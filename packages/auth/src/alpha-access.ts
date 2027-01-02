@@ -522,6 +522,16 @@ interface Invitation {
   redeemedWith: { readonly requestId: string; readonly confirmationHash: string } | null;
 }
 
+/**
+ * True for a promise. A synchronous port must not answer with one, so its result is never used. Its
+ * rejection is caught here and dropped: an unhandled one would end the process and print the host's error.
+ */
+function dropPromise(value: unknown): boolean {
+  if (value === null || typeof value !== "object" || typeof (value as { then?: unknown }).then !== "function") return false;
+  void Promise.resolve(value).catch(() => undefined);
+  return true;
+}
+
 function live(invitation: Invitation, now: number): boolean {
   return invitation.state === "issued" && now < invitation.expiresAt;
 }
@@ -1198,8 +1208,11 @@ export class AlphaAccessStore {
     let retryAfterSeconds: unknown;
     try {
       const decision: unknown = this.limits.consume(budget, subject, now);
-      if (decision !== null && typeof decision === "object" && Object.hasOwn(decision, "allowed") && Object.hasOwn(decision, "retryAfterSeconds")) {
+      if (!dropPromise(decision) && decision !== null && typeof decision === "object"
+        && Object.hasOwn(decision, "allowed") && Object.hasOwn(decision, "retryAfterSeconds")) {
         ({ allowed, retryAfterSeconds } = decision as Record<string, unknown>);
+        dropPromise(allowed);
+        dropPromise(retryAfterSeconds);
       }
     } catch {
       // the host's error may name the contact, so it is not logged or returned
