@@ -37,8 +37,10 @@ export interface RateLimiterOptions {
   readonly store?: BucketStore;
   /** TODO(policy): no default per-IP quota or approved IP correlation policy. */
   readonly ipRoutes?: IpRateLimitPolicy;
-  /** Host-only digest of transport peer IP; never use forwarding headers. */
-  readonly ipHash?: (remoteAddress: string) => string | null;
+  /** Host-only digest of the transport peer; never use forwarding headers. It gets one address
+   * per peer, not the raw socket text: an IPv4 address in dotted form (also for its IPv4-mapped
+   * IPv6 form), or the first address of an IPv6 /64, such as `2001:db8:1:2::`. */
+  readonly ipHash?: (peerAddress: string) => string | null;
   /** TODO(policy): explicit local thresholds only; no default abuse classifier. */
   readonly abuse?: AbusePolicy;
   /** Private host observer. Actions are records only, not automatically executed. */
@@ -65,12 +67,15 @@ function configuredIpRoutes(options: RateLimiterOptions): ReadonlyMap<string, Ra
   return result;
 }
 
-/** The address the default preflight peer key is made from: IPv4 as is, IPv4-mapped IPv6
- * as its IPv4 address, any other IPv6 address as its /64 prefix (zone ids dropped). One
- * client rotating through its /64 is then one peer and one bucket. */
-function preflightPeerAddress(address: string): string {
-  const bare = address.replace(/%.*$/su, "").toLowerCase();
-  if (isIPv4(bare) || !isIPv6(bare)) return bare;
+/** Every peer digest is made from this address, on every path: IPv4 as is, IPv4-mapped IPv6
+ * as its IPv4 address, any other IPv6 address as the first address of its /64 (zone ids
+ * dropped). One client rotating through its /64 is then one peer and one bucket.
+ * Null for anything that is not an IP address: that request has no peer. */
+function peerAddress(address: unknown): string | null {
+  if (typeof address !== "string") return null;
+  const bare = address.replace(/%.*$/su, "");
+  if (isIPv4(bare)) return bare;
+  if (!isIPv6(bare)) return null;
   let text = bare;
   const dotted = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/u.exec(text);
   if (dotted) {
@@ -85,7 +90,7 @@ function preflightPeerAddress(address: string): string {
   const [w0, w1, w2, w3, w4, w5, w6 = 0, w7 = 0] = words;
   if (w0 === 0 && w1 === 0 && w2 === 0 && w3 === 0 && w4 === 0 && w5 === 0xffff)
     return [w6 >> 8, w6 & 255, w7 >> 8, w7 & 255].join(".");
-  return words.slice(0, 4).map(word => word.toString(16)).join(":") + "::/64";
+  return words.slice(0, 4).map(word => word.toString(16)).join(":") + "::";
 }
 
 function configuredSignals(options: RateLimiterOptions): ReadonlyMap<AbuseSignalKind, AbuseSignalPolicy> {
@@ -144,8 +149,9 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
   }
 
   function peer(req?: IncomingMessage): IdentifiedSubject | null {
-    const address = req?.socket?.remoteAddress;
-    if (!hashIp || !address) return null;
+    if (!hashIp) return null;
+    const address = peerAddress(req?.socket?.remoteAddress);
+    if (address === null) return null;
     try {
       const id = hashIp(address);
       return typeof id === "string" && /^[0-9a-f]{64}$/.test(id) ? { kind: "ip-hash", id } : null;
@@ -153,14 +159,15 @@ export function createRateLimiter(now: number, options: RateLimiterOptions = {})
   }
 
   // Preflights always get a per-peer window. Without a host `ipHash`, the peer is an HMAC
-  // of the transport address (IPv6 by /64) under a random key that never leaves this limiter, so the
+  // of the same peer address under a random key that never leaves this limiter, so the
   // digest cannot be joined across processes, restarts or other data. Never forwarding headers.
   const preflightPolicy = asWindow(ipRoutes.get(PREFLIGHT) ?? validLimit(LIMIT_POLICY_V1.preflight));
   const localPeerKey = hashIp ? null : randomBytes(32);
   function localPeer(req?: IncomingMessage): IdentifiedSubject | null {
-    const address = req?.socket?.remoteAddress;
-    if (localPeerKey === null || typeof address !== "string" || address.length === 0) return null;
-    return { kind: "ip-hash", id: createHmac("sha256", localPeerKey).update(preflightPeerAddress(address)).digest("hex") };
+    if (localPeerKey === null) return null;
+    const address = peerAddress(req?.socket?.remoteAddress);
+    if (address === null) return null;
+    return { kind: "ip-hash", id: createHmac("sha256", localPeerKey).update(address).digest("hex") };
   }
 
   return {

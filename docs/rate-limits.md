@@ -61,6 +61,38 @@ unavailable, the request fails closed. Set `rateLimits.ipRoutes` by declared
 `rateLimits.ipHash` to digest the transport peer address. This additional
 cap never replaces the existing caller or anonymous route quota.
 
+### One peer, one cap
+
+Every per-peer bucket and every abuse signal names the peer in the same way:
+route caps, the `<preflight>` window, a host hash and the built-in preflight key.
+
+| Transport address | Peer | Text that `ipHash` receives |
+| --- | --- | --- |
+| IPv4 | that address | `192.0.2.1` |
+| IPv4-mapped IPv6, dotted or hex (`::ffff:192.0.2.1`, `::ffff:c000:201`) | the IPv4 address | `192.0.2.1` |
+| any other IPv6, in any spelling, with or without a zone id | its /64 | the first address of the /64, such as `2001:db8:1:2::` |
+| missing, or not an IP address | none | `ipHash` is not called |
+
+So a client that moves through its own /64 keeps one cap, and a dual-stack
+listener does not give an IPv4 client a second one. The host hash gets this
+text, not the raw socket text. It may group peers more widely, for example
+by /48, but it cannot split one.
+
+When a request has no peer, or `ipHash` throws or returns anything but 64
+lower-case hex digits:
+
+- a route with an explicit IP cap fails the request and spends no quota;
+- a preflight spends one window that all such preflights share;
+- an abuse signal gets no peer, so an anonymous failure is not recorded.
+
+`ipRoutes` without `ipHash` is refused when the limiter is created. The
+built-in preflight key never reaches an abuse record.
+
+Limits: a client that holds several /64s, such as a whole /56 or /48, has one
+cap for each. Translated IPv4 such as `64:ff9b::/96` counts as IPv6, so all
+clients behind that prefix are one peer. In a durable store, IPv6 and mapped
+peers start a new window once when a host upgrades to this rule.
+
 ## Abuse signals (records only)
 
 The v1 policy has no default thresholds for repeated 401/403,
@@ -97,6 +129,8 @@ bucket storage.
 
 Offline tests preserve the exact method/template quota table, verify
 isolation and fake-clock rollover, and pin bucket bounds, refill and
-serialized consumption. Ordinary HTTP contract tests check 429 headers
+serialized consumption. They also send 500 addresses from one /64, two
+neighbouring /64s and every mapped IPv4 spelling through each per-peer
+path against a cap of 120. Ordinary HTTP contract tests check 429 headers
 for the registered routes. These are not production volume benchmarks
 or a distributed-store qualification.
