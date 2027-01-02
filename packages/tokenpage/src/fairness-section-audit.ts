@@ -8,7 +8,8 @@
  *
  * Four sections are audited, in this order:
  * - identity: does the address name one token, with known fields;
- * - launch: does the shown phase follow from the raise (`launchPhase`);
+ * - launch: does the shown phase follow from the graduation section (`graduationPhase`), or from the
+ *   raise when the page has no such section (`launchPhase`);
  * - fairness: is the shown line the one the flow gives (`fairnessVerdict`);
  * - holders: do the shares prove the shown level (`HOLDER_CONCENTRATION_THRESHOLDS`).
  *
@@ -30,7 +31,8 @@ import {
   addressProblem, IDENTITY_FIELD_TEXT, INVALID_ADDRESS_TEXT,
   type IdentityFields, type IdentitySection, type InvalidAddressReason,
 } from "./identity-section.js";
-import { fairnessVerdict, launchPhase, type LaunchState, type Phase, type TokenPage } from "./page.js";
+import { fairnessVerdict, graduationPhase, launchPhase, type LaunchState, type Phase, type TokenPage } from "./page.js";
+import type { GraduationSection } from "./tokenpage-graduation-progress.js";
 
 /** The audited sections, in report order. */
 export const FAIRNESS_AUDIT_SECTIONS = Object.freeze(["identity", "launch", "fairness", "holders"] as const);
@@ -68,8 +70,9 @@ export const FAIRNESS_AUDIT_CODES = Object.freeze({
   "launch-missing": rule("launch", "gap"),
   /** `launchPhase` refuses the raise figures, or the reserve share is out of range. */
   "launch-malformed": rule("launch", "defect"),
-  /** The page view shows no phase that this audit knows. */
+  /** The page view shows "unknown", or a phase that this audit does not know. */
   "phase-unknown": rule("launch", "gap"),
+  /** The page view shows another phase than its graduation section, or than its raise when it has no section. */
   "phase-mismatch": rule("launch", "defect"),
 
   "flow-missing": rule("fairness", "gap"),
@@ -80,7 +83,7 @@ export const FAIRNESS_AUDIT_CODES = Object.freeze({
   "verdict-mismatch": rule("fairness", "defect"),
   /** Expected early on the curve, and still no evidence. */
   "late-flow-unrecorded": rule("fairness", "gap"),
-  /** The curve is over, so a verdict of "yet" cannot come true any more. */
+  /** A verified graduation ended the curve, so a verdict of "yet" cannot come true any more. */
   "late-flow-absent-after-graduation": rule("fairness", "gap"),
   "late-buyers-down": rule("fairness", "warning"),
 
@@ -115,9 +118,9 @@ export type FairnessAuditCode = keyof typeof FAIRNESS_AUDIT_CODES;
 const CODE_ORDER = Object.keys(FAIRNESS_AUDIT_CODES) as FairnessAuditCode[];
 
 /** The part of the page view this audit reads. Every `TokenPage` is one. */
-export type FairnessAuditPageView = Pick<TokenPage, "identity" | "flow" | "concentration"> & {
-  /** "unknown" for a surface that has no phase to show. */
-  phase: Phase | "unknown";
+export type FairnessAuditPageView = Pick<TokenPage, "identity" | "flow" | "concentration" | "graduation"> & {
+  /** "unknown" also for a surface that has no phase to show. */
+  phase: Phase;
   /** Null when the raise was not read. */
   launch: LaunchState | null;
 };
@@ -149,8 +152,10 @@ export interface TokenPageFairnessAudit {
   /** The audited address as supplied. Null when no part names one. */
   readonly address: string | null;
   readonly addressProblem: InvalidAddressReason | null;
-  /** The phase the raise figures give, whatever the page shows. */
-  readonly phase: Phase | "unknown";
+  /** The phase that the graduation section gives, or the raise figures when there is no section,
+   * whatever the page shows. Parts of another token never count: the phase is then "unknown".
+   */
+  readonly phase: Phase;
   /** The verdict the flow figures give; null without usable figures. */
   readonly verdict: string | null;
   /** The highest level the shown shares prove for `address`. Shares of another token
@@ -285,28 +290,35 @@ function auditIdentity(
   auditFields(section, pageIdentity, report);
 }
 
-/** Returns the phase of the raise figures, or null. */
+/** Returns the phase of the graduation section, or of the raise figures when there is no section, or null. */
 function auditLaunch(page: Loose | null, report: Report): Phase | null {
   const shown = page?.phase;
-  const known = shown === "curve" || shown === "graduated";
+  const launch = page?.launch ?? null;
+  const section = page?.graduation ?? null;
   let phase: Phase | null = null;
-  if (page === null || page.launch === null || page.launch === undefined) {
+  if (launch === null) {
     report("launch-missing", "No raise figures were supplied.");
   } else {
     try {
-      phase = launchPhase(page.launch as LaunchState);
+      phase = launchPhase(launch as LaunchState);
     } catch {
       report("launch-malformed", "The raise figures give no phase.");
     }
-    if (phase !== null && !isBps((page.launch as LaunchState).reservedReleasedBps)) {
+    if (phase !== null && !isBps((launch as LaunchState).reservedReleasedBps)) {
       report("launch-malformed", "The released reserve is not within 0 to 10000 bps.");
     }
   }
-  if (page !== null && !known) {
-    report("phase-unknown", "The page shows no known phase. The raise figures say "
-      + (phase === null ? "nothing either." : phase + "."));
-  } else if (known && phase !== null && shown !== phase) {
-    report("phase-mismatch", "The page shows " + shown + ". The raise figures say " + phase + ".");
+  // The raise says nothing about a migration, so a section replaces its answer, also with "unknown".
+  if (section !== null) phase = graduationPhase(section as GraduationSection);
+  if (page === null) return null;
+  const known = shown === "curve" || shown === "target-reached" || shown === "graduated";
+  const says = (section === null ? "The raise figures say " : "The graduation section says ") + (phase ?? "nothing either") + ".";
+  // Next to a section, "unknown" is a claim, and it can be wrong. Without one, the surface has no phase to show.
+  const stated = known || (shown === "unknown" && section !== null);
+  if (stated && phase !== null && shown !== phase) {
+    report("phase-mismatch", "The page shows " + shown + ". " + says);
+  } else if (!known) {
+    report("phase-unknown", "The page shows no known phase. " + says);
   }
   return phase;
 }
@@ -515,7 +527,7 @@ export function summarizeTokenPageFairnessAudit(input: TokenPageFairnessAuditInp
     },
     address,
     addressProblem: problem,
-    phase: phase ?? "unknown",
+    phase: ties.pageToAddress ? phase ?? "unknown" : "unknown",
     verdict,
     concentration,
     findings,
