@@ -132,7 +132,7 @@ export type RaydiumCpmmSwapIxErrorCode =
   /** One account in two roles, apart from the token program. */
   | "duplicate-account";
 
-/** The one error the builder throws. `code` names the refusal. Messages never repeat a refused value. */
+/** The one error the builder throws. `code` names the refusal. Messages never repeat a refused address or amount. */
 export class RaydiumCpmmSwapIxError extends Error {
   constructor(public readonly code: RaydiumCpmmSwapIxErrorCode, message: string) {
     super(message);
