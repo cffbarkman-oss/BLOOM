@@ -43,16 +43,28 @@ function priceAt(value: unknown, field: string): number {
   return value;
 }
 
-function venueAt(list: unknown[], at: number): DexVenueSummary {
+/** How many of a venue's pairs lack a figure. Only undefined means none do: a null is malformed. */
+function unknownPairsAt(value: unknown, pairs: number, field: string): number {
+  if (value === undefined) return 0;
+  const unknown = countAt(value, field);
+  if (unknown > pairs) throw new RangeError(WHERE + field + " must not exceed pairs");
+  return unknown;
+}
+
+function venueAt(list: unknown[], at: number): Required<DexVenueSummary> {
   const field = "venues[" + at + "]";
   // A hole is not a venue row, so it is refused by index.
   if (!Object.hasOwn(list, at)) throw new TypeError(WHERE + field + " is a hole; venues must not be sparse");
   const venue = objectAt(list[at], field);
+  const name = textAt(venue.venue, field + ".venue");
+  const pairs = countAt(venue.pairs, field + ".pairs");
   return {
-    venue: textAt(venue.venue, field + ".venue"),
-    pairs: countAt(venue.pairs, field + ".pairs"),
+    venue: name,
+    pairs,
     liquidityUsd: usdAt(venue.liquidityUsd, field + ".liquidityUsd"),
     volume24hUsd: usdAt(venue.volume24hUsd, field + ".volume24hUsd"),
+    liquidityUnknownPairs: unknownPairsAt(venue.liquidityUnknownPairs, pairs, field + ".liquidityUnknownPairs"),
+    volume24hUnknownPairs: unknownPairsAt(venue.volume24hUnknownPairs, pairs, field + ".volume24hUnknownPairs"),
   };
 }
 
@@ -81,10 +93,22 @@ function usdText(value: number): string {
 }
 
 /**
+ * A venue total that never prints a missing figure as a measured one.
+ *
+ * With some pairs unknown the total is a lower bound, so it is rounded down: ">= 101" for 100.6 would
+ * claim more than was measured. Its leading space keeps a wide floor apart from the column before it.
+ */
+function totalText(total: number, unknown: number, pairs: number): string {
+  if (unknown === 0) return usdText(total);
+  return unknown === pairs ? "unknown" : " >= " + usdText(Math.floor(total));
+}
+
+/**
  * The cross-venue view, as text.
  *
- * The spread is printed with both venues so a reader can check it; the totals are printed with the
- * note that they cover only priced pairs, because a floor and a total are different claims.
+ * The spread is printed with both venues so a reader can check it. A venue total covers only the pairs
+ * that publish the figure: it prints as ">= N" when some do not and as "unknown" when none does,
+ * because a floor and a total are different claims.
  *
  * Every field is checked before anything is rendered. A wrong type throws TypeError and a value out
  * of range throws RangeError, so the view never shows NaN, Infinity, a blank venue or a control
@@ -106,7 +130,7 @@ export function renderVenueSpread(input: {
   if (unpriced > pairs) throw new RangeError(WHERE + "unpriced must not exceed pairs");
   if (!Array.isArray(given.venues)) throw new TypeError(WHERE + "venues must be an array");
   const list: unknown[] = given.venues;
-  const venues: DexVenueSummary[] = [];
+  const venues: Required<DexVenueSummary>[] = [];
   for (let at = 0; at < list.length; at += 1) venues.push(venueAt(list, at));
   const spread = given.spread === null ? null : spreadAt(given.spread);
 
@@ -118,8 +142,8 @@ export function renderVenueSpread(input: {
     lines.push(
       "  " + venue.venue.padEnd(12) +
       String(venue.pairs).padStart(6) +
-      usdText(venue.liquidityUsd).padStart(18) +
-      usdText(venue.volume24hUsd).padStart(16),
+      totalText(venue.liquidityUsd, venue.liquidityUnknownPairs, venue.pairs).padStart(18) +
+      totalText(venue.volume24hUsd, venue.volume24hUnknownPairs, venue.pairs).padStart(16),
     );
   }
   lines.push("");
