@@ -1331,6 +1331,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/ledger/src/codec.ts](../../packages/ledger/src/codec.ts) | `BigInt`, `JSON.stringify`, `decodeRecord`, `encodeRecord`, `parseRecord` |
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `.decode`, `TextDecoder`, `URL`, `parseLedgerConfig` |
 | [packages/ledger/src/integer-json.ts](../../packages/ledger/src/integer-json.ts) | `JSON.parse`, `parseIntegerJson` |
+| [packages/ledger/src/own-trade-history.ts](../../packages/ledger/src/own-trade-history.ts) | `BigInt` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `.decode`, `JSON.stringify`, `TextDecoder` |
 | [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
 | [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
