@@ -25,6 +25,8 @@ function filterLeaderboard(fills: readonly Fill[], limit = 0): WalletRank[] {
   for (const [wallet, walletFills] of byWallet) {
     const mints = [...new Set(walletFills.map((fill) => fill.mint))].sort();
     let realizedPnl = 0n;
+    let openCost: bigint | null = 0n;
+    const units = new Set<string>();
     let volume = 0n;
     let incomplete = false;
     let countedQuote: string | undefined;
@@ -38,15 +40,19 @@ function filterLeaderboard(fills: readonly Fill[], limit = 0): WalletRank[] {
         if (mintFills.every((fill) => quoteIdentity(fill) === quote)) throw error;
         for (const fill of mintFills) computePosition([fill], wallet, mint);
         incomplete = true;
+        openCost = null;
         continue;
       }
       realizedPnl += position.realizedPnl;
+      if (openCost !== null) openCost += position.costBasis;
+      units.add(quote);
       if (position.oversold || position.orderUnknown) incomplete = true;
       if (countedQuote !== undefined && countedQuote !== quote) incomplete = true;
       countedQuote = quote;
     }
     for (const fill of walletFills) volume += fill.quoteSize;
-    ranks.push({ wallet, realizedPnl, volume, trades: walletFills.length, mints: mints.length, incomplete });
+    if (units.size > 1 && openCost !== 0n) openCost = null;
+    ranks.push({ wallet, realizedPnl, openCost, volume, trades: walletFills.length, mints: mints.length, incomplete });
   }
   ranks.sort((a, b) => {
     if (a.realizedPnl !== b.realizedPnl) return a.realizedPnl > b.realizedPnl ? -1 : 1;
@@ -158,9 +164,9 @@ test("mixed quote assets stay incomplete, and one wallet's group never reaches a
     fill("c3", "cat", "MintB", "buy", 3n, 9n, 1, USD), fill("c4", "cat", "MintB", "sell", 3n, 13n, 2, USD),
   ], "three wallets");
   assert.deepEqual(rows, [
-    { wallet: "ann", realizedPnl: 30n, volume: 230n, trades: 2, mints: 1, incomplete: false },
-    { wallet: "ben", realizedPnl: 5n, volume: 32n, trades: 3, mints: 2, incomplete: false },
-    { wallet: "cat", realizedPnl: 4n, volume: 132n, trades: 4, mints: 2, incomplete: true },
+    { wallet: "ann", realizedPnl: 30n, openCost: 0n, volume: 230n, trades: 2, mints: 1, incomplete: false },
+    { wallet: "ben", realizedPnl: 5n, openCost: 7n, volume: 32n, trades: 3, mints: 2, incomplete: false },
+    { wallet: "cat", realizedPnl: 4n, openCost: null, volume: 132n, trades: 4, mints: 2, incomplete: true },
   ]);
 });
 
@@ -173,7 +179,7 @@ test("mints named like Object.prototype members or array indexes are ordinary", 
   ]);
   const gain = 2n ** BigInt(names.length) - 1n;
   assert.deepEqual(sameRanks(fills, "named mints"), [
-    { wallet: "ann", realizedPnl: gain, volume: 2000n * BigInt(names.length) + gain, trades: 22, mints: 11, incomplete: false },
+    { wallet: "ann", realizedPnl: gain, openCost: 0n, volume: 2000n * BigInt(names.length) + gain, trades: 22, mints: 11, incomplete: false },
   ]);
   for (const mint of names) {
     assert.deepEqual(sameRanks(fills.filter((each) => each.mint === mint), "only " + JSON.stringify(mint)).map((row) => row.mints), [1]);
