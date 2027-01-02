@@ -17,9 +17,10 @@
  * entries. Timers beyond that are only counted, so abandoned ones cannot grow memory without limit.
  * The exposition does not include them.
  *
- * Failure. Timing never breaks the operation it times. A clock that throws, runs backwards or
- * returns anything but a finite number costs one refused sample, makes open ages unknown, and does
- * nothing else.
+ * Failure. Timing never breaks the operation it times. A clock that throws or returns anything but a
+ * finite number costs one refused sample, makes open ages unknown, and does nothing else. When a
+ * reading is lower than the one before it, the time between them is unknown. Every timer open across
+ * that step has an unknown age, and its sample is refused even if the clock has since caught up.
  */
 
 import { createLatencyHistogram, type LatencySummary } from "./histogram.js";
@@ -54,8 +55,11 @@ interface OpenTimer {
 }
 
 export interface OperationLatency {
-  /** Starts a monotonic timer. The returned function records once and never throws. */
-  start(operation: LatencyOperation): (outcome: LatencyOutcome) => void;
+  /**
+   * Starts a monotonic timer. The returned function records once and never throws. It returns the
+   * recorded milliseconds, or null after a refused sample and on a repeated call.
+   */
+  start(operation: LatencyOperation): (outcome: LatencyOutcome) => number | null;
   /** Count, exact min and max, and p50/p95/p99 since creation. Null before the first sample. */
   summary(operation: LatencyOperation, outcome: LatencyOutcome): LatencySummary | null;
   /**
@@ -122,11 +126,12 @@ export function createOperationLatency(now: () => number = () => performance.now
   return {
     start(operation) {
       const startedAt = read();
+      const stepsBackAtStart = stepsBack;
       const list = findTimers(operation);
       const timer = list === undefined ? null : track(list, startedAt);
       let open = true;
       return outcome => {
-        if (!open) return;
+        if (!open) return null;
         open = false;
         // Closed before anything can refuse the sample: a stopped timer is never left open.
         if (list !== undefined) untrack(list, timer);
@@ -134,13 +139,15 @@ export function createOperationLatency(now: () => number = () => performance.now
         // Round up: a slow sample is never understated.
         const us = Math.ceil(elapsedMs * 1_000);
         const row = find(operation, outcome);
-        // The sign is checked before rounding: a step back of under 1 us rounds up to -0, not below 0.
-        if (row === undefined || !(elapsedMs >= 0) || !Number.isSafeInteger(us)) { refused += 1; return; }
+        // As in inFlight(): after a step back the length is unknown, even where the difference looks valid.
+        // Without one it is never negative, so nothing below 0 rounds up to a 0 us sample.
+        if (row === undefined || stepsBack !== stepsBackAtStart || !Number.isSafeInteger(us)) { refused += 1; return null; }
         row.histogram.record(us);
         row.sumUs += us;
         for (let i = 0; i < boundsUs.length; i += 1) {
           if (us <= boundsUs[i]!) row.bins[i] = row.bins[i]! + 1;
         }
+        return us / 1_000;
       };
     },
     summary(operation, outcome) {

@@ -25,18 +25,10 @@ export class LifecyclePolicyError extends Error {
   override readonly name = "LifecyclePolicyError";
 }
 
-type Milliseconds = (value: unknown) => number;
-
 function duration(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
     throw new LifecyclePolicyError("expected integer milliseconds");
   }
-  return value;
-}
-
-/** For lookups: parseLifecyclePolicy checks the range where a configuration enters, and refuses it there. */
-function stated(value: unknown): number {
-  if (typeof value !== "number") throw new LifecyclePolicyError("expected integer milliseconds");
   return value;
 }
 
@@ -46,9 +38,9 @@ function list<T>(value: unknown, parse: (entry: unknown) => T): T[] {
   return found.map(entry => parse(entry));
 }
 
-function timeout(value: unknown, milliseconds: Milliseconds): StepTimeoutPolicy {
+function timeout(value: unknown): StepTimeoutPolicy {
   const v = record(value, ["step", "durationMs"]);
-  return { step: text(v.step), durationMs: evidence(v.durationMs, milliseconds) };
+  return { step: text(v.step), durationMs: evidence(v.durationMs, duration) };
 }
 
 function unique<T>(entries: T[], key: (entry: T) => string): T[] {
@@ -58,19 +50,18 @@ function unique<T>(entries: T[], key: (entry: T) => string): T[] {
   return entries;
 }
 
-function provider(value: unknown, milliseconds: Milliseconds): ProviderTimingPolicy {
+function provider(value: unknown): ProviderTimingPolicy {
   const v = record(value, ["providerId", "policyVersion", "timeouts", "migrationWindowMs"]);
   return {
     providerId: text(v.providerId),
     policyVersion: text(v.policyVersion),
-    timeouts: evidence(v.timeouts, entries => unique(
-      list(entries, entry => timeout(entry, milliseconds)), item => item.step,
-    )),
-    migrationWindowMs: evidence(v.migrationWindowMs, milliseconds),
+    timeouts: evidence(v.timeouts, entries => unique(list(entries, timeout), item => item.step)),
+    migrationWindowMs: evidence(v.migrationWindowMs, duration),
   };
 }
 
-function configuration(value: unknown, milliseconds: Milliseconds): LifecyclePolicyConfig {
+/** Read and validate shapes only. No deadline, migration, eligibility or release evaluation. */
+export function parseLifecyclePolicy(value: unknown): LifecyclePolicyConfig {
   try {
     const v = record(value, ["providerPolicies"], ["synthetic"]);
     const { synthetic } = v;
@@ -78,19 +69,12 @@ function configuration(value: unknown, milliseconds: Milliseconds): LifecyclePol
       throw new LifecyclePolicyError("invalid synthetic marker");
     }
     return {
-      providerPolicies: evidence(v.providerPolicies, entries => unique(
-        list(entries, entry => provider(entry, milliseconds)), item => item.providerId,
-      )),
+      providerPolicies: evidence(v.providerPolicies, entries => unique(list(entries, provider), item => item.providerId)),
       ...(synthetic === true ? { synthetic } : {}),
     };
   } catch (error) {
     throw new LifecyclePolicyError("invalid lifecycle policy configuration", { cause: error });
   }
-}
-
-/** Read and validate shapes only. No deadline, migration, eligibility or release evaluation. */
-export function parseLifecyclePolicy(value: unknown): LifecyclePolicyConfig {
-  return configuration(value, duration);
 }
 
 export function loadLifecyclePolicy(
@@ -109,11 +93,12 @@ export function loadLifecyclePolicy(
 
 /**
  * Disclose the exact configured policy for a provider; never fall back to another provider.
- * The shape is checked again, so a configuration that skipped parseLifecyclePolicy cannot pass on an
- * unknown status, an observation without evidence, or the first of two contradictory entries.
+ * parseLifecyclePolicy runs again here, so a configuration that skipped it cannot pass on an unknown
+ * status, an observation without evidence, an impossible duration, or the first of two contradictory
+ * entries.
  */
 export function providerTimingPolicy(config: LifecyclePolicyConfig, providerId: string): Evidence<ProviderTimingPolicy> {
-  const policies = configuration(config, stated).providerPolicies; // A detached copy.
+  const policies = parseLifecyclePolicy(config).providerPolicies; // A detached copy.
   if (policies.status !== "observed") return policies;
   const policy = policies.value.find(entry => entry.providerId === providerId);
   if (policy === undefined) {

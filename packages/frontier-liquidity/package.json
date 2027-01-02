@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./marketplace-sell-guard": {
+      "types": "./dist/src/marketplace-sell-guard.d.ts",
+      "default": "./dist/src/marketplace-sell-guard.js"
     }
   },
   "files": [

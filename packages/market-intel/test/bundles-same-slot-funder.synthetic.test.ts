@@ -80,10 +80,13 @@ describe("one funder in one slot", () => {
       buy("c", S, 900, "f"),
       buy("d", S, 1_500, "f"),
     ]);
-    assert.deepEqual(groups(report), [["a", "b", "c", "d"]]);
+    // The strangers stay out of it. Each keeps its own weaker link to the wallet it bought next to.
+    assert.deepEqual(groups(report), [["a", "b", "c", "d"], ["x"], ["y"]]);
+    assert.deepEqual(report.bundles.map((bundle) => bundle.confidence), ["high", "low", "low"]);
+    assert.deepEqual(report.bundles.map((bundle) => bundle.nextTo), [undefined, ["a"], ["b"]]);
     assert.deepEqual(report.bundles[0]?.reasons, ["shared funding source", "same slot", "4 wallets"]);
     assert.equal(report.bundles[0]?.tokens, 400n);
-    assert.equal(report.bundledWallets, 4);
+    assert.equal(report.bundledWallets, 6);
     assert.equal(report.buysExamined, 6);
     assert.equal(report.withoutFunder, 1);
   });
@@ -242,7 +245,7 @@ describe("generated blocks", () => {
       maxTxGap: fc.integer({ min: 0, max: 8 }),
       funderSlotWindow: fc.integer({ min: 0, max: 3 }),
     });
-    const seen = { spread: 0, near: 0 };
+    const seen = { spread: 0, near: 0, beside: 0 };
     fc.assert(
       fc.property(input, ({ spots, maxTxGap, funderSlotWindow }) => {
         const buys = spots.map((entry, i) => buy("w" + i, S + entry.slot, entry.txIndex, entry.funder, BigInt(i + 1)));
@@ -252,13 +255,23 @@ describe("generated blocks", () => {
           left.funder !== undefined && left.funder === right.funder &&
           Math.abs(left.slot - right.slot) <= funderSlotWindow);
         const claimed = new Set(funded.flat());
-        const near = components(buys.filter((entry) => !claimed.has(entry.wallet)), (left, right) =>
-          left.slot === right.slot && Math.abs(left.txIndex - right.txIndex) <= maxTxGap);
+        const adjacent: Linked = (left, right) =>
+          left.slot === right.slot && Math.abs(left.txIndex - right.txIndex) <= maxTxGap;
+        const near = components(buys.filter((entry) => !claimed.has(entry.wallet)), adjacent);
+        // Wallets that only a funded neighbour connects: what is left of each run that holds one.
+        const paired = new Set(near.flat());
+        const beside = components(buys, adjacent)
+          .filter((set) => set.some((wallet) => claimed.has(wallet)))
+          .map((set) => set.filter((wallet) => !claimed.has(wallet) && !paired.has(wallet)))
+          .filter((set) => set.length > 0);
 
         const shared = report.bundles.filter((bundle) => bundle.reasons.includes("shared funding source"));
         const other = report.bundles.filter((bundle) => !bundle.reasons.includes("shared funding source"));
         assert.deepEqual(sortGroups(shared.map((bundle) => bundle.wallets)), sortGroups(funded));
-        assert.deepEqual(sortGroups(other.map((bundle) => bundle.wallets)), sortGroups(near));
+        const at = (confidence: string) => other.filter((bundle) => bundle.confidence === confidence).map((bundle) => bundle.wallets);
+        assert.deepEqual(sortGroups(at("medium")), sortGroups(near));
+        assert.deepEqual(sortGroups(at("low")), sortGroups(beside));
+        assert.equal(shared.length + near.length + beside.length, report.bundles.length);
 
         const byWallet = new Map(buys.map((entry) => [entry.wallet, entry]));
         for (const bundle of report.bundles) {
@@ -266,6 +279,7 @@ describe("generated blocks", () => {
           assert.equal(bundle.tokens, members.reduce((sum, entry) => sum + entry.tokens, 0n));
         }
         seen.near += near.length;
+        seen.beside += beside.length;
         seen.spread += shared.filter((bundle) => {
           const indexes = bundle.wallets.map((wallet) => byWallet.get(wallet)!.txIndex);
           return bundle.firstSlot === bundle.lastSlot && Math.max(...indexes) - Math.min(...indexes) > maxTxGap * bundle.wallets.length;
@@ -273,8 +287,9 @@ describe("generated blocks", () => {
       }),
       { seed: 20_261_227, numRuns: 400 },
     );
-    // The run must reach both passes and link past maxTxGap.
+    // The run must reach every pass and link past maxTxGap.
     assert.ok(seen.spread > 20, "spread bundles seen: " + seen.spread);
     assert.ok(seen.near > 20, "near bundles seen: " + seen.near);
+    assert.ok(seen.beside > 20, "neighbour bundles seen: " + seen.beside);
   });
 });

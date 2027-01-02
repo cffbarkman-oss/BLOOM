@@ -46,9 +46,7 @@ test("membership matches the hand-entered truth sheet and canTransition on every
 test("membership denies unknown states and events exactly as canTransition does", () => {
   const cells = [
     ...hostile("draft").map(state => ({ state, event: "validation-recorded" })),
-    // canTransition reads the type of a non-string event, so null and undefined are covered below.
-    ...hostile("validation-recorded").filter(event => event !== null && event !== undefined)
-      .map(event => ({ state: "draft", event })),
+    ...hostile("validation-recorded").map(event => ({ state: "draft", event })),
     { state: "validation-recorded", event: "draft" },
     { state: "graduated", event: "validation-recorded" },
   ];
@@ -60,12 +58,12 @@ test("membership denies unknown states and events exactly as canTransition does"
   }
 });
 
-test("membership keeps canTransition's event-object form and its refusal of a missing event", () => {
+test("membership keeps canTransition's event-object form and denies a missing event", () => {
   assert.equal(membership({ state: "validated", event: { type: "funding-started" } }), true);
   assert.equal(membership({ state: "draft", event: { type: "funding-started" } }), false);
   for (const event of [undefined, null]) {
-    assert.throws(() => canTransition("draft", event), TypeError);
-    assert.throws(() => membership({ state: "draft", event }), TypeError);
+    assert.equal(canTransition("draft", event), false);
+    assert.equal(membership({ state: "draft", event }), false);
   }
 });
 

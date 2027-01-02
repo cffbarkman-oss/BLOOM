@@ -1,3 +1,4 @@
+import { isProxy } from "node:util/types";
 import {
   findMetadataAddress,
   findProgramAddress,
@@ -38,10 +39,19 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *     restrict_global_config or restrict_curve_param set needs extra remaining accounts, which this builder never adds.
  * No SDK code (GPL-3.0) and no program code is used.
  *
+ * Deployed program. LAUNCHLAB_REVIEWED_DEPLOYMENT (launchlab-trade-ix.ts) names the devnet deployment this layout was
+ * checked against. Its IDL release holds the same initialize_v2 entry, argument types and config types as the excerpt.
+ * No document states two facts used below, so they come from that deployment. One is the byte order of the GlobalConfig
+ * index seed. The other is the refusal of an empty uri. Evidence: docs/frontier/devnet-launchlab-layout-review.md.
+ *
  * Signers (spec S4 in docs/bark/backend/DEVNET-E2E-REHEARSAL.md): exactly {creator, fresh mint}. The IDL makes payer
  * and base_mint the only signers and leaves creator unsigned; the builder sets payer to the creator, so the creator's
  * own signature authorises the launch recorded in their name (docs/frontier/meteora-raydium-transactions.md, F6
- * LaunchLab create interface). checkLaunchLabLaunchSigners re-checks any instruction before a signer sees it.
+ * LaunchLab create interface). checkLaunchLabLaunchSigners re-checks that signer set, the program and the creator role,
+ * and nothing else.
+ *
+ * Before a signer sees an instruction, call checkConfirmedLaunchLabLaunch. It rebuilds the launch that the creator
+ * confirmed. Every account, flag and argument byte has to be the same.
  *
  * Fees. initialize_v2 has no fee argument, so this code sets no fee. It reads PlatformConfig and refuses unless:
  *   - fee_rate and creator_fee_rate equal the plan's values, and the plan's values are 0
@@ -59,7 +69,8 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *     launchlab-trade-ix.ts), metadata_account (findMetadataAddress of @bark/solana);
  *   - fixed: both token programs, the metadata program, the system program, the rent sysvar and LaunchLab itself.
  * The GlobalConfig address must be the PDA of its own quote_mint, curve_type and index, so the bytes and the address
- * cannot come from two different accounts. The PlatformConfig PDA is seeded by its admin, which the account does not
+ * cannot come from two different accounts. The account stores index little-endian; the seed is big-endian.
+ * The PlatformConfig PDA is seeded by its admin, which the account does not
  * store; the plan's address binds it instead. The caller checks that LaunchLab owns both accounts it read.
  *
  * Evidence: the recorded devnet launch uQWk7SAg...vpTu5Ebf (packages/solana/test/receipt-replay.synthetic.test.ts,
@@ -71,7 +82,8 @@ import { decodeLaunchLabGlobalConfigFees, decodeLaunchLabPlatformConfigFees } fr
  *   - any quote mint but wrapped SOL, the plan's quote, whose token program is SPL Token;
  *   - creator vesting (total_locked_amount stays 0), Token-2022 base mints (initialize_with_token_2022) and
  *     amm_fee_on other than QuoteToken (zero-fee profile section 4.4);
- *   - token text that is empty (name, symbol), longer than the Metaplex limits, ill-formed or carrying control or
+ *   - token text that is empty (the deployed program refuses an empty name, symbol or uri), longer than the
+ *     Metaplex limits, ill-formed or carrying control or
  *     bidirectional-format characters, which could disguise a name;
  *   - a curve with a zero amount, or one that sells the whole supply and leaves no base for the CPMM pool;
  *   - an account in two roles, except payer with creator, or the two token programs.
@@ -156,7 +168,11 @@ export const LAUNCHLAB_LAUNCH_ACCOUNT_ROLES: readonly LaunchLabLaunchRole[] = Ob
   role("program", false, false),
 ]);
 
-/** Seeds of the GlobalConfig PDA: prefix, quote_mint, one curve_type byte, index as u16 little-endian. */
+/**
+ * Seeds of the GlobalConfig PDA: prefix, quote_mint, one curve_type byte, index as u16 big-endian.
+ * The IDL names the index argument and gives no byte order. Devnet shows it: the wrapped-SOL config that stores index 1
+ * sits at the big-endian address, and the deployed program launches with it. launchlab-quote-inputs.ts agrees.
+ */
 export const LAUNCHLAB_GLOBAL_CONFIG_SEED = Object.freeze({
   prefix: "global_config",
   sources: Object.freeze(["public/idl/launchlab/2026-09-09/raydium_launchpad.json#create_config.accounts[1].pda"]),
@@ -198,9 +214,14 @@ export type LaunchLabLaunchIxErrorCode =
   /** One account in two roles, except payer with creator, or the two token programs. */
   | "duplicate-account"
   /** The instruction's signers are not exactly the creator as payer and the fresh mint as base_mint. */
-  | "signer-set-mismatch";
+  | "signer-set-mismatch"
+  /**
+   * The instruction is not the one rebuilt from the confirmed launch. The message names the first place that differs.
+   * An account there is its position in LAUNCHLAB_LAUNCH_ACCOUNT_ROLES.
+   */
+  | "launch-mismatch";
 
-/** The one error the builder and the signer check throw. `code` names the refusal. */
+/** The one error the builder and both checks throw. `code` names the refusal. */
 export class LaunchLabLaunchIxError extends Error {
   constructor(public readonly code: LaunchLabLaunchIxErrorCode, message: string) {
     super(message);
@@ -214,7 +235,7 @@ export interface LaunchLabLaunchToken {
   name: string;
   /** 1 to 10 UTF-8 bytes. */
   symbol: string;
-  /** 0 to 200 UTF-8 bytes. */
+  /** 1 to 200 UTF-8 bytes. The deployed program refuses an empty uri with InvalidInput (6002). */
   uri: string;
 }
 
@@ -354,7 +375,8 @@ function globalConfigRead(address: PublicKey, data: unknown): GlobalConfigRead {
     LAUNCHLAB_GLOBAL_CONFIG_SEED.prefix,
     quoteMint.toBytes(),
     data.subarray(GLOBAL_CURVE_TYPE_OFFSET, GLOBAL_CURVE_TYPE_OFFSET + 1),
-    data.subarray(GLOBAL_INDEX_OFFSET, GLOBAL_INDEX_OFFSET + 2),
+    // The stored little-endian index with its two bytes swapped: the big-endian seed.
+    Uint8Array.of(data[GLOBAL_INDEX_OFFSET + 1], data[GLOBAL_INDEX_OFFSET]),
   ], PROGRAM);
   if (!derived.address.equals(address)) {
     throw refusal("global-config-mismatch",
@@ -455,6 +477,9 @@ function argumentBytes(name: Uint8Array, symbol: Uint8Array, uri: Uint8Array, cu
  * creator signing as payer (account 0) and the mint as base_mint (account 6). Spec S4, checked before any signing.
  * It also binds the launch to that signer: the program must be LAUNCHLAB_DEVNET_PROGRAM_ID and the unsigned IDL
  * creator role (account 1), which holds the pool's creator rights, must be the same creator.
+ *
+ * It checks who signs, not what they sign. The other 15 addresses (both vaults included), every writable flag and all
+ * argument bytes pass unchecked. checkConfirmedLaunchLabLaunch covers those.
  */
 export function checkLaunchLabLaunchSigners(instruction: LaunchLabLaunchInstruction, creator: string, mint: string): void {
   const code = "signer-set-mismatch";
@@ -503,7 +528,7 @@ export function buildLaunchLabInitializeV2(request: LaunchLabLaunchIxRequest): L
   if (!isObject(request.token)) throw refusal("invalid-request", "token must be an object");
   const name = tokenText("token.name", request.token.name, 1, MAX_METADATA_NAME_LENGTH);
   const symbol = tokenText("token.symbol", request.token.symbol, 1, MAX_METADATA_SYMBOL_LENGTH);
-  const uri = tokenText("token.uri", request.token.uri, 0, MAX_METADATA_URI_LENGTH);
+  const uri = tokenText("token.uri", request.token.uri, 1, MAX_METADATA_URI_LENGTH);
   const curve = checkedCurve(request.curve);
 
   const { quoteMint } = globalConfigRead(globalConfig, request.globalConfigData);
@@ -552,4 +577,62 @@ export function buildLaunchLabInitializeV2(request: LaunchLabLaunchIxRequest): L
   });
   checkLaunchLabLaunchSigners(instruction, creator.toBase58(), mint.toBase58());
   return instruction;
+}
+
+/**
+ * Throws launch-mismatch unless the instruction is exactly the launch that the creator confirmed. "Confirmed" means the
+ * request a person agreed to. It says nothing about a transaction on chain: passing does not mean that anything was
+ * sent, landed or finalized.
+ *
+ * The launch is rebuilt from that request. The instruction has to match it in full: the program, all 18 accounts in
+ * order, both flags of each account, and every argument byte. A request the builder refuses keeps the builder's own code. So
+ * with config bytes read again just before signing, a platform that has started to charge is refused as fee-mismatch.
+ *
+ * Only plain data matches. An extra or hidden field, a getter, a proxy or a subclass (Buffer too) is refused, because a
+ * message compiler could read something else from it later. No code of the compared instruction runs.
+ *
+ * Returns the rebuilt instruction. Compile that one: the caller's object can still change after this check.
+ */
+export function checkConfirmedLaunchLabLaunch(
+  instruction: LaunchLabLaunchInstruction, confirmed: LaunchLabLaunchIxRequest,
+): LaunchLabLaunchInstruction {
+  // Copied first, so each field is read once and the config arrays give their real bytes. One launch is rebuilt.
+  const expected = buildLaunchLabInitializeV2(
+    plainCopy(confirmed, "invalid-request", "the confirmed launch must be plain data"));
+  // A copy leaves out hidden fields and has the real type of every object. So a Map, or an array-like object with a
+  // borrowed prototype, differs there. The first comparison has already refused every getter and proxy.
+  const different = firstDifference(instruction, expected, "instruction")
+    ?? firstDifference(plainCopy(instruction, "launch-mismatch", "the instruction is not plain data"), expected, "instruction");
+  if (different !== undefined) {
+    throw refusal("launch-mismatch", "the instruction is not the confirmed launch: " + different + " differs");
+  }
+  return expected;
+}
+
+function plainCopy<T>(value: T, code: LaunchLabLaunchIxErrorCode, message: string): T {
+  try {
+    return structuredClone(value);
+  } catch {
+    throw refusal(code, message);
+  }
+}
+
+/**
+ * The first place where `actual` is not the same plain data as `expected`: prototype, own keys and values, all the way
+ * down. The path has expected keys only, never the caller's text. Undefined when nothing differs.
+ */
+function firstDifference(actual: unknown, expected: unknown, path: string): string | undefined {
+  if (!isObject(expected)) return actual === expected ? undefined : path;
+  if (!isObject(actual) || isProxy(actual) || Object.getPrototypeOf(actual) !== Object.getPrototypeOf(expected)) return path;
+  const keys = Reflect.ownKeys(expected);
+  if (Reflect.ownKeys(actual).length !== keys.length) return path;
+  for (const key of keys) {
+    const at = path + "." + String(key);
+    const field = Object.getOwnPropertyDescriptor(actual, key);
+    // hasOwn, not "in". A getter's descriptor has no own value, but it could inherit a planted one.
+    if (field === undefined || !Object.hasOwn(field, "value")) return at;
+    const different = firstDifference(field.value, Reflect.get(expected, key), at);
+    if (different !== undefined) return different;
+  }
+  return undefined;
 }

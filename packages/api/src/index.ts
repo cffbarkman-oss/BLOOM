@@ -10,6 +10,7 @@ export * from "./routes.js";
 export * from "./pagination.js";
 export * from "./http.js";
 export * from "./launchpad.js";
+export * from "./launch-discovery-feed.js";
 
 export * from "./wire-schema.js";
 export * from "./wire.js";
@@ -25,6 +26,7 @@ export * from "./views/r2/market.js";
 export * from "./views/r2/social.js";
 export * from "./views/r2/paper.js";
 export * from "./views/r2/conditional.js";
+export * from "./jupiter-zero-fee-preview.js";
 
 export type { NotificationInboxItem, NotificationInboxPage, NotificationAcknowledgement } from "./wire-notify.js";
 export * from "./wire-watchlists.js";

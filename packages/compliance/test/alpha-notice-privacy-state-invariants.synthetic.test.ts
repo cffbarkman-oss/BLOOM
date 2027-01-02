@@ -291,9 +291,9 @@ test("exactRecord: only plain records with exactly the listed fields pass", () =
   assert.deepEqual(whilePolluted("b", 2, () => [
     exactRecord({ a: 1 }, keys), exactRecord({ a: 1, c: 3 }, keys), exactRecord({ a: 1, b: 2 }, keys),
   ]), [false, false, true]);
-  // Current behavior: a repeated name in the key list hides one unlisted field.
-  // Every caller in this package lists distinct names, so no input reaches this.
-  assert.equal(exactRecord({ a: 1, c: 3 }, ["a", "a"]), true);
+  // A repeated name in the key list counts once, so it cannot hide an unlisted field.
+  assert.equal(exactRecord({ a: 1, c: 3 }, ["a", "a"]), false);
+  assert.equal(exactRecord({ a: 1 }, ["a", "a"]), true);
 });
 
 test("syntheticRef: the accepted alphabet is exact at every position", () => {
@@ -527,10 +527,12 @@ test("requests: a refused create leaves records and clock alone", () => {
     assert.throws(() => jobs.create(BOB, "delete", bad as bigint), { name: "RangeError", message: "privacy clock unavailable" });
   }
   assert.equal(jobs.create(BOB, "delete", 20n).createdAt, 20n);
-  // Current behavior: reads with an unknown id still move the clock.
+  // Reads with an unknown id answer null and leave the clock where it was.
   assert.equal(jobs.run("missing-request", 30n), null);
-  assert.throws(() => jobs.run(kept.id, 29n), RangeError);
   assert.equal(jobs.bundle(ALICE, "missing-request", 40n), null);
+  assert.equal(jobs.run(kept.id, 20n)?.updatedAt, 20n);
+  // A known id does move it, even with no bundle to hand out.
+  assert.equal(jobs.bundle(ALICE, kept.id, 40n), null);
   assert.throws(() => jobs.run(kept.id, 39n), RangeError);
   // A stale bundle read answers null and does not move the clock back.
   assert.equal(jobs.bundle(ALICE, kept.id, 5n), null);

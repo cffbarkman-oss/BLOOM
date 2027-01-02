@@ -247,7 +247,7 @@ describe("LaunchLab initialize_v2 excerpt", () => {
 
 describe("buildLaunchLabInitializeV2", () => {
   test("data bytes decode with the excerpt to exactly the inputs", () => {
-    const token = { name: "Ruff ünïcode 🐕", symbol: "RÜFF", uri: "" };
+    const token = { name: "Ruff ünïcode 🐕", symbol: "RÜFF", uri: "ruff/ü" };
     const ix = buildLaunchLabInitializeV2(request({ token }));
     assert.deepEqual(decodeArguments(ix.data), {
       base_mint_param: { decimals: LAUNCHLAB_BASE_MINT_DECIMALS, ...token },
@@ -286,7 +286,7 @@ describe("buildLaunchLabInitializeV2", () => {
       variant: "Constant", data: { supply: U64_MAX, total_base_sell: U64_MAX - 1n, total_quote_fund_raising: U64_MAX, migrate_type: 1 },
     });
     const smallest = decodeArguments(buildLaunchLabInitializeV2(request({
-      token: { name: "a", symbol: "b", uri: "" }, curve: { supply: 2n, totalBaseSell: 1n, totalQuoteFundRaising: 1n },
+      token: { name: "a", symbol: "b", uri: "c" }, curve: { supply: 2n, totalBaseSell: 1n, totalQuoteFundRaising: 1n },
     })).data);
     assert.deepEqual(smallest.curve_param, {
       variant: "Constant", data: { supply: 2n, total_base_sell: 1n, total_quote_fund_raising: 1n, migrate_type: 1 },
@@ -344,9 +344,12 @@ describe("buildLaunchLabInitializeV2", () => {
   test("the global config address is its own cited PDA", () => {
     assert.deepEqual(LAUNCHLAB_GLOBAL_CONFIG_SEED.sources, ["public/idl/launchlab/2026-09-09/raydium_launchpad.json#create_config.accounts[1].pda"]);
     const data = bytesOf(GLOBAL);
+    const index = offsetOf("GlobalConfig", "index");
+    // The index is stored little-endian and seeded big-endian. Index 0 cannot tell the two apart;
+    // launchlab-devnet-layout-535460444.synthetic.test.ts checks the recorded index 1 config.
     const seeds = [LAUNCHLAB_GLOBAL_CONFIG_SEED.prefix, data.subarray(offsetOf("GlobalConfig", "quote_mint"), offsetOf("GlobalConfig", "quote_mint") + 32),
       data.subarray(offsetOf("GlobalConfig", "curve_type"), offsetOf("GlobalConfig", "curve_type") + 1),
-      data.subarray(offsetOf("GlobalConfig", "index"), offsetOf("GlobalConfig", "index") + 2)];
+      Uint8Array.of(data[index + 1], data[index])];
     assert.equal(findProgramAddress(seeds, new PublicKey(LAUNCHLAB_DEVNET_PROGRAM_ID)).address.toBase58(), GLOBAL.address);
   });
 
@@ -549,14 +552,14 @@ describe("request validation", () => {
   test("token text that cannot be stored or could mislead is refused", () => {
     const token = (edit: Partial<LaunchLabLaunchIxRequest["token"]>): LaunchLabLaunchIxRequest => request({ token: { ...TOKEN, ...edit } });
     const bad: Partial<LaunchLabLaunchIxRequest["token"]>[] = [
-      { name: "" }, { symbol: "" }, { name: "x".repeat(31) + "é" }, { symbol: "s".repeat(11) }, { uri: "u".repeat(201) },
+      { name: "" }, { symbol: "" }, { uri: "" }, { name: "x".repeat(31) + "é" }, { symbol: "s".repeat(11) }, { uri: "u".repeat(201) },
       { name: "Ruff\u0000" }, { name: "Ruff\nNews" }, { symbol: "R\u007f" }, { name: "Ruff\u0085" }, { name: "\u202eFFUR" },
       { symbol: "\u2066R\u2069" }, { name: "Ruff\ud800" }, { uri: "ruff/\udc00" }, { uri: "ruff/\t" },
       { name: 7 as unknown as string },
     ];
     for (const edit of bad) refused("invalid-token-text", () => buildLaunchLabInitializeV2(token(edit)));
     refused("invalid-request", () => buildLaunchLabInitializeV2(request({ token: null as unknown as LaunchLabLaunchIxRequest["token"] })));
-    assert.doesNotThrow(() => buildLaunchLabInitializeV2(token({ name: "Ruff 🐕", uri: "" })));
+    assert.doesNotThrow(() => buildLaunchLabInitializeV2(token({ name: "Ruff 🐕", uri: "r" })));
   });
 
   test("messages never echo the caller's text or addresses", () => {
@@ -573,11 +576,11 @@ describe("request validation", () => {
 });
 
 describe("module surface", () => {
-  test("exports only the builder, the signer check and their constants", () => {
+  test("exports only the builder, its two checks and their constants", () => {
     assert.deepEqual(Object.keys(launchModule).sort(), [
       "LAUNCHLAB_BASE_MINT_DECIMALS", "LAUNCHLAB_FULL_BURN_SCALE", "LAUNCHLAB_GLOBAL_CONFIG_SEED",
       "LAUNCHLAB_LAUNCH_ACCOUNT_ROLES", "LAUNCHLAB_LAUNCH_IDL_RELEASE", "LaunchLabLaunchIxError",
-      "buildLaunchLabInitializeV2", "checkLaunchLabLaunchSigners",
+      "buildLaunchLabInitializeV2", "checkConfirmedLaunchLabLaunch", "checkLaunchLabLaunchSigners",
     ]);
     assert.ok(Object.isFrozen(LAUNCHLAB_LAUNCH_ACCOUNT_ROLES) && LAUNCHLAB_LAUNCH_ACCOUNT_ROLES.every(row => Object.isFrozen(row)));
     assert.ok(Object.isFrozen(LAUNCHLAB_GLOBAL_CONFIG_SEED) && Object.isFrozen(LAUNCHLAB_GLOBAL_CONFIG_SEED.sources));

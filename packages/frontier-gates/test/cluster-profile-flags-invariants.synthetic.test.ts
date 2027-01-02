@@ -421,20 +421,26 @@ test("damaged register files never resolve an assumption", async () => {
     await assert.rejects(withRegisterTexts({ ...texts(), [name]: texts()[name].slice(0, -1) }), SyntaxError, name);
     const { [name]: _, ...rest } = texts();
     await assert.rejects(withRegisterTexts(rest), /unexpected register/, name);
-    // Current behaviour, worth a follow-up: JSON of the wrong shape is refused with a plain TypeError.
-    const misshapen = await withRegisterTexts({ ...texts(), [name]: "{}" });
-    assert.throws(() => store(misshapen), TypeError, name);
+    // JSON of the wrong shape loads, and then each assumption is refused like any other unavailable one.
+    // assumption-register-shape.synthetic.test.ts covers the other shapes.
+    for (const text of ["{}", "null", "[null]"]) {
+      const misshapen = await withRegisterTexts({ ...texts(), [name]: text });
+      for (const ask of [store, pilot, option]) assert.throws(() => ask(misshapen), unavailable, name + " " + text);
+    }
   }
   const untyped = await edited(registers => { registers.assumptions[0].source = 8; });
-  assert.throws(() => store(untyped), TypeError);
+  assert.throws(() => store(untyped), unavailable);
 });
 
-test("two weak register entries still resolve today", async () => {
-  // Current behaviour, worth a follow-up. scripts/frontier-gates.mjs refuses an empty restriction in the
-  // reviewed file. requireAssumption hands it on, so the caller sees none.
-  for (const restriction of ["", undefined]) {
-    assert.equal(store(await edited(registers => { registers.assumptions[0].restriction = restriction; })).restriction, restriction);
+test("a blank restriction or owner date refuses its own assumption", async () => {
+  // scripts/frontier-gates.mjs refuses an empty restriction in the reviewed file, and so does the gate.
+  for (const restriction of ["", " ", undefined]) {
+    const gates = await edited(registers => { registers.assumptions[0].restriction = restriction; });
+    assert.throws(() => store(gates), unavailable, JSON.stringify(restriction));
+    assert.equal(pilot(gates).restriction, "synthetic pilot restriction");
   }
-  // An owner answer needs only a truthy date, so a blank one passes. The decision register trims its dates.
-  assert.equal(store(await edited(registers => { registers.ownerAnswers[0].date = " "; })).status, "assumed");
+  // An owner answer needs a date with text, as the decision register does.
+  const undated = await edited(registers => { registers.ownerAnswers[0].date = " "; });
+  assert.throws(() => store(undated), unavailable);
+  assert.equal(option(undated).status, "assumed");
 });

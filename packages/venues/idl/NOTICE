@@ -36,7 +36,20 @@
           "accessed": "2026-12-19",
           "scope": "The same repository's LICENSE is MIT (kept as LICENSE.raydium-docs-v1), so the MIT label stays. Whether the CC-BY-4.0 page also covers IDL JSON under public/ is unverified; the attribution above is given so both readings are met."
         }
-      ]
+      ],
+      "deploymentReview": {
+        "cluster": "devnet",
+        "programId": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+        "programDataSlot": 535460444,
+        "executableSha256": "254eca2ed3932f828810c6782f4ce78c24863da7ca26a125b305cf08725d0924",
+        "idlRelease": "2026-12-21-2",
+        "idlSource": "https://github.com/raydium-io/raydium-docs-v1/blob/8d93a0cff56e46b079729c023c9a9ce201c03e15/public/idl/launchlab/2026-12-21-2/raydium_launchpad.json",
+        "idlSha256": "46c800c254f4f566858ef9c3085ab79021e65446b1d892839af13eea2d6a6fca",
+        "reviewed": "2026-12-30",
+        "result": "The deployed release holds the same excerpted entries, so this excerpt is unchanged. The repository LICENSE at that commit is the same MIT file (LICENSE.raydium-docs-v1).",
+        "fixture": "../test/fixtures/launchlab-devnet-layout-535460444.json",
+        "evidence": "docs/frontier/devnet-launchlab-layout-review.md"
+      }
     },
     {
       "path": "raydium-launchlab-migration.json",
@@ -55,7 +68,20 @@
           "accessed": "2026-12-11",
           "scope": "The same repository's LICENSE is MIT (kept as LICENSE.raydium-docs-v1), so the MIT label stays. Whether the CC-BY-4.0 page also covers IDL JSON under public/ is unverified; the attribution above is given so both readings are met."
         }
-      ]
+      ],
+      "deploymentReview": {
+        "cluster": "devnet",
+        "programId": "DRay6fNdQ5J82H7xV6uq2aV3mNrUZ1J4PgSKsWgptcm6",
+        "programDataSlot": 535460444,
+        "executableSha256": "254eca2ed3932f828810c6782f4ce78c24863da7ca26a125b305cf08725d0924",
+        "idlRelease": "2026-12-21-2",
+        "idlSource": "https://github.com/raydium-io/raydium-docs-v1/blob/8d93a0cff56e46b079729c023c9a9ce201c03e15/public/idl/launchlab/2026-12-21-2/raydium_launchpad.json",
+        "idlSha256": "46c800c254f4f566858ef9c3085ab79021e65446b1d892839af13eea2d6a6fca",
+        "reviewed": "2026-12-30",
+        "result": "The deployed release holds the same excerpted entries, so this excerpt is unchanged. The repository LICENSE at that commit is the same MIT file (LICENSE.raydium-docs-v1).",
+        "fixture": "../test/fixtures/launchlab-devnet-layout-535460444.json",
+        "evidence": "docs/frontier/devnet-launchlab-layout-review.md"
+      }
     }
   ]
 }

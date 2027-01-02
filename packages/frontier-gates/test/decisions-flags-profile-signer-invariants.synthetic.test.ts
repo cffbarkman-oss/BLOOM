@@ -115,15 +115,19 @@ test("a missing or ambiguous release state blocks both Q03 assumptions", async t
   }
 });
 
-test("a truthy non-string owner date currently passes both gates", async t => {
-  // Owner dates currently use truthiness. Decision dates require nonblank strings.
-  const fixture = { ...registers, ownerAnswers: [{ ...owner, date: true }] };
-  const gates = await gatesWith(t, fixture);
-  assert.equal(gates.requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING").value, "zero");
-  assert.throws(() => gates.requireDecision("Q03"), OwnerDecisionPending);
-  const input = { profile: "test", assumptions: [planning], registers: fixture };
+test("a truthy owner or decision date that is no string fails both gates", async t => {
+  const input = { profile: "test", assumptions: [planning], registers };
+  assert.equal((await gatesWith(t, registers)).requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING").value, "zero");
   assert.equal(summarizeGateProfilePolicy(input).admitted, true);
-  const invalid = { ...fixture, decisions: [{ ...record, answeredOn: true }] };
+  for (const date of [true, 20261222, ["2026-12-22"], { day: "2026-12-22" }, " "]) {
+    const fixture = { ...registers, ownerAnswers: [{ ...owner, date }] };
+    const gates = await gatesWith(t, fixture);
+    assert.throws(() => gates.requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING"), OwnerDecisionPending, JSON.stringify(date));
+    assert.throws(() => gates.requireDecision("Q03"), OwnerDecisionPending);
+    assert.deepEqual(summarizeGateProfilePolicy({ ...input, registers: fixture }).blockers,
+      [{ check: "assumption", subject: planning, reason: "owner-answer-unrecorded" }]);
+  }
+  const invalid = { ...registers, decisions: [{ ...record, answeredOn: true }] };
   const broken = await gatesWith(t, invalid);
   assert.throws(() => broken.requireAssumption("ASSUME-Q03-ZERO-FEE-PLANNING"), OwnerDecisionPending);
   assert.deepEqual(summarizeGateProfilePolicy({ ...input, registers: invalid }).blockers,

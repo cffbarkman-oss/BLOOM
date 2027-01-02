@@ -112,6 +112,32 @@ test("every XML-illegal ASCII control in the wallet is refused, not stripped", (
   }
 });
 
+test("C1 controls and bidirectional controls are refused in both fields", () => {
+  // The bidirectional controls by name, and the first and last C1 control around U+0085 (next line).
+  const cases = [
+    ["\u0080", 0x80, 0], ["US\u0085DC", 0x85, 2], ["USDC\u009f", 0x9f, 4],
+    ["US\u061cDC", 0x61c, 2], ["\u200eUSDC", 0x200e, 0], ["USDC\u200f", 0x200f, 4],
+    ["\u202aUSDC", 0x202a, 0], ["\u202bUSDC", 0x202b, 0], ["USDC\u202c", 0x202c, 4], ["\u202dUSDC", 0x202d, 0],
+    ["\u202e", 0x202e, 0], ["\u202eCDSU", 0x202e, 0], ["\u2066USDC", 0x2066, 0], ["\u2067USDC", 0x2067, 0],
+    ["\u2068USDC", 0x2068, 0], ["USDC\u2069", 0x2069, 4],
+    // The first one is reported, also after an astral character, which takes two indexes.
+    ["\u{1F436}\u202eAB\u0085", 0x202e, 2],
+  ] as const;
+  for (const [text, codeUnit, index] of cases) {
+    const message = " contains " + hex(codeUnit) + " at index " + index + ", which the card cannot print";
+    assert.throws(() => render(text), { name: "RangeError", message: "wallet" + message });
+    assert.throws(() => render("SyntheticWallet", text), { name: "RangeError", message: "unit" + message });
+  }
+  // Text that is right to left by its own letters, a joined emoji and special spaces still print exactly.
+  for (const text of ["\u05e9\u05e7\u05dc", "\u062f\u0631\u0647\u0645", "\u{1F469}\u200d\u{1F4BB}", "US\u00a0DC", "US\u202fDC"]) {
+    const svg = render(text, text);
+    assertWellFormedCard(svg);
+    const bodies = textBodies(svg).map(unescapeXml);
+    assert.equal(bodies[1], text);
+    assert.equal(bodies[2], "Realized: +50 " + text);
+  }
+});
+
 test("a refused wallet is never echoed in the error", () => {
   const wallet = "SyntheticPrivateWallet\u0001";
   assert.throws(() => render(wallet), (error: unknown) => {
@@ -141,8 +167,10 @@ test("a non-string wallet is a TypeError", () => {
 });
 
 test("each BMP code unit is printed exactly or refused, never emitted as illegal XML", () => {
+  // Unicode properties, so that card.ts does not check itself.
   const refusedByRule = (codeUnit: number): boolean =>
-    codeUnit < 0x20 || codeUnit === 0x7f || (codeUnit >= 0xd800 && codeUnit <= 0xdfff) || codeUnit === 0xfffe || codeUnit === 0xffff;
+    /[\p{Cc}\p{Bidi_Control}]/u.test(String.fromCharCode(codeUnit)) || (codeUnit >= 0xd800 && codeUnit <= 0xdfff)
+    || codeUnit === 0xfffe || codeUnit === 0xffff;
   const accepted: number[] = [];
   let refused = 0;
   for (let codeUnit = 0; codeUnit <= 0xffff; codeUnit += 1) {
@@ -157,8 +185,8 @@ test("each BMP code unit is printed exactly or refused, never emitted as illegal
     assert.throws(() => render("SyntheticWallet", "U" + char + "U"), { name: "RangeError" }, hex(codeUnit));
     refused += 1;
   }
-  // 32 C0 controls, DEL, 2048 surrogates, U+FFFE and U+FFFF.
-  assert.equal(refused, 32 + 1 + 2048 + 2);
+  // 32 C0 controls, DEL, 32 C1 controls, 12 bidirectional controls, 2048 surrogates, then U+FFFE and U+FFFF.
+  assert.equal(refused, 32 + 1 + 32 + 12 + 2048 + 2);
   assert.equal(accepted.length + refused, 0x10000);
   // Accepted code units are rendered in runs of 1024. None is a surrogate, so no pair can form.
   for (let start = 0; start < accepted.length; start += 1024) {

@@ -31,6 +31,13 @@ export interface TradePayload {
   trader?: string;
   /** Which side the trader took. Absent means the decoder could not determine it. */
   side?: "buy" | "sell";
+  /**
+   * What the order still wanted after this trade, in raw units. Set the one that the order was sized in: base for
+   * "sell 100 tokens", quote for "buy for 1 SOL". Zero means that this trade completed the order. Absent means
+   * unknown, never complete.
+   */
+  remainingBaseSize?: bigint;
+  remainingQuoteSize?: bigint;
 }
 
 function isObject(value: unknown): value is object {
@@ -127,4 +134,77 @@ export function tradesFromEvents(events: EventEnvelope<TradePayload>[]): Trade[]
     if (event.kind === "trade" && !isUnpriced(event.payload)) priced.push(event);
   }
   return orderEvents(priced).map(tradeFromEvent);
+}
+
+/** What one swap did, exactly as its decoder reported it, for a surface that lists single trades. */
+export interface TradeFacts {
+  /** Which side the trader took. Absent means the decoder could not determine it. */
+  side?: "buy" | "sell";
+  /** As in TradePayload. Null, never 0, means the quote asset is unknown and there is no price. */
+  price: number | null;
+  baseSize: bigint;
+  /** Absent only on an unpriced trade whose quote amount is unknown. */
+  quoteSize?: bigint;
+  quoteMint?: string;
+  /** Absent when unknown. */
+  quoteDecimals?: number;
+  trader?: string;
+  /** The decoder met bytes past the layout it knows, so the venue program may have changed. */
+  layout?: "extended-unknown";
+  /** As in TradePayload. */
+  remainingBaseSize?: bigint;
+  remainingQuoteSize?: bigint;
+  /** The payload carries a synthetic marker: no such trade happened on a chain. */
+  synthetic?: true;
+}
+
+function checkRemaining(name: string, value: unknown): asserts value is bigint | undefined {
+  if (value === undefined) return;
+  if (typeof value !== "bigint") throw new TypeError(name + " must be a bigint, got " + typeName(value));
+  if (value < 0n) throw new RangeError(name + " must not be negative");
+}
+
+/**
+ * Reads the facts of one trade event, priced or unpriced, and refuses anything else.
+ *
+ * A chart needs only price and size, so tradeFromEvent drops the side and the trader, and this keeps them. Every
+ * field that both return passes the same checks, because they run in tradeFromEvent. An unpriced trade
+ * (`price: null`) may also lack its quote size. Each field is read once. Nothing refers to the event afterwards.
+ */
+export function tradeFactsFromEvent(event: EventEnvelope): TradeFacts {
+  if (!isObject(event)) throw new TypeError("a trade event must be an object, got " + typeName(event));
+  const { id, kind, blockTime, payload } = event;
+  const label = "trade " + String(id);
+  if (!isObject(payload)) throw new TypeError(label + " needs a payload object, got " + typeName(payload));
+  const {
+    side, price, baseSize, quoteSize, quoteMint, quoteDecimals, trader, layout, remainingBaseSize, remainingQuoteSize,
+    synthetic,
+  } = payload as { [field in keyof TradeFacts]: unknown };
+  if (side !== undefined && side !== "buy" && side !== "sell") throw new RangeError(label + " side must be buy or sell");
+  if (quoteMint !== undefined && typeof quoteMint !== "string") throw new TypeError(label + " quote mint must be a string");
+  if (trader !== undefined && typeof trader !== "string") throw new TypeError(label + " trader must be a string");
+  if (layout !== undefined && layout !== "extended-unknown") throw new RangeError(label + " has an unknown layout flag");
+  checkRemaining(label + " remaining base size", remainingBaseSize);
+  checkRemaining(label + " remaining quote size", remainingQuoteSize);
+  const unpriced = price === null;
+  const quoteUnknown = unpriced && quoteSize === undefined;
+  // The stand-ins only let an unpriced trade through the shared checks. They never reach the result.
+  const checked = tradeFromEvent({
+    id, kind, blockTime,
+    payload: { price: unpriced ? 1 : price, baseSize, quoteSize: quoteUnknown ? 0n : quoteSize, quoteDecimals },
+  } as EventEnvelope<TradePayload>);
+  return {
+    ...(side === undefined ? {} : { side }),
+    price: unpriced ? null : checked.price,
+    baseSize: checked.baseSize,
+    ...(quoteUnknown ? {} : { quoteSize: checked.quoteSize }),
+    ...(quoteMint === undefined ? {} : { quoteMint }),
+    ...(checked.quoteDecimals === undefined || checked.quoteDecimals === null ? {} : { quoteDecimals: checked.quoteDecimals }),
+    ...(trader === undefined ? {} : { trader }),
+    ...(layout === undefined ? {} : { layout }),
+    ...(remainingBaseSize === undefined ? {} : { remainingBaseSize }),
+    ...(remainingQuoteSize === undefined ? {} : { remainingQuoteSize }),
+    // Only an absent marker or an explicit false says that the trade is real.
+    ...(synthetic === undefined || synthetic === false ? {} : { synthetic: true }),
+  };
 }

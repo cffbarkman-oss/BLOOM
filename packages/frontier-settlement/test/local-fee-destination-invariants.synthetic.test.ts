@@ -294,56 +294,41 @@ const cases = {
     }
   },
 
-  // The remaining cases record accepted inputs that a stricter receipt check would refuse.
-  // A fix in the source should turn them into refusals. The port only assesses and never sends.
   sparseCollections(open: Open) {
-    // The element check skips holes. A list with no identifier at all passes it.
-    const empty = open(altered({ collections: new Array(1) }), "localnet");
-    assert.equal(empty.assess(rightsOf(receipt, "[null]")), "synthetic-bound");
-    const holed = open(altered({ collections: [, "fee-1"] }), "localnet");
-    assert.equal(holed.assess(rightsOf(receipt, '[null,"fee-1"]')), "synthetic-bound");
-    assert.equal(holed.assess(rightsOf(receipt, '["fee-1"]')), "denied");
-    // Two holes read as a repeated undefined, which the uniqueness check does refuse.
-    assertRefused(open(altered({ collections: new Array(2) }), "localnet"), "two holes");
+    cases.opens(open);
+    for (const collections of [new Array(1), new Array(2), [, "fee-1"], ["fee-1", , "fee-2"], ["fee-1", ,]]) {
+      assertRefused(open(altered({ collections }), "localnet"), "sparse " + label(collections));
+    }
+    const inherited = [, "fee-2"];
+    Object.setPrototypeOf(inherited, ["fee-1"]);
+    assertRefused(open(altered({ collections: inherited }), "localnet"), "inherited collection");
   },
 
   untypedIdentifiers(open: Open) {
-    // Identifiers are checked for truth and not for type. The value is matched without coercion.
-    for (const field of identifiers) {
-      for (const [value, text] of [[7, "7"], [true, "true"], [["x"], "x"]] as const) {
-        const input = altered({ [field]: value });
-        const port = open(input, "localnet");
-        assert.equal(port.assess(rightsOf(input)), "synthetic-bound", field + " " + label(value));
-        assert.equal(port.assess(rightsOf(altered({ [field]: text }))), "denied", field + " " + label(value));
+    cases.opens(open);
+    for (const field of [...identifiers, "journal"] as const) {
+      const text = receipt[field];
+      for (const value of [7, 1n, true, Symbol(field), [text], new String(text), { id: text }]) {
+        assertRefused(open(altered({ [field]: value }), "localnet"), field + " " + label(value));
       }
     }
-    // The digest pattern coerces, so one digest inside an array passes. The plain digest is still denied.
-    const wrapped = altered({ journal: [digest] });
-    assert.equal(open(wrapped, "localnet").assess(rightsOf(wrapped)), "synthetic-bound");
-    assert.equal(open(wrapped, "localnet").assess(baseRights), "denied");
-    // An object in an identifier field is kept by reference. A later edit moves the open port with it.
-    const recipient = { id: "creator-1" };
-    const port = open(altered({ destination: recipient }), "localnet");
-    assert.equal(port.assess(withStream({ authorizedDestination: { id: "creator-1" } })), "synthetic-bound");
-    recipient.id = "creator-2";
-    assert.equal(port.assess(withStream({ authorizedDestination: { id: "creator-1" } })), "denied");
-    assert.equal(port.assess(withStream({ authorizedDestination: { id: "creator-2" } })), "synthetic-bound");
+    const journal = { toString() { throw new Error("journal was coerced"); } };
+    assertRefused(open(altered({ journal }), "localnet"), "coercible journal");
   },
 
   shiftingReceipts(open: Open) {
-    // The receipt is not copied before the checks. An accessor can pass them and then bind another value.
-    const shifting = (field: string, checked: unknown, reads: number, later: unknown) =>
-      Object.defineProperty({ ...receipt }, field, { enumerable: true, get: () => reads-- > 0 ? checked : later });
-    const redirected = open(shifting("destination", "creator-1", 1, ""), "localnet");
-    assert.equal(redirected.assess(withStream({ authorizedDestination: "" })), "synthetic-bound");
-    assert.equal(redirected.assess(baseRights), "denied");
-    const inflated = open(shifting("vaultUnits", 7n, 2, 900n), "localnet");
-    assert.equal(inflated.assess(withStream({ remainingRight: [900n, 1n] })), "synthetic-bound");
-    assert.equal(inflated.assess(baseRights), "denied");
-    // Once open, the port holds what it read. Repeated questions do not read the receipt again.
-    assert.equal(inflated.assess(withStream({ remainingRight: [900n, 1n] })), "synthetic-bound");
-    // The amounts are read again for the balance, so a value that shifts earlier is refused.
-    assertRefused(open(shifting("vaultUnits", 7n, 1, 900n), "localnet"), "shifted before the balance check");
+    const shifting = (field: keyof Receipt, later: unknown, reads = 1) =>
+      Object.defineProperty({ ...receipt }, field, { get: () => reads-- > 0 ? receipt[field] : later });
+    for (const later of ["", "creator-2"]) {
+      const port = open(shifting("destination", later), "localnet");
+      assert.equal(port.assess(baseRights), "synthetic-bound");
+      assert.equal(port.assess(withStream({ authorizedDestination: later })), "denied");
+    }
+    for (const reads of [1, 2]) {
+      const port = open(shifting("vaultUnits", 900n, reads), "localnet");
+      assert.equal(port.assess(baseRights), "synthetic-bound");
+      assert.equal(port.assess(withStream({ remainingRight: [900n, 1n] })), "denied");
+    }
   },
 };
 
@@ -415,7 +400,7 @@ test("repeated calls return equal answers from unshared ports", () => isolated({
 test("a contract edited after approval is assessed afresh", () => isolated({ check: "contractReuse" }));
 test("receipts one field apart never bind each other's rights", () => isolated({ check: "oneFieldApart" }));
 test("receipt keys named after contract fields are ignored", () => isolated({ check: "unexpectedKeys" }));
-test("current behaviour: holes in collections are accepted as null", () => isolated({ check: "sparseCollections" }));
-test("current behaviour: truthy non-string identifiers bind without coercion", () => isolated({ check: "untypedIdentifiers" }));
-test("current behaviour: accessor receipts are read again after the checks", () => isolated({ check: "shiftingReceipts" }));
+test("sparse collections are refused even with inherited entries", () => isolated({ check: "sparseCollections" }));
+test("truthy non-string identifiers are refused without coercion", () => isolated({ check: "untypedIdentifiers" }));
+test("shifting receipts bind only the first destination and vault balance", () => isolated({ check: "shiftingReceipts" }));
 }

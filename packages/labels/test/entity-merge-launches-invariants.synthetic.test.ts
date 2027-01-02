@@ -268,15 +268,14 @@ test("argument errors are built-in errors; row errors are code plus message", ()
     run([], "now"),
     run([], 5),
     run([], () => 5),
+    run([claim()], []),
+    run([claim()], [{ now: 5 }]),
     run([], { now: null }),
     run([], { ttlSeconds: null }),
   ];
   for (const attempt of typeErrors) assert.throws(attempt, (error: unknown) => (error as Error).constructor === TypeError);
   const rangeErrors: Array<() => unknown> = [run([], { now: -Infinity }), run([], { ttlSeconds: Infinity })];
   for (const attempt of rangeErrors) assert.throws(attempt, (error: unknown) => (error as Error).constructor === RangeError);
-
-  // Current behaviour: an array passes the object check and reads as empty options.
-  assert.deepEqual(mergeEntityLabels([claim()], [] as { now?: number }), mergeEntityLabels([claim()]));
 });
 
 test("frozen input merges unchanged, and edited output does not leak back", () => {
@@ -393,14 +392,16 @@ test("untyped launch values pass through unchecked and the merge refuses them", 
 });
 
 test("a symbol is written into the label exactly as given", () => {
-  // Current behaviour: a JSON null or an empty symbol is printed. Follow-up: treat both as absent.
+  // The label carries no suffix for a JSON null or an empty symbol.
   const records = labelsFromLaunches([launch({ symbol: null }), launch({ symbol: "" }), launch({ symbol: " SYN " })]);
   assert.deepEqual(records.map((record) => record.label), [
-    "creator of MMMMMM... (null)",
-    "creator of MMMMMM... ()",
+    "creator of MMMMMM...",
+    "creator of MMMMMM...",
     "creator of MMMMMM... ( SYN )",
   ]);
-  assert.equal(mergeEntityLabels(records).coverage.acceptedRows, 3, "the merge accepts all three texts");
+  const { coverage } = mergeEntityLabels(records);
+  assert.equal(coverage.acceptedRows, 2, "the merge accepts both texts");
+  assert.equal(coverage.duplicateRows, 1, "the two launches without a symbol state one claim");
 });
 
 test("a missing launch or field throws and returns no partial list", () => {

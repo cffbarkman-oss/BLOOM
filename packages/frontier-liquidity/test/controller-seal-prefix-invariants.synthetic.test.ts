@@ -118,6 +118,7 @@ function history(principal = 109n) {
       { address: binding.state, owner: program, executable: false, data: states[index] },
       ...[binding.principalMint, binding.feeMint].map(address => {
         const data = Buffer.alloc(82);
+        data.writeBigUInt64LE(address === binding.principalMint ? maxU64 : 0n, 36);
         data[45] = 1;
         return { address, owner: token, executable: false, data };
       }),
@@ -192,15 +193,23 @@ test("account order affects only that bank's reference and the evidence set", ()
   assert.deepEqual(after.principalCustodyRefs.slice(0, 2), before.principalCustodyRefs.slice(0, 2));
 });
 
-test("two retired vaults can quarantine more than u64 without inflating principal", () => {
+test("two retired vaults can quarantine the remaining mint supply", () => {
   const { input, owner } = history();
   const recovery = input.prefixes[3];
-  recovery.accounts = recovery.accounts.map(row => vaults.slice(1).includes(row.address)
-    ? tokenAccount(row.address, input.binding.principalMint, owner, maxU64) : row);
+  const remaining = maxU64 - input.binding.principal;
+  const fundRetired = (first: bigint, second: bigint) => {
+    recovery.accounts = recovery.accounts.map(row => vaults.slice(1).includes(row.address)
+      ? tokenAccount(row.address, input.binding.principalMint, owner, row.address === vaults[1] ? first : second) : row);
+  };
+  fundRetired(remaining - 1n, 1n);
   const report = summarizeLiquidityTimerBucketAudit(input);
   assert.equal(report.verdict, "pass");
-  assert.deepEqual(report.custody.controlSurplus, { position: 0n, feeReserve: 0n, intake: 0n, retired: 2n * maxU64 });
+  assert.deepEqual(report.custody.controlSurplus, { position: 0n, feeReserve: 0n, intake: 0n, retired: remaining });
   assert.equal(report.timer.basis, 109n);
+  fundRetired(remaining, 1n);
+  refusedHistory(input, 3);
+  fundRetired(maxU64, maxU64);
+  refusedHistory(input, 3);
 });
 
 test("every rounding remainder conserves units through the cliff", () => {

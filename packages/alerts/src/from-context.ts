@@ -1,4 +1,5 @@
-import type { AlertRule } from "./alerts.js";
+import type { AlertRule, Channel } from "./alerts.js";
+import { isSolanaAddress } from "./telegram-commands.js";
 
 /**
  * Propose rules from what Bark already knows.
@@ -45,6 +46,14 @@ export interface ProposalSet {
   proposals: RuleProposal[];
   /** Facts that were considered and not turned into rules, with the reason. */
   skipped: Array<{ subject: string; reason: string }>;
+}
+
+/** What one user watches, as the host read it for that user alone. */
+export interface WatchlistContext {
+  /** Token addresses. A token on two of the user's lists may repeat. */
+  mints: readonly string[];
+  /** Where this user wants to hear about them. */
+  channels: readonly Channel[];
 }
 
 const short = (value: string): string => value.slice(0, 8);
@@ -101,6 +110,30 @@ export function proposeRules(context: RuleContext): ProposalSet {
     });
   }
 
+  return { proposals, skipped };
+}
+
+/**
+ * One rule per watched token, in the order of the list. The fact behind each rule is the list itself.
+ *
+ * An entry that is no token address becomes no rule and is reported, so nobody believes it is watched.
+ */
+export function proposeWatchlistRules(context: WatchlistContext): ProposalSet {
+  const proposals: RuleProposal[] = [];
+  const skipped: ProposalSet["skipped"] = [];
+  const known: Record<string, true> = Object.create(null) as Record<string, true>;
+  for (const mint of context.mints) {
+    if (!isSolanaAddress(mint)) {
+      skipped.push({ subject: typeof mint === "string" ? mint : "unreadable entry", reason: "not a token address" });
+      continue;
+    }
+    if (known[mint] === true) continue;
+    known[mint] = true;
+    proposals.push({
+      rule: { id: "watchlist-" + mint, source: { kind: "token", mint }, channels: [...context.channels] },
+      reason: "on the user's watchlist",
+    });
+  }
   return { proposals, skipped };
 }
 

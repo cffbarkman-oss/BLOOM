@@ -37,5 +37,21 @@ export type {
   CaseLinks, CaseOpening, CaseSourceKind, ClaimLinks, ClaimReceiptSource, ClaimRequestSource, OpenerContext,
   OpenerRule, OrderSource, SettlementSource, WalletAttemptSource,
 } from "./openers.js";
+export {
+  launchCaseIdFor, launchCaseStage, launchSourceKey, openLaunchFundingCase, openMigrationStepCase,
+} from "./launch-openers.js";
+export type {
+  FundingLinks, LaunchCaseOpening, LaunchCaseStage, LaunchFundingSource, LaunchLinks, LaunchOpenerRule,
+  LaunchSourceKind, MigrationEntrySource, MigrationPhase, MigrationStepSource, ReconciliationRead,
+  ReconciliationRecordSource,
+} from "./launch-openers.js";
+export { LAUNCH_EVIDENCE_MAX_AGE_MS, launchCaseNextStep } from "./launch-case-next-step.js";
+export type {
+  LaunchCaseEvidence, LaunchCaseNextStep, LaunchCaseView, LaunchCaseWait, LaunchEvidenceGap,
+} from "./launch-case-next-step.js";
 export { B2_STEP_LABELS, OUTCOME_UNKNOWN, b2View } from "./b2-states.js";
 export type { B2OrderSource, B2Step, B2View, Commitment, HeightReading, HistoryReading, ProofView } from "./b2-states.js";
+export { BRIDGE_TEST_LABEL, summarizeBridgeRecovery } from "./bridge-recovery-case.js";
+export type {
+  BridgeRecovery, BridgeRecoveryCase, BridgeRecoveryRecord, BridgeRecoveryRefusal, BridgeRecoverySummary,
+} from "./bridge-recovery-case.js";

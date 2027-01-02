@@ -3,12 +3,13 @@
  *
  * One pass over an order batch and one mint's market input. An API, UI or runner reads what
  * would fire, what waits and on what, what expired, what is closed and what is refused, and why.
- * Every order is decided by `evaluate` from `./orders.js`, the evaluator the keeper uses. The
- * keeper loop itself (`./keeper.js`) is not used here.
+ * Every order is decided by `evaluate` from `./orders.js`, the evaluator the keeper uses. When the
+ * caller also passes the keeper's carried state, `tick` from `./keeper.js` decides each trailing
+ * stop on its own.
  *
- * The summary is pure. It reads no clock, price feed or store, and it never changes the batch,
- * an order or the input. Its lists keep the batch order, so one input always gives one summary.
- * Each order lands in exactly one list, and `results` explains each one by position.
+ * The summary is pure. It reads no clock, price feed or store, and it never changes the batch, an
+ * order, the input or the carried state. Its lists keep the batch order, so one input always gives
+ * one summary. Each order lands in exactly one list, and `results` explains each one by position.
  *
  * It keeps every fail-closed rule of the evaluator. An order for another mint is refused, never
  * fired or expired. An input with no valid clock or event time refuses every order that is not
@@ -18,17 +19,26 @@
  *
  * Two keeper rules sit outside `evaluate`, and the summary applies both. An id passed more than
  * once is refused for every entry that is not closed (exec-03, H3). A trailing stop with an
- * invalid distance is refused. A trailing stop with a usable price is decided only from the
- * keeper's high-water mark, which a batch summary does not hold. It is never listed as fireable.
- * It waits, with the state "high-water-mark-unknown": the condition was not checked.
+ * invalid distance is refused.
+ *
+ * A trailing stop with a usable price can be judged only from the keeper's high-water mark. Without
+ * the carried state the summary does not hold that mark, so the stop is never listed as fireable.
+ * It waits, with the state "high-water-mark-unknown": the condition was not checked. With the
+ * carried state, the stop gets the decision and the reason that `tick` would give it:
+ * - it fires or waits as "not-met" on its own mark, raised first by a higher price;
+ * - with no mark yet, it starts from this input's price, as on the keeper's first tick;
+ * - it is refused on a mark for another mint, quote mint, venue or pool, or with no valid
+ *   high-water value, and on a carried state that cannot be read.
+ * The raised mark is not returned. Only the keeper moves its state.
  */
 
+import { tick, type KeeperState } from "./keeper.js";
 import { OrderError, evaluate, usablePrice, type Decision, type Evaluation, type Market, type Order, type OrderSettings } from "./orders.js";
 
 /**
  * What a waiting order waits on. The evaluator's own states, and one more: a trailing stop whose
- * drawdown can be judged only from the keeper's high-water mark. Only "not-met" means that the
- * input was usable and the condition was checked.
+ * drawdown was not judged, because the caller passed no carried keeper state. Only "not-met" means
+ * that the input was usable and the condition was checked.
  */
 export type OrderWaitCause = Extract<Evaluation, { decision: "wait" }>["state"] | "high-water-mark-unknown";
 
@@ -69,7 +79,7 @@ export interface OrderBatchSummary {
   readonly results: readonly OrderBatchResult[];
 }
 
-/** An evaluation, or the one wait the summary adds for a trailing stop. */
+/** An evaluation, or the one wait the summary adds for a trailing stop without carried state. */
 type Verdict = Evaluation | { decision: "wait"; reason: string; state: "high-water-mark-unknown" };
 
 /** Seconds as a non-negative safe integer, the way the evaluator reads every time. */
@@ -115,8 +125,52 @@ function buildAgeLimitedOrder(entry: unknown, limit: number | undefined): unknow
   return { ...order, settings: { ...order.settings, maxPriceAgeSeconds: limit } };
 }
 
-/** Decides one entry the way the keeper's tick would, minus the carried high-water mark. */
-function summarizeEntry(entry: unknown, market: Market, limit: number | undefined, timesPassed: (id: string) => number): Verdict {
+/**
+ * A shallow copy of the carried trailing marks, by order id; null when they cannot be read. It is
+ * the same copy that `tick` takes, but made once per batch. An array is refused: it has no order ids,
+ * and read as "no marks yet" it would restart every stop from the current price.
+ */
+function copyCarriedMarks(carried: unknown): Record<string, unknown> | null {
+  try {
+    if (typeof carried !== "object" || carried === null) return null;
+    const marks: unknown = (carried as { trailing?: unknown }).trailing;
+    if (typeof marks !== "object" || marks === null || Array.isArray(marks)) return null;
+    return { ...marks };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The keeper's own decision on one open trailing stop: `tick` on that order alone, with a state
+ * that holds only that order's mark. The caller has already applied the two batch rules `tick`
+ * cannot see here, the age limit and the repeated id. Marks that cannot be read (null) are passed
+ * on as an entry that cannot be read, so `tick` refuses the stop with its own reason.
+ */
+function decideTrailing(order: Order, market: Market, marks: Readonly<Record<string, unknown>> | null): Verdict {
+  const id = order.id;
+  const own = marks === null ? { [id]: null } : Object.hasOwn(marks, id) ? { [id]: marks[id] } : {};
+  try {
+    const { fired, expired, refused, waiting } = tick([order], market, { trailing: own as KeeperState["trailing"] });
+    const decided = fired[0] ?? expired[0] ?? refused[0] ?? waiting[0];
+    return decided?.evaluation ?? { decision: "refuse", reason: "the keeper gives this trailing stop no decision" };
+  } catch {
+    // evaluate() has already read this order and input, so what threw is a field of the mark.
+    return { decision: "refuse", reason: "carried trailing state cannot be read" };
+  }
+}
+
+/**
+ * Decides one entry the way the keeper's tick would. `marks` is undefined when the caller passed
+ * no carried state; then a trailing stop with a usable price is left undecided.
+ */
+function summarizeEntry(
+  entry: unknown,
+  market: Market,
+  limit: number | undefined,
+  timesPassed: (id: string) => number,
+  marks: Readonly<Record<string, unknown>> | null | undefined,
+): Verdict {
   const order = buildAgeLimitedOrder(entry, limit) as Order;
   const evaluation = evaluate(order, market);
   if (evaluation.decision === "cancelled" || evaluation.decision === "refuse") return evaluation;
@@ -126,6 +180,7 @@ function summarizeEntry(entry: unknown, market: Market, limit: number | undefine
     return { decision: "refuse", reason: "order id " + order.id + " is passed more than once in this batch" };
   }
   if (order.trailing !== undefined && evaluation.decision !== "expire") {
+    if (marks !== undefined) return decideTrailing(order, market, marks);
     const distanceBps: unknown = order.trailing.distanceBps;
     if (typeof distanceBps !== "number" || !Number.isInteger(distanceBps) || distanceBps <= 0 || distanceBps > 10_000) {
       return { decision: "refuse", reason: "invalid trailing distance " + String(distanceBps) + " bps" };
@@ -148,13 +203,21 @@ function summarizeEntry(entry: unknown, market: Market, limit: number | undefine
  *
  * `market` is one mint's input, as for the keeper. `settings` can set a batch-wide maximum price
  * age, which only tightens each order's own. Settings that cannot be read refuse every order that
- * is not already closed. A batch that is not an array is a caller error: it throws an
- * `OrderError`. Any other input is reported per order, never thrown, even an order or input
- * whose fields throw.
+ * is not already closed. `carried` is the state from the keeper's last tick; with it, each trailing
+ * stop is decided as the next tick would decide it. A carried state that cannot be read refuses
+ * every open trailing stop that has not expired. It changes no other order. A batch that is not an
+ * array is a caller error: it throws an `OrderError`. Any other input is reported per order, never
+ * thrown, even an order, input or carried state whose fields throw.
  */
-export function summarizeOrderBatch(orders: readonly Order[], market: Market, settings?: OrderBatchSettings): OrderBatchSummary {
+export function summarizeOrderBatch(
+  orders: readonly Order[],
+  market: Market,
+  settings?: OrderBatchSettings,
+  carried?: KeeperState,
+): OrderBatchSummary {
   if (!Array.isArray(orders)) throw new OrderError("an order batch must be an array");
   const batch = checkBatchSettings(settings);
+  const marks = carried === undefined ? undefined : copyCarriedMarks(carried);
   // One id is one order (exec-03, H3): count each readable id, closed entries included.
   const seen: Record<string, number> = Object.create(null);
   for (let position = 0; position < orders.length; position += 1) {
@@ -179,7 +242,7 @@ export function summarizeOrderBatch(orders: readonly Order[], market: Market, se
         const evaluation = evaluate(entry as Order, market);
         verdict = evaluation.decision === "cancelled" ? evaluation : { decision: "refuse", reason: batch.refusal };
       } else {
-        verdict = summarizeEntry(entry, market, batch.limit, timesPassed);
+        verdict = summarizeEntry(entry, market, batch.limit, timesPassed, marks);
       }
     } catch {
       verdict = { decision: "refuse", reason: "the order or the market input threw when read" };
