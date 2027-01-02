@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { encodeCursor, paginate } from "@bark/api";
+import { encodeCursor } from "@bark/api";
 import { InMemoryCommunityRepository, type CommunityRepository, type JournalRecord } from "../src/repository.js";
 import type { ModerationAuditEntry, WorkspaceAction } from "../src/moderation-workspace.js";
 import { SocialBackend } from "../src/social-backend.js";
@@ -121,7 +121,7 @@ test("a publish opens only the posts of its own thread for the abuse check", () 
 
 test("pages match a plain scan of the raw records when an author, an asset and a project share an id", () => {
   const names = ["synthetic-same-0", "synthetic-same-1", "synthetic-same-2"], actors = names.map(name => f.actor(name));
-  const count = { pages: 0, shown: 0, resumed: 0, edits: 0 };
+  const count = { pages: 0, shown: 0, resumed: 0, left: 0, restarted: 0, edits: 0 };
   for (const seed of [1, 2]) {
     let x = seed * 7919;
     const random = (n: number) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 12) % n; };
@@ -133,11 +133,16 @@ test("pages match a plain scan of the raw records when an author, an asset and a
     const services = [repo, repo, plain].map(port => new SocialService(port, () => f.now, { moderation }));
     provision(services[0]!, actors);
     const posts: string[] = [];
-    /** The journal order: a post stands where it was first published. It shows its last revision. */
-    const scan = (who: string, kind: SocialFeedKind, targetId: string) => {
-      const latest = new Map(repo.all().flatMap(record => record.kind === "post" ? [[record.post.id, record.post] as const] : []));
-      return [...latest.values()].reverse().filter(post => !hidden.has(post.id) && (post.visibility === "public" || post.authorId === who) &&
-        (kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId));
+    const open = (post: Post, who: string) => post.visibility === "public" || post.authorId === who;
+    /** The journal order: a post stands where it was first published. It shows its last revision.
+     * A page goes on behind the post of its cursor if one revision of it was open to this reader. */
+    const scan = (who: string, kind: SocialFeedKind, targetId: string, after?: string) => {
+      const revisions = repo.all().flatMap(record => record.kind === "post" ? [record.post] : []);
+      const list = [...new Map(revisions.map(post => [post.id, post])).values()].reverse()
+        .filter(post => kind === "profile" ? post.authorId === targetId : post.link.kind === "asset" && post.link.id === targetId);
+      const resumes = list.some(post => post.id === after) && revisions.some(post => post.id === after && open(post, who));
+      return { resumes, rest: list.slice(resumes ? list.findIndex(post => post.id === after) + 1 : 0)
+        .filter(post => !hidden.has(post.id) && open(post, who)) };
     };
     for (let step = 0; step < 40; step++) {
       const service = pick(services), move = step < 6 ? 0 : random(8);
@@ -148,22 +153,24 @@ test("pages match a plain scan of the raw records when an author, an asset and a
         count.edits++;
       } else { const id = pick(posts); if (!hidden.delete(id)) hidden.add(id); }
       for (const who of actors) for (const kind of ["profile", "asset"] as const) for (const targetId of names) {
-        const all = scan(who.principalId, kind, targetId), limit = pick([1, 2, 3, 50]);
+        const all = scan(who.principalId, kind, targetId).rest, limit = pick([1, 2, 3, 50]);
         for (const after of [undefined, pick(posts), ...(all.length ? [pick(all).id] : [])]) {
           const cursor = after === undefined ? undefined : cursorOf(who, kind, targetId, after);
-          const expected = paginate(all, limit, cursor, socialFeedScope(who.principalId, kind, targetId));
+          const { resumes, rest } = scan(who.principalId, kind, targetId, after), items = rest.slice(0, limit);
+          const expected = rest.length > limit ? { items, nextCursor: cursorOf(who, kind, targetId, items.at(-1)!.id) } : { items };
           for (const [i, reader] of services.entries()) {
             if (reader === services[2] && step % 8 !== 7) continue; // a full replay for each page is slow
             const options = Object.freeze({ limit, ...(cursor === undefined ? {} : { cursor }) });
             assert.deepEqual(reader.feed(who, kind, targetId, options), expected, `seed ${seed} step ${step} service ${i}: ${kind} ${targetId} after ${after}`);
           }
           count.pages++; count.shown += expected.items.length;
-          if (all.some(post => post.id === after)) count.resumed++;
+          if (after !== undefined) count[!resumes ? "restarted" : all.some(post => post.id === after) ? "resumed" : "left"]++;
         }
       }
     }
   }
-  assert.ok(count.pages > 3000 && count.shown > 2000 && count.resumed > 1000 && count.edits > 10, JSON.stringify(count));
+  assert.ok(count.pages > 3000 && count.shown > 2000 && count.resumed > 1000 && count.left > 20 && count.restarted > 1000 && count.edits > 10,
+    JSON.stringify(count));
 });
 
 test("posts, edits and hides between two pages neither repeat nor skip a post", () => {

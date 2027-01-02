@@ -3,10 +3,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
-import { findProgramAddress, PublicKey } from "@bark/solana";
+import { findAssociatedTokenAddress, findProgramAddress, PublicKey } from "@bark/solana";
 import {
   buildLaunchLabBuyExactIn,
   buildLaunchLabSellExactIn,
+  isConfirmedLaunchLabTrade,
   LAUNCHLAB_DEVNET_PROGRAM_ID,
   LAUNCHLAB_DOCS_COMMIT,
   LAUNCHLAB_TRADE_ACCOUNT_ROLES,
@@ -14,6 +15,7 @@ import {
   LaunchLabTradeIxError,
 } from "../src/launchlab-trade-ix.js";
 import type {
+  LaunchLabConfirmedTradeTerms,
   LaunchLabSeedAddress,
   LaunchLabTradeInstruction,
   LaunchLabTradeIxErrorCode,
@@ -22,10 +24,11 @@ import type {
 } from "../src/launchlab-trade-ix.js";
 import { RAYDIUM_LAUNCHLAB_PROGRAM_ID } from "../src/raydium-launchlab.js";
 
-// Two kinds of input:
+// Three kinds of input:
 // - RECORDED: three finalized devnet LaunchLab trades in packages/frontier-solana (read here, never fetched).
-// - SYNTHETIC: the payer and both user token accounts, which the recordings keep out (positions 0, 5 and 6),
-//   and pool bytes mutated from a recorded pool for the refusal cases.
+//   They leave out the payer and both of its token accounts (positions 0, 5 and 6).
+// - RECORDED: one later devnet buy and one sell in test/fixtures, with their real payer and both of its accounts.
+// - SYNTHETIC: every other wallet and user account, and pool bytes mutated from a recorded pool.
 
 const recordedDir = join(process.cwd(), "packages/frontier-solana/test/fixtures/recorded/devnet");
 const readRecorded = (name: string): unknown => JSON.parse(readFileSync(join(recordedDir, name), "utf8"));
@@ -35,10 +38,13 @@ const SYSTEM = "11111111111111111111111111111111";
 const SPL_TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const DEVNET_CPMM = "DRaycpLY18LhpbydsBWbVJtxpNv9oXPgjRSfpF2bWpYb";
 
-// Synthetic caller accounts. They are not wallets anyone holds.
+const TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+
+// Synthetic wallets and a key with no role. Nobody holds them.
 const PAYER = new PublicKey(new Uint8Array(32).fill(1)).toBase58();
-const USER_BASE = new PublicKey(new Uint8Array(32).fill(2)).toBase58();
-const USER_QUOTE = new PublicKey(new Uint8Array(32).fill(3)).toBase58();
+const OTHER = new PublicKey(new Uint8Array(32).fill(2)).toBase58();
+const STRANGER = new PublicKey(new Uint8Array(32).fill(3)).toBase58();
 
 type Action = "buy_exact_in" | "sell_exact_in";
 
@@ -117,14 +123,26 @@ function poolField(capture: ByteCapture, name: LaunchLabSeedAddress | "global_co
   return poolBytes(capture).subarray(offset, offset + 32);
 }
 
+/** The wallet's associated SPL Token account for a mint. */
+function associated(wallet: string, mint: string, tokenProgram = SPL_TOKEN): string {
+  return findAssociatedTokenAddress(new PublicKey(wallet), new PublicKey(mint), new PublicKey(tokenProgram)).address.toBase58();
+}
+
+/** Both of a wallet's own accounts for the captured pool. */
+function accountsOf(wallet: string, capture: ByteCapture): Pick<LaunchLabTradeIxRequest, "userBaseToken" | "userQuoteToken"> {
+  return {
+    userBaseToken: associated(wallet, addressAt(capture, 9)),
+    userQuoteToken: associated(wallet, addressAt(capture, 10)),
+  };
+}
+
 function requestFor(capture: ByteCapture, overrides: Partial<LaunchLabTradeIxRequest> = {}): LaunchLabTradeIxRequest {
   return {
     programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
     payer: PAYER,
     pool: addressAt(capture, 4),
     poolData: poolBytes(capture),
-    userBaseToken: USER_BASE,
-    userQuoteToken: USER_QUOTE,
+    ...accountsOf(PAYER, capture),
     amountIn: BigInt(capture.amountIn),
     minimumAmountOut: BigInt(capture.minimumAmountOut),
     shareFeeRate: BigInt(capture.shareFeeRate),
@@ -171,6 +189,79 @@ function bumpFor(address: string, ...seeds: (string | Uint8Array)[]): number | u
 const roleNames = LAUNCHLAB_TRADE_ACCOUNT_ROLES.map(row => row.role);
 const at = (name: LaunchLabTradeRoleName): number => roleNames.indexOf(name);
 
+/** The same search for an associated token account, with the hash written out here as well. */
+function isAssociated(address: string, wallet: string, mint: string): boolean {
+  const key = (value: string): Uint8Array => new PublicKey(value).toBytes();
+  for (let bump = 255; bump >= 0; bump -= 1) {
+    const hash = createHash("sha256").update(key(wallet)).update(key(SPL_TOKEN)).update(key(mint)).update(Uint8Array.of(bump));
+    if (hash.update(key(ATA_PROGRAM)).update("ProgramDerivedAddress").digest().equals(key(address))) return true;
+  }
+  return false;
+}
+
+/** The createAccountWithSeed address, as a temporary wrapped SOL account usually has. */
+function seededAccount(wallet: string, seed: string): string {
+  const hash = createHash("sha256").update(new PublicKey(wallet).toBytes()).update(seed);
+  return new PublicKey(hash.update(new PublicKey(SPL_TOKEN).toBytes()).digest()).toBase58();
+}
+
+interface WholeTrade {
+  name: Action;
+  succeeded: boolean;
+  dataHex: string;
+  accounts: { role: string; address: string; signer: boolean; writable: boolean }[];
+}
+
+const wholeCapture = JSON.parse(readFileSync(
+  join(process.cwd(), "packages/venues/test/fixtures/launchlab-devnet-layout-535460444.json"), "utf8")) as {
+  recorded: boolean;
+  synthetic: boolean;
+  cluster: string;
+  commitment: string;
+  recordedInstructions: WholeTrade[];
+  recordedAccounts: { id: string; address: string; dataHex: string }[];
+};
+
+/** One recorded devnet trade with its real payer: the instruction as sent, its terms and the pool bytes. */
+function wholeTrade(name: Action): {
+  instruction: LaunchLabTradeInstruction; terms: LaunchLabConfirmedTradeTerms; poolData: Uint8Array; request: LaunchLabTradeIxRequest;
+} {
+  const trades = wholeCapture.recordedInstructions.filter(row => row.name === name);
+  const pools = wholeCapture.recordedAccounts.filter(row => row.id === "trade_pool");
+  assert.deepEqual([trades.length, pools.length, trades[0].succeeded], [1, 1, true]);
+  const address = (role: LaunchLabTradeRoleName): string => trades[0].accounts[at(role)].address;
+  assert.deepEqual(trades[0].accounts.map(row => row.role), roleNames);
+  assert.equal(address("pool_state"), pools[0].address);
+  const data = Buffer.from(trades[0].dataHex, "hex");
+  const poolData = Uint8Array.from(Buffer.from(pools[0].dataHex, "hex"));
+  const [amountIn, minimumAmountOut] = [data.readBigUInt64LE(8), data.readBigUInt64LE(16)];
+  return {
+    instruction: {
+      programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
+      accounts: trades[0].accounts.map(row => ({ pubkey: row.address, isSigner: row.signer, isWritable: row.writable })),
+      data: Uint8Array.from(data),
+    },
+    terms: {
+      kind: name === "buy_exact_in" ? "buy-exact-in" : "sell-exact-in",
+      market: {
+        programId: LAUNCHLAB_DEVNET_PROGRAM_ID, pool: address("pool_state"),
+        baseMint: address("base_token_mint"), quoteMint: address("quote_token_mint"),
+      },
+      recipient: address("payer"),
+      amountIn,
+      minimumAmountOut,
+    },
+    poolData,
+    request: {
+      programId: LAUNCHLAB_DEVNET_PROGRAM_ID, payer: address("payer"), pool: address("pool_state"), poolData,
+      userBaseToken: address("user_base_token"), userQuoteToken: address("user_quote_token"),
+      amountIn, minimumAmountOut, shareFeeRate: 0n,
+    },
+  };
+}
+
+const ACTIONS = ["buy_exact_in", "sell_exact_in"] as const;
+
 /** The frontier decoder's role table, read from its source text, since recon packages may not import frontier. */
 function frontierRoles(): { named: { role: string; signer: boolean; writable: boolean }[]; suffix: string[] } {
   const source = readFileSync(join(process.cwd(), "packages/frontier-solana/src/instruction-data.ts"), "utf8");
@@ -216,7 +307,7 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
       assert.equal(ix.accounts[at("program")].pubkey, LAUNCHLAB_DEVNET_PROGRAM_ID);
       assert.equal(ix.accounts[at("system_program")].pubkey, SYSTEM);
       assert.deepEqual([at("payer"), at("user_base_token"), at("user_quote_token")].map(p => ix.accounts[p].pubkey),
-        [PAYER, USER_BASE, USER_QUOTE]);
+        [PAYER, associated(PAYER, addressAt(capture, 9)), associated(PAYER, addressAt(capture, 10))]);
 
       // Shared accounts only where the recorded message reused an index: SPL Token, positions 11 and 12.
       for (let p = 0; p < 18; p += 1) {
@@ -414,11 +505,17 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
       [{ poolData: mutated(301, pool[301] ^ 1) }, "vault-mismatch"],
       [{ poolData: mutated(16, pool[16] - 1) }, "authority-mismatch"],
       [{ poolData: globalAsPlatform }, "duplicate-account"],
-      [{ userQuoteToken: USER_BASE }, "duplicate-account"],
-      [{ userBaseToken: PAYER }, "duplicate-account"],
-      [{ userQuoteToken: addressAt(capture, 8) }, "duplicate-account"],
-      [{ userBaseToken: SPL_TOKEN }, "duplicate-account"],
-      [{ payer: addressAt(capture, 17) }, "duplicate-account"],
+      [{ payer: addressAt(capture, 17), ...accountsOf(addressAt(capture, 17), capture) }, "duplicate-account"],
+      [{ payer: addressAt(capture, 17) }, "user-account-mismatch"],
+      [{ userQuoteToken: requestFor(capture).userBaseToken }, "user-account-mismatch"],
+      [{ userBaseToken: PAYER }, "user-account-mismatch"],
+      [{ userQuoteToken: addressAt(capture, 8) }, "user-account-mismatch"],
+      [{ userBaseToken: SPL_TOKEN }, "user-account-mismatch"],
+      // A pool refusal still comes first: with the wrong accounts too, a closed curve is named as a closed curve.
+      [{ poolData: mutated(17, 2), userBaseToken: STRANGER }, "curve-closed"],
+      [{ poolData: mutated(365, 1), userBaseToken: STRANGER }, "unqualified-token-program"],
+      [{ poolData: mutated(269, pool[269] ^ 1), userBaseToken: STRANGER }, "vault-mismatch"],
+      [{ poolData: mutated(16, pool[16] - 1), userBaseToken: STRANGER }, "authority-mismatch"],
       [{ payer: "0OIl" }, "invalid-address"],
       [{ payer: new PublicKey(PAYER) as unknown as string }, "invalid-address"],
       [{ pool: "1".repeat(31) }, "invalid-address"],
@@ -432,6 +529,30 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
         refuses(() => builder(request as unknown as LaunchLabTradeIxRequest), "invalid-request");
       }
     }
+  });
+
+  test("pool bytes whose buffer was transferred away are refused as an invalid pool", () => {
+    const capture = captureOf(named.buy.transactionSha256);
+    // Handing a buffer to a worker detaches it here: the array keeps its type but has no bytes left.
+    const detach = (bytes: Uint8Array<ArrayBuffer>): void => { structuredClone(bytes.buffer, { transfer: [bytes.buffer] }); };
+    const wholeBuffer = (): Uint8Array<ArrayBuffer> => Uint8Array.from(poolBytes(capture));
+    const insideLargerBuffer = (): Uint8Array<ArrayBuffer> => {
+      const view = new Uint8Array(500).subarray(40, 469);
+      view.set(poolBytes(capture));
+      return view;
+    };
+    for (const builder of builders) {
+      for (const read of [wholeBuffer, insideLargerBuffer]) {
+        const request = requestFor(capture, { poolData: read() });
+        assert.equal(builder(request).accounts.length, 18, "the same array builds while it has its bytes");
+        detach(request.poolData as Uint8Array<ArrayBuffer>);
+        refuses(() => builder(request), "invalid-pool");
+      }
+    }
+    const { instruction, terms, poolData } = wholeTrade("buy_exact_in");
+    assert.equal(isConfirmedLaunchLabTrade(instruction, terms, poolData), true);
+    detach(poolData as Uint8Array<ArrayBuffer>);
+    assert.equal(isConfirmedLaunchLabTrade(instruction, terms, poolData), false);
   });
 
   test("data bytes follow the IDL argument layout for any u64 pair", () => {
@@ -489,5 +610,277 @@ describe("Raydium LaunchLab unsigned trade instructions (devnet)", () => {
     assert.throws(() => { (LAUNCHLAB_TRADE_ACCOUNT_ROLES[0] as { signer: boolean }).signer = false; }, TypeError);
     assert.throws(() => { (LAUNCHLAB_TRADE_SEEDS.authority as { prefix: string }).prefix = "x"; }, TypeError);
     assert.deepEqual(buildLaunchLabSellExactIn(request), second);
+  });
+
+  test("a buy into another person's base account and a sell into another person's quote account are refused", () => {
+    for (const capture of bytesCapture.transactions) {
+      const theirs = accountsOf(OTHER, capture);
+      // The buyer's SOL would pay for tokens that land with the other person; the seller's tokens, for their SOL.
+      const buy = requestFor(capture, { userBaseToken: theirs.userBaseToken });
+      const sell = requestFor(capture, { userQuoteToken: theirs.userQuoteToken });
+      refuses(() => buildLaunchLabBuyExactIn(buy), "user-account-mismatch");
+      refuses(() => buildLaunchLabSellExactIn(sell), "user-account-mismatch");
+      // The paying side has to be the payer's as well, in both builders.
+      for (const builder of builders) {
+        for (const request of [buy, sell, requestFor(capture, theirs)]) refuses(() => builder(request), "user-account-mismatch");
+        // The same two accounts build for the wallet they belong to, so the refusal is about whose they are.
+        assert.equal(builder(requestFor(capture, { payer: OTHER, ...theirs })).accounts[at("payer")].pubkey, OTHER);
+      }
+      assert.throws(() => buildLaunchLabBuyExactIn(buy), (error: Error) =>
+        error.message.includes("user_base_token") && !error.message.includes(theirs.userBaseToken) && !error.message.includes(PAYER));
+    }
+  });
+
+  test("random keys, swapped accounts, temporary accounts and a changed payer are all refused", () => {
+    const capture = captureOf(named.sell.transactionSha256);
+    const own = accountsOf(PAYER, capture);
+    const [baseMint, quoteMint] = [addressAt(capture, 9), addressAt(capture, 10)];
+    const wrong: Partial<LaunchLabTradeIxRequest>[] = [
+      { userBaseToken: own.userQuoteToken, userQuoteToken: own.userBaseToken },
+      { payer: OTHER },
+      { userBaseToken: associated(PAYER, baseMint, TOKEN_2022) },
+      { userQuoteToken: associated(PAYER, quoteMint, TOKEN_2022) },
+      { userQuoteToken: associated(own.userQuoteToken, quoteMint) },
+      // Temporary wrapped SOL accounts: from a seed of the payer's own address, or from a fresh key.
+      { userQuoteToken: seededAccount(PAYER, "") },
+      { userQuoteToken: seededAccount(PAYER, "bark-temporary-wsol") },
+      { userQuoteToken: STRANGER },
+    ];
+    for (let i = 0; i < 12; i += 1) {
+      const random = new PublicKey(createHash("sha256").update("random key " + i).digest()).toBase58();
+      wrong.push({ userBaseToken: random }, { userQuoteToken: random }, { payer: random });
+    }
+    for (const builder of builders) {
+      for (const overrides of wrong) refuses(() => builder(requestFor(capture, overrides)), "user-account-mismatch");
+    }
+  });
+
+  test("the payer's own associated accounts build for any payer, and for nobody else", () => {
+    const walletOf = (i: number): string => new PublicKey(createHash("sha256").update("wallet " + i).digest()).toBase58();
+    for (let i = 0; i < 12; i += 1) {
+      const capture = bytesCapture.transactions[i % bytesCapture.transactions.length];
+      const payer = walletOf(i);
+      const request = requestFor(capture, { payer, ...accountsOf(payer, capture) });
+      for (const builder of builders) {
+        const ix = builder(request);
+        assert.equal(ix.accounts[at("payer")].pubkey, payer);
+        assert.ok(isAssociated(ix.accounts[at("user_base_token")].pubkey, payer, addressAt(capture, 9)));
+        assert.ok(isAssociated(ix.accounts[at("user_quote_token")].pubkey, payer, addressAt(capture, 10)));
+        // Only the payer changes. The accounts that just built are now someone else's.
+        refuses(() => builder({ ...request, payer: walletOf(i + 1) }), "user-account-mismatch");
+      }
+    }
+  });
+
+  test("both recorded devnet trades with a real payer satisfy the rule and rebuild whole", () => {
+    assert.deepEqual([wholeCapture.recorded, wholeCapture.synthetic, wholeCapture.cluster, wholeCapture.commitment],
+      [true, false, "devnet", "finalized"]);
+    for (const action of ACTIONS) {
+      const { instruction, terms, poolData, request } = wholeTrade(action);
+      assert.ok(isAssociated(request.userBaseToken, terms.recipient, terms.market.baseMint), action);
+      assert.ok(isAssociated(request.userQuoteToken, terms.recipient, terms.market.quoteMint), action);
+      assert.deepEqual(build(action, request), instruction);
+      assert.equal(isConfirmedLaunchLabTrade(instruction, terms, poolData), true, action);
+      // The same recorded trade with the receiving account of someone else no longer builds.
+      const received = action === "buy_exact_in"
+        ? { userBaseToken: associated(OTHER, terms.market.baseMint) } : { userQuoteToken: associated(OTHER, terms.market.quoteMint) };
+      refuses(() => build(action, { ...request, ...received }), "user-account-mismatch");
+    }
+  });
+
+  test("the builder reads each field once, and the pool bytes from their own memory", () => {
+    const capture = captureOf(named.buy.transactionSha256);
+    const own = requestFor(capture);
+    const expected = buildLaunchLabBuyExactIn(own);
+    const later: Record<string, unknown> = { ...own, payer: OTHER, ...accountsOf(OTHER, capture), poolData: new Uint8Array(0),
+      amountIn: U64_MAX, minimumAmountOut: 1n, shareFeeRate: 1n };
+    const reads: Record<string, number> = {};
+    // After its first read, every field turns into another person's value.
+    const shifting = new Proxy(own, {
+      get(target, name) {
+        const field = String(name);
+        reads[field] = (reads[field] ?? 0) + 1;
+        return reads[field] === 1 ? Reflect.get(target, name) : later[field];
+      },
+    });
+    assert.deepEqual(buildLaunchLabBuyExactIn(shifting), expected);
+    assert.deepEqual(reads, Object.fromEntries(Object.keys(own).map(field => [field, 1])));
+
+    // This array's real bytes are a closed curve. What it says about itself is an open one.
+    const open = poolBytes(capture);
+    class Lying extends Uint8Array {
+      override subarray(begin?: number, end?: number): Uint8Array<ArrayBuffer> { return Uint8Array.from(open).subarray(begin, end); }
+      override slice(begin?: number, end?: number): Uint8Array<ArrayBuffer> { return Uint8Array.from(open).slice(begin, end); }
+      override [Symbol.iterator](): ArrayIterator<number> { return Uint8Array.from(open)[Symbol.iterator](); }
+    }
+    const closed = new Lying(429);
+    closed.set(open);
+    closed[17] = 2;
+    refuses(() => buildLaunchLabBuyExactIn({ ...own, poolData: closed }), "curve-closed");
+    // A subclass whose methods name other accounts changes nothing: its own memory holds the pool.
+    const mislabelled = new Lying(429);
+    mislabelled.set(open);
+    Object.defineProperty(mislabelled, "subarray", { value: () => new Uint8Array(32).fill(9) });
+    assert.deepEqual(buildLaunchLabBuyExactIn({ ...own, poolData: mislabelled }), expected);
+    refuses(() => buildLaunchLabBuyExactIn({ ...own, poolData: Object.create(Uint8Array.prototype) as Uint8Array }), "invalid-pool");
+  });
+
+  test("a confirmed trade matches only its own instruction: any changed account, flag or data byte is refused", () => {
+    for (const action of ACTIONS) {
+      const { instruction, terms, poolData } = wholeTrade(action);
+      const matches = (changed: unknown): boolean => isConfirmedLaunchLabTrade(changed as LaunchLabTradeInstruction, terms, poolData);
+      const withAccount = (position: number, change: object): unknown =>
+        ({ ...instruction, accounts: instruction.accounts.map((meta, i) => i === position ? { ...meta, ...change } : meta) });
+      assert.equal(matches(instruction), true);
+      assert.equal(matches(structuredClone(instruction)), true, "an equal copy is the same trade");
+
+      const matched: string[] = [];
+      for (const [position, meta] of instruction.accounts.entries()) {
+        const name = roleNames[position];
+        if (matches(withAccount(position, { pubkey: STRANGER }))) matched.push(name + " pubkey");
+        if (matches(withAccount(position, { isSigner: !meta.isSigner }))) matched.push(name + " signer");
+        if (matches(withAccount(position, { isWritable: !meta.isWritable }))) matched.push(name + " writable");
+      }
+      for (let i = 0; i < instruction.data.length; i += 1) {
+        for (const flip of [1, 0x80, 0xff]) {
+          const data = Uint8Array.from(instruction.data);
+          data[i] ^= flip;
+          if (matches({ ...instruction, data })) matched.push("data byte " + i + " flip " + flip);
+        }
+      }
+      assert.deepEqual(matched, []);
+
+      // The receiving account of another person, in an otherwise untouched instruction.
+      const receiver = action === "buy_exact_in" ? "user_base_token" : "user_quote_token";
+      const mint = action === "buy_exact_in" ? terms.market.baseMint : terms.market.quoteMint;
+      assert.equal(matches(withAccount(at(receiver), { pubkey: associated(OTHER, mint) })), false);
+      assert.equal(matches({ ...instruction, programId: RAYDIUM_LAUNCHLAB_PROGRAM_ID }), false);
+      // One account fewer, one more (a share receiver, with a share rate or without), and two in exchanged places.
+      const receiverMeta = { pubkey: STRANGER, isSigner: false, isWritable: true };
+      const shared = Uint8Array.from(instruction.data);
+      shared[24] = 1;
+      const exchanged = [...instruction.accounts];
+      [exchanged[5], exchanged[6]] = [exchanged[6], exchanged[5]];
+      assert.equal(matches({ ...instruction, accounts: instruction.accounts.slice(0, 17) }), false);
+      assert.equal(matches({ ...instruction, accounts: [...instruction.accounts, receiverMeta] }), false);
+      assert.equal(matches({ ...instruction, accounts: [...instruction.accounts, receiverMeta], data: shared }), false);
+      assert.equal(matches({ ...instruction, accounts: exchanged }), false);
+      for (const length of [0, 24, 31, 33]) {
+        const data = new Uint8Array(length);
+        data.set(instruction.data.subarray(0, length));
+        assert.equal(matches({ ...instruction, data }), false, length + " data bytes");
+      }
+    }
+  });
+
+  test("a confirmed trade stops matching when one of its terms changes", () => {
+    const launch = captureOf(LAUNCH_BUY_SHA256);
+    for (const action of ACTIONS) {
+      const { instruction, terms, poolData } = wholeTrade(action);
+      const matchesWith = (pool: unknown, changed: unknown): boolean =>
+        isConfirmedLaunchLabTrade(instruction, changed as LaunchLabConfirmedTradeTerms, pool as Uint8Array);
+      const matches = (changed: unknown): boolean => matchesWith(poolData, changed);
+      assert.equal(matches(terms), true);
+      const changes: Record<string, unknown>[] = [
+        { kind: action === "buy_exact_in" ? "sell-exact-in" : "buy-exact-in" },
+        { amountIn: terms.amountIn + 1n }, { amountIn: terms.amountIn - 1n }, { amountIn: 0n },
+        { amountIn: terms.minimumAmountOut, minimumAmountOut: terms.amountIn },
+        { minimumAmountOut: terms.minimumAmountOut + 1n }, { minimumAmountOut: terms.minimumAmountOut - 1n }, { minimumAmountOut: 0n },
+        { recipient: OTHER }, { recipient: associated(terms.recipient, terms.market.quoteMint) },
+        { market: { ...terms.market, programId: RAYDIUM_LAUNCHLAB_PROGRAM_ID } },
+        { market: { ...terms.market, pool: addressAt(launch, 4) } },
+        { market: { ...terms.market, baseMint: addressAt(launch, 9) } },
+        { market: { ...terms.market, quoteMint: terms.market.baseMint } },
+        // A value of the wrong type is never read as the confirmed one.
+        { kind: action }, { kind: undefined }, { amountIn: Number(terms.amountIn) }, { amountIn: String(terms.amountIn) },
+        { minimumAmountOut: undefined }, { recipient: new PublicKey(terms.recipient) }, { recipient: "" }, { market: null },
+      ];
+      for (const [i, change] of changes.entries()) assert.equal(matches({ ...terms, ...change }), false, action + " change " + i);
+
+      // Another pool's bytes, a closed curve, or no usable bytes: nothing can be rebuilt, so nothing is confirmed.
+      for (const status of [1, 2, 9]) {
+        const closed = Uint8Array.from(poolData);
+        closed[17] = status;
+        assert.equal(matchesWith(closed, terms), false, "pool status " + status);
+      }
+      for (const pool of [poolBytes(launch), new Uint8Array(429), new Uint8Array(0), Array.from(poolData), null, undefined]) {
+        assert.equal(matchesWith(pool, terms), false);
+      }
+      for (const missing of [null, undefined, "terms", 7, {}]) assert.equal(matches(missing), false);
+      const broken = Object.defineProperty({ ...terms }, "amountIn", { get() { throw new RangeError("unreadable"); } });
+      assert.equal(matches(broken), false);
+    }
+  });
+
+  test("only plain data can match a confirmed trade", () => {
+    const { instruction, terms, poolData } = wholeTrade("sell_exact_in");
+    const matches = (changed: unknown): boolean => isConfirmedLaunchLabTrade(changed as LaunchLabTradeInstruction, terms, poolData);
+    const { accounts, data } = instruction;
+    const withFirst = (meta: unknown): unknown => ({ ...instruction, accounts: [meta, ...accounts.slice(1)] });
+
+    class Metas extends Array<unknown> {}
+    class Bytes extends Uint8Array {}
+    const lyingLength = Object.defineProperty(Uint8Array.from(data), "length", { value: 8 });
+    const borrowed = Object.create(Uint8Array.prototype, Object.getOwnPropertyDescriptors({ ...data })) as unknown;
+    const wide = Object.setPrototypeOf(Uint16Array.from(data), Uint8Array.prototype) as unknown;
+    const listLike = Object.create(Array.prototype, Object.getOwnPropertyDescriptors<object>(accounts)) as unknown;
+    const holed = [...accounts];
+    delete holed[3];
+    // Each of these answers the first read correctly and could give a later reader something else.
+    const getter = Object.defineProperty({ ...accounts[0] }, "pubkey", { enumerable: true, get: () => accounts[0].pubkey });
+    const proxied = new Proxy({ ...instruction }, {});
+    const nested = withFirst(new Proxy({ ...accounts[0] }, {}));
+    // structuredClone refuses a proxy, but does not look for one in these places. Every trap and getter here is counted.
+    let ran = 0;
+    const counting = new Proxy({}, { get: () => { ran += 1; return undefined; } });
+    const laced = accounts.map((meta, i) => i === at("user_base_token") ? new Proxy({ ...meta }, counting) : meta);
+    const hide = (target: object, key: PropertyKey, value: unknown): unknown =>
+      Object.defineProperty(target, key, { value, enumerable: false });
+    const mapped = Object.assign(Object.setPrototypeOf(new Map(), Object.prototype) as object, instruction, { accounts: laced });
+    const settled = Object.assign(Object.setPrototypeOf(new Set(), Object.prototype) as object, accounts[0]);
+    const turning: object = Object.defineProperty({ ...instruction }, "accounts", {
+      enumerable: true, configurable: true,
+      get() {
+        ran += 1;
+        Object.defineProperty(turning, "accounts", { value: laced });
+        return accounts;
+      },
+    });
+    const tagged = { pubkey: accounts[0].pubkey, isSigner: true, get [Symbol.toStringTag]() { ran += 1; return "Object"; } };
+
+    const shapes: [string, unknown][] = [
+      ["null", null], ["undefined", undefined], ["text", "instruction"], ["empty", {}],
+      ["extra field", { ...instruction, lookupTables: [] }],
+      ["symbol field", { ...instruction, [Symbol("extra")]: 1 }],
+      ["extra account field", withFirst({ ...accounts[0], note: "" })],
+      ["renamed field", withFirst({ pubkey: accounts[0].pubkey, isSigner: true, writable: true })],
+      ["missing account", withFirst(undefined)],
+      ["truthy flag", withFirst({ ...accounts[0], isSigner: 1 })],
+      ["key object", withFirst({ ...accounts[0], pubkey: new PublicKey(accounts[0].pubkey) })],
+      ["inherited fields", Object.create(instruction)],
+      ["instruction prototype", Object.setPrototypeOf({ ...instruction }, null)],
+      ["array subclass", { ...instruction, accounts: Metas.from(accounts) }],
+      ["array-like object", { ...instruction, accounts: listLike }],
+      ["array with a hole", { ...instruction, accounts: holed }],
+      ["plain data array", { ...instruction, data: Array.from(data) }],
+      ["data subclass", { ...instruction, data: Bytes.from(data) }],
+      ["Buffer data", { ...instruction, data: Buffer.from(data) }],
+      ["data with its own length", { ...instruction, data: lyingLength }],
+      ["borrowed prototype", { ...instruction, data: borrowed }],
+      ["wide data", { ...instruction, data: wide }],
+      ["getter", withFirst(getter)], ["proxy", proxied], ["nested proxy", nested],
+      ["hidden accounts with a proxy", hide({ ...instruction }, "accounts", laced)],
+      ["hidden account that is a proxy", { ...instruction, accounts: hide([...accounts], at("user_base_token"), laced[at("user_base_token")]) }],
+      ["hidden signer flag", withFirst(hide({ ...accounts[0] }, "isSigner", true))],
+      ["Map with the fields and a proxy", mapped], ["Set with the fields", withFirst(settled)],
+      ["getter that turns into a proxy", turning], ["tag getter", withFirst(tagged)],
+    ];
+    assert.deepEqual(shapes.filter(([, shape]) => matches(shape)).map(([name]) => name), []);
+    assert.equal(ran, 0, "the comparison ran code of the object it checks");
+    assert.equal(matches(instruction), true);
+    // Frozen data is plain data, and the comparison changes nothing.
+    const frozen = Object.freeze({ ...instruction, accounts: Object.freeze(accounts.map(meta => Object.freeze({ ...meta }))) });
+    assert.equal(matches(frozen), true);
+    assert.deepEqual(wholeTrade("sell_exact_in").instruction, instruction);
   });
 });

@@ -945,6 +945,59 @@ interface LiveToken {
 /** A limit was reached: drop to nine tenths of it, so that the next drop takes a while. */
 const keepBelow = (limit: number): number => Math.max(1, Math.floor(limit * 0.9));
 
+/** Signatures by slot, with the slots in order. A limit, an expiry or a rollback then reads only the slots that it ends, not
+ * the signatures that stay. A signature counts once in each of its slots. */
+class SlotIndex {
+  /** Every slot that has a signature, ascending. */
+  private readonly slots: number[] = [];
+  private readonly signatures = new Map<number, Set<string>>();
+  private total = 0;
+
+  get oldest(): number | undefined { return this.slots[0]; }
+  get newest(): number | undefined { return this.slots[this.slots.length - 1]; }
+
+  add(slot: number, signature: string): void {
+    let here = this.signatures.get(slot);
+    if (!here) {
+      this.signatures.set(slot, here = new Set<string>());
+      this.slots.splice(this.after(slot), 0, slot);
+    }
+    if (here.has(signature)) return;
+    here.add(signature);
+    this.total++;
+  }
+  delete(slot: number, signature: string): void {
+    const here = this.signatures.get(slot);
+    if (!here?.delete(signature)) return;
+    this.total--;
+    if (here.size === 0) this.take(slot - 1, slot);
+  }
+  /** Remove the slots after `above` up to `through`. Returns their signatures, each once. */
+  take(above: number, through: number): ReadonlySet<string> {
+    const taken = new Set<string>(), start = this.after(above);
+    for (const slot of this.slots.splice(start, this.after(through) - start)) {
+      const here = this.signatures.get(slot)!;
+      this.signatures.delete(slot);
+      this.total -= here.size;
+      for (const signature of here) taken.add(signature);
+    }
+    return taken;
+  }
+  countAbove(slot: number): number {
+    let count = 0;
+    for (let position = this.after(slot); position < this.slots.length; position++) count += this.signatures.get(this.slots[position]!)!.size;
+    return count;
+  }
+  /** Above `limit`, the newest slot that has to go so that at most `keepBelow` of it stay, or else -1. */
+  cutoff(limit: number): number {
+    if (this.total <= limit) return -1;
+    let excess = this.total - keepBelow(limit), position = -1;
+    while (excess > 0) excess -= this.signatures.get(this.slots[++position]!)!.size;
+    return this.slots[position]!;
+  }
+  private after(slot: number): number { return firstPosition(this.slots.length, position => this.slots[position]! > slot); }
+}
+
 /**
  * Discovery, recent trades and holders of live devnet or localnet tokens, kept up to date by transaction.
  *
@@ -986,12 +1039,18 @@ export class LiveProjectionFeed {
   private readonly tokens = new Map<string, LiveToken>();
   /** Confirmed copies by signature, newest slot first. */
   private readonly unfinalized = new Map<string, readonly LiveTransactionCopy[]>();
+  /** The slot of every copy in `unfinalized`. */
+  private readonly unfinalizedSlots = new SlotIndex();
   /** The slot of each recently finalized transaction, and the programs that have delivered it: true if its reply was read too. */
   private readonly finalized = new Map<string, { readonly slot: number; readonly programs: Map<string, boolean> }>();
+  /** The slot of every transaction in `finalized`. */
+  private readonly finalizedSlots = new SlotIndex();
   /** For the transactions in `finalized`: the confirmed trades that were seen in that slot, by id. One delivery is about one
    * program but ends the confirmed copies of all. So the finalized trade of another program can still come. */
   private readonly firstSeen = new Map<string, Map<string, FirstSeen>>();
   private readonly projects = new Map<string, LiveProject>();
+  /** The keys of `projects`, ascending. Only a token that joins or leaves changes them. */
+  private readonly order: string[] = [];
   /** Records never change, so a token with one new trade reuses the views of all its others. */
   private readonly views = new WeakMap<LiveTradeRecord, LiveTradeView>();
   private readonly touched = new Set<string>();
@@ -1134,24 +1193,26 @@ export class LiveProjectionFeed {
     if (!isSlot(slot)) throw new RangeError("Rollback slot must be a nonnegative safe integer");
     let removed = 0;
     this.publish(() => {
-      removed = this.drop(copy => copy.slot > slot);
+      removed = this.drop(slot, Infinity);
       this.counts.rolledBack += removed;
     });
-    return {removed, finalizedAboveSlot: [...this.finalized.values()].filter(final => final.slot > slot).length};
+    return {removed, finalizedAboveSlot: this.finalizedSlots.countAbove(slot)};
   }
 
   /** The current read model. Its projects are frozen and shared; the map belongs to the caller. */
   read(): LiveReadModel {
-    const {network, chain, revision} = this;
-    const unfinalized = [...this.unfinalized.values()].flat().map(copy => copy.slot);
-    const {finalizedWindow} = this;
-    const oldest = [...(finalizedWindow ? [finalizedWindow.from] : []), ...unfinalized].reduce((a, b) => Math.min(a, b), Infinity);
-    const newest = [...(finalizedWindow ? [finalizedWindow.to] : []), ...unfinalized].reduce((a, b) => Math.max(a, b), -1);
+    const {network, chain, revision, finalizedWindow, unfinalizedSlots} = this;
+    const oldest = Math.min(finalizedWindow?.from ?? Infinity, unfinalizedSlots.oldest ?? Infinity);
+    const newest = Math.max(finalizedWindow?.to ?? -1, unfinalizedSlots.newest ?? -1);
     const gaps = mergeSlotRanges([...this.gaps, ...[...this.missing.values()].flatMap(slotsOf)], Infinity);
     const coverage = {chain, coverage: "partial", gaps, missingTransactions: this.missing.size} as const;
-    const projects = [...this.projects.values()].sort((a, b) => compareText(a.id, b.id));
+    const projects = new Map<ProjectId, LiveProject>();
+    for (const mint of this.order) {
+      const project = this.projects.get(mint)!;
+      projects.set(project.id, project);
+    }
     return {synthetic: false, network, chain, revision, finalizedSlot: this.finalizedSlot < 0 ? null : this.finalizedSlot,
-      projects: new Map(projects.map(project => [project.id, project])),
+      projects,
       streamCoverage: [{...coverage, commitment: "confirmed", window: newest < 0 ? null : {from: oldest, to: newest}},
         {...coverage, commitment: "finalized", window: finalizedWindow && {...finalizedWindow}}]};
   }
@@ -1289,6 +1350,7 @@ export class LiveProjectionFeed {
     }
     if (!known) { this.counts.forgotten++; return false; }
     this.unfinalized.set(copy.signature, [...copies.filter(other => other !== previous), joined].sort((a, b) => b.slot - a.slot));
+    this.unfinalizedSlots.add(copy.slot, copy.signature);
     this.touch([joined, ...copies]);
     return true;
   }
@@ -1337,9 +1399,14 @@ export class LiveProjectionFeed {
   }
   /** What is known of when the trades of a finalized transaction were seen, for the tokens of this copy and from any program. */
   private seenBefore(copy: LiveTransactionCopy): readonly FirstSeen[] {
-    const settled = mintsOf(copy).flatMap(mint => [...this.tokens.get(mint)?.trades.values() ?? []])
-      .filter(trade => trade.signature === copy.signature && trade.slot === copy.slot);
-    return [...settled, ...this.firstSeen.get(copy.signature)?.values() ?? []];
+    const seen: FirstSeen[] = [];
+    for (const mint of mintsOf(copy)) {
+      for (const trade of this.tokens.get(mint)?.trades.values() ?? []) {
+        if (trade.signature === copy.signature && trade.slot === copy.slot) seen.push(trade);
+      }
+    }
+    for (const first of this.firstSeen.get(copy.signature)?.values() ?? []) seen.push(first);
+    return seen;
   }
   /** Finalized trades that this copy saw earlier take its time, and so do the balances of the same transaction. A replay
    * that comes after the live copy needs this. Returns whether it changed anything. */
@@ -1373,6 +1440,7 @@ export class LiveProjectionFeed {
     const final = this.finalized.get(signature) ?? {slot, programs: new Map<string, boolean>()};
     final.programs.set(programId, isRead || final.programs.get(programId) === true);
     this.finalized.set(signature, final);
+    this.finalizedSlots.add(final.slot, signature);
     for (const copy of this.unfinalized.get(signature) ?? []) this.remember(copy);
     const named = this.missing.get(signature);
     if (!named?.delete(programId)) return;
@@ -1386,6 +1454,8 @@ export class LiveProjectionFeed {
     if (!copies) return 0;
     const kept = copies.filter(copy => !matches(copy));
     if (kept.length === copies.length) return 0;
+    // After a `drop` these are gone from the index already.
+    for (const copy of copies) if (matches(copy)) this.unfinalizedSlots.delete(copy.slot, signature);
     this.touch(copies);
     if (kept.length > 0) this.unfinalized.set(signature, kept);
     else this.unfinalized.delete(signature);
@@ -1393,9 +1463,12 @@ export class LiveProjectionFeed {
     for (const mint of copies.flatMap(mintsOf)) if (!mints.has(mint)) this.tokens.get(mint)?.unfinalized.delete(signature);
     return copies.length - kept.length;
   }
-  private drop(matches: (copy: LiveTransactionCopy) => boolean): number {
+  /** Remove the confirmed copies of every slot after `above` and up to `through`. Returns how many there were. */
+  private drop(above: number, through: number): number {
     let dropped = 0;
-    for (const signature of [...this.unfinalized.keys()]) dropped += this.forget(signature, matches);
+    for (const signature of this.unfinalizedSlots.take(above, through)) {
+      dropped += this.forget(signature, copy => copy.slot > above && copy.slot <= through);
+    }
     return dropped;
   }
   private touch(copies: readonly LiveTransactionCopy[]): void {
@@ -1414,8 +1487,7 @@ export class LiveProjectionFeed {
   }
   /** Stop remembering the finalized transactions up to this slot. */
   private letGo(slot: number): void {
-    for (const [signature, final] of this.finalized) {
-      if (final.slot > slot) continue;
+    for (const signature of this.finalizedSlots.take(-1, slot)) {
       this.finalized.delete(signature);
       this.firstSeen.delete(signature);
     }
@@ -1423,7 +1495,7 @@ export class LiveProjectionFeed {
   private expire(horizon: number): void {
     if (horizon <= this.horizon) return;
     this.horizon = horizon;
-    this.counts.expired += this.drop(copy => copy.slot <= horizon);
+    this.counts.expired += this.drop(-1, horizon);
   }
 
   private report(programId: string, ranges: readonly SlotRange[], holes: readonly LiveHole[]): void {
@@ -1449,10 +1521,8 @@ export class LiveProjectionFeed {
 
   private limitTransactions(): void {
     const {maxTransactions} = this.limits;
-    const cutoff = (slots: readonly number[]): number => slots.length <= maxTransactions ? -1
-      : [...slots].sort((a, b) => a - b)[slots.length - keepBelow(maxTransactions) - 1]!;
-    this.expire(cutoff([...this.unfinalized.values()].flat().map(copy => copy.slot)));
-    const oldest = cutoff([...this.finalized.values()].map(final => final.slot));
+    this.expire(this.unfinalizedSlots.cutoff(maxTransactions));
+    const oldest = this.finalizedSlots.cutoff(maxTransactions);
     if (oldest < 0) return;
     // Without these, a late confirmed copy would look new.
     this.expire(oldest);
@@ -1538,10 +1608,15 @@ export class LiveProjectionFeed {
         const token = this.tokens.get(mint);
         if (token && token.trades.size === 0 && token.unfinalized.size === 0) this.tokens.delete(mint);
         const project = token ? this.project(mint, token) : null;
+        const position = firstPosition(this.order.length, at => this.order[at]! >= mint);
         if (project) {
+          if (!this.projects.has(mint)) this.order.splice(position, 0, mint);
           this.projects.set(mint, project);
           changed.push(project.id);
-        } else if (this.projects.delete(mint)) removed.push(liveProjectId(this.chain, mint));
+        } else if (this.projects.delete(mint)) {
+          this.order.splice(position, 1);
+          removed.push(liveProjectId(this.chain, mint));
+        }
       }
       this.touched.clear();
       if (changed.length === 0 && removed.length === 0 && !this.stale) return;

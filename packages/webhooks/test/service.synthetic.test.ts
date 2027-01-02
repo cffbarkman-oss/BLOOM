@@ -120,7 +120,7 @@ test("updates invalidate pending envelopes and the worker disallows parallel or 
   } });
   const { subscription } = service.create("alice", input);
   service.enqueue(event, 10);
-  service.update("alice", subscription.id, { ...input });
+  service.update("alice", subscription.id, { ...input, url: "https://receiver.example/moved" });
   await service.runDue(10);
   assert.equal(calls, 0);
   service.enqueue({ ...event, id: "next-event" }, 10);

@@ -213,6 +213,59 @@ test("devnet supports restricted takers with chain-specific evidence", async () 
   assert.deepEqual(await read(), unknown("invalid-request"));
 });
 
+test("both token decimals must match before the status GET", async () => {
+  const pinned = { ...quote, srcChainTokenInDecimals: 6, dstChainTokenOutDecimals: 6 };
+  let calls = 0;
+  const reader: DeBridgeDlnStatusTransport = {
+    cluster: "localnet",
+    async request() { calls++; return { status: 200, body: fixture() }; },
+  };
+  for (const change of [
+    { srcChainTokenInDecimals: 18 }, { dstChainTokenOutDecimals: 18 },
+    { srcChainTokenInDecimals: 18, dstChainTokenOutDecimals: 18 },
+    { srcChainTokenInDecimals: "6" }, { dstChainTokenOutDecimals: undefined },
+  ]) {
+    const changed = { ...pinned, ...change } as DeBridgeDlnQuote;
+    assert.deepEqual(await readDeBridgeDlnStatus({ orderId, quote: changed }, evidence, reader), unknown("invalid-request"));
+  }
+  for (const side of ["srcChainTokenInDecimals", "dstChainTokenOutDecimals"]) {
+    const partial = { ...pinned };
+    Reflect.deleteProperty(partial, side);
+    assert.deepEqual(await readDeBridgeDlnStatus({ orderId, quote: partial }, evidence, reader), unknown("invalid-request"));
+  }
+  const rescaled: DeBridgeDlnStatusEvidence = {
+    account(chain, address) {
+      const current = account(chain, address);
+      return current === reserve ? { ...reserve, decimals: 18 } : current;
+    },
+  };
+  const saved = { orderId, quote: structuredClone(pinned) };
+  assert.deepEqual(await readDeBridgeDlnStatus(saved, rescaled, reader), unknown("invalid-request"));
+  assert.equal(calls, 0);
+  assert.equal((await readDeBridgeDlnStatus(saved, evidence, reader)).status, "open");
+  assert.equal(calls, 1);
+});
+
+test("moving one unit between the protocol fee and margin blocks transport", async () => {
+  let calls = 0;
+  const reader: DeBridgeDlnStatusTransport = {
+    cluster: "localnet",
+    async request() { calls++; return { status: 200, body: fixture() }; },
+  };
+  const pinned = { ...quote, srcChainTokenInDecimals: 6, dstChainTokenOutDecimals: 6 };
+  for (const delta of [1n, -1n]) {
+    const adjusted = {
+      ...pinned, protocolFee: String(BigInt(quote.protocolFee) + delta),
+      solverMargin: String(BigInt(quote.solverMargin) - delta),
+    };
+    const result = await readDeBridgeDlnStatus({ orderId, quote: adjusted }, evidence, reader);
+    assert.deepEqual(result, unknown("invalid-request"));
+  }
+  assert.equal(calls, 0);
+  assert.equal((await readDeBridgeDlnStatus({ orderId, quote: pinned }, evidence, reader)).status, "open");
+  assert.equal(calls, 1);
+});
+
 test("invalid routes and unproven refunds never reach transport", async () => {
   let calls = 0;
   async function refused(request: unknown, local = evidence, cluster = "localnet") {
@@ -226,6 +279,7 @@ test("invalid routes and unproven refunds never reach transport", async () => {
     otherId + "?query", "0x" + "gg".repeat(32), null, 1]) await refused({ orderId, quote });
   for (const change of [
     { srcChainId: 1 }, { dstChainId: 56 }, { srcChainId: 31338 }, { barkFeeBps: 1 }, { allowedTaker: bark },
+    { allowedTaker: wallet("00") },
     { srcChainOrderAuthorityAddress: thirdParty }, { dstChainTokenOutRecipient: bark }, { protocolFee: "36028797018963973" },
     { solverMargin: "36014385500156387" }, { operatingExpenses: "100" }, { fixedNativeFee: "0" },
   ]) await refused({ orderId, quote: { ...quote, ...change } });
@@ -236,6 +290,12 @@ test("invalid routes and unproven refunds never reach transport", async () => {
   for (const address of [escrow, destination, source, quote.srcChainTokenIn, quote.dstChainTokenOut]) {
     for (const ownership of ["unknown", "bark"] as const) {
       await refused(input, { account: (chain, wallet) => address === wallet ? ownership : account(chain, wallet) });
+    }
+  }
+  for (const token of [quote.srcChainTokenIn, quote.dstChainTokenOut]) {
+    for (const decimals of [18, -1, 256, 6.5, "6", undefined]) {
+      await refused(input, { account: (chain, wallet) => wallet === token
+        ? { ...reserve, decimals } as DeBridgeDlnAccount : account(chain, wallet) });
     }
   }
   await refused(input, evidence, "mainnet");
@@ -257,7 +317,7 @@ test("unknown states, side effects and ambiguous records fail closed", async () 
     { ...body, cancelBeneficiary: bark }, { ...body, claim }, { ...body, [Symbol("extra")]: 1 },
   ]) await invalid(value, "unexpected response");
   for (const change of [
-    { allowedTakerDst: bark }, { externalCall: "0x01" }, { makerOrderNonce: -1 },
+    { allowedTakerDst: bark }, { allowedTakerDst: wallet("00") }, { externalCall: "0x01" }, { makerOrderNonce: -1 },
     { makerOrderNonce: Number.MAX_SAFE_INTEGER + 1 }, { canCancel: true },
   ]) await invalid({ ...body, orderStruct: { ...body.orderStruct, ...change } }, "unexpected order data");
   let reads = 0;
@@ -266,6 +326,70 @@ test("unknown states, side effects and ambiguous records fail closed", async () 
   Object.defineProperty(body.orderStruct, "allowedCancelBeneficiarySrc", getter);
   await invalid(body, "refund getter");
   assert.equal(reads, 0);
+});
+
+test("a taker that becomes Bark's during the GET makes status unknown", async () => {
+  const restricted = { orderId, quote: { ...quote, allowedTaker: thirdParty } };
+  const body = fixture();
+  body.orderStruct.allowedTakerDst = thirdParty;
+  let returned = false;
+  let reads = 0;
+  const checks: boolean[] = [];
+  const current: DeBridgeDlnStatusEvidence["account"] = (chain, address) => {
+    if (chain === quote.dstChainId && address === thirdParty) {
+      checks.push(returned);
+      if (returned) return "bark";
+    }
+    return account(chain, address);
+  };
+  const result = await readDeBridgeDlnStatus(restricted, {
+    // A second getter read would substitute a stale account lookup.
+    get account() { return ++reads === 1 ? current : account; },
+  }, {
+    cluster: "localnet",
+    async request() { returned = true; return { status: 200, body }; },
+  });
+  assert.deepEqual(result, unknown("invalid-response"));
+  assert.deepEqual(checks, [false, true]);
+  assert.equal(reads, 1);
+});
+
+test("a claim lookup cannot hide a new Bark taker", async () => {
+  const restricted = { orderId, quote: { ...quote, allowedTaker: thirdParty } };
+  const body = fixture("SentOrderCancel");
+  body.orderStruct.allowedTakerDst = thirdParty;
+  let changed = false;
+  const result = await readDeBridgeDlnStatus(restricted, {
+    account: (chain, address) => changed && chain === quote.dstChainId && address === thirdParty
+      ? "bark" : account(chain, address),
+    claim() { changed = true; return claim; },
+  }, transport(body));
+  assert.equal(changed, true);
+  assert.deepEqual(result, unknown("invalid-response"));
+});
+
+test("changed token evidence cannot authorize cancellation, claims or terminal states", async () => {
+  for (const stage of ["Created", "SentOrderCancel", "ClaimedOrderCancel", "Fulfilled"]) {
+    for (const token of [quote.srcChainTokenIn, quote.dstChainTokenOut, "both"]) {
+      let returned = false;
+      let claims = 0;
+      const result = await readDeBridgeDlnStatus(input, {
+        account(chain, address) {
+          const found = account(chain, address);
+          if (returned && found === reserve && (token === "both" || address === token)) {
+            return { ...reserve, decimals: 18 };
+          }
+          return found;
+        },
+        claim() { claims++; return claim; },
+      }, {
+        cluster: "localnet",
+        async request() { returned = true; return { status: 200, body: fixture(stage) }; },
+      });
+      assert.deepEqual(result, unknown("invalid-response"), stage + " " + token);
+      assert.equal(claims, 0);
+    }
+  }
 });
 
 test("changed account evidence during a read blocks recovery", async () => {
