@@ -1180,6 +1180,67 @@ for (const catchUp of [false, true]) {
     assert.doesNotMatch(JSON.stringify(logged), /"t[123]"|fixture-address/, "neither a status nor a log line names a transaction");
   });
 
+  // Only catch-up lets rows wait, and gives them up together.
+  if (catchUp) test("slots inside a stretch that was given up get no false order from a later process", async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-interior-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    // Ten slots of three trades wait behind newer ones, until the chain is more than 750 slots ahead of them.
+    const chain = Array.from({ length: 10 }, (_, at) => listedRow("h" + at, 1 + at));
+    const fetchImpl: FetchLike = async (_url, init) => {
+      const { method, params: [target, options] } = JSON.parse(init.body) as RpcCall;
+      if (method === "getSignaturesForAddress") {
+        const find = (signature: string) => chain.findIndex((row) => row.signature === signature);
+        const end = options.before === undefined ? chain.length : find(options.before);
+        return streamedReply(chain.slice(Math.max(options.until === undefined ? 0 : find(options.until) + 1, end - options.limit), end).reverse());
+      }
+      if (options.transactionDetails === "full") return refusal;
+      if (method === "getBlock") return streamedReply({ signatures: chain.filter(({ slot }) => slot === Number(target)).map(({ signature }) => signature) });
+      return streamedReply({ ...transaction("s" + chain.find(({ signature }) => signature === target)!.slot), transaction: { message: { accountKeys: ["fixture-address"] } } });
+    };
+    /** One scheduler with a store of its own, for as many polls as there are steps. */
+    const serve = async (fetchBatch: () => ReturnType<ReturnType<typeof createRpcFetcher>["fetchBatch"]>, steps: Array<() => void> = []) => {
+      let ready!: () => void;
+      const once = new Promise<void>((resolve) => { ready = resolve; });
+      const scheduler = startScheduler({
+        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, decode: buyOf, logger: { log() {} }, fetchBatch,
+        sleep: () => {
+          const step = steps.shift();
+          if (step !== undefined) return Promise.resolve(step());
+          ready();
+          return new Promise<void>(() => {});
+        },
+      });
+      await once;
+      await scheduler.stop();
+      assert.equal(scheduler.status().failures, 0);
+    };
+    await serve(createRpcFetcher({ url: "https://rpc.invalid", address: "fixture-address", limit: 10, catchUp, fetchImpl }).fetchBatch, [
+      () => {
+        for (let slot = 101; slot <= 110; slot += 1) for (const trade of [1, 2, 3]) chain.push(listedRow("t" + (10 * slot + trade), slot));
+        for (let slot = 201; slot <= 210; slot += 1) chain.push(listedRow("h" + slot, slot));
+      },
+      () => { for (let slot = 2_001; slot <= 2_010; slot += 1) chain.push(listedRow("h" + slot, slot)); },
+    ]);
+    const before = new FileEventStore(file);
+    assert.deepEqual(journalOf(file).map(({ slot }) => slot), [null, 101, 201], "the journal names both ends");
+    for (let slot = 101; slot <= 110; slot += 1) {
+      const own = [1, 2, 3].map((trade) => "t" + (10 * slot + trade));
+      assert.equal(before.all().some((event) => event.slot === slot), false, "none of them was read");
+      for (const list of [[own[0]!, own[2]!], own]) {
+        await serve(slotFetcher({ rows: list.map((signature) => listedRow(signature, slot)).reverse(), lists: { [slot]: list } }, catchUp).fetchBatch);
+        const store = new FileEventStore(file);
+        const stored = new Map(store.all().map((event) => [event.signature, event.transactionIndex]));
+        // The first slot has names, so a whole list can still order it. Inside, nobody knows which ones a list has to have.
+        const known = list === own && slot === 101;
+        assert.deepEqual(list.map((signature) => stored.get(signature)), list.map((_, at) => known ? at : undefined), "slot " + slot);
+        const claimed = store.tradesFor("A").filter(({ price }) => stored.get("t" + price) !== undefined && Math.floor(price / 10) === slot);
+        assert.deepEqual(claimed.map(({ price }) => "t" + price), known ? own : []);
+      }
+    }
+    assert.ok(new FileEventStore(file).orderingUncertainFor("A"));
+  });
+
   test("after a restart, a transaction with several trades gives a position to all of them or to none in its slot, catchUp " + catchUp, async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "bark-fetch-siblings-synthetic-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));

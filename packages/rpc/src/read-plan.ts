@@ -102,8 +102,10 @@ function abortError(signal: AbortSignal): unknown {
  * nothing, because spacing makes a full page take longer. A refusal when requests came no faster than
  * that is an outage, and waiting between them would not help.
  * So a refusal of a spaced request does not make the spacing last longer either.
+ *
+ * `unsent` ends a request that still waits for its turn, and is looked at right before each one starts. It does nothing to one that was sent.
  */
-export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
+export function paceAfterRefusal(fetchImpl: FetchLike): (...request: [...Parameters<FetchLike>, unsent?: AbortSignal]) => ReturnType<FetchLike> {
   const pause = createPause(60_000);
   let lastDispatchedAt = -Infinity;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -169,19 +171,21 @@ export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
     timer = setTimeout(dispatchOne, wait);
   };
 
-  return (url, init) => {
+  return (url, init, unsent) => {
+    if (unsent?.aborted) return Promise.reject(abortError(unsent));
     if (!pause.active()) return send(url, init);
-    if (init.signal?.aborted) return Promise.reject(abortError(init.signal));
+    const signal = init.signal === undefined ? unsent : unsent === undefined ? init.signal : AbortSignal.any([init.signal, unsent]);
+    if (signal?.aborted) return Promise.reject(abortError(signal));
     return new Promise<Awaited<ReturnType<FetchLike>>>((resolve, reject) => {
       const entry: {
         signal?: AbortSignal;
         onAbort?: () => void;
         run: () => void;
       } = {
-        signal: init.signal,
+        signal,
         run: () => {
-          if (init.signal?.aborted) {
-            reject(abortError(init.signal));
+          if (signal?.aborted) {
+            reject(abortError(signal));
             return;
           }
           try {
@@ -191,19 +195,19 @@ export function paceAfterRefusal(fetchImpl: FetchLike): FetchLike {
           }
         },
       };
-      if (init.signal) {
+      if (signal) {
         const onAbort = () => {
           const idx = waiting.indexOf(entry);
           if (idx >= 0) waiting.splice(idx, 1);
-          init.signal?.removeEventListener("abort", onAbort);
+          signal.removeEventListener("abort", onAbort);
           if (waiting.length === 0 && timer !== undefined) {
             clearTimeout(timer);
             timer = undefined;
           }
-          reject(abortError(init.signal!));
+          reject(abortError(signal));
         };
         entry.onAbort = onAbort;
-        init.signal.addEventListener("abort", onAbort, { once: true });
+        signal.addEventListener("abort", onAbort, { once: true });
       }
       waiting.push(entry);
       pump();

@@ -209,6 +209,14 @@ different list of `signatures`. The
 last row has a null slot, which says that more is missing than the journal names. A journal that was already longer before this
 limit keeps all its rows, and gets one such row if it has none. The limit does not cover conflicting events.
 
+**Lost rows without a gap of their own keep their slots on record.** A later process must not number trades from a list
+that lacks a row which an earlier process was shown. Such rows are those inside a given up stretch, those beyond a limit,
+and old ones that are not read. The fetcher hands over their slots once, as `forgottenSlots` (`{ from, to }`): on a batch,
+on the error of a failed poll, or at the stop. The store adds each slot for which the journal has no room left. They all
+stay in `<events>.pending.json` for good, and have a `from`. They are no gaps, so `/health` does not count them. After
+a restart, trades stored from such a slot have no position, whatever a list says. At most 100 ranges are kept.
+Beyond that the oldest ones become one range, and every slot between them counts as well.
+
 **The most requests of one poll** are `2 * limit + 1` (the listing, and a transaction and a position for each row
 of a full page) plus one version sample per `versionSampleEvery` rows of a page: 22 for `scripts/fetcher-rpc.mjs`.
 A sample that is due beyond that number waits for the next poll. Two requests come on top for each row left over from an
@@ -231,13 +239,15 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
 - The first block of a poll has 2 seconds, the others 5 together. If the first one fails or is not in order,
   or if the time runs out with fewer than `3 * limit` rows read, blocks are left alone for 5 minutes (10
   seconds if they worked before), doubling up to an hour. From the moment that a block fails, no more are asked for, even if
-  an earlier one is still on its way. Those under way are still used. The poll goes on with single reads, and lists older rows only if it can read some.
+  an earlier one is still on its way. One that the spacing after refused bursts still holds back is not sent either. Those under way are still used. The poll goes on with single reads, and lists older rows only if it can read some.
 - **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time,
   without the address among its accounts, or with an error, is read alone. If that answer has no logs or time either,
   the read counts as failed: it is retried, and leaves a gap after `maxReadAttempts`. It is never taken as seen.
   Only cut logs are final.
-  Once a block or a read has shown a success, no later answer that says "reverted" takes it back, and the next one must also have the
-  address among its accounts. Both are failed reads like the others.
+  Once a block or a read has shown a success, no later list and no later answer that says "reverted" takes it back. That holds with catch-up
+  on or off, also if the poll then fails or is cancelled, and also if only the spare copy of the read showed it. If
+  something was missing from that answer, the next one must also name the address among its accounts, and one that does
+  not is a failed read like the others.
   A block can also show a success for the address that no list has, or that the fetcher has forgotten. It is
   taken as if it were listed.
 - **Positions of a slot come from one list**, with catch-up on or off. If that list lacks a signature that the
@@ -257,6 +267,7 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   waiting until they are stored. Rows that the extra list after a spare found are included, even without `catchUp`.
   A stop or a crash leaves the file. The next process cannot read those rows any
   more and records them as gaps for good. What a poll had listed when a stop cut it off is in the file as well.
+  If only forgotten slots are left (see above), the file stays, and `/health` is not `degraded` because of it.
 - Rows that are given up, or that the listing did not reach, leave loss rows: the slots at both ends
   of the stretch, each with its own given up rows in `signatures`. If the second list fails, the page is read as before and the loss is recorded.
 

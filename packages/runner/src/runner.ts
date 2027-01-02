@@ -43,11 +43,13 @@ export type HistoryBatch = RpcTransaction[] & {
   readonly positionLists?: ReadonlyMap<number, ReadonlyMap<string, number>>;
   /** Transactions that the fetcher listed and has not read yet. Replaces what an earlier batch said. */
   readonly waitingGaps?: readonly FetchHistoryGap[];
+  /** Slots where the fetcher was shown a row that it does not deliver, without a gap that names it. The store gives no positions there once it was opened again. */
+  readonly forgottenSlots?: ReadonlyArray<{ readonly from: number; readonly to: number }>;
   /**
    * What the fetcher learned after this batch, asked for once polling has stopped: losses, and the rows that wait now.
    * The error of a poll can carry it too. For a poll that the stop itself cut off, it names the rows that were listed.
    */
-  readonly outstanding?: () => Promise<Pick<HistoryBatch, "historyGaps" | "waitingGaps">>;
+  readonly outstanding?: () => Promise<Pick<HistoryBatch, "historyGaps" | "waitingGaps" | "forgottenSlots">>;
 };
 
 export function unknownFetchGap(source: EventSource): HistoryGap {
@@ -58,15 +60,16 @@ export function unknownFetchGap(source: EventSource): HistoryGap {
 export function fetchEvidence(value: unknown, source: EventSource, field: "historyGaps" | "waitingGaps" = "historyGaps"): FetchGap[] {
   if (typeof value !== "object" || value === null) return [];
   const record = value as Record<string, unknown>;
+  const forgotten = field === "historyGaps" ? forgottenSlots(record.forgottenSlots, source) : [];
   let evidence = record[field];
   if (field === "historyGaps" && record.incompleteGaps !== undefined) {
     const incomplete = record.incompleteGaps;
-    if (!Array.isArray(incomplete)) return [unknownFetchGap(source)];
+    if (!Array.isArray(incomplete)) return [unknownFetchGap(source), ...forgotten];
     if (evidence === undefined) evidence = incomplete;
     else if (Array.isArray(evidence)) evidence = [...evidence, ...incomplete];
   }
-  if (evidence === undefined) return [];
-  if (!Array.isArray(evidence)) return [unknownFetchGap(source)];
+  if (evidence === undefined) return forgotten;
+  if (!Array.isArray(evidence)) return [unknownFetchGap(source), ...forgotten];
   return evidence.map((row: unknown): FetchGap => {
     if (typeof row !== "object" || row === null) return unknownFetchGap(source);
     const gap = row as Partial<FetchHistoryGap>;
@@ -87,6 +90,17 @@ export function fetchEvidence(value: unknown, source: EventSource, field: "histo
       reason: gap.reason,
       ...(gap.attempts === undefined ? {} : { attempts: gap.attempts }),
     };
+  }).concat(forgotten);
+}
+
+/** One row per range. The store keeps them apart from gaps. */
+function forgottenSlots(ranges: unknown, source: EventSource): FetchGap[] {
+  if (ranges === undefined) return [];
+  if (!Array.isArray(ranges)) return [unknownFetchGap(source)];
+  const isSlot = (slot: unknown): slot is number => typeof slot === "number" && Number.isSafeInteger(slot) && slot >= 0;
+  return ranges.map((range: unknown): FetchGap => {
+    const { from, to } = (typeof range === "object" && range !== null ? range : {}) as { from?: unknown; to?: unknown };
+    return isSlot(from) && isSlot(to) && from <= to ? { source, from, slot: to, reason: "fetch-expired" } : unknownFetchGap(source);
   });
 }
 

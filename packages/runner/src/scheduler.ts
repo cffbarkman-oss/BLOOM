@@ -223,6 +223,8 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
   let outstanding: SchedulerBatch["outstanding"];
   /** This loop wrote the marker that is on disk now. */
   let ownMarker = false;
+  /** It has written one before. From then on, what the store keeps in the marker after a clear is no evidence of an earlier process. */
+  let tookOver = false;
   let pendingWrite: ReturnType<typeof prepareRun> | null = null;
   let pendingResult: RunResult | null = null;
   let pendingRequestId: string | null = null;
@@ -237,8 +239,9 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     ...pendingFetchGaps,
   ];
   const recordMarker = (gaps: HistoryGap[]): void => {
-    if (ownMarker) options.store.recordPendingBatch(gaps, true);
+    if (tookOver) options.store.recordPendingBatch(gaps, true);
     else options.store.recordPendingBatch(gaps);
+    tookOver = true;
     ownMarker = true;
   };
   const clearMarker = (): void => {

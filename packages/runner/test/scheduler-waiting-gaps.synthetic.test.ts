@@ -1,6 +1,6 @@
 // Synthetic and offline: transactions that a fetcher listed but has not read yet stay on record between polls.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -400,6 +400,79 @@ test("a full journal does not hide which rows the last process left behind", asy
   assert.equal(journal().includes(9), false);
   runOnce(store, placed(), "pumpfun", buy, quiet);
   assert.deepEqual(positionsIn(file), [undefined, undefined]);
+});
+
+test("a slot that a stop cut off gets no false order from any later process, with or without room in the journal", async (t) => {
+  for (const room of [true, false]) {
+    const { file, run, marker, journal } = setup(t);
+    if (!room) new FileEventStore(file).recordHistoryGaps(Array.from({ length: 1_000 }, (_, at) => ({ source: "pumpfun" as const, slot: 100 + at, reason: "fetch-expired" as const })), true);
+    await run([Object.assign([], { waitingGaps: [{ ...row(9), signatures: ["b1", "b2", "b3"] }] })]);
+    // Two processes that know nothing of the slot write markers of their own, and take them back.
+    await run([batch([2_000])]);
+    const status = new FileEventStore(file).historyStatus();
+    await run([batch([2_001], [2_050]), batch([2_050], [])]);
+    assert.equal(journal().includes(9), room);
+    // The last row of a full journal only says that more is missing, so the slot it should have named is kept too.
+    assert.deepEqual(marker(), room ? [] : [9, 1_099]);
+    assert.deepEqual(new FileEventStore(file).historyStatus(), status, "what only positions depend on is no open work");
+    const replay = () => {
+      const store = new FileEventStore(file);
+      return { order: store.tradesFor("A").map(({ price }) => price), positions: store.all().map(({ transactionIndex }) => transactionIndex), uncertain: store.orderingUncertainFor("A") };
+    };
+    runOnce(new FileEventStore(file), placed(), "pumpfun", buy, quiet);
+    assert.deepEqual(replay(), { order: [1, 3], positions: [undefined, undefined], uncertain: true });
+    const all = ["b1", "b2", "b3"];
+    const whole = Object.assign(all.map((signature, at) => ({ ...tx(9), signature, transactionIndex: at })), { positionLists: new Map([[9, new Map(all.map((signature, at) => [signature, at] as const))]]) });
+    runOnce(new FileEventStore(file), whole, "pumpfun", buy, quiet);
+    const { order, positions, uncertain } = replay();
+    assert.deepEqual([order, uncertain], [[1, 2, 3], !room]);
+    assert.deepEqual(new Set(positions), new Set(room ? [0, 1, 2] : [undefined]));
+    // Another slot is not in doubt.
+    const other = Object.assign([{ ...tx(3_000), signature: "b7", transactionIndex: 4 }], { positionLists: new Map([[3_000, new Map([["b7", 4]])]]) });
+    runOnce(new FileEventStore(file), other, "pumpfun", buy, quiet);
+    assert.equal(new FileEventStore(file).all().at(-1)!.transactionIndex, 4);
+  }
+});
+
+test("forgotten slots are kept in the marker, for later processes only, and never in more than a hundred ranges", async (t) => {
+  const { file, run, journal } = setup(t);
+  const marked = () => (readPendingMarker(file + ".pending.json").gaps as FetchGap[]).map(({ from, slot }) => [from, slot]);
+  const forgets = (...ranges: unknown[]) => Object.assign([], { forgottenSlots: ranges }) as SchedulerBatch;
+  const at9 = (range: [number, number]) => forgets({ from: range[0], to: range[1] });
+  await run([at9([8, 10]), batch([20], [15]), batch([15], [])], (poll) => {
+    assert.deepEqual(marked(), [[[8, 10]], [[undefined, 15], [8, 10]], [[8, 10]]][poll - 1], "after poll " + poll);
+  });
+  assert.deepEqual(journal(), []);
+  const { unknownIntervals, unknownExtent } = new FileEventStore(file).historyStatus();
+  assert.deepEqual([unknownIntervals, unknownExtent], [[], false], "no gap of its own");
+  // The process whose fetcher said so still gets positions: that fetcher knows which rows it is about.
+  const own = new FileEventStore(file + ".own");
+  own.recordHistoryGaps([{ source: "pumpfun", from: 9, slot: 9, reason: "fetch-expired" } as FetchGap], true);
+  runOnce(own, placed(), "pumpfun", buy, quiet);
+  assert.deepEqual(own.all().map(({ transactionIndex }) => transactionIndex), [0, 1]);
+  runOnce(new FileEventStore(file), placed(), "pumpfun", buy, quiet);
+  assert.deepEqual(positionsIn(file), [undefined, undefined], "a later one does not");
+
+  // A failed poll and a stop say it too. What is not a range becomes a gap of unknown extent, as before.
+  const other = setup(t);
+  await other.run([Object.assign(failure([]), { forgottenSlots: [{ from: 5, to: 5 }] }), later(batch([]), async () => Object.assign(forgets({ from: 7, to: 7 }), { waitingGaps: [] }))]);
+  const of = (path: string) => (readPendingMarker(path + ".pending.json").gaps as FetchGap[]).map(({ from, slot }) => [from, slot]);
+  assert.deepEqual(of(other.file), [[5, 5], [7, 7]]);
+  await other.run([forgets({ from: 4, to: 3 }), Object.assign([], { forgottenSlots: 7 }) as unknown as SchedulerBatch]);
+  assert.deepEqual(of(other.file), [[5, 5], [7, 7]]);
+  assert.ok(other.journal().includes(null));
+
+  // Neighbours become one. Beyond the limit the oldest do too, and the slots between them then count as forgotten.
+  await other.run([forgets({ from: 6, to: 6 }, ...Array.from({ length: 150 }, (_, at) => ({ from: 1_000 + 2 * at, to: 1_000 + 2 * at })))]);
+  const ranges = of(other.file);
+  assert.equal(ranges.length, 100);
+  assert.deepEqual([ranges[0], ranges[1], ranges.at(-1)], [[5, 1_100], [1_102, 1_102], [1_298, 1_298]]);
+  // A marker that was changed by hand is believed in nothing up to its slot, and a damaged one leaves a gap.
+  for (const [content, kept] of [[[{ source: "pumpfun", slot: 30, from: "x", reason: "fetch-expired" }], [[0, 30]]], ["{", []]] as const) {
+    writeFileSync(other.file + ".pending.json", typeof content === "string" ? content : JSON.stringify(content));
+    await other.run([forgets({ from: 40, to: 40 })]);
+    assert.deepEqual(of(other.file), [...kept, [40, 40]]);
+  }
 });
 
 test("waiting rows that change within the same slots are written again", async (t) => {
