@@ -1450,7 +1450,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/simulate/src/honeypot.ts](../../packages/simulate/src/honeypot.ts) | `JSON.stringify` |
 | [packages/simulate/src/hyperliquid-liquidation-view.ts](../../packages/simulate/src/hyperliquid-liquidation-view.ts) | `BigInt` |
 | [packages/solana/src/account-data.ts](../../packages/solana/src/account-data.ts) | `Buffer.from`, `decodeAccountData` |
-| [packages/solana/src/base58.ts](../../packages/solana/src/base58.ts) | `BigInt`, `Number.parseInt`, `decodeBase58`, `encodeBase58` |
+| [packages/solana/src/base58.ts](../../packages/solana/src/base58.ts) | `BigInt`, `Number.parseInt`, `decodeBase58`, `decodeFixed`, `encodeBase58`, `encodeFixed` |
 | [packages/solana/src/bytes.ts](../../packages/solana/src/bytes.ts) | `BigInt`, `Buffer.from`, `Number.parseInt`, `TextEncoder` |
 | [packages/solana/src/denomination.ts](../../packages/solana/src/denomination.ts) | `JSON.stringify` |
 | [packages/solana/src/ed25519.ts](../../packages/solana/src/ed25519.ts) | `BigInt` |
