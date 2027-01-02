@@ -11,6 +11,8 @@ export * from "./watchlist-privacy.js";
 
 export * from "./listing-workflow.js";
 
+export { disallowedName } from "./data.js";
+
 export * from "./candles.js";
 
 export * from "./trending.js";
