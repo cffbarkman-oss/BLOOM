@@ -293,7 +293,7 @@ function tradeEvidence(quote: BuyQuote | SellQuote) {
     timestamp: 0, ixName: kind, mayhemMode: false, cashback: 0n, buybackFee: 0n, shareholders: [], layout: "v2",
   };
   const evidence: ParsedPumpTransaction = {
-    ...context, failed: false, computeUnits: null, unattributed: 0, trades: [trade], creates: [], completions: [],
+    ...context, failed: false, computeUnits: null, unattributed: 0, unreadable: 0, trades: [trade], creates: [], completions: [],
   };
   return { trade, evidence };
 }
