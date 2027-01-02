@@ -23,7 +23,7 @@ export type JupiterRouterBuildCheck =
 
 // Jupiter Swap IDL. ExactIn V2 has fixed offsets before the variable route plan.
 // Anchor discriminators are the first eight bytes of SHA-256("global:<name>").
-const ROUTER = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
+export const ROUTER = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
 const EVENT_AUTHORITY = "D8cy77BBepLMngZx6ZukaTff5hCt1HrWyKk3Hnd9oitf";
 const ROUTE_V2 = "bb64facc31c4af14";
 const SHARED_ACCOUNTS_ROUTE_V2 = "d19853937cfed8e9";
@@ -64,7 +64,7 @@ function checkRouteSteps(data: ByteReader): boolean {
   return inputBps === 10_000;
 }
 
-function instructionBytes(ix: JupiterRouterInstruction): Uint8Array {
+export function instructionBytes(ix: JupiterRouterInstruction): Uint8Array {
   return Uint8Array.from(atob(ix.data), char => char.charCodeAt(0));
 }
 
@@ -159,12 +159,20 @@ function checkBudget(instructions: readonly JupiterRouterInstruction[]): boolean
 }
 
 // Only called on our private copy of the bounded, acyclic DTO.
-function freezeSnapshot<T>(value: T): T {
+export function freezeSnapshot<T>(value: T): T {
   if (value !== null && typeof value === "object") {
     for (const child of Object.values(value)) freezeSnapshot(child);
     Object.freeze(value);
   }
   return value;
+}
+
+/** In execution order. The compiler packs the list that was checked. */
+export function routerInstructions(build: JupiterRouterBuild): readonly JupiterRouterInstruction[] {
+  return [
+    ...build.computeBudgetInstructions, ...build.setupInstructions, build.swapInstruction,
+    ...build.otherInstructions, ...(build.cleanupInstruction ? [build.cleanupInstruction] : []),
+  ];
 }
 
 /**
@@ -181,10 +189,7 @@ export function checkJupiterRouterBuild(
   try {
     const { build, payer, barkFeeAccounts } = snapshotRouterCheckInputs(request, value, policy);
     // Privileges are merged across instructions. Refuse even a read-only reference.
-    const instructions = [
-      ...build.computeBudgetInstructions, ...build.setupInstructions, build.swapInstruction,
-      ...build.otherInstructions, ...(build.cleanupInstruction ? [build.cleanupInstruction] : []),
-    ];
+    const instructions = routerInstructions(build);
     const blocked = (address: string) => barkFeeAccounts.includes(address);
     if (instructions.some(ix => blocked(ix.programId) || ix.accounts.some(a => blocked(a.pubkey))) ||
         Object.entries(build.addressesByLookupTableAddress ?? {}).some(([table, keys]) =>
