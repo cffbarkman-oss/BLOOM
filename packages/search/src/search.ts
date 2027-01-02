@@ -33,15 +33,18 @@ const identity = (value: unknown): value is string => typeof value === "string" 
   value.length <= MAX_ID_LENGTH && /^[A-Za-z0-9][A-Za-z0-9:._-]*$/.test(value);
 const text = (value: unknown, max: number, empty = false): value is string =>
   typeof value === "string" && value.length <= max && (empty || value.trim().length > 0) && wellFormed(value);
+/** A handle as `SocialService` stores it. */
+const storedHandle = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9_]{1,32}$/.test(value);
 const nullableText = (value: unknown, max: number): boolean => value === null || text(value, max);
 const nullableBoolean = (value: unknown): boolean => value === null || typeof value === "boolean";
 
-function validateDocument(doc: SearchDocument): void {
+function validateDocument(doc: SearchDocument, handle: unknown): void {
   if (doc.synthetic !== true || !kindSet.has(doc.kind) || !identity(doc.id) ||
       !text(doc.title, MAX_TITLE_LENGTH) || !nullableText(doc.ticker, MAX_TICKER_LENGTH) ||
       !text(doc.text, MAX_TEXT_LENGTH, true) ||
       !(doc.address === null || (identity(doc.address) && doc.address.length <= MAX_ADDRESS_LENGTH)) ||
       !(doc.ownerId === null || identity(doc.ownerId)) ||
+      !(handle === undefined || (doc.kind === "profile" && storedHandle(handle))) ||
       !(doc.associatedProjectId === undefined || (doc.kind === "token" && identity(doc.associatedProjectId))) ||
       !["public", "followers", "friends", "private", "unknown"].includes(doc.visibility) ||
       !["visible", "hidden", "removed", "unknown"].includes(doc.state) ||
@@ -134,10 +137,18 @@ function indexing(doc: Readonly<SearchDocument>): IndexedDocument {
       for (const token of skeleton.split(" ")) skeletonTerms.add(token);
     }
   }
+  if (doc.handle !== undefined) for (const token of tokenize(doc.handle)) terms.add(token);
   if (doc.text !== doc.address) {
     for (const token of tokenizeBody(doc.text)) terms.add(token);
   }
   return { doc, terms, skeletonTerms, names, skeletonNames };
+}
+
+/** The handle that a query spells out, as `alice` or `@alice` in any case, or null.
+ * It is compared whole, like an address: no words, prefixes or look-alikes. */
+function askedHandle(query: string): string | null {
+  const match = /^@?([A-Za-z0-9_]{1,32})$/.exec(query.trim());
+  return match === null ? null : match[1]!.toLowerCase();
 }
 
 function intersect(current: Set<string> | null, next: Set<string>): Set<string> {
@@ -246,7 +257,8 @@ export class SearchIndex {
     // Withdraw the previous terms before processing a replacement. A malformed
     // update for an identifiable record cannot leave stale searchable content.
     this.remove(doc.kind, doc.id);
-    validateDocument(doc);
+    const handle = doc.handle;
+    validateDocument(doc, handle);
     if (!this.subjectActive(doc.ownerId) || doc.state !== "visible" || doc.visibility === "private" || doc.visibility === "unknown") return;
     // A denied replacement has withdrawn its prior index terms, never
     // persisted/promoted its replacement, and cannot revive them on replay.
@@ -256,6 +268,7 @@ export class SearchIndex {
       text: doc.text, address: doc.address, ownerId: doc.ownerId, visibility: doc.visibility,
       state: doc.state, observedAt: doc.observedAt, barkLaunched: doc.barkLaunched, verifiedProject: doc.verifiedProject,
       ...(doc.associatedProjectId === undefined ? {} : { associatedProjectId: doc.associatedProjectId }),
+      ...(handle === undefined ? {} : { handle }),
     });
     const indexed = indexing(snapshot);
     const key = position(snapshot.kind, snapshot.id);
@@ -367,6 +380,12 @@ export class SearchIndex {
       if (item && this.subjectActive(item.doc.ownerId) && canSearch(item.doc, audience)) eligible.push(item);
     }
 
+    // Only the owner of the asked handle matches it exactly. Two visible claims to
+    // one handle mean that a row is out of date, so then neither is the owner.
+    const asked = askedHandle(query);
+    const claims = asked === null ? [] : eligible.filter(item => item.doc.handle === asked);
+    const handleOwner = claims.length === 1 ? claims[0] : undefined;
+
     let matchingVerified = false;
     const verifiedAddresses = new Map<string, string>();
     const items: SearchHit[] = eligible.map(item => {
@@ -382,12 +401,15 @@ export class SearchIndex {
       const allExact = queryWords.length !== 0 && queryWords.every(term => item.terms.has(term));
       const key = position(doc.kind, doc.id);
       const prefix = wordCandidates?.has(key) || skeletonCandidates?.has(key);
+      // A display name that copies a handle is words, never an exact match.
+      const exact = doc.handle === undefined ? exactName : item === handleOwner;
       const components: SearchComponents = {
-        verifiedMatch, exactAddress, textMatch: exactName ? 3 : allExact ? 2 : prefix ? 1 : 0,
+        verifiedMatch, exactAddress, textMatch: exact ? 3 : allExact ? 2 : prefix ? 1 : 0,
         recency: doc.observedAt, barkLaunched: doc.barkLaunched,
       };
       return {
         id: key, kind: doc.kind, subjectId: doc.id, title: doc.title,
+        ...(doc.handle === undefined ? {} : { handle: doc.handle }),
         ticker: doc.ticker, address: doc.address, label: null, components,
       };
     });
@@ -400,7 +422,8 @@ export class SearchIndex {
         const sameToken = hit.kind === "token" && hit.address !== null &&
           item.doc.associatedProjectId !== undefined && verifiedAddresses.get(item.doc.associatedProjectId) === hit.address;
         if (!hit.components.verifiedMatch && !sameToken &&
-            ((foldedName !== "" && item.names.has(foldedName)) ||
+            (item === handleOwner ||
+             (foldedName !== "" && item.names.has(foldedName)) ||
              (skeletonName !== "" && item.skeletonNames.has(skeletonName)))) {
           items[i] = { ...hit, label: "similar name" };
         }

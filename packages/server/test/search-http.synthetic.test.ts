@@ -241,3 +241,41 @@ test("search HTTP compliance filters stale promotional candidates before counts,
     assert.equal(result.body.nextCursor, undefined);
   }
 });
+
+test("a profile result carries its handle, leads its copies and leaves with its visibility", async t => {
+  const h = setup(t);
+  const server = h.create(h.options);
+  const profile = { ...h.doc, kind: "profile", ticker: null, text: "", observedAt: null, barkLaunched: null, verifiedProject: null } as const;
+  const holder: SearchDocument = { ...profile, id: "synthetic-z-owner", title: "Synthetic Juniper", handle: "cedar_wren" };
+  h.backend.upsert({ ...profile, id: "synthetic-a-copy", title: "cedar_wren", handle: "cedar_wren_", text: "I am @cedar_wren" });
+  h.backend.upsert({ ...profile, kind: "post", id: "synthetic-post", title: "cedar_wren", text: "cedar_wren" });
+  const without = await read(server, "reader", "?q=%40Cedar_Wren");
+  h.backend.upsert(holder);
+
+  const first = await read(server, "reader", "?q=%40Cedar_Wren&limit=1");
+  assert.equal(first.status, 200);
+  assert.equal(first.body.total, 3);
+  assert.deepEqual(first.body.items, [{
+    id: "profile:synthetic-z-owner", kind: "profile", subjectId: "synthetic-z-owner", title: "Synthetic Juniper",
+    handle: "cedar_wren", ticker: null, address: null, label: null,
+    components: { verifiedMatch: false, exactAddress: false, textMatch: 3, recency: null, barkLaunched: null },
+  }]);
+  const rest = await read(server, "reader", "?q=%40Cedar_Wren&limit=5&cursor=" + encodeURIComponent(first.body.nextCursor!));
+  assert.deepEqual(rest.body.items.map(item => [item.kind, item.handle, Object.hasOwn(item, "handle"), item.components.textMatch]),
+    [["post", undefined, false, 2], ["profile", "cedar_wren_", true, 2]]);
+  const projects = await read(server, "reader");
+  assert.equal(projects.body.total, 2);
+  assert.ok(projects.body.items.every(item => !Object.hasOwn(item, "handle")));
+
+  // A private or hidden owner leaves no handle or count behind.
+  for (const fields of [{ visibility: "private" }, { visibility: "unknown" }, { state: "hidden" }] as const) {
+    h.backend.upsert({ ...holder, ...fields });
+    for (const actor of ["reader", "other"] as const) {
+      assert.deepEqual((await read(server, actor, "?q=%40Cedar_Wren")).body, without.body, actor);
+    }
+    h.backend.upsert(holder);
+    assert.equal((await read(server, "other", "?q=cedar_wren")).body.items[0]?.handle, "cedar_wren");
+  }
+  h.block();
+  assert.equal((await read(server, "reader", "?q=cedar_wren")).body.total, 0);
+});
