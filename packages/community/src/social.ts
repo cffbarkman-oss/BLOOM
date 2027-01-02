@@ -42,6 +42,8 @@ interface State {
   readonly ids: ReadonlySet<string>;
   readonly lastId: string;
   readonly profiles: ReadonlyMap<string, ProfileData>;
+  /** The owner of each handle in use now. A profile has one handle, so a rename frees the old one. */
+  readonly handles: ReadonlyMap<string, string>;
   readonly wallets: ReadonlyMap<string, Extract<SocialRecord, { kind: "wallet" }>>;
   readonly follows: ReadonlyMap<string, Follow>;
   readonly friendships: ReadonlyMap<string, Friendship>;
@@ -228,6 +230,11 @@ function everListed(s: State, viewer: string, { revisions }: PostEntry, home: bo
 const everyPost = "all";
 const byAuthor = (id: string) => JSON.stringify(["author", id]);
 const onLink = ({ kind, id }: SocialLink) => JSON.stringify([kind, id]);
+/** Does another profile use this handle now? Handles are stored in lower case. */
+function handleTaken(s: State, { id, handle }: ProfileData): boolean {
+  const owner = s.handles.get(handle);
+  return owner !== undefined && owner !== id;
+}
 function relationTarget(s: State, actor: string, target: string): void {
   identifier(actor); identifier(target);
   if (actor === target) invalid();
@@ -264,7 +271,8 @@ function transitionFriendship(s: State, actor: string, target: string, action: F
 function replay(records: readonly SocialRecord[], from?: State): State {
   const state = {
     ids: new Set(from?.ids), lastId: from?.lastId ?? "",
-    profiles: new Map(from?.profiles), wallets: new Map(from?.wallets), follows: new Map(from?.follows),
+    profiles: new Map(from?.profiles), handles: new Map(from?.handles),
+    wallets: new Map(from?.wallets), follows: new Map(from?.follows),
     friendships: new Map(from?.friendships), onceFriends: new Set(from?.onceFriends), preferences: new Map(from?.preferences),
     posts: new Map(from?.posts), newest: new Map(from?.newest),
     holds: new Map(from?.holds), abuseAppeals: new Map(from?.abuseAppeals), guarded: from?.guarded ?? false, lastAt: from?.lastAt ?? 0,
@@ -277,13 +285,15 @@ function replay(records: readonly SocialRecord[], from?: State): State {
     let canonical: SocialRecord;
     switch (record.kind) {
       case "profile": {
-        const p = record.profile;
+        const p = record.profile, previous = state.profiles.get(p.id);
         const data = profileData(p.id, {
           handle: p.handle, displayName: p.displayName, bio: record.originalBio, links: p.links, privacy: p.privacy,
-        }, historicalHosts(p.bio, p.links), state.profiles.get(p.id), false);
-        if ([...state.profiles.values()].some(other => other.id !== p.id && other.handle === data.handle)) conflict();
+        }, historicalHosts(p.bio, p.links), previous, false);
+        if (handleTaken(state, data)) conflict();
         canonical = { ...base, kind: "profile", profile: data, originalBio: record.originalBio };
         state.profiles.set(p.id, data);
+        if (previous) state.handles.delete(previous.handle);
+        state.handles.set(data.handle, p.id);
         break;
       }
       case "wallet": {
@@ -573,7 +583,7 @@ export class SocialService {
     // Private owner metadata remains accessible; audience-facing copy has
     // no approved Q05 channel. Allow withdrawal to private visibility.
     if (profile.privacy.visibility !== "private") requireReconCompliance("publication");
-    if ([...s.profiles.values()].some(other => other.id !== owner && other.handle === profile.handle)) conflict();
+    if (handleTaken(s, profile)) conflict();
     if (!isDeepStrictEqual(profile, s.profiles.get(owner))) {
       this.append({ ...this.base(s), kind: "profile", profile, originalBio: input.bio }, profile.privacy.visibility !== "private");
     }
