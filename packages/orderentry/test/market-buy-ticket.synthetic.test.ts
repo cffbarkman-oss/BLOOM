@@ -3,11 +3,14 @@ import { test } from "node:test";
 import {
   OrderEntry, OrderEntryError, preview, type MarketBuyPreview, type MarketBuyQuote, type MarketBuyTicket,
 } from "../src/index.js";
+import { MAX_BUY_QUOTE_LIFETIME_SECONDS, readMarketBuyQuote, readMarketQuote } from "../src/market-buy-ticket.js";
 
 const U64_MAX = (1n << 64n) - 1n;
 const last = 1n << 53n;
 const start = 1_700_000_000;
 const end = start + 10;
+const wrappedSol = "So11111111111111111111111111111111111111112";
+const zeroMint = "1".repeat(32);
 const quote: MarketBuyQuote = {
   requestId: "synthetic-buy",
   network: "devnet",
@@ -55,6 +58,48 @@ test("block expiry and venue expiry each invalidate the review", () => {
     assert.throws(() => review.prepareTicket(height, now, shown), /quote expired/);
     assert.throws(() => review.prepareTicket(last, start, shown), /cancelled/);
   }
+});
+
+test("a buy quote lives for at most 30 seconds from its quote time", () => {
+  assert.equal(MAX_BUY_QUOTE_LIFETIME_SECONDS, 30);
+  // The venue limit is kept as it is. The bound never extends or shortens it.
+  for (const lifetime of [1, 29, 30]) {
+    const review = OrderEntry.marketBuy({ ...quote, expiresAt: start + lifetime });
+    assert.equal(review.preview.expiresAt, start + lifetime);
+    assert.equal(review.prepareTicket(last, start + lifetime - 1, review.preview).expiresAt, start + lifetime);
+    assert.throws(() => review.prepareTicket(last, start + lifetime, review.preview), /quote expired/);
+  }
+  for (const change of [
+    { expiresAt: start + 31 },
+    { quotedAt: end - 31 }, // The usual expiry with an older quote time.
+    { quotedAt: 0 },
+    { expiresAt: end * 1_000 }, // Milliseconds next to a quote time in seconds.
+    { quotedAt: start * 1_000, expiresAt: end * 1_000 },
+    { expiresAt: Number.MAX_SAFE_INTEGER },
+    { quotedAt: -Number.MAX_SAFE_INTEGER, expiresAt: Number.MAX_SAFE_INTEGER }, // Their distance is not a safe integer.
+  ]) {
+    const terms = { ...quote, ...change };
+    const refusal = { name: "TypeError", message: "buy quote lifetime is longer than 30 seconds" };
+    assert.throws(() => readMarketBuyQuote(terms), refusal, JSON.stringify(change));
+    assert.throws(() => OrderEntry.marketBuy(terms), refusal, JSON.stringify(change));
+  }
+});
+
+test("a prepared ticket is held to the same lifetime when its order reads it", () => {
+  const review = OrderEntry.marketBuy({ ...quote, expiresAt: start + 30 });
+  const ticket = review.prepareTicket(last, start, review.preview);
+  assert.equal(readMarketQuote(ticket, "buy").expiresAt, start + 30);
+  assert.throws(() => readMarketQuote({ ...ticket, expiresAt: start + 31 }, "buy"), /longer than 30 seconds/);
+  // The host sets the limit of a sell, so this one does not apply to it.
+  assert.equal(readMarketQuote({ ...ticket, side: "sell", expiresAt: start + 31 }, "sell").expiresAt, start + 31);
+});
+
+test("block height still cancels a review that has the longest lifetime", () => {
+  const review = OrderEntry.marketBuy({ ...quote, quoteMint: wrappedSol, expiresAt: start + 30 });
+  const shown = review.preview;
+  assert.equal(review.prepareTicket(last, start + 1, shown).checkedBlockHeight, last);
+  assert.throws(() => review.prepareTicket(last + 1n, start + 1, shown), /quote expired at block 9007199254740992;/);
+  assert.throws(() => review.prepareTicket(last, start + 1, shown), /cancelled/);
 });
 
 test("expiry takes precedence over a wrong preview", () => {
@@ -143,6 +188,19 @@ test("mint decoding counts leading zeroes and carries without BigInt conversions
     assert.throws(() => OrderEntry.marketBuy({ ...quote, tokenMint: "1" + tokenMint }), /mint addresses/);
   }
   assert.equal(conversions.mock.callCount(), 0);
+});
+
+test("an all-zero mint is refused on either side while wrapped SOL still passes", () => {
+  for (const change of [{ tokenMint: zeroMint }, { quoteMint: zeroMint }, { tokenMint: zeroMint, quoteMint: wrappedSol }]) {
+    assert.throws(() => OrderEntry.marketBuy({ ...quote, ...change }), /two distinct mint addresses/, JSON.stringify(change));
+  }
+  // One bit in the last or the first byte is enough. The last text is 2 to the power of 248.
+  const lowest = "1".repeat(31) + "2";
+  const first = "4uQeVj5tqViQh7yWWGStvkEG1Zmhx6uasJtWCJziofM";
+  for (const mint of [wrappedSol, lowest, first]) {
+    assert.equal(OrderEntry.marketBuy({ ...quote, quoteMint: mint }).preview.quoteMint, mint);
+    assert.equal(OrderEntry.marketBuy({ ...quote, tokenMint: mint }).preview.tokenMint, mint);
+  }
 });
 
 test("only observed devnet buys with distinct mints qualify", () => {

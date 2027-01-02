@@ -11,7 +11,7 @@ function refused(site: string, call: () => unknown): void {
 
 const base = {
   chain: "solana" as const,
-  wallets: ["w1"],
+  wallets: ["1".repeat(31) + "2"],
   premium: false,
   frontrun: false,
   sizing: { mode: "fixed" as const, sol: 0.1 },

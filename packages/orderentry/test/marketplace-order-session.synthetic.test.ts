@@ -277,7 +277,9 @@ test("every approved term is part of the approval", async () => {
   const ids = new Set([open().view().id]);
   const changes: Partial<MarketBuyQuote>[] = [
     { requestId: "synthetic-next" }, { quoteMint: "3".repeat(44) }, { tokenMint: "1".repeat(31) + "4" }, { amount: 25_002n },
-    { expectedOut: 10_002n }, { minOut: 9_998n }, { quotedAt: START - 1 }, { expiresAt: END + 1 },
+    { expectedOut: 10_002n }, { minOut: 9_998n }, { expiresAt: END - 1 },
+    // Differs from the one before only in its quote time. Both stay within the longest lifetime of a buy quote.
+    { quotedAt: START - 1, expiresAt: END - 1 },
   ];
   for (const change of changes) ids.add(open({ ticket: buyTicket(change) }).view().id);
   ids.add(open({ owner: encoded(otherOwner), transaction: transaction({ payer: otherOwner }) }).view().id);
