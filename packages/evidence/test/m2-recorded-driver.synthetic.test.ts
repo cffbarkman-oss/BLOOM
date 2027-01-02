@@ -11,7 +11,7 @@ import fc from "fast-check";
 import ts from "typescript";
 import {
   createM2RehearsalBundle, renderPlain, replayM2Rehearsal, runM2Rehearsal, serializeBundle,
-  type M2Recording, type M2RehearsalOptions, type M2RehearsalPorts, type M2StepName,
+  type M2CyclePorts, type M2CycleRecording, type M2Recording, type M2RehearsalOptions, type M2RehearsalPorts, type M2StepName,
 } from "../src/index.js";
 
 const RUN = "devnet-e2e-20261230T0930Z";
@@ -82,7 +82,7 @@ async function rehearse({ answers = {}, ports = {}, ...options }: Partial<Omit<M
 const results = (recording: M2Recording) => recording.steps.map(step => step.result);
 const stepOf = (recording: M2Recording, name: M2StepName) => recording.steps[NAMES.indexOf(name)]!;
 /** What a stored recording looks like after it was read back. */
-const stored = (recording: M2Recording): unknown => JSON.parse(JSON.stringify(recording));
+const stored = (recording: M2Recording | M2CycleRecording): unknown => JSON.parse(JSON.stringify(recording));
 const repoFile = (path: string) => readFileSync(new URL("../../../../" + path, import.meta.url), "utf8");
 /** The steps up to `name` passed, `name` has `result`, and nothing after it ran. */
 const stoppedAt = (name: M2StepName, result: string) =>
@@ -220,6 +220,10 @@ test("every way a step can fall short ends the run without a second call", async
 
 test("amounts decide the money conditions exactly, to the last unit", async () => {
   const cases: [M2StepName, Record<string, unknown>, string, "held" | "failed" | "unknown"][] = [
+    ["launch", { lamportsSpent: 500_000_000n, lamportsBudget: 500_000_000n }, "within-budget", "held"],
+    ["launch", { lamportsBudget: 500_000_001n }, "within-budget", "failed"],
+    ["launch", { lamportsSpent: 0n }, "within-budget", "failed"],
+    ["launch", { lamportsSpent: null, lamportsBudget: 500_000_001n }, "within-budget", "unknown"],
     ["launch", { lamportsSpent: 50_000_000n }, "within-budget", "held"],
     ["launch", { lamportsSpent: 50_000_001n }, "within-budget", "failed"],
     ["launch", { lamportsBudget: null }, "within-budget", "unknown"],
@@ -229,28 +233,92 @@ test("amounts decide the money conditions exactly, to the last unit", async () =
     ["buy", { tokensReceived: 9_007_199_254_740_992n, tokensMinimum: 9_007_199_254_740_993n }, "minimum-received", "failed"],
     ["buy", { tokensReceived: U64_MAX, tokensMinimum: U64_MAX }, "minimum-received", "held"],
     ["buy", { tokensReceived: U64_MAX - 1n, tokensMinimum: U64_MAX }, "minimum-received", "failed"],
+    ["buy", { tokensMinimum: 0n }, "minimum-received", "failed"],
+    ["buy", { tokensMinimum: 0n, tokensReceived: null }, "minimum-received", "unknown"],
+    ["buy", { lamportsSpent: 500_000_000n, lamportsMaximum: 500_000_000n }, "within-quoted-maximum", "held"],
+    ["buy", { lamportsMaximum: 500_000_001n }, "within-quoted-maximum", "failed"],
+    ["buy", { lamportsSpent: 0n }, "within-quoted-maximum", "failed"],
+    ["buy", { lamportsSpent: 0n, lamportsMaximum: null }, "within-quoted-maximum", "unknown"],
     ["buy", { lamportsSpent: 10_010_000n }, "within-quoted-maximum", "held"],
     ["buy", { lamportsSpent: 10_010_001n }, "within-quoted-maximum", "failed"],
     ["buy", { barkFeeLamports: 1n }, "zero-bark-fee", "failed"],
     ["sell", { tokensSold: 9_007_199_254_740_994n, tokensDebited: 9_007_199_254_740_994n }, "within-bought-amount", "failed"],
     ["sell", { tokensSold: 1n, tokensDebited: 1n }, "within-bought-amount", "held"],
+    ["sell", { tokensSold: 0n, tokensDebited: 0n }, "within-bought-amount", "failed"],
+    ["sell", { tokensSold: null }, "within-bought-amount", "unknown"],
     ["sell", { tokensDebited: 9_007_199_254_740_992n }, "exact-token-debit", "failed"],
     ["sell", { tokensSold: null }, "exact-token-debit", "unknown"],
     ["sell", { lamportsReceived: 9_800_000n }, "minimum-received", "held"],
     ["sell", { lamportsReceived: 9_799_999n }, "minimum-received", "failed"],
+    ["sell", { lamportsMinimum: 0n }, "minimum-received", "failed"],
+    ["sell", { lamportsMinimum: null, lamportsReceived: 0n }, "minimum-received", "unknown"],
     ["sell", { barkFeeLamports: 1n }, "zero-bark-fee", "failed"],
   ];
   for (const [name, facts, condition, outcome] of cases) {
-    const { recording } = await rehearse({ answers: { [name]: (reply: Reply) => { Object.assign(reply.facts, facts); return reply; } } });
+    const { recording, calls } = await rehearse({ answers: { [name]: (reply: Reply) => { Object.assign(reply.facts, facts); return reply; } } });
     const step = stepOf(recording, name);
     assert.equal(step.conditions[condition], outcome, name + " " + condition + " " + Object.values(facts).join());
     assert.equal(step.result, outcome === "held" ? "passed" : outcome);
-    if (outcome !== "held") assert.ok(step.reasons.includes(condition + ": " + outcome));
+    const report = replayM2Rehearsal(stored(recording));
+    if (outcome !== "held") {
+      assert.ok(step.reasons.includes(condition + ": " + outcome));
+      assert.deepEqual(results(recording), stoppedAt(name, outcome));
+      assert.equal(report.stoppedAt?.conditions[condition], outcome);
+      for (const later of NAMES.slice(NAMES.indexOf(name) + 1)) assert.ok(!calls.includes(later));
+    } else assert.equal(report.status, "all-steps-passed");
   }
   for (const amount of [U64_MAX + 1n, -1n, 10, 1.5, "01", "1e3", " 1", "", true, {}]) {
     const { recording } = await rehearse({ answers: { buy: reply => { reply.facts.tokensReceived = amount; return reply; } } });
     const step = stepOf(recording, "buy");
     assert.deepEqual([step.call, step.result, step.facts.tokensReceived], ["malformed", "unknown", null], String(amount));
+  }
+});
+
+test("one account cannot prove both mint and pool", async () => {
+  const { recording, calls } = await rehearse({ answers: { launch: reply => { reply.facts.pool = MINT; return reply; } } });
+  assert.deepEqual(results(recording), stoppedAt("launch", "unknown"));
+  assert.deepEqual(replayM2Rehearsal(stored(recording)).stoppedAt?.reasons, ["accounts-read-back: unknown"]);
+  assert.ok(!calls.includes("discover-listing"));
+});
+
+test("the full cycle stops on zero debits or minimums across restarts", async () => {
+  const digest = (label: string) => createHash("sha256").update(label).digest("hex");
+  for (const [step, condition] of [
+    ["create", "within-budget"], ["curve-trade", "minimum-received"],
+    ["graduate", "within-caps"], ["post-graduation-trade", "minimum-received"],
+  ] as const) {
+    const dispatched: string[] = [];
+    const receipt: M2CyclePorts["dispatch"] = async ({ step: name, cluster, genesis, inputsSha256 }) => {
+      const binding = { cluster, genesis, inputsSha256 };
+      const conditions = { finalized: "held", "receipt-matched": "held", "no-hard-stop": "held" } as const;
+      const facts = { signatureSha256: digest(name), slot: 1n, barkFeeLamports: 0n, lamportsSpent: 1n };
+      if (name === "create") return { ...binding,
+        conditions: { ...conditions, "expected-signers": "held", "admitted-programs": "held", "accounts-read-back": "held" },
+        facts: { ...facts, mint: MINT, pool: POOL, lamportsBudget: 1n, lamportsSpent: name === step ? 0n : 1n } };
+      if (name === "graduate") return { ...binding,
+        conditions: { ...conditions, "successor-owner": "held", "admitted-programs": "held" },
+        facts: { ...facts, successorPool: address("successor"), quoteRaisedLamports: 1n, depositLamports: 1n,
+          expectedDepositLamports: 1n, lamportsBudget: 1n, lamportsSpent: name === step ? 0n : 1n } };
+      return { ...binding, conditions: { ...conditions, "one-use-consent": "held" },
+        facts: { ...facts, tokensReceived: 1n, tokensMinimum: name === step ? 0n : 1n, lamportsMaximum: 1n } };
+    };
+    const ports: M2CyclePorts = {
+      genesisHash: async () => DEVNET, record: async () => true,
+      dispatch: async (input, signal) => { dispatched.push(input.step); return receipt(input, signal); },
+      status: receipt, readClaim: async () => { dispatched.push("claim"); throw new Error("unexpected claim"); },
+    };
+    const options = { cycle: "full-launch", runId: RUN, target: "devnet", mode: "send", now: () => START, ports,
+      plan: { approvedSha256: digest("synthetic"), barkFeeBps: 0,
+        graduation: { approved: true, disclosure: "devnet-scaled: not Config A", scaledQuoteTargetLamports: 1n } } } as const;
+    const { recording, stop } = await runM2Rehearsal(options);
+    assert.equal(stop, "failed", step);
+    const failed = replayM2Rehearsal(stored(recording)).stoppedAt;
+    assert.equal(failed?.name, step);
+    assert.equal(failed?.conditions[condition], "failed");
+    assert.equal(dispatched.at(-1), step);
+    dispatched.length = 0;
+    assert.equal((await runM2Rehearsal({ ...options, resume: stored(recording) })).stop, "failed");
+    assert.deepEqual(dispatched, []);
   }
 });
 

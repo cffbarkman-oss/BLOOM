@@ -192,6 +192,9 @@ interface StepSpec {
 
 const compare = (left: string | null | undefined, right: string | null | undefined, holds: (left: bigint, right: bigint) => boolean) =>
   left == null || right == null ? null : holds(BigInt(left), BigInt(right));
+const MAX_TRANSACTION_LAMPORTS = 500_000_000n;
+const withinLimit = (spent: bigint, limit: bigint) => 0n < spent && spent <= limit && limit <= MAX_TRANSACTION_LAMPORTS;
+const meetsMinimum = (received: bigint, minimum: bigint) => minimum > 0n && received >= minimum;
 const FINALIZED: Condition = { id: "finalized", holds: "The transaction is finalized without an error.", needs: ["signature"] };
 const CONSENT: Condition = { id: "one-use-consent", holds: "The operator saw the bound quote and confirmed it once." };
 const ZERO_BARK_FEE: Condition = { id: "zero-bark-fee", holds: "The Bark fee was read and is exactly 0.",
@@ -208,9 +211,9 @@ const STEPS: readonly StepSpec[] = [
       FINALIZED,
       { id: "expected-signers", holds: "Only the approved address and the fresh mint key signed." },
       { id: "admitted-programs", holds: "Every invoked program is on the allowlist." },
-      { id: "within-budget", holds: "The debit is at most the launch budget.",
-        measure: facts => compare(facts.lamportsSpent, facts.lamportsBudget, (spent, budget) => spent <= budget) },
-      { id: "accounts-read-back", holds: "The mint and pool were read back with the expected owners.", needs: ["mint", "pool"] },
+      { id: "within-budget", holds: "The debit is positive and within budget. The launch budget cannot exceed 0.5 SOL.",
+        measure: facts => compare(facts.lamportsSpent, facts.lamportsBudget, withinLimit) },
+      { id: "accounts-read-back", holds: "The mint and pool read back as distinct accounts with the expected owners.", needs: ["mint", "pool"] },
       ZERO_BARK_FEE, NO_HARD_STOP,
     ],
     facts: {
@@ -236,10 +239,10 @@ const STEPS: readonly StepSpec[] = [
     scenario: "buy", exitCheck: "buy-finalized-within-quote",
     conditions: [
       CONSENT, FINALIZED,
-      { id: "minimum-received", holds: "The tokens received are at least the minimum of the quote.",
-        measure: facts => compare(facts.tokensReceived, facts.tokensMinimum, (received, minimum) => received >= minimum) },
-      { id: "within-quoted-maximum", holds: "The debit is at most the maximum of the quote.",
-        measure: facts => compare(facts.lamportsSpent, facts.lamportsMaximum, (spent, maximum) => spent <= maximum) },
+      { id: "minimum-received", holds: "The tokens received meet a positive quoted minimum.",
+        measure: facts => compare(facts.tokensReceived, facts.tokensMinimum, meetsMinimum) },
+      { id: "within-quoted-maximum", holds: "The debit is positive and within the quote. The quoted maximum cannot exceed 0.5 SOL.",
+        measure: facts => compare(facts.lamportsSpent, facts.lamportsMaximum, withinLimit) },
       ZERO_BARK_FEE, NO_HARD_STOP,
     ],
     facts: {
@@ -253,11 +256,11 @@ const STEPS: readonly StepSpec[] = [
     step: "D7", name: "sell", port: "sell", title: "Sell the token", sends: true,
     scenario: "sell", exitCheck: "sell-finalized-within-quote",
     conditions: [
-      { id: "within-bought-amount", holds: "The amount sold is at most the amount bought.",
-        measure: (facts, earlier) => compare(facts.tokensSold, earlier[BUY]?.facts.tokensReceived, (sold, bought) => sold <= bought) },
+      { id: "within-bought-amount", holds: "The sale is positive and within the amount bought.",
+        measure: (facts, earlier) => compare(facts.tokensSold, earlier[BUY]?.facts.tokensReceived, (sold, bought) => 0n < sold && sold <= bought) },
       CONSENT, FINALIZED,
-      { id: "minimum-received", holds: "The lamports received are at least the minimum of the quote.",
-        measure: facts => compare(facts.lamportsReceived, facts.lamportsMinimum, (received, minimum) => received >= minimum) },
+      { id: "minimum-received", holds: "The lamports received meet a positive quoted minimum.",
+        measure: facts => compare(facts.lamportsReceived, facts.lamportsMinimum, meetsMinimum) },
       { id: "exact-token-debit", holds: "The token balance fell by exactly the amount sold.",
         measure: facts => compare(facts.tokensDebited, facts.tokensSold, (debited, sold) => debited === sold) },
       ZERO_BARK_FEE, NO_HARD_STOP,
@@ -429,11 +432,18 @@ function judge(spec: M2Checks, earlier: readonly Pick<M2RecordedStep, "facts">[]
   // Only an answer that arrived can hold evidence.
   const answer = given && (call === "received" || call === "malformed") ? given : readAnswer(spec, { conditions: {}, facts: {} });
   const conditions: Record<string, M2Outcome> = {};
-  for (const { id, needs, measure } of spec.conditions) {
-    const measured = measure?.(answer.facts, earlier);
+  for (const { id, needs = [], measure } of spec.conditions) {
+    let measured = measure?.(answer.facts, earlier);
+    // Graduation has no separate debit check beyond the full cycle's caps.
+    if (id === "within-caps" && measured === true)
+      measured = compare(answer.facts.lamportsSpent, "0", (spent, zero) => spent > zero);
     const outcome = measure === undefined ? answer.conditions[id]! : measured === null ? "unknown" : measured ? "held" : "failed";
-    const proven = call === "received" && (needs ?? []).every(name =>
-      answer.facts[name] !== null && !earlier.some(step => step.facts[name] === answer.facts[name]));
+    const required = needs.map(name => answer.facts[name]);
+    // Full-cycle creation measures mint/pool distinctness separately. A collision there is a known failure.
+    const distinct = required.length < 2 || new Set(required).size === needs.length;
+    const separateCheck = id === "accounts-read-back" && spec.conditions.some(c => c.id === "distinct-accounts" && c.measure !== undefined);
+    const proven = call === "received" && (distinct || separateCheck) && required.every((value, i) =>
+      value != null && !earlier.some(step => step.facts[needs[i]!] === value));
     conditions[id] = outcome === "held" && !proven ? "unknown" : outcome;
   }
   const outcomes = Object.values(conditions);

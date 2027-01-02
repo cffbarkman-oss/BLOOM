@@ -62,6 +62,9 @@ interface StepRule {
 
 const amounts = (left: string | null | undefined, right: string | null | undefined, holds: (left: bigint, right: bigint) => boolean) =>
   left == null || right == null ? null : holds(BigInt(left), BigInt(right));
+const MAX_TRANSACTION_LAMPORTS = 500_000_000n;
+const withinLimit = (spent: bigint, limit: bigint) => 0n < spent && spent <= limit && limit <= MAX_TRANSACTION_LAMPORTS;
+const meetsMinimum = (received: bigint, minimum: bigint) => minimum > 0n && received >= minimum;
 const FINALIZED: Condition = { id: "finalized", needs: ["signature"] };
 const CONSENT: Condition = { id: "one-use-consent" };
 const ZERO_BARK_FEE: Condition = { id: "zero-bark-fee", measure: facts => amounts(facts.barkFeeLamports, "0", (fee, zero) => fee === zero) };
@@ -74,7 +77,7 @@ export const REHEARSAL_STEPS: readonly StepRule[] = [
     step: "D5", name: "launch",
     conditions: [
       FINALIZED, { id: "expected-signers" }, { id: "admitted-programs" },
-      { id: "within-budget", measure: facts => amounts(facts.lamportsSpent, facts.lamportsBudget, (spent, budget) => spent <= budget) },
+      { id: "within-budget", measure: facts => amounts(facts.lamportsSpent, facts.lamportsBudget, withinLimit) },
       { id: "accounts-read-back", needs: ["mint", "pool"] },
       ZERO_BARK_FEE, NO_HARD_STOP,
     ],
@@ -93,8 +96,8 @@ export const REHEARSAL_STEPS: readonly StepRule[] = [
     step: "D6", name: "buy",
     conditions: [
       CONSENT, FINALIZED,
-      { id: "minimum-received", measure: facts => amounts(facts.tokensReceived, facts.tokensMinimum, (received, minimum) => received >= minimum) },
-      { id: "within-quoted-maximum", measure: facts => amounts(facts.lamportsSpent, facts.lamportsMaximum, (spent, maximum) => spent <= maximum) },
+      { id: "minimum-received", measure: facts => amounts(facts.tokensReceived, facts.tokensMinimum, meetsMinimum) },
+      { id: "within-quoted-maximum", measure: facts => amounts(facts.lamportsSpent, facts.lamportsMaximum, withinLimit) },
       ZERO_BARK_FEE, NO_HARD_STOP,
     ],
     facts: { signature: "signature", tokensReceived: "amount", tokensMinimum: "amount", lamportsSpent: "amount", lamportsMaximum: "amount", barkFeeLamports: "amount" },
@@ -102,9 +105,9 @@ export const REHEARSAL_STEPS: readonly StepRule[] = [
   {
     step: "D7", name: "sell",
     conditions: [
-      { id: "within-bought-amount", measure: (facts, earlier) => amounts(facts.tokensSold, earlier[BUY]?.facts.tokensReceived, (sold, bought) => sold <= bought) },
+      { id: "within-bought-amount", measure: (facts, earlier) => amounts(facts.tokensSold, earlier[BUY]?.facts.tokensReceived, (sold, bought) => 0n < sold && sold <= bought) },
       CONSENT, FINALIZED,
-      { id: "minimum-received", measure: facts => amounts(facts.lamportsReceived, facts.lamportsMinimum, (received, minimum) => received >= minimum) },
+      { id: "minimum-received", measure: facts => amounts(facts.lamportsReceived, facts.lamportsMinimum, meetsMinimum) },
       { id: "exact-token-debit", measure: facts => amounts(facts.tokensDebited, facts.tokensSold, (debited, sold) => debited === sold) },
       ZERO_BARK_FEE, NO_HARD_STOP,
     ],
@@ -271,7 +274,10 @@ function settle(run: Run, rule: StepRule, earlier: readonly RecordedStep[], clai
   for (const { id, needs = [], measure } of rule.conditions) {
     const measured = measure?.(facts, earlier);
     const outcome = measured === undefined ? (answered ? claimed.conditions[id]! : "unknown") : measured === null ? "unknown" : measured ? "held" : "failed";
-    const proven = call === "received" && needs.every(name => facts[name] !== null && !earlier.some(step => step.facts[name] === facts[name]));
+    const required = needs.map(name => facts[name]);
+    const distinct = required.length < 2 || new Set(required).size === needs.length;
+    const proven = call === "received" && distinct && required.every((value, i) =>
+      value != null && !earlier.some(step => step.facts[needs[i]!] === value));
     conditions[id] = outcome === "held" && !proven ? "unknown" : outcome;
   }
   const outcomes = Object.values(conditions);
