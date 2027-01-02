@@ -234,3 +234,71 @@ test("baseSymbolOf refuses control characters instead of stripping them into ano
     });
   }
 });
+
+/** The two total columns of one venue's row, split on the gap that padding leaves between them. */
+function totals(text: string, venue: string): string[] {
+  const row = text.split("\n").find((line) => line.startsWith("  " + venue + " "));
+  return (row ?? "").trim().split(/ {2,}/).slice(2);
+}
+
+function oneVenue(fields: Partial<Input["venues"][number]>): string[] {
+  const venue = { venue: "orca", pairs: 2, liquidityUsd: 0, volume24hUsd: 0, ...fields };
+  return totals(renderVenueSpread({ ...baseInput(), venues: [venue] }), "orca");
+}
+
+test("a venue total prints unknown, a floor or a measured figure, each column on its own", () => {
+  assert.deepEqual(oneVenue({ liquidityUnknownPairs: 2, volume24hUsd: 250 }), ["unknown", "250"]);
+  assert.deepEqual(oneVenue({ liquidityUsd: 900, volume24hUnknownPairs: 2 }), ["900", "unknown"]);
+  assert.deepEqual(oneVenue({ liquidityUnknownPairs: 2, volume24hUnknownPairs: 2 }), ["unknown", "unknown"]);
+  assert.deepEqual(oneVenue({ liquidityUsd: 100, liquidityUnknownPairs: 1, volume24hUsd: 7 }), [">= 100", "7"]);
+  assert.deepEqual(oneVenue({ liquidityUsd: 7, volume24hUsd: 1_234, volume24hUnknownPairs: 1 }), ["7", ">= 1,234"]);
+  assert.deepEqual(oneVenue({}), ["0", "0"]);
+  // A venue without pairs has nothing unknown, so its zero stays a zero.
+  assert.deepEqual(oneVenue({ pairs: 0, liquidityUnknownPairs: 0, volume24hUnknownPairs: 0 }), ["0", "0"]);
+});
+
+test("a floor is rounded down, so it never claims more than was measured", () => {
+  for (const [total, text] of [[100.6, ">= 100"], [0.9, ">= 0"], [0, ">= 0"], [-0, ">= 0"], [1_234.5, ">= 1,234"]] as const) {
+    assert.deepEqual(oneVenue({ liquidityUsd: total, liquidityUnknownPairs: 1, volume24hUsd: total, volume24hUnknownPairs: 1 }), [text, text]);
+  }
+  // A complete total keeps its nearest-dollar rounding.
+  assert.deepEqual(oneVenue({ liquidityUsd: 100.6, volume24hUsd: 100.4 }), ["101", "100"]);
+  // A floor as wide as its column still stands apart from the column before it.
+  const wide = renderVenueSpread({ ...baseInput(), venues: [{ venue: "orca", pairs: 2, liquidityUsd: 5, volume24hUsd: 1_234_567_890, volume24hUnknownPairs: 1 }] });
+  assert.match(wide, / 5 >= 1,234,567,890$/m);
+});
+
+test("explicit zero or undefined unknown counts leave the whole text unchanged", () => {
+  const before = renderVenueSpread(baseInput());
+  for (const count of [0, -0, undefined]) {
+    const venues = baseInput().venues.map((venue) => ({ ...venue, liquidityUnknownPairs: count, volume24hUnknownPairs: count }));
+    assert.equal(renderVenueSpread({ ...baseInput(), venues }), before);
+  }
+  assert.doesNotMatch(before, /unknown|>=/);
+});
+
+test("an unknown count that is negative, fractional or above pairs is refused by name", () => {
+  for (const field of ["liquidityUnknownPairs", "volume24hUnknownPairs"]) {
+    const path = ["venues", 0, field];
+    const name = "^renderVenueSpread: venues\\[0\\]\\." + field;
+    for (const value of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53]) {
+      rejects(withField(path, value), "RangeError", new RegExp(name + " must be a nonnegative safe integer$"));
+    }
+    for (const value of [3, Number.MAX_SAFE_INTEGER]) {
+      rejects(withField(path, value), "RangeError", new RegExp(name + " must not exceed pairs$"));
+    }
+    // A captured null is malformed, not a claim that every pair is known.
+    for (const value of [null, "1", 1n, true]) rejects(withField(path, value), "TypeError", new RegExp(name + " must be a number$"));
+  }
+});
+
+test("each venue field is read once, so a changing getter cannot pass the check and print another value", () => {
+  const reads: Record<string, number> = {};
+  const values = { venue: "orca", pairs: 2, liquidityUsd: 100, volume24hUsd: 50, liquidityUnknownPairs: 1, volume24hUnknownPairs: 2 };
+  const venue = {} as Input["venues"][number];
+  for (const [key, value] of Object.entries(values)) {
+    Object.defineProperty(venue, key, { enumerable: true, get: () => (reads[key] = (reads[key] ?? 0) + 1) === 1 ? value : Number.NaN });
+  }
+  assert.deepEqual(totals(renderVenueSpread({ ...baseInput(), venues: [venue] }), "orca"), [">= 100", "unknown"]);
+  assert.deepEqual(reads, Object.fromEntries(Object.keys(values).map((key) => [key, 1])));
+});
