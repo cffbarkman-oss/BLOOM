@@ -274,12 +274,15 @@ test("a carried state that cannot be read refuses each open stop and nothing els
     ["a throwing field", { get trailing(): never { return boom(); } }],
     ["a throwing proxy", new Proxy({}, { get: boom })],
     ["marks that cannot be listed", { trailing: new Proxy({}, { ownKeys: boom }) }],
-    // the keeper copies all marks before it decides: one throwing entry loses them all
-    ["one mark that throws", { trailing: { trail: mark(), get other(): never { return boom(); } } }],
   ];
   for (const [label, carried] of states) {
     for (const input of [priced(50), { ...priced(50), price: undefined }] as Market[]) {
       const got = outcomes(summarizeOrderBatch(batch, input, undefined, carried as KeeperState), batch.length);
+      if (label === "a throwing proxy") {
+        const unknown = refuse("keeper decision record cannot be read");
+        assert.deepEqual(got, [unknown, unknown, unknown, unknown, { decision: "cancelled", reason: "order is fired" }, unknown]);
+        continue;
+      }
       assert.deepEqual(got[0], refuse(UNREADABLE), label);
       assert.deepEqual(got[2], refuse(UNREADABLE), label);
       assert.deepEqual(got[1], { decision: "fire", reason: "immediate order" }, label);
@@ -294,8 +297,11 @@ test("a mark whose fields throw refuses its own stop only", () => {
   const broken = { get mint(): never { throw new Error("synthetic read failure"); } } as unknown as Mark;
   const batch = [stop("broken"), stop("trail")];
   const carried = carry({ broken, trail: mark() });
-  assert.throws(() => tick(batch, priced(95), carried), /synthetic read failure/u);
-  assert.deepEqual(outcomes(summarizeOrderBatch(batch, priced(95), undefined, carried), 2), [refuse(UNREADABLE), fires(95, 500, 100)]);
+  assert.deepEqual(decide(batch, priced(95), carried), [refuse(UNREADABLE), fires(95, 500, 100)]);
+  assert.deepEqual(tick(batch, priced(95), carried).state.terminal, { trail: { mint: MINT, status: "fired" } });
+  const entries = carry({ get broken(): never { throw new Error("unreadable entry"); }, trail: mark() });
+  assert.deepEqual(decide(batch, priced(95), entries), [refuse(UNREADABLE), fires(95, 500, 100)]);
+  assert.deepEqual(decide([stop("trail")], priced(95), entries), [fires(95, 500, 100)]);
 });
 
 test("an order that closes itself while it is read is refused, not dropped", () => {
@@ -305,9 +311,19 @@ test("an order that closes itself while it is read is refused, not dropped", () 
     const shifty = stop("trail");
     Object.defineProperty(shifty, "status", { enumerable: true, get: () => (reads++ < openReads ? "open" : "fired") });
     const [got] = outcomes(summarizeOrderBatch([shifty], priced(100), undefined, carry({ trail: mark() })), 1);
-    assert.ok(got);
+    assert.equal(reads, 1);
+    assert.deepEqual(got, openReads === 0 ? { decision: "cancelled", reason: "order is fired" } : notMet(100, 500, 100));
     seen[got.reason] = (seen[got.reason] ?? 0) + 1;
   }
+  // An actual mid-capture change is still refused under the original identity.
+  const changing = stop("trail");
+  Object.defineProperty(changing, "trigger", { get() {
+    changing.status = "fired";
+    return { kind: "immediate" };
+  } });
+  const [changed] = outcomes(summarizeOrderBatch([changing], priced(100), undefined, carry({ trail: mark() })), 1);
+  assert.deepEqual(changed, refuse("the keeper gives this trailing stop no decision"));
+  seen[changed.reason] = 1;
   assert.deepEqual(Object.keys(seen).sort(), [
     "order is fired",
     "the keeper gives this trailing stop no decision",
@@ -399,17 +415,23 @@ test("every mix of price, mark, distance and age matches the keeper", () => {
 
 test("before each tick of a price path the summary predicts what the keeper does", () => {
   const batch = [stop("tight", 100), stop("wide", 1_000), order("limit", { trigger: { kind: "price", op: "below", price: 90 } })];
-  let carried = emptyState();
-  const fired: string[][] = [];
-  [100, 104, 103, 102.96, 120, 119, 108, 107, 90].forEach((price, step) => {
-    const input = priced(price, 5, NOW + step * 10);
-    const summary = summarizeOrderBatch(batch, input, undefined, carried);
-    decide(batch, input, carried);
-    const result = tick(batch, input, carried);
-    assert.deepEqual([...summary.fireable].sort(), result.fired.map((f) => f.order.id).sort(), "price " + price);
-    fired.push([...summary.fireable]);
-    carried = result.state;
-  });
+  function predictions(shape: "legacy" | "current"): string[][] {
+    let carried = emptyState();
+    const fired: string[][] = [];
+    [100, 104, 103, 102.96, 120, 119, 108, 107, 90].forEach((price, step) => {
+      const input = priced(price, 5, NOW + step * 10);
+      const summary = summarizeOrderBatch(batch, input, undefined, carried);
+      decide(batch, input, carried);
+      const result = tick(batch, input, carried);
+      assert.deepEqual([...summary.fireable].sort(), result.fired.map((f) => f.order.id).sort(), "price " + price);
+      fired.push([...summary.fireable]);
+      carried = shape === "legacy" ? carry(result.state.trailing) : result.state;
+    });
+    return fired;
+  }
+  assert.deepEqual(predictions("current"), [[], [], [], ["tight"], [], [], ["wide"], [], ["limit"]]);
+  // Legacy snapshots hold only the marks.
+  const fired = predictions("legacy");
   // 1 % below 104 is 102.96; 1 % and 10 % below 120 are 118.8 and 108
   assert.deepEqual(fired, [[], [], [], ["tight"], [], [], ["tight", "wide"], ["tight", "wide"], ["tight", "wide", "limit"]]);
 });

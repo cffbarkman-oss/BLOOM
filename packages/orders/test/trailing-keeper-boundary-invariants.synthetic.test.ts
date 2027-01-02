@@ -151,8 +151,8 @@ test("distinct stops retain independent peaks across identical ticks after a fir
   const crossing = market(9_500, 24);
   const hit = checkedTick(batch, crossing, aged.state);
   assert.deepEqual(hit.fired.map(({ order }) => order.id), ["early"]);
-  assert.deepEqual(hit.state, raised.state);
-  // The caller persists fired status. KeeperState only carries marks.
+  assert.deepEqual(hit.state, { ...raised.state, terminal: { early: { mint, status: "fired" } } });
+  // The caller persists fired status.
   const persisted: Order[] = [late, { ...hit.fired[0].order, status: "fired" }];
   const replay = checkedTick(persisted, crossing, hit.state);
   for (const result of [hit, replay]) {
