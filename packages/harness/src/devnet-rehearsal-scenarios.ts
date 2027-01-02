@@ -13,10 +13,10 @@
  *   name the scenario's exit check and record every condition of it as `held`.
  * - A condition recorded as `failed` makes the scenario `failed`. Any other gap makes it `unknown`.
  *
- * Six passed scenarios are not a passed run, and no report is a sign-off. The other steps (the smoke and
- * drift reads, migration, the claim drill and the close-out) are judged by the run's own summary, and
- * Charlie reviews the evidence and signs off. Same-model review is not an audit; nothing here is cleared
- * for real funds.
+ * The six verdicts cover only these scenarios. For the M2 lifecycle use
+ * assessM2Lifecycle from @bark/harness. It reuses this judge and checks
+ * the recording against graduation, successor trade, claim and balance evidence.
+ * Charlie reviews the evidence and signs off.
  */
 
 export type DevnetRehearsalScenarioName =
