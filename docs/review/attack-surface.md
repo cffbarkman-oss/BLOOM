@@ -1249,6 +1249,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `.text`, `BigInt`, `JSON.parse`, `JSON.stringify`, `parseReply` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
 | [packages/eval/src/labelling.ts](../../packages/eval/src/labelling.ts) | `JSON.parse`, `parseLabels` |
+| [packages/eval/src/m2-rehearsal-score.ts](../../packages/eval/src/m2-rehearsal-score.ts) | `BigInt`, `JSON.stringify` |
 | [packages/eval/src/protocol.ts](../../packages/eval/src/protocol.ts) | `JSON.parse`, `JSON.stringify`, `parseHoldoutLabels`, `validateEvalProtocol` |
 | [packages/eval/src/replay-capture-records.ts](../../packages/eval/src/replay-capture-records.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/eval/src/signal-cache.ts](../../packages/eval/src/signal-cache.ts) | `JSON.parse` |
