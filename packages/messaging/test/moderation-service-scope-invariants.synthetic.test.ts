@@ -1105,7 +1105,7 @@ const mallory = actor("fixture-mallory"), erin = actor("fixture-erin");
 const staff = withRole("fixture-staff", "bark-moderator");
 
 const options = (overrides: Partial<MessagingOptions> = {}): MessagingOptions => ({
-  retentionSeconds: 10_000, windowSeconds: 100, accountMax: 500, roomMax: 500, requestMax: 5,
+  retentionSeconds: 10_000, windowSeconds: 100, accountMax: 500, roomMax: 500, requestMax: 5, inviteMax: 500,
   relationship: (identity, peerId) => [identity.principalId, peerId].includes(carol.principalId) ? "friends" : "others",
   eligibility: () => ({ eligible: true, reason: "eligible" }),
   ...overrides,
@@ -1260,7 +1260,7 @@ test("a lone surrogate message id is refused at send and breaks no page boundary
 test("constructor refuses unusable budgets and host hooks", () => {
   const open = (value: object) => new MessagingService(
     new InMemoryCommunityRepository<MessagingRecord>(iso), () => fixture.start, { ...options(), ...value });
-  for (const key of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"]) {
+  for (const key of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax", "inviteMax"]) {
     for (const bad of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, "10", undefined, null]) {
       assert.throws(() => open({ [key]: bad }), MessagingInputError, key + " " + String(bad));
     }
