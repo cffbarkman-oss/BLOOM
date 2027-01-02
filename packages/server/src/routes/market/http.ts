@@ -1,6 +1,7 @@
 import { translate } from "@bark/i18n";
 import { localizeStoredError } from "../../localized-error.js";
 import { CompliancePendingError, requireReconCompliance } from "@bark/compliance";
+import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import {
   apiError, isExhausted, mapRequestError, rateLimitHeaders, IDEMPOTENCY_KEY_HEADER,
@@ -9,7 +10,7 @@ import {
   type ErrorCode, type RouteMatch,
 } from "@bark/api";
 import { parseAuthorization, type KeyStore, type Verification } from "@bark/auth";
-import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, ObservedCandle } from "@bark/market";
+import type { MarketService, MarketSort, RouteQuoteRequest, DelistReason, MarketInterval, MarketCandleQuery, MarketCandleResult, ObservedCandle } from "@bark/market";
 import { isInterval, INTERVAL_SECONDS } from "@bark/chart";
 import { readBody } from "../launchpad/body.js";
 import { fingerprint, type IdempotencyStore } from "../launchpad/idempotency.js";
@@ -107,9 +108,27 @@ function candleQuery(url: URL, address: string | undefined) {
   return { asset: { chain, address }, request, width, limit, cursor };
 }
 
+type CandleRatio = ObservedCandle["priceRatios"]["open"];
+/** One validated row as the cursor scope hashes it: amounts as text, keys in code-unit order. */
+function scopeRow(row: ObservedCandle) {
+  const ratio = (value: CandleRatio) =>
+    value === null ? null : { denominator: value.denominator, numerator: value.numerator };
+  const { close, high, low, open } = row.priceRatios;
+  return {
+    close: row.close, coverage: row.coverage, finality: row.finality, high: row.high, low: row.low, open: row.open,
+    orderingUncertain: row.orderingUncertain,
+    priceRatios: { close: ratio(close), high: ratio(high), low: ratio(low), open: ratio(open) },
+    priceRounding: row.priceRounding, priceStatus: row.priceStatus, quoteMint: row.quoteMint, status: row.status,
+    time: row.time, trades: row.trades, volumeBase: units(row.volumeBase), volumeQuote: units(row.volumeQuote),
+  };
+}
+function units(value: bigint | null): string | null {
+  return value === null ? null : value.toString();
+}
+
 /** Select only declared display fields from the current host-bound read model. */
-function candleDto(row: ObservedCandle) {
-  const ratio = (value: ObservedCandle["priceRatios"]["open"]) =>
+function candleDto(row: ObservedCandle | ReturnType<typeof scopeRow>) {
+  const ratio = (value: CandleRatio) =>
     value === null ? null : { numerator: value.numerator, denominator: value.denominator };
   return {
     time: row.time, open: row.open, high: row.high, low: row.low, close: row.close,
@@ -164,6 +183,22 @@ function validateCandle(row: ObservedCandle, time: number, commitment: MarketCan
       !PRICE_FIELDS.every(field => validPricePair(row[field], row.priceRatios?.[field]))) return fail();
 }
 
+/** The same hash as `fingerprint("market:candles:v1", asset.address, checkedBody({ ...base, candles }))`.
+ * Cursors already handed out depend on that. The call would copy and sort every row. Here each literal has its keys
+ * in code-unit order already, and validation has settled every value. A new key must keep that order, and it ends
+ * all open cursors. */
+function candleScope(base: MarketCandleQuery & Omit<MarketCandleResult, "candles"> &
+  Pick<MarketCandleResult["stats"], "asset">, candles: readonly ReturnType<typeof scopeRow>[]): string {
+  const { commitment, disclosure, from, interval, stats, synthetic, to } = base;
+  const asset = { address: base.asset.address, chain: base.asset.chain };
+  return createHash("sha256").update(JSON.stringify(["market:candles:v1", asset.address, {
+    asset, candles, commitment, disclosure, from, interval,
+    stats: { asset, coverage: stats.coverage, disclosure: stats.disclosure, finality: stats.finality, from: stats.from,
+      to: stats.to, trades: stats.trades, usd: stats.usd, volumeBase: units(stats.volumeBase) },
+    synthetic, to,
+  }])).digest("hex");
+}
+
 /** The continuation identifies the last bucket in the same immutable observed
  * result. Content-addressing detects late updates or commitment upgrades even
  * before the prior page's position; no partial page is silently reinterpreted. */
@@ -172,11 +207,10 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
   const { from, to } = request;
   const result = await service(asset, request);
   if (result === null) return null;
-  const stats = result.stats;
-  if (!Array.isArray(result.candles) || result.candles.length !== (to - from) / width)
+  const { candles: rows, stats } = result;
+  if (!Array.isArray(rows) || rows.length !== (to - from) / width)
     throw new Error("inconsistent market candle range");
-  for (let i = 0; i < result.candles.length; i++) validateCandle(result.candles[i]!, from + i * width, request.commitment, asset.address);
-  const candles = result.candles.map(candleDto);
+  for (let i = 0; i < rows.length; i++) validateCandle(rows[i]!, from + i * width, request.commitment, asset.address);
   if (result.synthetic !== true || result.disclosure !== MARKET_CANDLE_DISCLOSURE ||
       stats.asset.chain !== asset.chain || stats.asset.address !== asset.address ||
       stats.from !== Math.max(0, to - 86_400) || stats.to !== to ||
@@ -186,10 +220,14 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
         : !validUnits(stats.volumeBase) || stats.coverage !== "partial" ||
           stats.finality !== (request.commitment === "finalized" ? "finalized" : "provisional")))
     throw new Error("inconsistent market candle snapshot");
-  const base = { synthetic: true, disclosure: MARKET_CANDLE_DISCLOSURE, asset, ...request,
+  const base = { synthetic: true as const, disclosure: MARKET_CANDLE_DISCLOSURE, asset, ...request,
     stats: { asset, from: stats.from, to: stats.to, volumeBase: stats.volumeBase, trades: stats.trades,
       finality: stats.finality, coverage: stats.coverage, usd: stats.usd, disclosure: stats.disclosure } };
-  const scope = fingerprint("market:candles:v1", asset.address, checkedBody({ ...base, candles }));
+  // The only page: there is no cursor to check and none to hand out, so nothing needs the scope.
+  if (cursor === null && rows.length <= limit) return { ...base, candles: rows.map(candleDto), nextCursor: null };
+  // The page is copied from the hashed rows, so it always shows what its cursor stands for.
+  const candles = rows.map(scopeRow);
+  const scope = candleScope(base, candles);
   let start = 0;
   if (cursor !== null) {
     const position = decodeCursor(cursor, scope);
@@ -199,7 +237,7 @@ async function candlePage(service: NonNullable<MarketOptions["service"]["candles
   }
   const items = candles.slice(start, start + limit);
   const nextCursor = start + items.length < candles.length ? encodeCursor(String(items.at(-1)!.time), scope) : null;
-  return { ...base, candles: items, nextCursor };
+  return { ...base, candles: items.map(candleDto), nextCursor };
 }
 
 function quoteRequest(url: URL): RouteQuoteRequest {
