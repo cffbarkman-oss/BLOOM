@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
-import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { EventEmitter, once } from "node:events";
+import fs, { mkdtempSync, rmSync } from "node:fs";
+import { request as rawRequest, type IncomingMessage, type ServerResponse } from "node:http";
+import { syncBuiltinESMExports } from "node:module";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { test, type TestContext } from "node:test";
 import { encodeCursor, paginate, MAX_CURSOR_LENGTH, R1_DISCOVERY_CURSOR_SCOPE, R1_ROUTES, type LaunchpadScope, type R1Discovery, type R1Activity, type R1Claims } from "@bark/api";
-import { hashKey, KeyStore, type Scope } from "@bark/auth";
+import { hashKey, KeyStore, type ApiKey, type Scope } from "@bark/auth";
 import { FileEventStore } from "@bark/runner";
-import { createServer, KeyIdentityProvider, type R1Options, type DraftRecord, type AccountContext } from "../src/index.js";
+import { createServer, KeyIdentityProvider, type R1Options, type DraftRecord, type AccountContext, type IdentityProvider, type KeyBinding } from "../src/index.js";
 import { account, beneficiaryId, credential, projectId, draftInput, observed, scoped, receipt, lifecycle, discoveryRow } from "./fixtures/launchpad.synthetic.js";
 
 const prefix = "/v1/views/r1/";
@@ -29,15 +32,26 @@ interface Setup {
   ports?: Partial<R1Options["ports"]>;
   configured?: boolean;
   bound?: boolean;
+  /** Replaces the key-bound provider, for a host that keeps its own live record. */
+  identity?: IdentityProvider;
 }
-/** In-memory HTTP boundary: no listen, sockets, real keys, or provider IO. */
+/** In-memory HTTP boundary: no listen, sockets, real keys, or provider IO. Only `hold` opens a loopback socket. */
 function fixture(t: TestContext, config: Setup = {}) {
   const context = config.context ?? { account, beneficiaryId };
-  const keys = new KeyStore([{ id: keyId, prefix: "synthetic", hash: hashKey(credential),
-    scopes: config.scopes ?? ["read"], label: "synthetic R1 fixture", createdAt: now, expiresAt: null }]);
-  const identity = new KeyIdentityProvider(keys, new Map(config.bound === false ? [] :
-    [[keyId, { ...context, scopes: config.grants ?? ["launchpad:read"] }]]));
+  const record: ApiKey = { id: keyId, prefix: "synthetic", hash: hashKey(credential),
+    scopes: config.scopes ?? ["read"], label: "synthetic R1 fixture", createdAt: now, expiresAt: now + 60 };
+  const keys = new KeyStore([record]);
+  const binding: KeyBinding = { ...context, scopes: config.grants ?? ["launchpad:read"] };
+  const bindings = new Map<string, KeyBinding>(config.bound === false ? [] : [[keyId, binding]]);
+  const identity = config.identity ?? new KeyIdentityProvider(keys, bindings);
+  const authenticate = t.mock.method(identity, "authenticate");
+  const clock = { read: () => now };
   const calls = { draft: 0, lifecycle: 0, discovery: 0, status: 0, receipts: 0 };
+  const peripheralCalls = { community: 0, support: 0 };
+  const peripheral: R1Options["peripheral"] = {
+    community() { peripheralCalls.community++; return null; },
+    support() { peripheralCalls.support++; return null; },
+  };
   const ports: R1Options["ports"] = {
     readDraft(ctx, id) { calls.draft++; return ctx.account.id === context.account.id && id === projectId ? scoped(ctx, observed(draft)) : null; },
     readLifecycle(ctx, id) { calls.lifecycle++; return id === projectId ? scoped(ctx, observed(lifecycle)) : null; },
@@ -55,10 +69,44 @@ function fixture(t: TestContext, config: Setup = {}) {
   const dir = mkdtempSync(join(tmpdir(), "bark-r1-views-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const server = createServer({
-    store: new FileEventStore(join(dir, "events.synthetic.jsonl")), now: () => now, keys,
-    ...(config.configured === false ? {} : { r1: { synthetic: true as const, identity, ports } }),
+    store: new FileEventStore(join(dir, "events.synthetic.jsonl")), now: () => clock.read(), keys, logger: { log() {} },
+    ...(config.configured === false ? {} : { r1: { synthetic: true as const, identity, ports, peripheral } }),
   });
-  return { calls, get<T = { error?: { code: string; message: string }; mode?: string }>(path: string, options: {
+
+  /** Sends a GET over a real socket and keeps its empty chunked body open while `between` changes the host.
+   * `late` is sent as the last chunk. Without it, the body ends empty. */
+  async function hold(path: string, between: () => void, late?: string) {
+    if (!server.listening) {
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      t.after(async () => {
+        server.closeAllConnections();
+        await new Promise<void>(resolve => { server.close(() => resolve()); });
+      });
+    }
+    const request = rawRequest({ host: "127.0.0.1", port: (server.address() as AddressInfo).port, agent: false,
+      method: "GET", path, headers: { authorization: "Bearer " + credential, "transfer-encoding": "chunked" } });
+    const answered = once(request, "response") as Promise<[IncomingMessage]>;
+    const received = once(server, "request") as Promise<[IncomingMessage, ServerResponse]>;
+    const before = authenticate.mock.callCount();
+    request.flushHeaders();
+    const [incoming, outgoing] = await received;
+    // The first check has passed. The handler now waits for a body that has sent nothing yet.
+    assert.equal(incoming.headers["transfer-encoding"], "chunked");
+    assert.equal(incoming.complete, false);
+    assert.equal(outgoing.headersSent, false);
+    assert.equal(authenticate.mock.callCount(), before + 1);
+    assert.equal(authenticate.mock.calls.at(-1)?.result?.principalId, keyId);
+    between();
+    request.end(late);
+    const [response] = await answered;
+    let text = "";
+    for await (const chunk of response.setEncoding("utf8")) text += chunk;
+    return { status: response.statusCode, headers: response.headers,
+      body: JSON.parse(text) as { error?: { code: string; message: string }; mode?: string } };
+  }
+
+  return { calls, peripheralCalls, record, keys, binding, bindings, authenticate, clock, hold, get<T = { error?: { code: string; message: string }; mode?: string }>(path: string, options: {
     method?: string; token?: string | null; body?: string;
   } = {}) {
     return new Promise<{ status: number; headers: Record<string, string>; body: T }>((resolve, reject) => {
@@ -298,6 +346,178 @@ test("the R1 receipt and claim presence panels cannot imply an observed empty fr
   assert.equal(result.body.data?.claimStatus.evidence.state, "unknown");
   assert.equal(result.body.data?.receipts.evidence.state, "unknown");
   assert.ok(!JSON.stringify(result.body).includes("synthetic-other-beneficiary"));
+});
+
+type Fixture = ReturnType<typeof fixture>;
+/** One valid request for each of the ten views. */
+const views: readonly string[] = R1_ROUTES.map(({ path }) => path.replace(":projectId", projectId) + params +
+  (path === R1_DISCOVERY_CURSOR_SCOPE ? "&commitment=finalized" : ""));
+const noReads = { draft: 0, lifecycle: 0, discovery: 0, status: 0, receipts: 0, community: 0, support: 0 };
+const reads = (h: Fixture) => ({ ...h.calls, ...h.peripheralCalls });
+
+/** Every way a key can stop speaking for the same account and read grant while an empty body is open. */
+const LOST: readonly (readonly [name: string, status: number, mode: "paper" | undefined, lose: (h: Fixture) => void])[] = [
+  ["revoked", 401, undefined, ({ keys }) => { assert.equal(keys.revoke(keyId), true); }],
+  ["expired", 401, undefined, ({ clock }) => { clock.read = () => now + 60; }],
+  ["issued again to another principal", 401, undefined, ({ keys, record, binding, bindings }) => {
+    keys.add({ ...record, id: "synthetic-other-key" });
+    bindings.set("synthetic-other-key", binding);
+  }],
+  ["left without the read scope", 403, undefined, ({ keys, record }) => { keys.add({ ...record, scopes: ["trade", "admin"] }); }],
+  ["left without a binding", 401, undefined, ({ bindings }) => { assert.equal(bindings.delete(keyId), true); }],
+  ["bound to another account", 401, undefined, ({ binding, bindings }) => {
+    bindings.set(keyId, { ...binding, account: { mode: "paper", id: "synthetic-other-account" } });
+  }],
+  ["bound to the same account id in another mode", 401, undefined, ({ binding, bindings }) => {
+    bindings.set(keyId, { ...binding, account: { mode: "demo", id: account.id } });
+  }],
+  ["bound to another beneficiary", 401, undefined, ({ binding, bindings }) => {
+    bindings.set(keyId, { ...binding, beneficiaryId: "synthetic-other-beneficiary" });
+  }],
+  // Another account is the stronger refusal, so it wins over the missing grant.
+  ["bound to another account without the grant", 401, undefined, ({ binding, bindings }) => {
+    bindings.set(keyId, { ...binding, account: { mode: "paper", id: "synthetic-other-account" }, scopes: [] });
+  }],
+  ["left without the launchpad read grant", 403, "paper", ({ binding, bindings }) => {
+    bindings.set(keyId, { ...binding, scopes: ["launchpad:draft", "launchpad:consent", "launchpad:claim"] });
+  }],
+];
+
+test("an R1 key lost while an empty chunked body is open reads and returns nothing", { timeout: 120_000 }, async t => {
+  assert.equal(new Set(views).size, 10);
+  for (const [name, status, mode, lose] of LOST) await t.test("key " + name, async t => {
+    for (const path of views) {
+      const h = fixture(t);
+      const refused = await h.hold(path, () => lose(h));
+      assert.equal(refused.status, status, path);
+      // The account mode is shown only while the key still speaks for that account.
+      assert.deepEqual(Object.keys(refused.body), mode === undefined ? ["error"] : ["mode", "error"], path);
+      assert.equal(refused.body.mode, mode);
+      assert.equal(refused.body.error?.code, "unauthorized");
+      assert.equal(refused.headers["www-authenticate"], status === 401 ? "Bearer" : undefined);
+      assert.equal(refused.headers["cache-control"], "no-store");
+      assert.ok(refused.headers["ratelimit-reset"]);
+      assert.deepEqual(reads(h), noReads, path);
+    }
+  });
+});
+
+test("an R1 key that is still valid after a held body gets the normal answer on every view", { timeout: 60_000 }, async t => {
+  const h = fixture(t);
+  const direct = fixture(t);
+  for (const path of views) {
+    // One second before expiry.
+    const held = await h.hold(path, () => { h.clock.read = () => now + 59; });
+    const normal = await direct.get(path);
+    assert.equal(held.status, 200, path);
+    assert.equal(held.body.mode, "paper");
+    assert.deepEqual(held.body, normal.body, path);
+    assert.deepEqual(h.authenticate.mock.calls.slice(-2).map(call => call.arguments[1]), [now, now + 59]);
+    h.clock.read = () => now;
+  }
+  // These are the reads that a lost key must never reach.
+  assert.deepEqual(reads(h), { draft: 2, lifecycle: 3, discovery: 1, status: 1, receipts: 2, community: 1, support: 1 });
+  assert.deepEqual(reads(direct), reads(h));
+});
+
+test("the second R1 key check comes before the late body is judged", { timeout: 60_000 }, async t => {
+  const h = fixture(t);
+  const valid = await h.hold(route("studio"), () => {}, "{}");
+  assert.equal(valid.status, 400);
+  assert.equal(valid.body.mode, "paper");
+  const lost = await h.hold(route("studio"), () => { h.keys.revoke(keyId); }, "{}");
+  assert.equal(lost.status, 401);
+  assert.deepEqual(Object.keys(lost.body), ["error"]);
+  // Query rules that run after the body also give way to the lost key.
+  h.keys.add(h.record);
+  const query = await h.hold(route("activity") + "&limit=0", () => { h.keys.revoke(keyId); });
+  assert.equal(query.status, 401);
+  assert.deepEqual(reads(h), noReads);
+});
+
+test("the second R1 key check needs a readable clock and never goes back in time", { timeout: 60_000 }, async t => {
+  for (const unreadable of [Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, undefined as unknown as number]) {
+    const h = fixture(t);
+    const refused = await h.hold(route("studio"), () => { h.clock.read = () => unreadable; });
+    assert.equal(refused.status, 401, String(unreadable));
+    assert.deepEqual(reads(h), noReads);
+  }
+  const broken = fixture(t);
+  const failed = await broken.hold(route("studio"), () => { broken.clock.read = () => { throw new Error("synthetic-hidden-clock"); }; });
+  assert.equal(failed.status, 500);
+  assert.equal(failed.body.error?.message, "request failed");
+  assert.deepEqual(reads(broken), noReads);
+  // A host clock that was set back is held at the request start, when this key was created.
+  const back = fixture(t);
+  assert.equal((await back.hold(route("studio"), () => { back.clock.read = () => now - 3600; })).status, 200);
+  assert.deepEqual(back.authenticate.mock.calls.map(call => call.arguments[1]), [now, now]);
+});
+
+test("an R1 host record edited in place mid-body is compared with the first binding", { timeout: 60_000 }, async t => {
+  type Live = { principalId: string; account: { mode: string; id: string; eventId?: string }; beneficiaryId: string; scopes: string[] };
+  const edits: readonly (readonly [string, number, (live: Live) => void])[] = [
+    ["principal", 401, live => { live.principalId = "synthetic-other-key"; }],
+    ["account id", 401, live => { live.account.id = "synthetic-other-account"; }],
+    ["account mode", 401, live => { live.account.mode = "demo"; }],
+    ["event", 401, live => { live.account.eventId = "synthetic-other-event"; }],
+    ["missing account", 401, live => { live.account = undefined as unknown as Live["account"]; }],
+    ["beneficiary", 401, live => { live.beneficiaryId = "synthetic-other-beneficiary"; }],
+    ["grant", 403, live => { live.scopes = ["launchpad:draft"]; }],
+    ["nothing", 200, () => {}],
+  ];
+  for (const [name, status, edit] of edits) {
+    const live: Live = { principalId: keyId, account: { mode: "event", id: account.id, eventId: "synthetic-event" },
+      beneficiaryId, scopes: ["launchpad:read"] };
+    const context = { account: { mode: "event" as const, id: account.id, eventId: "synthetic-event" }, beneficiaryId };
+    const h = fixture(t, { context, identity: { authenticate: () => live as ReturnType<IdentityProvider["authenticate"]> } });
+    const result = await h.hold(route("studio").replace(params, "?mode=event"), () => edit(live));
+    assert.equal(result.status, status, name);
+    assert.deepEqual(reads(h), { ...noReads, draft: status === 200 ? 1 : 0 }, name);
+  }
+});
+
+test("an R1 host binding cannot stand in for a key that was lost mid-body", { timeout: 60_000 }, async t => {
+  for (const lose of [
+    ({ keys }: Fixture) => { keys.revoke(keyId); },
+    ({ keys, record }: Fixture) => { keys.add({ ...record, id: "synthetic-other-key" }); },
+  ]) {
+    // This provider never looks at the key store, so the adapter has to.
+    const h = fixture(t, { identity: { authenticate: () => ({ principalId: keyId, account, beneficiaryId, scopes: ["launchpad:read"] }) } });
+    assert.equal((await h.hold(route("lifecycle"), () => lose(h))).status, 401);
+    assert.deepEqual(reads(h), noReads);
+  }
+});
+
+test("an R1 identity provider that fails after the body reads nothing and hides its error", { timeout: 60_000 }, async t => {
+  for (const [answer, status] of [
+    [() => null, 401],
+    [() => undefined as unknown as null, 401],
+    [() => { throw new Error("synthetic-hidden-provider"); }, 500],
+  ] as const) {
+    let answers = 0;
+    const h = fixture(t, { identity: { authenticate: () => answers++ === 0 ?
+      { principalId: keyId, account, beneficiaryId, scopes: ["launchpad:read"] } : answer() } });
+    const result = await h.hold(route("project"), () => {});
+    assert.equal(result.status, status);
+    assert.ok(!JSON.stringify(result.body).includes("synthetic-hidden"));
+    assert.equal(answers, 2);
+    assert.deepEqual(reads(h), noReads);
+  }
+});
+
+test("the R1 fixture writes no request log to standard error", { timeout: 60_000 }, async t => {
+  // The unit test gate captures a limited amount of output, and the default logger writes two records per request.
+  const written = t.mock.method(fs, "writeSync");
+  syncBuiltinESMExports();
+  try {
+    const h = fixture(t);
+    assert.equal((await h.get(route("studio"))).status, 200);
+    assert.equal((await h.hold(route("studio"), () => {})).status, 200);
+    assert.equal(written.mock.calls.filter(call => call.arguments[0] === 2).length, 0);
+  } finally {
+    written.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
 
 test.todo("TODO(frontier: F14): authorize actual R1 read purposes only with reviewed counsel and owner scope and transport");

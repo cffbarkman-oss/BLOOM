@@ -192,6 +192,50 @@ export interface ProjectConfiguration {
   readonly creatorBuy: boolean;
   readonly path: LaunchPath;
 }
+
+/** The networks that a launch can be approved for. `Project.chain` uses the same names. Mainnet is left out on purpose. */
+export type LaunchNetwork = "solana-devnet" | "solana-localnet";
+
+/** What the creator approved for one launch. It never changes. A builder needs nothing else from the project. */
+export interface LaunchSpecification {
+  readonly projectId: ProjectId;
+  /** The draft revision that the creator approved. */
+  readonly draftVersion: number;
+  readonly network: LaunchNetwork;
+  /** Pays for the launch and signs it. The network must record this wallet as the token's creator. */
+  readonly creatorWallet: string;
+  /** Public address of the token that the launch creates. */
+  readonly mint: string;
+  readonly identity: IdentityDisclosure;
+  readonly templateVersion: TemplateVersion;
+  readonly path: LaunchPath["kind"];
+  /** Exact base units. The team and ecosystem shares are parts of the fixed supply. */
+  readonly supply: SupplyConfiguration;
+  readonly creatorBuy: boolean;
+  readonly mintAuthority: "none";
+  readonly freezeAuthority: "none";
+  /** Bark takes nothing. The venue's and the network's own fees are not stated here. */
+  readonly barkFeeBps: 0;
+}
+
+/** One token creation, as the network shows it. */
+export interface TokenCreation {
+  readonly network: LaunchNetwork;
+  readonly mint: string;
+  /** The wallet that the network records as the creator. */
+  readonly creator: string;
+  readonly signature: string;
+  readonly slot: number;
+  /** "processed" can still be dropped by the network. */
+  readonly commitment: "processed" | "confirmed" | "finalized";
+}
+
+export interface ProjectLaunch {
+  readonly specification: LaunchSpecification;
+  /** Unknown until the approved creation has been observed. */
+  readonly creation: Evidence<TokenCreation>;
+}
+
 export interface Project extends ProjectConfiguration {
   readonly id: ProjectId;
   readonly creatorId: CreatorId;
@@ -203,6 +247,9 @@ export interface Project extends ProjectConfiguration {
   readonly beneficiaryInstruction: Evidence<BeneficiaryInstruction>;
   readonly claimReceiptReference: Evidence<ReceiptReference>;
   readonly evidence: readonly EvidenceReference[];
+  /** Absent in a draft. An edit can still change or drop it, so ask the creator launch workflow.
+   * That one reads the revisions in which the launch was approved and linked. */
+  readonly launch?: ProjectLaunch;
 }
 
 /** Preferred pilot configuration, not a finalized launch policy. */

@@ -142,7 +142,7 @@ separate host grant, never a user-provided query parameter or body field.
 
 | Method/path | Inputs | Result |
 | --- | --- | --- |
-| `GET /notifications/inbox` | Optional `limit` (1–200, default 50) and opaque user-scoped `cursor` | Synthetic page of currently visible items, latest created first, optional `nextCursor` |
+| `GET /notifications/inbox` | Optional `limit` (1–200, default 50) and opaque user-scoped `cursor` | Synthetic page of currently visible items, latest created first, each with a `read` label; `coverage` and `unread` for the whole inbox; optional `nextCursor` |
 | `POST /notifications/inbox/:notificationId/ack` | Owned item ID, no body/query/retry key; explicit host social-write grant required | Acknowledgement and original acknowledgement time; replay does not change it |
 
 Unconfigured service returns 501, invalid credentials 401, missing grants
@@ -153,3 +153,31 @@ page. The standalone read/draft client supports inbox reads only. The wallet cat
 tracking membership for inbox reads and acknowledgements. Market items
 recheck current firing access and publication scope. The outbox
 has no HTTP route, destination configuration or delivery/dequeue operation.
+
+### Read, unread or unknown
+
+A restart can lose the record of what a user has read. So the inbox says what
+it knows, and does not guess that a notice is new.
+
+| Field | Values | Meaning |
+| --- | --- | --- |
+| `items[].read` | `read` | The user acknowledged this notice. `acknowledgedAt` has the time |
+| | `unread` | The user has not acknowledged it, before or after a restart |
+| | `unknown` | It may have been read before a restart. Never show it as unread |
+| `coverage` | `complete` | The whole read history is known |
+| | `partial` | Some of it could not be read, or a visibility check gave no answer |
+| | `stale` | Only an older saved copy was loaded, so later acknowledgements may be missing |
+| | `unknown` | No saved copy was loaded |
+| `unread` | number | Exact count of unread notices in the whole inbox, the same on every page |
+| | `null` | Not known. It is always `null` unless `coverage` is `complete` |
+
+- An empty page means "nothing new" only with `coverage: "complete"`. With any
+  other value, notices may be missing.
+- The count is taken after the current publication check, before the page is cut.
+  Withheld categories and other users' notices are never in it.
+- Acknowledging an `unknown` notice makes it `read`. The coverage stays as it
+  was until the host loads the last saved copy, or until everything that could
+  be missing has expired.
+- The host saves and loads the history through `saveNotifications` and
+  `loadNotifications`. No host in this repository stores a copy yet
+  (Q05, Q08), so a restarted service answers `unknown` first.

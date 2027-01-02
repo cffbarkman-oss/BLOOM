@@ -7,8 +7,11 @@ export * from "./views.js";
 export * from "./routes.js";
 export * from "./service.js";
 export * from "./watchlist.js";
+export * from "./watchlist-privacy.js";
 
 export * from "./listing-workflow.js";
+
+export { disallowedName } from "./data.js";
 
 export * from "./candles.js";
 
@@ -17,3 +20,9 @@ export * from "./trending.js";
 export { capturedAlertSourceId, type MarketAlertRead } from "./alert-observations.js";
 
 export * from "./listing-report.js";
+
+export * from "./market-sell-listings.js";
+
+export {
+  MAX_HELD_LISTING_EVENTS, type SellListingEvent, type SellListingNotice, type SellListingObservation, type SellListingsCaughtUp,
+} from "./market-live-listing-fills.js";

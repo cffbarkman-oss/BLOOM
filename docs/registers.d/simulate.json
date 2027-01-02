@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/simulate",
   "path": "packages/simulate",
-  "tests": 41,
+  "tests": 126,
   "readmeRow": "| [@bark/simulate](docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | @bark/solana |",
-  "indexRow": "| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 41 | @bark/solana | #19 |",
+  "indexRow": "| [@bark/simulate](../docs/packages/simulate/README.md) | Sell-path simulation: build the request, classify the result, decide honeypot. | 126 | @bark/solana | #19 |",
   "section": [
     "### @bark/simulate",
     "",
@@ -16,6 +16,7 @@
     "",
     "- `@bark/simulate` ([src/index.ts](../packages/simulate/src/index.ts))",
     "  - From [src/honeypot.ts](../packages/simulate/src/honeypot.ts): `SellSimulationContext`, `SimulationRequest`, `SimulationResponse`, `Verdict`, `VerdictDetail`, `buildSellSimulation`, `classifySimulation`, `honeypotFactor`, `simulationCapacity`.",
+    "  - From [src/gate-trade-simulation.ts](../packages/simulate/src/gate-trade-simulation.ts): `BlockedTrade`, `JupiterTradeBuild`, `MatchedTrade`, `ReviewedTrade`, `ReviewedVenueFee`, `SimulatedTradeChanges`, `TRADE_SIMULATION_LIMITS`, `TradeRelease`, `TradeSimulationCall`, `TradeSimulationGap`, `TradeSimulationInput`, `TradeSimulationPort`, `TradeSimulationRefusal`, `TradeSimulationResult`, `TradeSimulationUse`, `gateTradeSimulation`, `reviewJupiterTrade`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

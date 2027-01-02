@@ -2,7 +2,7 @@ import { SolanaRpc, readProgramAccountData, decodeTokenAccount, isTokenProgram, 
   TOKEN_ACCOUNT_MIN_LENGTH, quoteDenomination, type RpcAccountInfo, type PublicKey } from "@bark/solana";
 import { decodePool, DISCRIMINATORS, PUMPSWAP_PROGRAM_ID, POOL_DECODED_LENGTH } from "@bark/pumpswap";
 import { renderPool } from "../pool.js";
-import { type Args, fail, serializeJson } from "./shared.js";
+import { type Args, fail, flagLine, layoutFlag, readNetwork, serializeJson } from "./shared.js";
 
 function readPoolVault(address: PublicKey, account: RpcAccountInfo, mint: PublicKey) {
   if (!isTokenProgram(account.owner)) throw new Error("pool vault: expected a token program account");
@@ -24,15 +24,17 @@ function readPoolVault(address: PublicKey, account: RpcAccountInfo, mint: Public
   return token;
 }
 
-async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<void> {
+async function runPool(rpc: SolanaRpc, target: string, json: boolean, rpcUrl: string): Promise<void> {
   const poolAccount = await rpc.getAccountInfo(target);
   if (poolAccount === null) {
     fail("no account at " + target, 1);
   }
+  // On the mainnet path the decoder refuses an unknown layout, before the vaults are read or anything is priced.
   const pool = decodePool(target, readProgramAccountData(poolAccount, {
     program: PUMPSWAP_PROGRAM_ID.toBase58(), name: "PumpSwap pool",
     discriminator: DISCRIMINATORS.pool, size: length => length >= POOL_DECODED_LENGTH,
-  }));
+  }), { network: readNetwork(rpcUrl, rpc.host) });
+  const flag = layoutFlag(pool.layout);
 
   const [baseAccount, quoteAccount] = await Promise.all([
     rpc.getAccountInfo(pool.poolBaseTokenAccount.toBase58()),
@@ -53,6 +55,8 @@ async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<v
   if (json) {
     process.stdout.write(serializeJson({
       pool: pool.address.toBase58(),
+      // A known pool's report names no layout, so the layout is added together with the warning.
+      ...(flag.warning === undefined ? {} : { layout: pool.layout, ...flag }),
       baseMint: pool.baseMint.toBase58(),
       quoteMint: pool.quoteMint.toBase58(),
       baseReserves: reserves.base,
@@ -67,11 +71,11 @@ async function runPool(rpc: SolanaRpc, target: string, json: boolean): Promise<v
     return;
   }
   const units = { base: quoteDenomination(pool.baseMint.toBase58()), quote: quoteDenomination(pool.quoteMint.toBase58()) };
-  process.stdout.write(renderPool(pool, reserves, units) + String.fromCharCode(10));
+  process.stdout.write(flagLine(flag) + renderPool(pool, reserves, units) + String.fromCharCode(10));
 }
 
 async function commandPool(args: Args, rpc: SolanaRpc): Promise<void> {
-      await runPool(rpc, args.target, args.json);
+      await runPool(rpc, args.target, args.json, args.rpcUrl);
       return;
     }
 

@@ -1,5 +1,5 @@
 import { SellRisk, sellExample } from "./sell-risk.synthetic.js";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { LaunchpadDiscovery } from "@bark/api-client";
 import type { FixtureConsent } from "./transfer-review.synthetic.js";
 import { readerSnapshot } from "./screen-witness.synthetic.js";
@@ -17,9 +17,10 @@ import { Register, initialFilters, type ProjectRow } from "./register.js";
 import { Amount, InfoDialog, ReadBoundary, StateBanner, Tabs, Toast, type ReadState } from "./components.js";
 
 import { readExamples, ReadStatus, type Example } from "./read-status.js";
-import { titles, type Page } from "./screen-titles.js";
+import { liveTitle, titles, type Page, type Route } from "./screen-titles.js";
 
 import { isReleaseTwo, PaperBanner } from "./release-two.js";
+import { LIVE_DISCLOSURE, liveActions, LiveDevnetWorkspace, LiveDisclosures, openLive, sameOriginPorts, type LiveDevnetPorts } from "./web-live-devnet-workspace.js";
 
 const densities = ["Simple", "Balanced", "Advanced"] as const;
 type Density = typeof densities[number];
@@ -50,13 +51,18 @@ function Reference() {
 }
 
 type ReadResult = {status:"loading" | "error"} | {status:"ready"; data: LaunchpadDiscovery};
-const route = (): Page | "missing" => {
+const route = (): Route => {
   const name = window.location.hash.slice(1) || "register";
-  return Object.hasOwn(titles,name) ? name as Page : "missing";
+  return name==="live" || Object.hasOwn(titles,name) ? name as Route : "missing";
 };
-export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureConsent?: FixtureConsent} = {}) {
+// `live` gives the live devnet mode its wallet, balances and transport. Without it, that mode can only read the market
+// of the page's own host. The fixed archive has no live mode.
+export function App({fixtureConsent,archive,live}: {archive?:ArchivePorts;fixtureConsent?: FixtureConsent;live?:LiveDevnetPorts} = {}) {
   const contract = !archive;
-  const [page, navigate] = useState(route);
+  const [current, navigate] = useState(route);
+  const isLive = contract && current==="live";
+  // No fixture screen or fixture read has the live route as its page.
+  const page: Page | "missing" = current==="live" ? "missing" : current;
   const [filters, changeFilters] = useState(initialFilters);
   const [selection, select] = useState<{id:string|null; row?:ProjectRow}>({id:null});
   const project=selection.id;
@@ -74,23 +80,44 @@ export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureCons
   const [offline, setOffline] = useState(!navigator.onLine);
   const [notice, announce] = useState("");
   const [read, setRead] = useState<ReadResult>({status:"loading"});
-  const previous = useRef(page);
+  const ports = useMemo(() => live ?? sameOriginPorts(window.location.origin), [live]);
+  // The open live session with the wallet address, its balances, the trade under review and the last trade sent. In memory only.
+  const session = useRef(openLive());
+  const [, redraw] = useState(0);
+  const actions = useMemo(() => liveActions(ports, () => session.current, next => { session.current = next; redraw(n=>n+1); }), [ports]);
+  const target = session.current.focus;
+  const previous = useRef(current);
   const returns = useRef(new Map<number, {id:string; scroll:number}>());
   const nextReturn = useRef(0);
   useLayoutEffect(() => {
-    document.title = (page === "missing" ? "Record not available" : titles[page]) + " · Bark";
-    if (previous.current === page) return;
-    previous.current = page;
+    document.title = (isLive ? liveTitle : page === "missing" ? "Record not available" : titles[page]) + " · Bark";
+    if (previous.current === current) return;
+    previous.current = current;
     const saved = returns.current.get(history.state?.barkReturn);
     const anchor = saved
       ? document.getElementById(saved.id) : null;
     (anchor ?? document.getElementById("route-title"))?.focus();
     if (anchor && saved) window.scrollTo(0, saved.scroll);
-  }, [page]);
+  }, [page,current,isLive]);
   useEffect(() => {
-    let current = true;
-    if (archive) archive.readDiscovery().then(data => { if (current) setRead({status:"ready", data}); },
-      () => { if (current) setRead({status:"error"}); });
+    if (!isLive) return;
+    const network = () => actions.networkChanged();
+    const restored = (event:PageTransitionEvent) => { if (event.persisted) network(); };
+    announce(LIVE_DISCLOSURE);
+    void actions.search();
+    // Quotes and balances grow old without an event. So the screen looks at the clock every second.
+    const clock = setInterval(() => redraw(n=>n+1), 1000);
+    window.addEventListener("online", network);
+    window.addEventListener("offline", network);
+    window.addEventListener("pageshow", restored);
+    return () => { clearInterval(clock); window.removeEventListener("online", network); window.removeEventListener("offline", network);
+      window.removeEventListener("pageshow", restored); actions.close(); announce("Fixture preview. Synthetic data only."); };
+  }, [isLive,actions]);
+  useLayoutEffect(() => { if (target) document.getElementById(target.id)?.focus(); }, [target]);
+  useEffect(() => {
+    let mounted = true;
+    if (archive) archive.readDiscovery().then(data => { if (mounted) setRead({status:"ready", data}); },
+      () => { if (mounted) setRead({status:"error"}); });
     let previousPage = route();
     const paperMode = (name:string)=>name==="paper" || name==="practice";
     const onHash = () => {
@@ -107,7 +134,7 @@ export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureCons
     window.addEventListener("online", network);
     window.addEventListener("offline", network);
     window.addEventListener("hashchange", onHash);
-    return () => { current = false; document.removeEventListener("visibilitychange",visibility); window.removeEventListener("pageshow",restored); window.removeEventListener("online",network); window.removeEventListener("offline",network); window.removeEventListener("hashchange", onHash); };
+    return () => { mounted = false; document.removeEventListener("visibilitychange",visibility); window.removeEventListener("pageshow",restored); window.removeEventListener("online",network); window.removeEventListener("offline",network); window.removeEventListener("hashchange", onHash); };
   }, [archive]);
   function apply(next: Density) {
     setDensity(next);
@@ -125,23 +152,26 @@ export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureCons
     }
   }}><a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById("content")?.focus(); }}>Skip to content</a>
     <header><span className="brand"><b aria-hidden="true">✦</b> Bark</span><span>Night Orchard</span>
-      <span className="scope">Simulation · {page==="paper" || page==="practice" || (contract && !isReleaseTwo(page) && !snapshot) ? "Paper" : snapshot?.mode ?? "Demo"}{isReleaseTwo(page)
-        ? <><span className="r2-synthetic-badge"> · Synthetic</span><span className="r2-no-observation"> · No qualified observation</span></> : (contract || read.status === "ready" && read.data.synthetic) && " · Synthetic"}</span></header>
+      <span className="scope">{isLive ? "Live · Solana devnet · Test network" : <>Simulation · {page==="paper" || page==="practice" || (contract && !isReleaseTwo(page) && !snapshot) ? "Paper" : snapshot?.mode ?? "Demo"}{isReleaseTwo(page)
+        ? <><span className="r2-synthetic-badge"> · Synthetic</span><span className="r2-no-observation"> · No qualified observation</span></> : (contract || read.status === "ready" && read.data.synthetic) && " · Synthetic"}</>}</span></header>
     <div className="layout"><aside><nav aria-label="Workspace"><a href="#register" aria-current={page==="register" ? "page" : undefined}>Project register</a>
       {(["studio","activity","account","support","market"] as const).map(key=><a href={"#"+key} key={key} aria-current={page===key ? "page" : undefined}>{titles[key]}</a>)}
-      <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a></nav>
-      <InfoDialog title="Preview details"><p>Private simulation with synthetic observations. Account disconnected.
+      <a href="#reference" aria-current={page==="reference" ? "page" : undefined}>Read model reference</a>
+      {contract && <a href="#live" aria-current={isLive ? "page" : undefined}>{liveTitle}</a>}</nav>
+      {!isLive && <InfoDialog title="Preview details"><p>Private simulation with synthetic observations. Account disconnected.
         This preview uses local fixtures. Financial actions are blocked.</p><label>Fixture read condition<select value={example} onChange={event=>{
           const next = event.target.value as Example;
           chooseExample(next);
           if (contract) selectProject(project);
           returns.current.clear();
           if (readerSnapshot(next) || ["denied","expired","mismatch"].includes(next)) { selectProject(null); changeFilters(initialFilters); rebind(n=>n+1); }
-        }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label>{archive && page==="register" && showRecords && <archive.ScreenWitness page={page} project={project}/>}</InfoDialog></aside>
-      <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / Workspace</p>
-        <h1 id="route-title" tabIndex={-1}>{page==="missing" ? "Record not available" : titles[page]}</h1></div>
+        }}>{Object.entries(readExamples).map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label>{archive && page==="register" && showRecords && <archive.ScreenWitness page={page} project={project}/>}</InfoDialog>}</aside>
+      <main id="content" tabIndex={-1}><div className="title"><div><p className="kicker">Night Orchard / {isLive ? "Live mode" : "Workspace"}</p>
+        <h1 id="route-title" tabIndex={-1}>{isLive ? liveTitle : page==="missing" ? "Record not available" : titles[page]}</h1></div>
         <label>Display density<select disabled={page==="project" || page==="studio" || page==="terminal"} value={density} onChange={e => apply(e.target.value as Density)}>
           {densities.map(d => <option key={d}>{d}</option>)}</select></label></div>
+        {isLive ? <><LiveDisclosures connected={session.current.account?.status==="connected"}/>
+          <ReadBoundary key="live"><LiveDevnetWorkspace ports={ports} session={session.current} actions={actions} offline={offline}/></ReadBoundary></> : <>
         <section className="disclosures" aria-label="Workspace disclosures">{page!=="register" && page!=="reference" &&
           <><div><h2>Identity</h2><p>{showRecords && ["project","lifecycle","claims","community"].includes(page) ? project ?? "No project binding" : "No verified binding"}</p></div>
           <div><h2>Authority</h2><p>Unverified · No spending grant</p></div></>}<div><h2>Access</h2><p>Read only · Disconnected</p></div>
@@ -164,6 +194,6 @@ export function App({fixtureConsent,archive}: {archive?:ArchivePorts;fixtureCons
         {showRecords && page!=="register" && <archive.ScreenWitness key={JSON.stringify([page,generation,project])} page={page} project={project}/>}
         {isReleaseTwo(page) && !offline && example==="archive" && <ReadBoundary key={JSON.stringify([page,generation,project,example])}>
           <archive.ReleaseTwoScreen page={page} project={project} select={selectProject}/></ReadBoundary>}
-        </> : page==="reference" ? <Reference/> : <p>Screen unavailable.</p>}
+        </> : page==="reference" ? <Reference/> : <p>Screen unavailable.</p>}</>}
         <Toast message={notice}/></main></div></div>;
 }

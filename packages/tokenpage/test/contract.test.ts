@@ -54,12 +54,12 @@ test("the page has exactly the documented top-level keys", () => {
 
 test("phase is decided by the launch, not by the chart", () => {
   assert.equal(composeTokenPage(input()).phase, "curve", "40 of 85 SOL raised is still on the curve");
-  const graduated = composeTokenPage(
+  const full = composeTokenPage(
     input({ launch: { targetLamports: 85_000_000_000n, raisedLamports: 85_000_000_000n, reservedReleasedBps: 0 } }),
   );
-  assert.equal(graduated.phase, "graduated");
-  // the candle count must not change the phase: a graduated token with one candle is still graduated
-  assert.equal(graduated.candles.length, 1);
+  assert.equal(full.phase, "target-reached", "a full raise is not a graduation");
+  // the candle count must not change the phase: a full raise with one candle is still target-reached
+  assert.equal(full.candles.length, 1);
 });
 
 test("the cost summary keeps its bigints and its parts sum", () => {

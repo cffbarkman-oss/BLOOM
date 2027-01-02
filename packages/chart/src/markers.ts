@@ -16,9 +16,14 @@
  * Unix seconds, a share outside 0..10000 bps, a period count beyond the launch package's own bound,
  * an array with holes or a window that ends before it starts throws a named error. A corrupt marker
  * on a chart reads as a fact, and silently dropping one hides the corruption, so neither happens.
+ *
+ * Two more markers come from observed chain events instead: a buy or sell of the viewer, and a
+ * graduation that a decoder verified. `buildTradeGraduationMarkers` makes both. An observed event can
+ * be undone or be out of date, so each of these markers says how far its evidence reaches.
  */
 
 import { MAX_SCHEDULE_PERIODS, type FeeSchedule, type FeeScheduleMode, type ReservedSupply } from "@bark/launch";
+import type { LiveChartNetwork } from "./live-market-chart-session.js";
 
 export type MarkerKind = "launch" | "graduation" | "fee-change" | "reserve-release";
 
@@ -29,6 +34,56 @@ export interface Marker {
   label: string;
   /** Optional value attached to the marker, in basis points (fee) or base units (reserve). */
   amount?: bigint;
+}
+
+/**
+ * A trade of the viewer. It is private, so it is not a `MarkerKind`: the compiler then refuses it wherever a
+ * public page takes `Marker[]`.
+ */
+export type OwnTradeMarkerKind = "buy" | "sell";
+
+/**
+ * How far the evidence for an observed event reaches.
+ * finalized: the event cannot be undone any more.
+ * provisional: confirmed a moment ago. A rollback can still undo it.
+ * stale: confirmed, but nobody saw it become final in time, or the source was not read lately. It may be undone.
+ * unknown: nobody knows the age of the source. Or a notice contradicts a finalized event.
+ */
+export type MarkerEvidence = "finalized" | "provisional" | "stale" | "unknown";
+
+/** What the marker of an observed event says besides its time, kind and label. */
+export interface ObservedMarker {
+  /** The canonical event id. */
+  readonly id: string;
+  readonly network: LiveChartNetwork;
+  readonly mint: string;
+  readonly signature: string;
+  readonly slot: number;
+  readonly evidence: MarkerEvidence;
+  /** Start of the bucket that holds the event, unix seconds. A candle of that bucket has the same `time`. */
+  readonly candleTime: number;
+  /** False when the chart has no candle for that bucket. Never move the marker to a neighbour then. */
+  readonly hasCandle: boolean;
+}
+
+/** One confirmed marketplace trade of the viewer. The label repeats what is not certain or not known. */
+export interface OwnTradeMarker extends ObservedMarker {
+  /** Never for a shared page, a link preview or another viewer. */
+  readonly audience: "private";
+  /** Unix seconds from the block. */
+  readonly time: number;
+  readonly kind: OwnTradeMarkerKind;
+  readonly label: string;
+  /** Token base units. Null when unknown, never zero. */
+  readonly amount: bigint | null;
+}
+
+/** The verified graduation of the chart's token. It is a public `Marker` too. */
+export interface VerifiedGraduationMarker extends ObservedMarker, Readonly<Omit<Marker, "kind" | "amount">> {
+  readonly audience: "public";
+  readonly kind: "graduation";
+  /** The pool where the token trades from then on. Null when unknown. */
+  readonly pool: string | null;
 }
 
 const BPS = 10_000;
@@ -142,12 +197,13 @@ export function launchMarker(startTime: number): Marker {
 }
 
 /**
- * Sorts markers by time and drops ones outside the displayed window, both ends included.
+ * Sorts markers by time and drops ones outside the displayed window, both ends included. It takes
+ * every kind of marker and keeps its type.
  *
  * The window must be finite, and it must not end before it starts. Every marker needs a finite
  * time, because a marker with a NaN time would otherwise vanish from every window silently.
  */
-export function markersInWindow(markers: Marker[], from: number, to: number): Marker[] {
+export function markersInWindow<M extends { readonly time: number }>(markers: readonly M[], from: number, to: number): M[] {
   assertDenseArray(markers, "markers");
   for (let position = 0; position < markers.length; position += 1) {
     const marker: unknown = markers[position];

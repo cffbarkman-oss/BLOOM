@@ -28,6 +28,7 @@ export interface LedgerAccount {
 
 /** One millionth of a base unit; this is a storage denomination, not a rounding/carry policy. */
 export interface CarriedFraction {
+  /** A supplied quantity, never negative. */
   readonly millionthsOfBaseUnit: bigint;
 }
 
@@ -50,7 +51,10 @@ export interface JournalEntry extends RecordBase {
   readonly debitAccount: LedgerAccount;
   readonly creditAccount: LedgerAccount;
   readonly asset: AssetIdentity;
-  /** Supplied integer base units, not a balance or a valuation. */
+  /**
+   * Supplied integer base units, not a balance or a valuation.
+   * Never negative: the debit and credit accounts carry the direction.
+   */
   readonly amount: bigint;
   readonly idempotencyKey: string;
   /** A journal entry need not concern a particular beneficiary. Unknown is never a wildcard. */
@@ -62,6 +66,7 @@ export interface Entitlement extends RecordBase {
   readonly beneficiaryId: BeneficiaryId;
   readonly accrualPeriodId: string;
   readonly asset: AssetIdentity;
+  /** Supplied integer base units, never negative. */
   readonly amount: bigint;
   readonly carriedFraction: CarriedFraction;
 }
@@ -117,6 +122,7 @@ export interface ClaimReceipt extends RecordBase {
   readonly beneficiaryId: BeneficiaryId;
   /** Asset reported by the receipt, not a computed conversion or payment instruction. */
   readonly asset: AssetIdentity;
+  /** Reported integer base units, never negative. */
   readonly amount: bigint;
   readonly idempotencyKey: string;
 }

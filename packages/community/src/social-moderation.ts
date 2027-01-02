@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { hasRole, requireRead, type ReviewerAssignment } from "./moderation.js";
 import {
   assertId, assertReason, assertTime, ModerationProjection,
@@ -116,29 +117,61 @@ function assertRecord(record: SocialModerationRecord): number {
   }
 }
 
+/** Neither target kind contains a colon, so two targets never share a key. */
+function targetKey(target: SocialTarget): string {
+  return target.kind + ":" + target.id;
+}
+
+/** Asks the host who owns the target now. The host gets a copy, so it cannot change the action. */
+function requireOwner({ target, affectedId }: SocialModerationAction, ownerOf: OwnerLookup): void {
+  if (ownerOf({ kind: target.kind, id: target.id }) !== affectedId) throw new Error("Invalid social moderation target owner");
+}
+
+/** All that the records read so far amount to. It never changes: later records go into a copy of
+ * its containers. So a view, or a read that host code interrupts, keeps the one that it took. */
+interface Replay extends SocialModerationSnapshot {
+  /** Copies of the records by id, in journal order. */
+  readonly records: ReadonlyMap<string, SocialModerationRecord>;
+  /** The targets that an active action hides, by key. */
+  readonly hidden: ReadonlySet<string>;
+  readonly lastId: string;
+  readonly lastAt: number;
+}
+const unread: Replay = { records: new Map(), actions: new Map(), appeals: new Map(), hidden: new Set(), lastId: "", lastAt: 0 };
+
+/** The replay with the next records behind it, or a refusal. `from` stays as it was either way.
+ * Only the owners of new targets are asked for here. */
+function extend(from: Replay, added: readonly SocialModerationRecord[], ownerOf: OwnerLookup): Replay {
+  if (!Array.isArray(added)) throw new Error("Invalid social moderation journal");
+  const projection = new ModerationProjection<SocialModerationAction>(
+    action => requireOwner(action, ownerOf), action => action.affectedId);
+  for (const [id, state] of from.actions) projection.actions.set(id, state);
+  for (const [id, state] of from.appeals) projection.appeals.set(id, state);
+  const records = new Map(from.records);
+  let { lastId, lastAt } = from;
+  for (const record of added as readonly SocialModerationRecord[]) {
+    const at = assertRecord(record);
+    if (at < lastAt) throw new Error("Social moderation clock moved backwards");
+    if (records.has(record.id)) throw new Error("Duplicate social moderation journal record");
+    // Checked before it is copied, because a copy would lose an extra field or an accessor.
+    const copy = structuredClone(record);
+    projection.apply(copy);
+    records.set(copy.id, copy);
+    lastId = copy.id; lastAt = at;
+  }
+  const hidden = new Set<string>();
+  for (const { state, action } of projection.actions.values()) {
+    if (state === "active") hidden.add(targetKey(action.target));
+  }
+  return { records, actions: projection.actions, appeals: projection.appeals, hidden, lastId, lastAt };
+}
+
 /** Pure replay, using a trusted lookup of immutable target ownership. A
  * corrupt action/target history invalidates reads rather than lifting a hide.
  * As with community moderation, replay is not proof of historic role grants. */
 export function replaySocialModeration(records: readonly SocialModerationRecord[], ownerOf: OwnerLookup): SocialModerationSnapshot {
-  const projection = new ModerationProjection<SocialModerationAction>(action => {
-    if (ownerOf(action.target) !== action.affectedId) throw new Error("Invalid social moderation target owner");
-  }, action => action.affectedId);
-  const ids = new Set<string>();
-  let lastAt = 0;
-  for (const record of records) {
-    const at = assertRecord(record);
-    if (at < lastAt) throw new Error("Social moderation clock moved backwards");
-    lastAt = at;
-    if (ids.has(record.id)) throw new Error("Duplicate social moderation journal record");
-    ids.add(record.id);
-    projection.apply(record);
-  }
-  return { actions: projection.actions, appeals: projection.appeals };
-}
-
-/** Neither target kind contains a colon, so two targets never share a key. */
-function targetKey(target: SocialTarget): string {
-  return target.kind + ":" + target.id;
+  const { actions, appeals } = extend(unread, records, ownerOf);
+  return { actions, appeals };
 }
 
 function requireIdentity(identity: CommunityIdentity): void {
@@ -161,6 +194,10 @@ function requireModerator(identity: CommunityIdentity): void {
  * Hidden originals and arbitrary audit records are not public DTOs. */
 export class SocialModerationService implements SocialVisibility {
   private writeUncertain = false;
+  /** The last replay that was accepted, and the reader that its records came from. It names who
+   * appealed and why: a # field stays out of a logged or serialized service. */
+  #kept = unread;
+  #reader?: CommunityRepository<SocialModerationRecord>["all"];
 
   constructor(
     private readonly repository: CommunityRepository<SocialModerationRecord>,
@@ -169,7 +206,7 @@ export class SocialModerationService implements SocialVisibility {
     private readonly reviewers: ReviewerAssignment = noReviewer,
   ) {
     // Refuse corrupt stored journals, including superseded moderation state.
-    this.snapshot();
+    this.current();
   }
 
   private assertReadable(): void {
@@ -178,20 +215,41 @@ export class SocialModerationService implements SocialVisibility {
     if (this.writeUncertain) throw new Error("Social moderation outcome unknown; reopen and validate the journal");
   }
 
-  private snapshot(): SocialModerationSnapshot {
+  /** What a replay of the whole journal gives now. The kept one is only a start: on every call the
+   * journal must confirm that it ends where that replay ended, and name the records behind it.
+   * Without that, every record is read again. Either way the host is asked for every owner again. */
+  private current(): Replay {
     this.assertReadable();
-    return replaySocialModeration(this.repository.all(), this.ownerOf);
+    const kept = this.#kept, reader = this.repository.all; // the one used is the one vouched for
+    const sameReader = reader === this.#reader;
+    const added = sameReader ? this.repository.since?.(kept.records.size, kept.lastId, reader) : undefined;
+    let replay = kept;
+    if (added) {
+      // In journal order, as in a full replay: first the owners of what is kept, then the new records.
+      for (const { action } of kept.actions.values()) requireOwner(action, this.ownerOf);
+      if (added.length !== 0) replay = extend(kept, added, this.ownerOf);
+    } else {
+      replay = extend(unread, reader.call(this.repository), this.ownerOf);
+      // Records are only ever added. A reader that lost or changed one may have lost a hide with it.
+      // A replaced reader is another authority on the journal, so it starts anew.
+      const records = [...replay.records.values()];
+      if (sameReader && ![...kept.records.values()].every((record, i) => isDeepStrictEqual(record, records[i]))) {
+        throw new Error("Social moderation journal lost or changed a record");
+      }
+    }
+    this.#kept = replay;
+    this.#reader = reader;
+    return replay;
   }
 
   private append(record: SocialModerationRecord): void {
-    this.assertReadable();
-    const prior = this.repository.all();
     // Stored corruption is an internal failure, not an ordinary user denial.
-    replaySocialModeration(prior, this.ownerOf);
-    try { replaySocialModeration([...prior, record], this.ownerOf); }
+    const prior = this.current();
+    try { extend(prior, [record], this.ownerOf); }
     catch { throw new SocialModerationDenied(); }
-    // Persist first. Refuse further reads as well as writes after an
-    // ambiguous append: a hide might be durable without our acknowledgment.
+    // Persist first. The record counts only when the journal names it.
+    // Refuse further reads as well as writes after an ambiguous
+    // append: a hide might be durable without our acknowledgment.
     try { this.repository.append(record); }
     catch (error) { this.writeUncertain = true; throw error; }
   }
@@ -203,10 +261,7 @@ export class SocialModerationService implements SocialVisibility {
 
   /** The targets hidden now, from one read of the journal. */
   view(): SocialVisibility {
-    const hidden = new Set<string>();
-    for (const { state, action } of this.snapshot().actions.values()) {
-      if (state === "active") hidden.add(targetKey(action.target));
-    }
+    const { hidden } = this.current();
     return { isHidden: target => { assertTarget(target); return hidden.has(targetKey(target)); } };
   }
 
@@ -241,12 +296,12 @@ export class SocialModerationService implements SocialVisibility {
 
   ownActions(identity: CommunityIdentity): readonly SocialModerationState[] {
     requireIdentity(identity);
-    return [...this.snapshot().actions.values()].filter(({ action }) => action.affectedId === identity.principalId);
+    return structuredClone([...this.current().actions.values()].filter(({ action }) => action.affectedId === identity.principalId));
   }
 
   ownAppeals(identity: CommunityIdentity): readonly AppealRecord[] {
     requireIdentity(identity);
-    return [...this.snapshot().appeals.values()].filter(({ appeal }) => appeal.appellantId === identity.principalId);
+    return structuredClone([...this.current().appeals.values()].filter(({ appeal }) => appeal.appellantId === identity.principalId));
   }
 
   /** Review case metadata only; no raw content, profile/wallet associations,
@@ -255,7 +310,7 @@ export class SocialModerationService implements SocialVisibility {
     requireIdentity(identity);
     if (!hasGlobalRole(identity, "independent-reviewer") ||
         identity.roles.some(grant => grant.role !== "independent-reviewer")) throw new SocialModerationDenied();
-    const state = this.snapshot();
+    const state = this.current();
     const pending = state.appeals.get(appealId);
     if (pending?.state !== "pending") throw new SocialModerationDenied();
     const active = state.actions.get(pending.appeal.actionId);
@@ -264,7 +319,7 @@ export class SocialModerationService implements SocialVisibility {
         this.reviewers.isAssigned(identity.principalId, SOCIAL_SCOPE, appealId) !== true) {
       throw new SocialModerationDenied();
     }
-    return { appeal: pending.appeal, action: active.action };
+    return structuredClone({ appeal: pending.appeal, action: active.action });
   }
 
   decide(identity: CommunityIdentity, id: string, appealId: string, outcome: AppealDecision["outcome"], reason: string): AppealDecision {

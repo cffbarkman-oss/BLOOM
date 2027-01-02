@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/lifecycle",
   "path": "packages/lifecycle",
-  "tests": 135,
+  "tests": 254,
   "readmeRow": "| [@bark/lifecycle](packages/lifecycle) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | @bark/frontier |",
-  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 135 | @bark/frontier | - |",
+  "indexRow": "| [@bark/lifecycle](../packages/lifecycle/README.md) | Launch lifecycle facts, declarative transitions, append-only event logs and fail-closed reconciliation stubs. | 254 | @bark/frontier | - |",
   "section": [
     "### @bark/lifecycle",
     "",
@@ -19,10 +19,13 @@
     "  - From [src/states.ts](../packages/lifecycle/src/states.ts): `AmountReceipt`, `LAUNCH_STAGES`, `LIFECYCLE_STATES`, `LaunchStage`, `LifecycleState`, `LifecycleStepRecord`, `OwnershipRecord`, `REVIEW_ACTIONS`, `ReviewAction`, `TERMINAL_STATES`, `TransferReceipts`.",
     "  - From [src/events.ts](../packages/lifecycle/src/events.ts): `EVIDENCE_PURPOSES`, `EvidencePurpose`, `LIFECYCLE_EVENT_TYPES`, `LifecycleEvent`, `LifecycleEventOf`, `LifecycleEventType`, `LifecycleEvidenceReference`, `LoggedLifecycleEvent`.",
     "  - From [src/table.ts](../packages/lifecycle/src/table.ts): `GuardName`, `LifecycleTransition`, `TRANSITION_TABLE`.",
-    "  - From [src/log.ts](../packages/lifecycle/src/log.ts): `FileEventLog`, `InMemoryEventLog`, `LifecycleClock`, `LifecycleEventLog`, `LifecycleLogError`, `lifecycleEventId`.",
+    "  - From [src/log.ts](../packages/lifecycle/src/log.ts): `FileEventLog`, `InMemoryEventLog`, `LifecycleClock`, `LifecycleEventLog`, `LifecycleLogError`, `LifecycleTimeline`, `LifecycleTimelineEntry`, `lifecycleEventId`, `summarizeLifecycleTimeline`.",
     "  - From [src/guards.ts](../packages/lifecycle/src/guards.ts): `GUARDS`, `GuardContext`, `GuardDenial`, `LifecycleGuard`, `deny`.",
-    "  - From [src/transition.ts](../packages/lifecycle/src/transition.ts): `canTransition`, `evaluateTransitionGuard`.",
-    "  - From [src/reconciliation.ts](../packages/lifecycle/src/reconciliation.ts): `NotImplementedError`, `ReconciliationInput`, `ReconciliationRecord`, `ReconciliationVerdict`, `reconcile`.",
+    "  - From [src/transition.ts](../packages/lifecycle/src/transition.ts): `TransitionExplanation`, `TransitionInput`, `TransitionRefusal`, `canTransition`, `evaluateTransitionGuard`, `explainTransition`.",
+    "  - From [src/reconciliation.ts](../packages/lifecycle/src/reconciliation.ts): `NotImplementedError`, `ReconciliationExplanation`, `ReconciliationGap`, `ReconciliationInput`, `ReconciliationRecord`, `ReconciliationVerdict`, `explainReconciliation`, `reconcile`.",
+    "  - From [src/bridge-progress.ts](../packages/lifecycle/src/bridge-progress.ts): `BridgeAmount`, `BridgeAsset`, `BridgeCommitment`, `BridgeConflict`, `BridgeExpiryReading`, `BridgeMismatch`, `BridgeNetwork`, `BridgeObservations`, `BridgePayment`, `BridgePaymentReading`, `BridgeProvider`, `BridgeReason`, `BridgeStatus`, `BridgeStep`, `BridgeStepStatus`, `BridgeTimeline`, `BridgeTimelineStep`, `BridgeTransfer`, `BridgeTransferIdentity`, `bridgeTransferTimeline`.",
+    "  - From [src/launch-graduation-lifecycle.ts](../packages/lifecycle/src/launch-graduation-lifecycle.ts): `AdmittedLaunchVenue`, `LAUNCH_READING_MAX_AGE_MS`, `LaunchChainEvent`, `LaunchChainEventKind`, `LaunchChainEventOf`, `LaunchCurveReading`, `LaunchEventGap`, `LaunchEventResult`, `LaunchGraduationLifecycle`, `LaunchGraduationOptions`, `LaunchMarket`, `LaunchMigration`, `LaunchNetwork`, `LaunchPhase`, `LaunchPhaseRequest`, `LaunchPhaseView`, `LaunchPoolReading`, `LaunchReadingVerdict`, `LaunchTradingPhase`, `LaunchTradingStatus`, `LaunchVenue`, `LaunchVenueAddress`, `createLaunchGraduationLifecycle`, `viewLaunchPhase`.",
+    "  - From [src/devnet-transport-states.ts](../packages/lifecycle/src/devnet-transport-states.ts): `DEVNET_TRANSPORT_MAX_AGE_MS`, `DevnetTransportReason`, `DevnetTransportRecord`, `DevnetTransportRequest`, `DevnetTransportStatus`, `DevnetTransportView`, `viewDevnetTransport`.",
     "  - From [src/policy.ts](../packages/lifecycle/src/policy.ts): `LifecyclePolicyConfig`, `LifecyclePolicyError`, `ProviderTimingPolicy`, `StepTimeoutPolicy`, `loadLifecyclePolicy`, `parseLifecyclePolicy`, `providerTimingPolicy`.",
     "  - From [src/provider.ts](../packages/lifecycle/src/provider.ts): `MockProviderAdapter`, `ProviderAdapter`, `ProviderDraft`, `ProviderDraftRequest`, `ProviderObservation`, `UnsignedProviderPlan`.",
     "- `@bark/lifecycle/harness` ([src/harness.ts](../packages/lifecycle/src/harness.ts))",
@@ -30,7 +33,7 @@
     "- `@bark/lifecycle/test-kit` ([test-kit/index.ts](../packages/lifecycle/test-kit/index.ts))",
     "  - Declared: `ContractKitImplementation`, `ContractKitResult`, `LifecycleRepositoryAdapter`, `lifecycleRepositoryContract`, `runContractKit`.",
     "",
-    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (21 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
+    "**Frontier stubs / TODOs:** [F4: Reconciliation and lifecycle guards](frontier/reconciliation.md) (20 markers); [F6: On-chain integration and transaction building](frontier/meteora-raydium-transactions.md) (5 markers).",
     ""
   ]
 }

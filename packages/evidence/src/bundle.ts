@@ -1,6 +1,8 @@
 import { mapAstraSolEvidence } from "./astrasol.js";
 import { modelCardFor } from "./modelcard.js";
-import { copyNeutral, isComplete, type Coverage, type Evidence } from "./evidence.js";
+import { copyNeutral, coverage, evidence, isComplete, type Coverage, type Evidence } from "./evidence.js";
+import type { M2RecordedStep } from "./m2-recorded-driver.js";
+import { replayM2Rehearsal, type M2CycleStep } from "./m2-full-launch-cycle.js";
 
 export type EvidenceSubject =
   | { readonly kind: "token"; readonly mint: string }
@@ -79,6 +81,36 @@ export function createEvidenceBundle(
   return copyNeutral({
     subject, asOf, entries: observations, grade: researchGrade(observations, asOf),
   });
+}
+
+/**
+ * A recorded M2 rehearsal as evidence about the token it launched, with one entry per step.
+ * `serializeBundle` and `renderPlain` take it like any other bundle.
+ *
+ * A step with an unknown outcome is `unknown`, and one that did not run is `unavailable`.
+ * Observed failures retain their reasons. Coverage counts both held and failed checks.
+ * No bundle without a mint or when full-cycle creation remains unknown.
+ * Throws a TypeError when the replay refuses the recording.
+ */
+export function createM2RehearsalBundle(recording: unknown, asOf: number): EvidenceBundle | null {
+  const report = replayM2Rehearsal(recording);
+  const { label, steps } = report;
+  const cycle = "plan" in report;
+  const mint = steps[0]?.facts.mint;
+  if (mint == null || cycle && steps[0]?.result === "unknown") return null;
+  const input = ({ result, reasons, cluster, facts }: M2RecordedStep | M2CycleStep) =>
+    result === "not-run" || result === "unsupported" ? { state: "unavailable" as const }
+      : result === "unknown" ? { state: "unknown" as const }
+      : { state: "observed" as const, value: { result, reasons, cluster, facts } };
+  return createEvidenceBundle({ kind: "token", mint }, steps.map(step => {
+    const outcomes = Object.values(step.conditions);
+    return evidence("fact", "m2-rehearsal." + step.name, input(step), {
+      source: cycle && report.plan?.graduation ? label + " / " + report.plan.graduation.disclosure : label,
+      observedAt: step.observedAt === null ? null : Math.floor(Date.parse(step.observedAt) / 1000),
+      coverage: coverage(outcomes.filter(outcome => outcome !== "unknown").length, outcomes.length),
+      confidence: null,
+    });
+  }), asOf);
 }
 
 /** TODO(Q09): choose providers, data retention, cost accounting and thresholds per field. */

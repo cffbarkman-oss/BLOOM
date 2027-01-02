@@ -20,6 +20,11 @@ export interface LifecycleEventLog {
   append(event: LifecycleEvent): LoggedLifecycleEvent;
   /** Detached append-ordered facts, not a reconciled state machine. */
   replay(): readonly LoggedLifecycleEvent[];
+  /**
+   * What replay holds for one launch, in the same order. It spares a reader that follows a live feed from
+   * copying every other launch for each event. Optional: a log without it is read through replay.
+   */
+  replayLaunch?(launchId: ProjectId): readonly LoggedLifecycleEvent[];
 }
 
 /** Stable across clock values, reloads and object-key ordering. No delimiter ambiguity. */
@@ -50,6 +55,7 @@ function decodeLine(line: string): LoggedLifecycleEvent {
 export class InMemoryEventLog implements LifecycleEventLog {
   readonly #records: LoggedLifecycleEvent[] = [];
   readonly #byId = new Map<string, LoggedLifecycleEvent>();
+  readonly #byLaunch = new Map<ProjectId, LoggedLifecycleEvent[]>();
   readonly #clock: LifecycleClock;
   #appending = false;
 
@@ -61,6 +67,10 @@ export class InMemoryEventLog implements LifecycleEventLog {
     if (this.#byId.has(entry.id)) throw new LifecycleLogError("duplicate lifecycle event id on replay");
     this.#records.push(entry);
     this.#byId.set(entry.id, entry);
+    const { launchId } = entry.event;
+    const launch = this.#byLaunch.get(launchId);
+    if (launch === undefined) this.#byLaunch.set(launchId, [entry]);
+    else launch.push(entry);
   }
 
   protected persist(_entry: LoggedLifecycleEvent): void {
@@ -93,6 +103,10 @@ export class InMemoryEventLog implements LifecycleEventLog {
 
   replay(): readonly LoggedLifecycleEvent[] {
     return structuredClone(this.#records);
+  }
+
+  replayLaunch(launchId: ProjectId): readonly LoggedLifecycleEvent[] {
+    return structuredClone(this.#byLaunch.get(launchId) ?? []);
   }
 }
 
@@ -201,14 +215,16 @@ function instant(recordedAt: string): readonly [seconds: number, fraction: strin
 
 /**
  * Summarize what the records say about one launch. Read-only: nothing is appended, repaired or approved.
- * Events are ordered by recorded time, and equal times keep the supplied order. Each launch starts at draft.
+ * Events are ordered by recorded time, and equal times keep the supplied order. For a replayed log pass
+ * "supplied": it is in append order already, and a clock that was set back would shuffle it.
+ * Each launch starts at draft.
  * An id that no record carries gives an empty timeline.
  * A contradictory event never moves a launch to a further stage. A contradictory incomplete, departure,
  * failure or reconciliation report still counts: dropping it would show the launch as healthier than reported.
  * A repeated or reused key never moves the launch.
  */
 export function summarizeLifecycleTimeline(
-  launchId: ProjectId, records: readonly LoggedLifecycleEvent[],
+  launchId: ProjectId, records: readonly LoggedLifecycleEvent[], order: "recorded-time" | "supplied" = "recorded-time",
 ): LifecycleTimeline {
   const supplied = elements(records);
   if (supplied === undefined) throw new LifecycleLogError("expected a list of lifecycle log records");
@@ -226,7 +242,7 @@ export function summarizeLifecycleTimeline(
       return [];
     }
   });
-  const ordered = [...readable].sort((a, b) =>
+  const ordered = order === "supplied" ? readable : [...readable].sort((a, b) =>
     a.seconds - b.seconds || (a.fraction < b.fraction ? -1 : a.fraction > b.fraction ? 1 : a.position - b.position));
 
   let state: LifecycleState = "draft";

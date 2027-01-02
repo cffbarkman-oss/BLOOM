@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { ByteReader } from "@bark/solana";
+import { decodePumpEvent, decodeTradeEvent } from "../src/events.js";
 import { DISCRIMINATORS, hexToDiscriminator, matchesDiscriminator } from "../src/programs.js";
+import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 
-// Synthetic, offline inputs only. No capture, network or environment is read.
+// Offline inputs only: no network or environment is read. All bytes are synthetic, except in the last
+// group, which decodes the recorded captures in fixtures.ts.
 
 const TRADE = DISCRIMINATORS.tradeEvent;
 const TRADE_BYTES = [0xbd, 0xdb, 0x7f, 0xd3, 0x4e, 0xe6, 0x61, 0xee];
@@ -203,5 +207,146 @@ describe("pump.fun discriminator matching", () => {
   it("names the received kind in the data error", () => {
     assert.throws(() => matchesDiscriminator([...TRADE_BYTES] as unknown as Uint8Array, TRADE), /got Array$/);
     assert.throws(() => matchesDiscriminator(Int8Array.from(TRADE_BYTES) as unknown as Uint8Array, TRADE), /got Int8Array$/);
+  });
+});
+
+/** The comparison before the bytes were parsed ahead of time: each pair is read from the hex again. */
+function oldMatches(data: Uint8Array, hex: string): boolean {
+  if (data.length < 8) return false;
+  for (let i = 0; i < 8; i += 1) {
+    if (data[i] !== Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16)) return false;
+  }
+  return true;
+}
+
+/** Counts Number.parseInt calls, which a listed discriminator no longer needs. */
+function hexPairsParsed(run: () => unknown): number {
+  const original = Number.parseInt;
+  let calls = 0;
+  Number.parseInt = (text: string, radix?: number) => {
+    calls += 1;
+    return original(text, radix);
+  };
+  try {
+    run();
+  } finally {
+    Number.parseInt = original;
+  }
+  return calls;
+}
+
+describe("pump.fun discriminators parsed ahead of time", () => {
+  const values = Object.values(DISCRIMINATORS);
+
+  it("compares every listed value without reading its hex again", () => {
+    for (const hex of values) {
+      const data = Buffer.from(hex, "hex");
+      assert.equal(hexPairsParsed(() => assert.equal(matchesDiscriminator(data, hex), true)), 0, hex);
+    }
+    // An unlisted value is still parsed, so the zeros above do not come from a broken counter.
+    assert.equal(hexPairsParsed(() => matchesDiscriminator(new Uint8Array(8), "0".repeat(16))), 8);
+  });
+
+  it("answers as the old loop did for every pair of value and payload", () => {
+    const payloads = values.flatMap((hex) => {
+      const bytes = [...Buffer.from(hex, "hex")];
+      const flipped = bytes.map((_, at) => Uint8Array.from(bytes, (byte, i) => i === at ? byte ^ 0x80 : byte));
+      return [Uint8Array.from(bytes), Buffer.from([...bytes, 7]), Uint8Array.from(bytes.slice(0, 7)), ...flipped];
+    });
+    let matches = 0;
+    for (const hex of [...values, ...values.map((value) => value.toUpperCase()), "0".repeat(16), "F".repeat(16)]) {
+      for (const data of payloads) {
+        const expected = oldMatches(data, hex);
+        assert.equal(matchesDiscriminator(data, hex), expected, hex + " against " + toHex(data));
+        if (expected) matches += 1;
+      }
+    }
+    // 20 values in two cases: each matches only its own 8-byte and 9-byte payload.
+    assert.equal(matches, 20 * 2 * 2);
+  });
+
+  it("refuses names that every object inherits", () => {
+    const data = Uint8Array.from(TRADE_BYTES);
+    // "__defineGetter__" has the right length of 16, so only the hex check refuses it.
+    const names = ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__", "__defineGetter__"];
+    for (const name of names) {
+      const message = "pump.fun discriminator must be exactly 16 hex digits (8 bytes), got "
+        + (name.length === 16 ? "a non-hex character" : name.length + " characters");
+      assert.throws(() => matchesDiscriminator(data, name), { name: "TypeError", message }, name);
+      assert.throws(() => matchesDiscriminator(new Uint8Array(0), name), { name: "TypeError", message }, name);
+      assert.throws(() => hexToDiscriminator(name), { name: "TypeError", message }, name);
+    }
+  });
+
+  it("refuses an array or object that turns into a listed value", () => {
+    const data = Uint8Array.from(TRADE_BYTES);
+    for (const value of [[TRADE], { toString: () => TRADE }, new String(TRADE)]) {
+      assert.throws(() => matchesDiscriminator(data, value as unknown as string), /must be a string of 16 hex digits/);
+    }
+  });
+
+  it("keeps its own bytes when a caller changes a decoded copy", () => {
+    hexToDiscriminator(TRADE).fill(0);
+    assert.equal(matchesDiscriminator(Uint8Array.from(TRADE_BYTES), TRADE), true);
+    assert.equal(matchesDiscriminator(new Uint8Array(8), TRADE), false);
+  });
+});
+
+describe("recorded pump.fun captures", () => {
+  const captures = {
+    sell: TRADE_CAPTURE.tradeEventHex,
+    buy: LAUNCH_CAPTURE.buyEventHex,
+    create: LAUNCH_CAPTURE.createEventHex,
+  };
+
+  /** Decodes with the 64-bit reads that ByteReader had before this change, and counts them. */
+  function withOldReads<T>(run: () => T): { result: T; reads: number } {
+    const { u64, i64 } = ByteReader.prototype;
+    let reads = 0;
+    function oldU64(this: ByteReader): bigint {
+      reads += 1;
+      return this.bytes(8).reduceRight((value, byte) => (value << 8n) | BigInt(byte), 0n);
+    }
+    ByteReader.prototype.u64 = oldU64;
+    ByteReader.prototype.i64 = function (this: ByteReader): bigint {
+      const value = oldU64.call(this);
+      return value >= 1n << 63n ? value - (1n << 64n) : value;
+    };
+    try {
+      const result = run();
+      return { result, reads };
+    } finally {
+      Object.assign(ByteReader.prototype, { u64, i64 });
+    }
+  }
+
+  it("decode to the same events as with the old reads", () => {
+    for (const [name, hex] of Object.entries(captures)) {
+      const data = Uint8Array.from(Buffer.from(hex, "hex"));
+      const old = withOldReads(() => decodePumpEvent(data));
+      assert.ok(old.reads >= 7, name + " used the old reads " + old.reads + " times");
+      assert.notEqual(old.result.kind, "unknown", name);
+      assert.deepEqual(decodePumpEvent(data), old.result, name);
+    }
+  });
+
+  it("decode 20,000 times with a p99 under 200 microseconds", () => {
+    const payloads = [captures.sell, captures.buy].map((hex) => Uint8Array.from(Buffer.from(hex, "hex")));
+    const decode = (i: number) => decodeTradeEvent(payloads[i % 2]!);
+    for (let i = 0; i < 2_000; i += 1) decode(i);
+    /** The 99th percentile of 20,000 single decodes, in nanoseconds. */
+    const p99 = (): number => {
+      const spent = new Float64Array(20_000);
+      for (let i = 0; i < spent.length; i += 1) {
+        const start = process.hrtime.bigint();
+        decode(i);
+        spent[i] = Number(process.hrtime.bigint() - start);
+      }
+      return spent.sort()[19_799]!;
+    };
+    // Another process can only add time. A slow decoder misses the budget in every round.
+    let best = p99();
+    for (let round = 1; round < 3 && best >= 200_000; round += 1) best = p99();
+    assert.ok(best < 200_000, "p99 " + best + " ns");
   });
 });

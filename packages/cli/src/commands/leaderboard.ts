@@ -22,9 +22,9 @@ async function commandLeaderboard(args: Args, argv: readonly string[] = process.
     }
     if (quote !== null) process.stdout.write("quote mint " + quote.mint + " (precision " + (quote.decimals ?? "unknown") + ")" + String.fromCharCode(10));
     for (const rank of ranks) {
-      process.stdout.write(rank.wallet + "  pnl " + rank.realizedPnl.toString() + "  volume " + rank.volume.toString() + "  trades " + rank.trades + (rank.incomplete ? "  INCOMPLETE" : "") + String.fromCharCode(10));
+      process.stdout.write(rank.wallet + "  pnl " + rank.realizedPnl.toString() + "  volume " + rank.volume.toString() + "  trades " + rank.trades + "  open cost " + (rank.openCost ?? "unknown") + (rank.incomplete ? "  INCOMPLETE" : "") + String.fromCharCode(10));
     }
-    process.stdout.write("ranked " + ranks.length + " wallets" + String.fromCharCode(10));
+    process.stdout.write("ranked " + ranks.length + " wallets by realized PnL; open cost is what was paid for tokens still held, not a loss" + String.fromCharCode(10));
     return;
   }
 

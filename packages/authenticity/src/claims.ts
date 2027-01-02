@@ -7,6 +7,10 @@
  *
  * The signing primitive already existed: @bark/txbuilder has ed25519 over raw bytes. This module
  * defines what gets signed and what verification means, and refuses to be clever about either.
+ *
+ * A version 1 claim names no network, so `verifyClaim` cannot tell a devnet claim from any other.
+ * `gateSignedCreator` (gate-signed-creators.ts) checks a version 2 claim, which is bound to one
+ * network, mint and period. Neither function accepts the other's version.
  */
 
 import { keypairFromSeed, pubkeyBytes, verifySignature } from "@bark/txbuilder";
@@ -38,6 +42,8 @@ export type ClaimFailure =
   | "creator-unpinned"
   /** `version` is not 1: no other payload has a defined meaning. */
   | "unsupported-version"
+  /** The claim is good, but it also holds a field that its signature does not cover. Checked last. */
+  | "unsigned-field"
   /** The verifier's own `now` or `maxAgeSeconds` is not whole seconds, so the claim's age cannot be checked. */
   | "invalid-clock";
 
@@ -77,6 +83,10 @@ export function claimMessage(claim: Omit<CreatorClaim, "signature">): Uint8Array
  * reads follow the order of `claimMessage`, not that of the claim's own keys. One getter may
  * prepare what a later one returns. In any other order a different website could be signed without
  * a word. The errors do not repeat the creator, because a seed pasted there by mistake would leak.
+ *
+ * A claim with any other field of its own throws a TypeError as well, whether or not a spread would
+ * copy that field. Its value is never read. Leaving it out without a word would let the creator
+ * believe it was signed. Only a `signature` may be there. It is replaced.
  */
 export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Array): CreatorClaim {
   const keypair = keypairFromSeed(seed);
@@ -91,16 +101,17 @@ export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Arr
     throw new TypeError("cannot sign: claim.creator is not the public key of this seed");
   }
   const read = { version, mint, creator, name, symbol, website, signedAt };
+  if (Reflect.ownKeys(claim).some((key) => key !== "signature" && !Object.hasOwn(read, key))) {
+    throw new TypeError(
+      "cannot sign: claim has a field other than version, mint, creator, name, symbol, website or signedAt",
+    );
+  }
   const signature = Buffer.from(keypair.sign(claimMessage(read))).toString("base64");
 
-  // Any other field a spread would copy is returned as well. A rest pattern above is not safe here.
-  // V8 can run the getter of a field that the pattern leaves out a second time.
-  const spread = Reflect.ownKeys(claim).filter((key) => Object.prototype.propertyIsEnumerable.call(claim, key));
-  const others = spread.filter((key) => !Object.hasOwn(read, key));
-  const extras = Object.fromEntries(others.map((key) => [key, claim[key as keyof typeof claim]]));
-  const signed: CreatorClaim = { ...read, ...extras, signature };
-  // A website that is not there stays absent.
-  if ((website ?? null) === null && !spread.includes("website")) delete signed.website;
+  const signed: CreatorClaim = { ...read, signature };
+  // A website that is not there stays absent. An ordinary field without a value comes back as given.
+  const isOrdinary = Object.prototype.propertyIsEnumerable.call(claim, "website");
+  if ((website ?? null) === null && !isOrdinary) delete signed.website;
   return signed;
 }
 
@@ -120,6 +131,11 @@ export function signClaim(claim: Omit<CreatorClaim, "signature">, seed: Uint8Arr
  * `version` must be 1. A missing or mistyped field returns a reason instead of throwing. The
  * signature must be the canonical base64 of 64 bytes, because the lenient decoder reads many
  * different strings (unpadded, with junk characters, with other trailing bits) as the same bytes.
+ *
+ * `valid: true` also means that the claim holds nothing but signed fields and the signature. A claim
+ * with any other field is refused as "unsigned-field", so no page can show that field as the
+ * creator's word. This is checked last. A claim refused for another reason keeps that reason, so
+ * "unsigned-field" also says that everything the creator did sign is good.
  */
 export function verifyClaim(
   claim: CreatorClaim,
@@ -158,7 +174,7 @@ export function verifyClaim(
     return { valid: false, reason: "wrong-creator" };
   }
 
-  const message = claimMessage({
+  const signed = {
     version: claim.version,
     mint: claim.mint,
     creator: claim.creator,
@@ -166,7 +182,8 @@ export function verifyClaim(
     symbol: claim.symbol,
     website: claim.website,
     signedAt: claim.signedAt,
-  });
+  };
+  const message = claimMessage(signed);
 
   let publicKey: Uint8Array;
   try {
@@ -212,6 +229,14 @@ export function verifyClaim(
   // A supplied pin was compared before the signature check, so only a missing pin reaches here.
   if (options.expectedCreator === undefined) {
     return { valid: false, reason: "creator-unpinned" };
+  }
+  // Own fields of every kind count, also symbols and hidden ones. So do fields that a loop finds on
+  // the prototype: `Object.assign` makes one of a "__proto__" key in parsed JSON, and a page that
+  // reads `claim.telegram` cannot tell. Methods of a class are not found that way and do no harm.
+  const names: PropertyKey[] = Reflect.ownKeys(claim);
+  for (const name in claim) names.push(name);
+  if (names.some((name) => name !== "signature" && !Object.hasOwn(signed, name))) {
+    return { valid: false, reason: "unsigned-field" };
   }
   return { valid: true };
 }

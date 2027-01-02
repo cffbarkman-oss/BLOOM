@@ -106,6 +106,7 @@ function parsedWith(trade: PumpTrade): ParsedPumpTransaction {
     failed: false,
     computeUnits: null,
     unattributed: 0,
+    unreadable: 0,
     trades: [trade],
     creates: [],
     completions: [],
@@ -367,6 +368,23 @@ describe("reconcileTrade input hardening", () => {
     const omitted = reconcileTrade(buy, transaction(buyAccounts));
     assert.deepEqual(reconcileTrade(buy, transaction(buyAccounts), undefined), omitted);
     assert.equal(omitted.totalCosts, 15_000n);
+  });
+
+  it("withholds costs unless the evidence reports exactly zero unread frames", () => {
+    for (const kind of ["buy", "sell"] as const) {
+      const trade = syntheticTrade(kind, 1_000_000n);
+      const zero = reconcileTrade(trade, transaction(buyAccounts), parsedWith(trade));
+      assert.equal(zero.totalCosts, kind === "buy" ? 15_000n : 2_015_000n);
+      const { unreadable: _dropped, ...absent } = parsedWith(trade);
+      const malformedCounts = [undefined, null, 1, 2, -1, 0.5, Number.NaN, Infinity, "0", "", false, 0n, []]
+        .map((unreadable) => ({ ...parsedWith(trade), unreadable }) as ParsedPumpTransaction);
+      const withheld: ParsedPumpTransaction[] = [absent, ...malformedCounts];
+      for (const evidence of withheld) {
+        // Only the cost claim is withheld: the observed balances do not depend on events.
+        assert.deepEqual(reconcileTrade(trade, transaction(buyAccounts), evidence), { ...zero, totalCosts: null },
+          kind + " with unreadable " + String(evidence.unreadable));
+      }
+    }
   });
 
   it("rejects a non-object trade before reading the transaction", () => {

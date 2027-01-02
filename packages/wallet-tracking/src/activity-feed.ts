@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { decodeCursor, encodeCursor } from "@bark/api";
 import { assertFixtureEvent, prepareReplay, projectEvents, type EventSource, type FixtureEvent } from "@bark/projection";
 import { conflictingCopies, isWalletAddress, WalletTrackingInputError, WalletTrackingStore } from "./store.js";
-import type { TrackedWallet, TrackingPageOptions, WalletActivity, WalletActivityConflict, WalletActivityPage,
+import type { TrackedWallet, TrackingChain, TrackingPageOptions, WalletActivity, WalletActivityConflict, WalletActivityPage,
   WalletFreshnessLevel } from "./types.js";
 
 type Unknown = "unknown";
@@ -98,10 +98,16 @@ export interface WalletActivityFeedPage
   readonly conflictsTruncated: boolean;
 }
 
-interface TradeEvidence {
+/** What one source event states about its trade. The marketplace view shares it. The package does not export it. */
+export interface TradeEvidence {
   readonly event: FixtureEvent;
   readonly side: WalletFeedSide;
   readonly trader: string | undefined;
+  /** Exact token amount in base units. The feed never shows it. */
+  readonly baseSize: bigint;
+  readonly quoteSize: bigint;
+  /** Undefined when the event does not name it. It is not taken for SOL then. */
+  readonly quoteMint: string | undefined;
 }
 
 /** A trade the store attributes to one wallet on the caller's list. */
@@ -135,12 +141,12 @@ function byText(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-function plainObject(value: unknown): value is Readonly<Record<string, unknown>> {
+export function plainObject(value: unknown): value is Readonly<Record<string, unknown>> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const prototype: unknown = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
 }
-function seconds(value: unknown): value is number {
+export function seconds(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_TIME;
 }
 
@@ -154,7 +160,7 @@ function feedClock(value: unknown): WalletFeedClock | null {
   if (!seconds(asOf) || !seconds(maxAgeSeconds)) fail("bad_request", "Invalid wallet activity feed clock");
   return { asOf, maxAgeSeconds };
 }
-function pageRequest(options: WalletActivityFeedOptions): {
+export function pageRequest(options: WalletActivityFeedOptions): {
   readonly limit: number; readonly cursor: string | undefined; readonly clock: WalletFeedClock | null;
 } {
   if (!plainObject(options as unknown) ||
@@ -172,7 +178,7 @@ function pageRequest(options: WalletActivityFeedOptions): {
 
 /** One trade is dated by its block. A first observation after `asOf` still makes it a future
  * trade, because one of the two clocks is wrong. */
-export function walletTradeFreshness(trade: Pick<WalletActivity, "blockTime" | "provenance">,
+export function walletTradeFreshness(trade: { readonly blockTime: number; readonly provenance: { readonly observedAt: string } },
   { asOf, maxAgeSeconds }: WalletFeedClock): Exclude<WalletFeedFreshness, "unknown"> {
   if (trade.blockTime > asOf || Math.floor(Date.parse(trade.provenance.observedAt) / 1000) > asOf) return "future";
   return asOf - trade.blockTime > maxAgeSeconds ? "stale" : "fresh";
@@ -210,12 +216,14 @@ function ownWallets(tracking: WalletTrackingStore, userId: string): readonly Tra
  * a malformed neighbour cannot change it. Failure is unknown evidence. */
 function tradeEvidence(event: FixtureEvent): TradeEvidence | null {
   try {
-    for (const { finalized } of projectEvents({ synthetic: true, read: () => [event] }).projects.values()) {
-      if (finalized.tradeHistory.status !== "observed") continue;
-      for (const trade of finalized.tradeHistory.value) {
+    for (const project of projectEvents({ synthetic: true, read: () => [event] }).projects.values()) {
+      const { tradeHistory } = project[event.commitment];
+      if (tradeHistory.status !== "observed") continue;
+      for (const trade of tradeHistory.value) {
         if (trade.evidence.id !== event.id) continue;
         const side = trade.value.side.status === "observed" ? trade.value.side.value : "unknown";
-        return { event, side, trader: trade.value.trader };
+        const { trader, baseSize, quoteSize, quoteMint } = trade.value;
+        return { event, side, trader, baseSize, quoteSize, quoteMint };
       }
     }
   } catch {
@@ -224,19 +232,52 @@ function tradeEvidence(event: FixtureEvent): TradeEvidence | null {
   return null;
 }
 
-/** The store's activity is the authority for existence and attribution. A
- * source event lends its side and mint only when it is the same finalized
- * occurrence with the same participant; otherwise both stay unknown. */
-function feedItem(trackingId: string, activity: WalletActivity, evidence: TradeEvidence | undefined): WalletActivityFeedItem {
-  const event = evidence?.event;
-  const bound = evidence !== undefined && event !== undefined && evidence.trader === activity.address &&
+/** The identifier that replay gives an event, whichever identifier format its source used. */
+export function replayedId(event: FixtureEvent): string {
+  return event.signature + ":" + event.source + ":" + event.kind + ":" + event.index;
+}
+
+/** One chain's events at both commitments, from a single checked and detached read of the source. */
+export function chainEvents(chain: TrackingChain, source: EventSource): readonly FixtureEvent[] {
+  if (!source || source.synthetic !== true || typeof source.read !== "function") {
+    throw new Error("Expected synthetic wallet tracking source");
+  }
+  const snapshot = source.read();
+  if (!Array.isArray(snapshot)) throw new Error("Expected synthetic projection events");
+  if (snapshot.length > MAX_SOURCE_EVENTS) fail("conflict", "Synthetic wallet tracking capacity reached");
+  const detached: FixtureEvent[] = structuredClone(snapshot);
+  for (const event of detached) assertFixtureEvent(event);
+  return detached.filter(event => event.chain === chain);
+}
+
+/** What each trade states, by replayed identifier. The first observation of an occurrence wins, so leave out
+ * copies that disagree. A trade without a readable statement has no entry. */
+export function replayedTrades(events: readonly FixtureEvent[]): Readonly<Record<string, TradeEvidence | undefined>> {
+  const evidenceById: Record<string, TradeEvidence | undefined> = Object.create(null);
+  for (const event of prepareReplay(events).events) {
+    if (event.payload.type !== "trade" && event.payload.type !== "pump-trade") continue;
+    const evidence = tradeEvidence(event);
+    if (evidence !== null) evidenceById[event.id] = evidence;
+  }
+  return evidenceById;
+}
+
+/** The store's activity is the authority for existence and attribution. A source event may speak for
+ * it only when it is the same finalized occurrence with the same participant. */
+export function statesActivity({ event, trader }: TradeEvidence, activity: WalletActivity): boolean {
+  return trader === activity.address && event.commitment === activity.provenance.commitment &&
     event.slot === activity.provenance.slot && event.blockTime === activity.blockTime &&
     event.programId === activity.provenance.programId && event.source === activity.provenance.source &&
     event.projectId === activity.projectId;
+}
+
+/** Side and mint come from evidence that states this activity; otherwise both stay unknown. */
+function feedItem(trackingId: string, activity: WalletActivity, evidence: TradeEvidence | undefined): WalletActivityFeedItem {
+  const bound = evidence !== undefined && statesActivity(evidence, activity);
   return Object.freeze({
     synthetic: true, id: activity.id, trackingId, address: activity.address,
     side: bound ? evidence.side : "unknown", projectId: activity.projectId,
-    mint: bound && isWalletAddress(event.mint) ? event.mint : "unknown",
+    mint: bound && isWalletAddress(evidence.event.mint) ? evidence.event.mint : "unknown",
     blockTime: activity.blockTime, provenance: activity.provenance, coverage: "observed",
   });
 }
@@ -382,15 +423,7 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
   // The store checks the enable flag and the principal before any read.
   const wallets = ownWallets(tracking, userId);
   const { limit, cursor, clock } = pageRequest(options);
-  if (!source || source.synthetic !== true || typeof source.read !== "function") {
-    throw new Error("Expected synthetic wallet tracking source");
-  }
-  const snapshot = source.read();
-  if (!Array.isArray(snapshot)) throw new Error("Expected synthetic projection events");
-  if (snapshot.length > MAX_SOURCE_EVENTS) fail("conflict", "Synthetic wallet tracking capacity reached");
-  const detached: FixtureEvent[] = structuredClone(snapshot);
-  for (const event of detached) assertFixtureEvent(event);
-  const scoped = detached.filter(event => event.chain === tracking.chain && event.commitment === "finalized");
+  const scoped = chainEvents(tracking.chain, source).filter(event => event.commitment === "finalized");
   const disputed = conflictingCopies(scoped);
 
   const scope = createHash("sha256").update("wallet-activity-feed\u0000" + tracking.chain + "\u0000" + userId).digest("hex");
@@ -451,22 +484,14 @@ export function walletActivityFeed(tracking: WalletTrackingStore, userId: string
 
   const wanted: Record<string, true | undefined> = Object.create(null);
   for (const { activity } of shown) wanted[activity.provenance.eventId] = true;
-  const evidenceById: Record<string, TradeEvidence | undefined> = Object.create(null);
-  if (shown.length > 0) {
-    // The same replay preparation as the store: canonical identifiers, one event per identifier.
-    // It sees only the events of listed items. The match is on the canonical identifier that the
-    // replay assigns. Events with a legacy identifier are therefore kept. The first observation of
-    // an occurrence still wins. Copies that disagree lend no evidence at all.
-    const listedEvents = scoped.filter(event => {
-      const eventId = event.signature + ":" + event.source + ":" + event.kind + ":" + event.index;
-      return wanted[eventId] === true && !disputed.has(eventId);
-    });
-    for (const event of prepareReplay(listedEvents).events) {
-      if (event.payload.type !== "trade" && event.payload.type !== "pump-trade") continue;
-      const evidence = tradeEvidence(event);
-      if (evidence !== null) evidenceById[event.id] = evidence;
-    }
-  }
+  // The same replay preparation as the store: canonical identifiers, one event per identifier.
+  // It sees only the events of listed items. The match is on the canonical identifier that the
+  // replay assigns. Events with a legacy identifier are therefore kept. The first observation of
+  // an occurrence still wins. Copies that disagree lend no evidence at all.
+  const evidenceById = replayedTrades(scoped.filter(event => {
+    const eventId = replayedId(event);
+    return wanted[eventId] === true && !disputed.has(eventId);
+  }));
   const listed = shown.map(({ trackingId, activity }) =>
     feedItem(trackingId, activity, evidenceById[activity.provenance.eventId]));
   return {

@@ -159,6 +159,10 @@ test("signClaim signs only for the creator whose key the seed derives", async (t
   const OTHER_CREATOR = toBase58(keypairFromSeed(OTHER_SEED).publicKey);
   const NOT_A_KEY = { name: "TypeError", message: "cannot sign: claim.creator is not a base58 public key" };
   const NOT_THIS_SEED = { name: "TypeError", message: "cannot sign: claim.creator is not the public key of this seed" };
+  const NOT_ALL_SIGNED = {
+    name: "TypeError",
+    message: "cannot sign: claim has a field other than version, mint, creator, name, symbol, website or signedAt",
+  };
 
   /** Requires the exact refusal. The call returns nothing and leaves the claim alone. */
   const refusesToSign = (unsigned: unknown, seed: Uint8Array, error: typeof NOT_A_KEY, label: string): void => {
@@ -296,19 +300,16 @@ test("signClaim signs only for the creator whose key the seed derives", async (t
       assert.deepEqual(verifyClaim(signed, { now: NOW, expectedCreator: CREATOR }), { valid: true });
     }
 
-    // The same holds for any order of the keys, wherever each one lives. Extra fields are read after
-    // the message, and they come back as before.
-    const MARK = Symbol("mark");
-    const extras = { note: "kept", [MARK]: 7 };
-    const values = { ...extras, ...claim({ website: SITE }) };
+    // The same holds for any order of the keys, wherever each one lives.
+    const values = claim({ website: SITE });
     const keys = Reflect.ownKeys(values) as Array<keyof typeof values>;
     const logged = (order: typeof keys, hidden: number): { unsigned: typeof values; log: PropertyKey[] } => {
       const log: PropertyKey[] = [];
       const prototype = {};
       const unsigned = Object.create(prototype) as typeof values;
       order.forEach((key, index) => {
-        // Extras stay own and enumerable. The fields take turns: ordinary, not enumerable, inherited.
-        const place = Object.hasOwn(extras, key) ? 0 : (index + hidden) % 3;
+        // The fields take turns: ordinary, not enumerable, inherited.
+        const place = (index + hidden) % 3;
         Object.defineProperty(place === 2 ? prototype : unsigned, key, {
           enumerable: place !== 1,
           get: () => {
@@ -327,9 +328,21 @@ test("signClaim signs only for the creator whose key the seed derives", async (t
         for (const hidden of [0, 1, 2]) {
           const { unsigned, log } = logged([...base.slice(turn), ...base.slice(0, turn)], hidden);
           assert.deepEqual(signClaim(unsigned, SEED), { ...values, signature });
-          assert.deepEqual(log, [...message.log, "note", MARK]);
+          assert.deepEqual(log, message.log);
         }
       }
+    }
+
+    // A field that the message leaves out is refused, and it is never read. It used to come back unsigned.
+    for (const extra of ["note", Symbol("mark")]) {
+      const { unsigned, log } = logged(keys, 0);
+      const noted = Object.defineProperty(Object.create(Object.getPrototypeOf(unsigned) as object), extra, {
+        enumerable: true,
+        get: () => log.push(extra),
+      }) as typeof values;
+      Object.defineProperties(noted, Object.getOwnPropertyDescriptors(unsigned));
+      refusesToSign(noted, SEED, NOT_ALL_SIGNED, String(extra));
+      assert.deepEqual(log, message.log, String(extra));
     }
   });
 

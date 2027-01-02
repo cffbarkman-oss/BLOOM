@@ -110,17 +110,19 @@ function unavailable(reason: MarketTicketUnavailableReason): MarketTicketEmbedVi
   return Object.freeze({ state: "unavailable", reason, message: "Ticket unavailable" });
 }
 
-function isObject(value: unknown): value is object {
+// The bridge views share the next three checks and `isMint`. The package index does not export them.
+
+export function isObject(value: unknown): value is object {
   return value !== null && typeof value === "object";
 }
 
 /** An own data property. An inherited field or an accessor reads as undefined, and no getter is run. */
-function ownValue(record: object, key: string): unknown {
+export function ownValue(record: object, key: string): unknown {
   const property = Object.getOwnPropertyDescriptor(record, key);
   return property !== undefined && Object.hasOwn(property, "value") ? property.value : undefined;
 }
 
-function isUnixSecond(value: unknown): value is number {
+export function isUnixSecond(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
@@ -142,7 +144,7 @@ function isUnits(value: unknown): value is string {
  * the mint before the policy, so an address is what gets as far as the missing policy. No
  * signature is computed on the way.
  */
-function isMint(value: unknown): value is string {
+export function isMint(value: unknown): value is string {
   const probe = verifyEmbed({ partnerId: "market-ticket-probe", mint: value, theme: "dark", expiresAt: 0 }, null, 0);
   return probe.ok === false && probe.reason === "invalid-policy";
 }
