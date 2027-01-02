@@ -3,9 +3,10 @@
  *
  * The contract is docs/bark/engineering/alpha/invite-waitlist.md. Rules are cited as W-n and A-n,
  * open owner questions as QW-n and acceptance tests as T-W-n. This module covers issuing (W1-W9, W41,
- * W42), redemption (W16-W22), expiry (W23, W25), the access-state table of section 2.1 and the
- * hash-chained event log of section 1. The waitlist and its order (W10-W15, W26-W29) belong to
- * alpha-02, abuse limits (section 6) and privacy export and deletion (W38-W40) to later steps.
+ * W42), redemption (W16-W22), expiry (W23, W25), the access-state table of section 2.1, the
+ * hash-chained event log of section 1 and the two budgets of section 6 that need a matched invitation
+ * (W30, W33). The waitlist and its order (W10-W15, W26-W29) belong to alpha-02. The per-address and
+ * global route limits of section 6 and privacy export and deletion (W38-W40) belong to later steps.
  *
  * Decisions that are easy to get wrong:
  *
@@ -24,6 +25,10 @@
  *    as unavailable, never as checked.
  * 6. Every operation is synchronous, so each one is a single serialized step (W20, W28). A durable
  *    adapter must keep that property.
+ * 7. A budget is spent only after the code matched a live invitation, and before anything else happens.
+ *    So guesses spend nothing, and a refused request sends nothing and writes no event. If the limits
+ *    port throws or gives an unclear answer, the request is refused as `limits-unavailable`.
+ * 8. The refusal log keeps the newest entries only and counts the ones it dropped.
  *
  * In-memory only, for the devnet and localnet alpha; it holds no contact detail (W37) and no real
  * personal data may enter it before W38 is met. Same-model review is not an audit.
@@ -47,6 +52,24 @@ export const MAX_INVITE_SECONDS = 30 * 24 * 60 * 60;
 export const CONFIRMATION_TTL_SECONDS = 300;
 /** W31: the fifth failed confirmation on one invitation revokes it. */
 export const MAX_CONFIRMATION_FAILURES = 5;
+/** Refusals kept for owner review. The oldest leave first, and `droppedRefusals()` counts them. */
+export const MAX_ACCESS_LOG_ENTRIES = 1_000;
+
+/** One section 6 budget: at most `max` spends per `windowSeconds` for each subject. */
+export interface AlphaBudget {
+  /** The internal budget name of section 6, for the host's limiter to use as its bucket name. */
+  readonly name: "alpha-access:contact-confirmation" | "alpha-access:redeem-invite";
+  readonly max: number;
+  readonly windowSeconds: number;
+}
+/** Section 6: three confirmation messages an hour. The subject is the `personId`, so a reissue adds none. */
+export const CONTACT_CONFIRMATION_BUDGET: AlphaBudget = Object.freeze({
+  name: "alpha-access:contact-confirmation", max: 3, windowSeconds: 3_600,
+});
+/** Section 6: five redemption attempts an hour. The subject is the `inviteId`. */
+export const REDEEM_INVITE_BUDGET: AlphaBudget = Object.freeze({
+  name: "alpha-access:redeem-invite", max: 5, windowSeconds: 3_600,
+});
 /** Largest wave this module sizes; it keeps the role-target arithmetic exact. */
 const MAX_SEAT_TARGET = 1_000_000;
 const MAX_TEXT = 500;
@@ -228,11 +251,28 @@ export interface AlphaDeliveryPort {
   sendConfirmation(message: { readonly personId: string; readonly secret: string; readonly expiresAt: number }): void;
 }
 
+/** `retryAfterSeconds` is 0 when allowed, else the whole seconds (at least 1) until the next spend. */
+export interface AlphaLimitDecision {
+  readonly allowed: boolean;
+  readonly retryAfterSeconds: number;
+}
+
+/**
+ * Spends one unit of `budget` for `subject` at `now` (integer Unix seconds), or refuses and spends
+ * nothing. The host backs it with its shared token buckets. For a `personId` it uses the `contactKey`
+ * of W37. Synchronous and atomic. A spend is never returned, even when the send then fails. The store
+ * passes ids only, never a code. Any other answer, a promise included, refuses the request.
+ */
+export interface AlphaLimitsPort {
+  consume(budget: AlphaBudget, subject: string, now: number): AlphaLimitDecision;
+}
+
 export interface AlphaAccessOptions {
   readonly roster: AlphaRoster;
   readonly eligibility: AlphaEligibilityPort;
   readonly notice: AlphaNoticePort;
   readonly delivery: AlphaDeliveryPort;
+  readonly limits: AlphaLimitsPort;
   /** Integer Unix seconds. Defaults to the system clock. */
   readonly now?: () => number;
   /** Must return exactly `size` random bytes. Defaults to node:crypto randomBytes. */
@@ -264,10 +304,14 @@ export interface InvitationView {
 export type IssueRefusal = CommonRefusal | "wave-not-open" | "seats-full" | "out-of-order";
 export type IssueResult = { readonly ok: true; readonly code: string; readonly invitation: InvitationView } | Refused<IssueRefusal>;
 
+/** W30: over budget, or the limits port gave no clear answer. */
+export type LimitAnswer = "rate-limited" | "limits-unavailable";
+export type RateLimited = Refused<"rate-limited"> & { readonly retryAfterSeconds: number };
+
 /** What the person is told. W21: unknown, revoked and already-used share one answer. */
 export type RedeemAnswer = "malformed" | "not-valid" | "expired" | "invalid-request" | "confirmation-required"
   | "confirmation-failed" | "notice-not-agreed" | "notice-unavailable" | "not-eligible-yet" | "invalid-transition"
-  | "clock-unavailable";
+  | "clock-unavailable" | LimitAnswer;
 
 /** The exact reason the access log keeps for owner review (W21). */
 export type AccessLogReason = Exclude<RedeemAnswer, "not-valid" | "clock-unavailable"> | "unknown" | "revoked"
@@ -275,11 +319,12 @@ export type AccessLogReason = Exclude<RedeemAnswer, "not-valid" | "clock-unavail
 
 export type RedeemResult =
   | { readonly ok: true; readonly inviteId: string; readonly personId: string; readonly state: "active"; readonly replay: boolean }
-  | Refused<RedeemAnswer>;
+  | Refused<Exclude<RedeemAnswer, "rate-limited">> | RateLimited;
 
 export type ConfirmationAnswer = "malformed" | "not-valid" | "expired" | "delivery-unavailable" | "random-unavailable"
-  | "clock-unavailable";
-export type ConfirmationResult = { readonly ok: true; readonly expiresAt: number } | Refused<ConfirmationAnswer>;
+  | "clock-unavailable" | LimitAnswer;
+export type ConfirmationResult = { readonly ok: true; readonly expiresAt: number }
+  | Refused<Exclude<ConfirmationAnswer, "rate-limited">> | RateLimited;
 
 export interface AccessLogEntry {
   readonly at: number;
@@ -517,15 +562,17 @@ export class AlphaAccessStore {
   private readonly eligibility: AlphaEligibilityPort;
   private readonly notice: AlphaNoticePort;
   private readonly delivery: AlphaDeliveryPort;
+  private readonly limits: AlphaLimitsPort;
   private readonly clock: () => number;
   private readonly random: (size: number) => Uint8Array;
   private head = GENESIS;
   private openWaveId: number | null = null;
   private lastWaveId = 0;
+  private dropped = 0;
 
   constructor(options: AlphaAccessOptions) {
     if (options === null || typeof options !== "object") throw new TypeError("alpha access options are required");
-    const { roster } = options;
+    const { roster, limits } = options;
     if (roster === null || typeof roster !== "object" || !isId(roster.ownerAccountId) || !Array.isArray(roster.namedIssuers)) {
       throw new TypeError("the roster needs an owner account id and a list of named issuers");
     }
@@ -538,7 +585,7 @@ export class AlphaAccessStore {
       issuers.set(issuer.accountId, issuer.decisionRef);
     }
     for (const [name, port, method] of [["eligibility", options.eligibility, "check"], ["notice", options.notice, "currentVersion"],
-      ["delivery", options.delivery, "sendConfirmation"]] as const) {
+      ["delivery", options.delivery, "sendConfirmation"], ["limits", limits, "consume"]] as const) {
       if (port === null || typeof port !== "object" || typeof (port as unknown as Record<string, unknown>)[method] !== "function") {
         throw new TypeError("the " + name + " port is required");
       }
@@ -550,6 +597,7 @@ export class AlphaAccessStore {
     this.eligibility = options.eligibility;
     this.notice = options.notice;
     this.delivery = options.delivery;
+    this.limits = limits;
     this.clock = options.now ?? (() => Math.floor(Date.now() / 1000));
     this.random = options.random ?? (size => randomBytes(size));
   }
@@ -684,7 +732,8 @@ export class AlphaAccessStore {
    * Sends a fresh single-use confirmation to the invitation's contact (W17). The secret goes only
    * through the delivery port, never back to the caller: a forwarded code alone cannot redeem.
    * A new request replaces the pending confirmation. The event names the invited person, but the
-   * request proves only that the caller holds the code.
+   * request proves only that the caller holds the code. So the message budget is spent before sending,
+   * and a request over budget leaves the pending confirmation as it was.
    */
   requestConfirmation(input: { code: unknown }): ConfirmationResult {
     const now = this.time();
@@ -693,6 +742,8 @@ export class AlphaAccessStore {
     if (found.kind === "answer") return found.result;
     if (found.kind === "replay") throw new Error("alpha access: a confirmation request cannot replay a redemption");
     const invitation = found.invitation;
+    const limited = this.overBudget(CONTACT_CONFIRMATION_BUDGET, invitation.personId, now, "request-confirmation", invitation.inviteId);
+    if (limited !== null) return limited;
     let confirmationId: string;
     let secret: string;
     try {
@@ -716,8 +767,9 @@ export class AlphaAccessStore {
 
   /**
    * Redeems a code in one serialized step (W20). The invitation's state is checked first, so a
-   * second redemption is told apart from a replay of the first. Then: proof of contact (W17),
-   * the current notice (G2), eligibility (G3, A8) and the access state (G4).
+   * second redemption is told apart from a replay of the first, and neither spends budget. Then
+   * come, in order, the attempt budget (section 6), proof of contact (W17), the current notice (G2),
+   * eligibility (G3, A8) and the access state (G4). An attempt over budget is not a confirmation failure (W31, W33).
    */
   redeem(input: { code: unknown; requestId: unknown; confirmation?: unknown; agreedNoticeVersion?: unknown }): RedeemResult {
     const now = this.time();
@@ -726,6 +778,8 @@ export class AlphaAccessStore {
     if (found.kind !== "live") return found.result;
     const invitation = found.invitation;
     const id = invitation.inviteId;
+    const limited = this.overBudget(REDEEM_INVITE_BUDGET, id, now, "redeem", id);
+    if (limited !== null) return limited;
     const { requestId, confirmation, agreedNoticeVersion } = input;
     // W7: a pasted code or confirmation never becomes a requestId
     if (typeof requestId !== "string" || !REQUEST_ID.test(requestId) || EMBEDDED_SECRET.test(requestId)
@@ -931,9 +985,18 @@ export class AlphaAccessStore {
     return Object.freeze(this.events.map(copyEvent));
   }
 
-  /** Refusals with their exact reasons, readable by the owner and the people the owner names (W21, A33). Never a code. */
+  /**
+   * The newest refusals with their exact reasons, readable by the owner and the people the owner names
+   * (W21, A33). Never a code. It starts empty in every store, a replayed one included, and has a gap
+   * before its first entry once `droppedRefusals()` is above 0.
+   */
   accessLog(): readonly AccessLogEntry[] {
     return Object.freeze(this.log.map(entry => Object.freeze({ ...entry })));
+  }
+
+  /** How many older refusals this store no longer holds, because the log keeps `MAX_ACCESS_LOG_ENTRIES`. */
+  droppedRefusals(): number {
+    return this.dropped;
   }
 
   /** The derived state as plain data, for review and replay comparison. Holds no code or secret. */
@@ -1128,9 +1191,33 @@ export class AlphaAccessStore {
     return { kind: "answer", result: this.answer(now, operation, "expired", "expired", match.inviteId) };
   }
 
+  /** Spends one unit of a budget. Null only for a clear yes; every other answer is a logged refusal. */
+  private overBudget(budget: AlphaBudget, subject: string, now: number, operation: AccessLogEntry["operation"], inviteId: string):
+    RateLimited | Refused<"limits-unavailable"> | null {
+    let allowed: unknown;
+    let retryAfterSeconds: unknown;
+    try {
+      const decision: unknown = this.limits.consume(budget, subject, now);
+      if (decision !== null && typeof decision === "object" && Object.hasOwn(decision, "allowed") && Object.hasOwn(decision, "retryAfterSeconds")) {
+        ({ allowed, retryAfterSeconds } = decision as Record<string, unknown>);
+      }
+    } catch {
+      // the host's error may name the contact, so it is not logged or returned
+    }
+    if (allowed === true && retryAfterSeconds === 0) return null;
+    if (allowed === false && isSafeTime(retryAfterSeconds) && retryAfterSeconds > 0) {
+      return { ...this.answer(now, operation, "rate-limited", "rate-limited", inviteId), retryAfterSeconds };
+    }
+    return this.answer(now, operation, "limits-unavailable", "limits-unavailable", inviteId);
+  }
+
   private answer<A extends RedeemAnswer | ConfirmationAnswer>(now: number, operation: AccessLogEntry["operation"], answer: A,
     reason: AccessLogReason, inviteId: string | null): Refused<A> {
     this.log.push(Object.freeze({ at: now, operation, answer, reason, inviteId }));
+    if (this.log.length > MAX_ACCESS_LOG_ENTRIES) {
+      this.log.shift();
+      this.dropped++;
+    }
     return { ok: false, reason: answer };
   }
 
