@@ -37,8 +37,9 @@ export type HyperliquidAccountRequest =
  * answer. It must not serve an old answer from a cache. It also paces itself: a full page of fills costs
  * 120 of the 1,200 request weight that the venue allows per minute, and a page of funding costs 45.
  *
- * When it rejects, that part of the history ends there and is marked "read-failed". The error is
- * not passed on, so a reader should log it itself.
+ * When it rejects, that part of the history ends there and is marked "read-failed". When only the details
+ * of the open orders fail, the orders stay and are marked "details-failed". The error is not passed on, so
+ * a reader should log it itself.
  */
 export type HyperliquidAccountReader = (
   request: HyperliquidAccountRequest,
@@ -61,6 +62,8 @@ export interface HyperliquidAccountHistoryOptions {
 
 /**
  * read-failed: a request failed, so the later records are missing.
+ * details-failed: only for open orders. They are all listed, but the request for their details failed.
+ *   Each one then has the type "unknown". It can be a stop.
  * page-limit: `maxPages` was reached first. A later `sinceMs` needs fewer pages.
  * venue-limit: the account has 10,000 fills or more. Older ones may be gone already.
  * crowded-moment: the records of one millisecond fill a page, so more can be hidden.
@@ -69,11 +72,11 @@ export interface HyperliquidAccountHistoryOptions {
  * the fills must also match the positions that the venue shows.
  */
 export type HyperliquidHistoryProblem =
-  | "read-failed" | "page-limit" | "venue-limit" | "crowded-moment" | "changed" | "position-gap";
+  | "read-failed" | "details-failed" | "page-limit" | "venue-limit" | "crowded-moment" | "changed" | "position-gap";
 
 export interface HyperliquidHistoryPart<T> {
   readonly records: readonly T[];
-  /** Why records are missing. Empty while nothing is known to be missing here. */
+  /** Why records, or the details of open orders, are missing. Empty while no gap is known here. */
   readonly problems: readonly HyperliquidHistoryProblem[];
 }
 
@@ -121,8 +124,8 @@ export interface HyperliquidOpenOrder {
   readonly placedAtMs: number;
   readonly side: "buy" | "sell";
   /**
-   * unknown: the venue describes only the newest 100 orders. Such an order can be a stop, so do not show
-   * its `limitPrice` as the price that it waits for.
+   * unknown: the venue describes only the newest 100 orders. After "details-failed", no order is described.
+   * Such an order can be a stop, so do not show its `limitPrice` as the price that it waits for.
    */
   readonly type: "limit" | "stop-market" | "stop-limit" | "take-profit-market" | "take-profit-limit" | "unknown";
   /** For a stop-market or take-profit-market order this is only the worst price it accepts. */
@@ -427,7 +430,8 @@ function toOrders(listed: Reply, described: Reply): HyperliquidHistoryPart<Hyper
   const records = list(listed.body, "the open orders").flatMap((value) => toOrder(value, details));
   const ids = records.map(({ orderId }) => orderId).sort((left, right) => left - right);
   if (ids.some((id, at) => id === ids[at + 1])) refuse("an order is listed twice");
-  return { records, problems: [] };
+  // Otherwise a failed request would look like orders that the venue does not describe.
+  return { records, problems: described === undefined ? ["details-failed"] : [] };
 }
 
 function total(amount: bigint, problems: readonly HyperliquidHistoryProblem[]): HyperliquidHistoryTotal {
