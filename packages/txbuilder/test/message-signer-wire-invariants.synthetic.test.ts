@@ -108,7 +108,7 @@ test("malformed addresses fail in each message key position", () => {
   }
 });
 
-test("shortVec delimits empty and maximum instruction vectors exactly", () => {
+test("shortVec delimits empty and full one-byte instruction vectors exactly", () => {
   for (const count of [0, 127]) {
     const keys = Array.from({ length: count }, () => meta(payer, "read"));
     const data = new Uint8Array(count).fill(0xfe);
@@ -122,15 +122,26 @@ test("shortVec delimits empty and maximum instruction vectors exactly", () => {
   }
 });
 
-test("shortVec rejects invalid numbers and unsupported compact lengths", () => {
+test("shortVec rejects invalid numbers and the compiler writes wide data lengths", () => {
   for (const count of [-1, Number.MIN_VALUE, 127.5, NaN, Infinity, -Infinity]) {
     assert.throws(() => shortVec(count), /non-negative integer/);
   }
-  // Only the signer reads multi-byte compact counts. The compiler emits one byte.
-  for (const count of [128, 16_383, 16_384, 65_535, 65_536]) {
-    assert.throws(() => shortVec(count), /above 127/);
+  const lengths: Array<[number, number[]]> = [
+    [128, [0x80, 0x01]], [16_383, [0xff, 0x7f]], [16_384, [0x80, 0x80, 0x01]], [65_535, [0xff, 0xff, 0x03]],
+  ];
+  for (const [count, encoded] of lengths) {
+    assert.deepEqual([...shortVec(count)], encoded);
+    const data = new Uint8Array(count).fill(0xfe);
+    const { bytes } = compileMessage([{ programId: token, keys: [], data }], payer, blockhash);
+    // The instruction names program index 1 and no operands. Then come the length and the data.
+    const body = bytes.subarray(4 + 3 * 32);
+    assert.deepEqual([...body.subarray(0, 3 + encoded.length)], [1, 1, 0, ...encoded]);
+    assert.deepEqual(body.subarray(3 + encoded.length), data);
+  }
+  for (const count of [65_536, 65_664, 2 ** 20]) {
+    assert.throws(() => shortVec(count), /above 65535/);
     const ix = { programId: token, keys: [], data: new Uint8Array(count) };
-    assert.throws(() => compileMessage([ix], payer, blockhash), /above 127/);
+    assert.throws(() => compileMessage([ix], payer, blockhash), /above 65535/);
   }
 });
 
@@ -139,14 +150,20 @@ test("compact limits apply independently to keys, metas and instructions", () =>
   const repeated = Array.from({ length: 128 }, () => meta(payer, "read"));
   const unique = Array.from({ length: 126 }, (_, i) => meta(address(100 + i), "read"));
   const instructions = Array<Instruction>(128).fill(empty);
-  const limit = /above 127/;
-  assert.throws(() => compileMessage([{ ...empty, keys: repeated }], payer, blockhash), limit);
-  assert.throws(() => compileMessage([{ ...empty, keys: unique }], payer, blockhash), limit);
-  assert.throws(() => compileMessage(instructions, payer, blockhash), limit);
+  // The payer and the program bring 126 operands to 128 accounts.
+  assert.throws(() => compileMessage([{ ...empty, keys: unique }], payer, blockhash), (error: unknown) =>
+    error instanceof MessageError && error.message === "a message lists at most 127 accounts, got 128");
   const maxKeys = compileMessage([{ ...empty, keys: unique.slice(1) }], payer, blockhash);
   assert.deepEqual([...maxKeys.bytes.subarray(0, 4)], [1, 0, 126, 127]);
-  const maxInstructions = compileMessage(instructions.slice(1), payer, blockhash);
-  assert.equal(maxInstructions.bytes[4 + 3 * 32], 127);
+  // Operands and instructions repeat accounts, so their counts go on into two bytes.
+  const body = (plan: Instruction[]) => compileMessage(plan, payer, blockhash).bytes.subarray(4 + 3 * 32);
+  assert.deepEqual([...body([{ ...empty, keys: repeated }])], [1, 1, 0x80, 0x01, ...new Uint8Array(128), 0]);
+  assert.deepEqual([...body(instructions.slice(1))], [127, ...instructions.slice(1).flatMap(() => [1, 0, 0])]);
+  assert.deepEqual([...body(instructions)], [0x80, 0x01, ...instructions.flatMap(() => [1, 0, 0])]);
+  const limit = /above 65535/;
+  const operands = Array<AccountMeta>(65_536).fill(meta(payer, "read"));
+  assert.throws(() => compileMessage([{ ...empty, keys: operands }], payer, blockhash), limit);
+  assert.throws(() => compileMessage(Array<Instruction>(65_536).fill(empty), payer, blockhash), limit);
 });
 
 const maxU64 = (1n << 64n) - 1n;

@@ -73,9 +73,14 @@ Message compilation and ed25519 signing live in the same package, with no SDK de
 
 - **compileMessage** groups keys the way Solana requires - writable signers, read-only signers,
   writable non-signers, read-only non-signers - with the fee payer first, merges duplicate keys by
-  OR-ing their flags, and derives the header counts from those groups.
-- **shortVec** refuses counts above 127 rather than encoding them wrongly; the multi-byte form is
-  deliberately not implemented until something needs it.
+  OR-ing their flags, and derives the header counts from those groups. It copies the blockhash and
+  every instruction field once before it uses them, so an input that changes during the call cannot
+  split the account table from the instructions. It refuses more than 127 accounts: an account index
+  is one byte, and a signer count of 128 reads as a message version.
+- **shortVec** writes the compact-u16 lengths in their shortest form: one byte up to 127, two up to
+  16,383 and three up to 65,535. It refuses a larger value, a negative one and a fraction. Operand
+  counts, instruction counts and data lengths use that full range. An ordinary metadata URI already
+  pushes launch data past 127 bytes. The wire limit still applies at assembly.
 - **keypairFromSeed** wraps a 32-byte ed25519 seed in a PKCS8 envelope and signs the raw message.
   The tests verify the signature with the public key, offline.
 - **assembleTransaction** reads the signer set from the message header, not from the caller. The

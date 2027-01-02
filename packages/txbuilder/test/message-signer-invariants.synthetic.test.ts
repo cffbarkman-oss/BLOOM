@@ -101,17 +101,16 @@ test("shortVec round-trips both one-byte endpoints through the wire reader", () 
   checkLength(127, [0x7f]);
 });
 
-test("shortVec round-trips 128 in two bytes", {
-  todo: "F6 shortVec rejects 128 at packages/txbuilder/src/message.ts:26",
-}, () => checkLength(128, [0x80, 1]));
+test("shortVec round-trips 128 in two bytes", () => checkLength(128, [0x80, 1]));
 
-test("shortVec round-trips 16383 in two bytes", {
-  todo: "F6 shortVec rejects 16383 at packages/txbuilder/src/message.ts:26",
-}, () => checkLength(16_383, [0xff, 0x7f]));
+test("shortVec round-trips 16383 in two bytes", () => checkLength(16_383, [0xff, 0x7f]));
 
-test("shortVec round-trips 16384 in three bytes", {
-  todo: "F6 shortVec rejects 16384 at packages/txbuilder/src/message.ts:26",
-}, () => checkLength(16_384, [0x80, 0x80, 1]));
+test("shortVec round-trips 16384 in three bytes", () => {
+  checkLength(16_384, [0x80, 0x80, 1]);
+  // The largest u16 is the last value the encoder writes.
+  checkLength(65_535, [0xff, 0xff, 3]);
+  assert.throws(() => shortVec(65_536), /above 65535/);
+});
 
 function signatures(message: Uint8Array) {
   return signers.map(signer => signer.sign(message));
