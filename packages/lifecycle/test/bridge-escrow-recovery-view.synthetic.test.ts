@@ -219,6 +219,62 @@ test("synthetic: only EVM escrow addresses ignore hex case", () => {
   }
 });
 
+test("synthetic: equivalent EVM escrow proofs agree in either order", () => {
+  const order = {
+    ...ORDER, transferId: "0x" + "ef".repeat(32), sender: ORDER.recipient, recipient: ORDER.sender,
+    sent: ORDER.minimumReceived, minimumReceived: ORDER.sent,
+  };
+  const row = snapshot(order);
+  const source = row.observations.source.value;
+  source.payment = { ...source.payment, receiptId: DELIVERY.receiptId };
+  const expected = view([row], order);
+  assert.equal(expected.recovery, "recoverable");
+  const sender = "0x" + "aB".repeat(20);
+  const sent = { ...order.sent, asset: { ...order.sent.asset, assetId: "0x" + "Cd".repeat(20) } };
+  const mixed = snapshot({ ...order, sender, sent });
+  mixed.observations.source.value.payment = { ...source.payment, accountId: sender, amount: sent };
+  for (const replay of [
+    { ...row, escrow: seen("escrow", { ...row.escrow.value, returnTo: sender }) }, mixed,
+  ]) {
+    assert.deepEqual(view([replay], order), expected);
+    assert.deepEqual(view([row, replay], order), expected);
+    assert.deepEqual(view([replay, row], order), expected);
+  }
+  const wrong = { ...row, escrow: seen("escrow", { ...row.escrow.value, returnTo: order.sent.asset.assetId }) };
+  unknown([row, wrong], order);
+  unknown([wrong, row], order);
+  const other = { ...order, transferId: "0x" + "Ef".repeat(32) };
+  unknown([row, { ...row, escrow: snapshot(other).escrow }], order);
+  assert.deepEqual(view([row, snapshot(other)], order), expected);
+});
+
+test("synthetic: delivery replay folds only EVM addresses and receipts", () => {
+  const row = settled("destination");
+  const expected = view([row]);
+  assert.equal(expected.status, "completed");
+  assert.equal(expected.recovery, "none");
+  for (const change of [{ accountId: "0x" + "aB".repeat(20) }, { receiptId: "0x" + "De".repeat(32) }]) {
+    const replay = settled("destination");
+    replay.observations.destination.value.payment = { ...DELIVERY, ...change };
+    assert.deepEqual(view([row, replay]), expected);
+    assert.deepEqual(view([replay, row]), expected);
+  }
+  const receipt = settled("destination");
+  receipt.observations.destination.value.payment = { ...DELIVERY, receiptId: "0x" + "df".repeat(32) };
+  const solana = settled("destination");
+  const source = solana.observations.source.value;
+  source.payment = { ...source.payment, receiptId: source.payment.receiptId.toLowerCase() };
+  for (const different of [receipt, solana]) {
+    unknown([row, different]);
+    unknown([different, row]);
+  }
+  const reference = settled("destination");
+  row.escrow.evidence.id = ORDER.recipient;
+  reference.escrow.evidence.id = "0x" + "aB".repeat(20);
+  unknown([row, reference]);
+  unknown([reference, row]);
+});
+
 test("synthetic: payment finality and the inclusive Swift deadline", () => {
   const open = { ...ORDER, deadline: SECOND };
   const limit = view([snapshot(open)], open);
@@ -276,7 +332,12 @@ test("synthetic: every reading must be fresh and post-deadline", () => {
   assert.equal(view([oldBlock], lagging).staleAtMs, NOW + 1000);
   oldBlock.observations.expiry.value.chainTime = SECOND - 60n;
   unknown([oldBlock], lagging);
-  for (const bad of [NaN, Infinity, NOW + 0.1, -1, 0, 2 ** 53]) unknown([row], ORDER, bad);
+  for (const bad of [NaN, Infinity, NOW + 0.1, -1, 0, 2 ** 53]) {
+    assert.deepEqual(view([row], ORDER, bad), {
+      status: "unknown", recovery: "unknown", reason: "invalid", staleAtMs: null, synthetic: true,
+    });
+    assert.equal(view([{ ...row, transferId: "synthetic-other" }], ORDER, bad).synthetic, false);
+  }
 });
 
 test("synthetic: absent, unknown and failed reads stay distinct", () => {
@@ -374,12 +435,20 @@ test("synthetic: hostile arrays cannot conceal a competing snapshot", () => {
   unknown(proxy);
   const deceptive = both.slice();
   Object.defineProperty(deceptive, Symbol.iterator, { value() { calls++; return [row].values(); } });
-  unknown(deceptive);
+  const invalid = { status: "unknown", recovery: "unknown", reason: "invalid", staleAtMs: null, synthetic: true };
+  assert.deepEqual(view(deceptive), invalid);
   const hole = [row];
   hole.length = 2 ** 32 - 1;
-  unknown(hole);
-  unknown(Object.setPrototypeOf([row], { 1: both[1] }));
-  unknown(Object.defineProperty([row], 1, { get() { calls++; return both[1]; } }));
+  assert.deepEqual(view(hole), invalid);
+  assert.deepEqual(view([, row]), invalid);
+  assert.deepEqual(view(Object.defineProperty([], 0, { value: row })), invalid);
+  const dln: BridgeTransfer = { ...ORDER, provider: "debridge-dln", deadline: null };
+  assert.deepEqual(view([snapshot(dln), ,], dln), invalid);
+  assert.deepEqual(view([snapshot(dln)], dln, 0), invalid);
+  assert.deepEqual(view(Object.setPrototypeOf([row], { 1: both[1] })), invalid);
+  assert.deepEqual(view(Object.defineProperty([, row], 0, { get() { calls++; return both[1]; } })), invalid);
+  const other = { ...row, transferId: "synthetic-other" };
+  assert.deepEqual(view(Object.assign([, other], { extra: row })), { ...invalid, synthetic: false });
   unknown({ 0: row, length: 1 });
   assert.equal(calls, 0);
 });
@@ -402,7 +471,9 @@ test("synthetic: no getters, proxies or inherited proof", () => {
   unknown([disguised]);
   const request = { transfer: ORDER, records: [row], atMs: NOW };
   Object.defineProperty(request, "atMs", { get: trap });
-  assert.equal(bridgeEscrowRecoveryView(request).recovery, "unknown");
+  assert.deepEqual(bridgeEscrowRecoveryView(request), {
+    status: "unknown", recovery: "unknown", reason: "invalid", staleAtMs: null, synthetic: true,
+  });
   const foreign = { ...row, transferId: "synthetic-other", get escrow() { return trap(); } };
   assert.equal(view([foreign, row]).recovery, "recoverable");
   assert.equal(calls, 0);

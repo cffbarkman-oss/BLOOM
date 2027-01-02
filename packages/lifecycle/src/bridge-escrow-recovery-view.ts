@@ -86,28 +86,36 @@ function copy(root: PropertyDescriptorMap): Record<string, unknown> {
       if (typeof key !== "string") return invalid();
       const value = data(fields[key]);
       if (typeof value === "function") return invalid();
+      // Match the timeline's EVM formats before comparing copies. Base58 excludes zero.
+      if (typeof value === "string" && (key === "receiptId" ? /^0x[0-9a-fA-F]{64}$/.test(value)
+        : ["sender", "recipient", "assetId", "accountId", "returnTo"].includes(key) && /^0x[0-9a-fA-F]{40}$/.test(value))) {
+        return [key, value.toLowerCase()];
+      }
       return [key, value !== null && typeof value === "object" ? visit(descriptors(value)) : value];
     }));
   }
   return visit(root);
 }
 
-type Selection = { problem: null; row: BridgeEscrowRecord }
+type Selection = { problem: null; row: BridgeEscrowRecord; synthetic: boolean }
   | { problem: "missing" | "conflicting" | "invalid"; synthetic: boolean };
 
 /** Count own indices independently. A hole could hide a conflicting record. */
 function select(list: unknown, transfer: BridgeTransfer): Selection {
-  if (!Array.isArray(list) || types.isProxy(list) || Object.getPrototypeOf(list) !== Array.prototype) return invalid();
+  if (types.isProxy(list) || !Array.isArray(list)) return invalid();
   const keys = Reflect.ownKeys(list);
-  const count = keys.length - 1;
-  if (Object.getOwnPropertyDescriptor(list, "length")?.value !== count) return invalid();
   let selected: BridgeEscrowRecord | undefined;
   let synthetic = false;
   let problem: "invalid" | "conflicting" | undefined;
-  for (let i = 0; i < count; i++) {
+  if (Object.getPrototypeOf(list) !== Array.prototype || list.length !== keys.length - 1) problem = "invalid";
+  for (const key of keys) {
+    if (key === "length") continue;
     try {
-      if (keys[i] !== String(i)) invalid();
-      const fields = descriptors(data(Object.getOwnPropertyDescriptor(list, keys[i])));
+      if (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= list.length) invalid();
+      const item = Object.getOwnPropertyDescriptor(list, key);
+      if (!item || !Object.hasOwn(item, "value")) invalid();
+      if (!item.enumerable) problem = "invalid";
+      const fields = descriptors(item.value);
       if (!Object.hasOwn(fields, "provider") || !Object.hasOwn(fields, "transferId")) invalid();
       const provider = data(fields.provider), id = data(fields.transferId);
       if (typeof provider !== "string" || !provider.trim() || typeof id !== "string" || !id.trim()) invalid();
@@ -126,7 +134,7 @@ function select(list: unknown, transfer: BridgeTransfer): Selection {
     }
   }
   if (problem) return { problem, synthetic };
-  return selected ? { problem: null, row: selected } : { problem: "missing", synthetic: false };
+  return selected ? { problem: null, row: selected, synthetic } : { problem: "missing", synthetic: false };
 }
 
 function allowed(chain: BridgeNetwork): boolean {
@@ -228,13 +236,13 @@ function decide(transfer: BridgeTransfer, row: BridgeEscrowRecord, atMs: number)
 export function bridgeEscrowRecoveryView(request: BridgeEscrowRecoveryRequest): BridgeEscrowRecoveryView {
   let synthetic = false;
   try {
-    if (types.isProxy(request)) return unknown("invalid");
-    const { transfer, records, atMs } = record(request, ["transfer", "records", "atMs"]);
-    if (typeof atMs !== "number" || !Number.isSafeInteger(atMs) || atMs <= 0) return unknown("invalid");
-    const order = copy(descriptors(transfer)) as unknown as BridgeTransfer;
-    const selected = select(records, order);
-    if (selected.problem) return unknown(selected.problem, selected.synthetic);
-    synthetic = Object.hasOwn(selected.row, "synthetic");
+    const fields = descriptors(request);
+    const order = copy(descriptors(data(fields.transfer))) as unknown as BridgeTransfer;
+    const selected = select(data(fields.records), order);
+    synthetic = selected.synthetic;
+    const { atMs } = record(request, ["transfer", "records", "atMs"]);
+    if (typeof atMs !== "number" || !Number.isSafeInteger(atMs) || atMs <= 0) return unknown("invalid", synthetic);
+    if (selected.problem) return unknown(selected.problem, synthetic);
     return decide(order, selected.row, atMs);
   } catch {
     return unknown("invalid", synthetic);
