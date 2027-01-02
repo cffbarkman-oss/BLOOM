@@ -1332,6 +1332,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/ledger/src/integer-json.ts](../../packages/ledger/src/integer-json.ts) | `JSON.parse`, `parseIntegerJson` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `.decode`, `JSON.stringify`, `TextDecoder` |
 | [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
+| [packages/lifecycle/src/bridge-escrow-recovery-view.ts](../../packages/lifecycle/src/bridge-escrow-recovery-view.ts) | `BigInt` |
 | [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
 | [packages/lifecycle/src/harness.ts](../../packages/lifecycle/src/harness.ts) | `JSON.stringify` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeLine` |
