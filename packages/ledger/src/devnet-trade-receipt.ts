@@ -14,26 +14,41 @@ interface TradeDetails {
   readonly barkFeeUnits: 0n;
 }
 
-export interface DevnetTradeReceipt extends TradeDetails {
-  readonly barkFeeBps: 0;
-}
+/** How final a block was when it was read. The cluster can still drop a confirmed block. */
+type Commitment = "confirmed" | "finalized";
+
+/** The commitment is the weaker one of the two reads, confirmation and fill. It alone decides the state. */
+export type DevnetTradeReceipt = TradeDetails & { readonly barkFeeBps: 0 } & (
+  | { readonly commitment: "finalized"; readonly state: "settled" }
+  | { readonly commitment: "confirmed"; readonly state: "awaiting-finality" }
+);
 
 export interface DevnetTradeEvidence {
   /** The exact arguments the host supplied to confirmDevnetSend. */
   readonly cluster: "devnet";
   readonly signature: string;
+  /**
+   * The commitment at which the host read the confirmation. Null when there was no answer.
+   * The outcome "confirmed" means success at any commitment, so it never stands in for this field.
+   * confirmDevnetSend reads finalized receipts only. Its answers are "finalized".
+   */
+  readonly commitment: Commitment | null;
   readonly confirmation:
     | { readonly outcome: "confirmed" | "failed"; readonly slot: number; readonly retry: false }
     | { readonly outcome: "unknown"; readonly retry: false; readonly message?: string }
     | null;
-  /** Independently observed execution amounts. A quote cannot establish a fill. */
-  readonly fill: (TradeDetails & { readonly status: "confirmed"; readonly barkFeeBps: 0 | 0n }) | null;
+  /** Independently observed execution amounts, with their own commitment. A quote cannot establish a fill. */
+  readonly fill: (TradeDetails & {
+    readonly status: "confirmed"; readonly commitment: Commitment; readonly barkFeeBps: 0 | 0n;
+  }) | null;
 }
 
 export type DevnetTradeReceiptResult =
+  /** The receipt's own state says whether the trade is settled. */
   | { readonly status: "recorded"; readonly receipt: DevnetTradeReceipt }
-  | { readonly status: "unknown" | "failed" }
-  | { readonly status: "refused"; readonly reason: "not-devnet" | "invalid-confirmation" |
+  /** Only a finalized failure is "failed". Before that, the transaction can still land again and succeed. */
+  | { readonly status: "unknown" | "failed" | "failed-awaiting-finality" }
+  | { readonly status: "refused"; readonly reason: "not-devnet" | "invalid-confirmation" | "invalid-commitment" |
       "invalid-fill" | "fill-mismatch" | "invalid-bark-fee" };
 
 // Read only own data properties. Never consult a getter or proxy.
@@ -69,6 +84,10 @@ function validId(text: string, width: 32 | 64): boolean {
   return magnitude.length > 0 && zeros + magnitude.length === width;
 }
 
+function isCommitment(value: unknown): value is Commitment {
+  return value === "confirmed" || value === "finalized";
+}
+
 function positiveUnits(value: bigint): boolean {
   return typeof value === "bigint" && value > 0n && value < (1n << 64n);
 }
@@ -77,14 +96,19 @@ function positiveUnits(value: bigint): boolean {
  * The host verifies genesis and supplies the confirmation for this submission.
  * The fill and confirmation must identify the same transaction.
  * No ledger append, retry or inference from a successful send.
+ * Nothing is kept here. To settle a trade that awaits finality, read both records again and call again.
+ * The host keeps a settled receipt, even if a slower node reports only "confirmed" later on.
  */
 export function recordDevnetTradeReceipt(evidence: DevnetTradeEvidence): DevnetTradeReceiptResult {
-  if (!hasFields(evidence, ["cluster", "signature", "confirmation", "fill"])) {
+  // A missing commitment is refused further down, where it cannot hide an unknown outcome.
+  const names = ["cluster", "signature", "confirmation", "fill"];
+  const hasCommitment = hasFields(evidence, [...names, "commitment"]);
+  if (!hasCommitment && !hasFields(evidence, names)) {
     return { status: "refused", reason: "invalid-confirmation" };
   }
   const { cluster, signature, confirmation, fill } = evidence;
   if (cluster !== "devnet") return { status: "refused", reason: "not-devnet" };
-  // A stale slot or ancillary message cannot resolve an unknown outcome.
+  // A stale slot, claimed commitment or ancillary message cannot resolve an unknown outcome.
   if (confirmation === null || (hasFields(confirmation, ["outcome"], "subset") && confirmation.outcome === "unknown")) {
     return { status: "unknown" };
   }
@@ -93,10 +117,15 @@ export function recordDevnetTradeReceipt(evidence: DevnetTradeEvidence): DevnetT
       !Number.isSafeInteger(confirmation.slot) || confirmation.slot < 0 || !validId(signature, 64)) {
     return { status: "refused", reason: "invalid-confirmation" };
   }
-  if (confirmation.outcome === "failed") return { status: "failed" };
+  const commitment = hasCommitment ? evidence.commitment : null;
+  if (!isCommitment(commitment)) return { status: "refused", reason: "invalid-commitment" };
+  if (confirmation.outcome === "failed") {
+    return { status: commitment === "finalized" ? "failed" : "failed-awaiting-finality" };
+  }
 
-  if (!fill || !hasFields(fill, ["status", "cluster", "signature", "slot", "side", "tokenMint",
-    "quoteMint", "tokenUnits", "quoteUnits", "barkFeeBps", "barkFeeUnits"]) || fill.status !== "confirmed") {
+  if (!fill || !hasFields(fill, ["status", "commitment", "cluster", "signature", "slot", "side", "tokenMint",
+    "quoteMint", "tokenUnits", "quoteUnits", "barkFeeBps", "barkFeeUnits"]) || fill.status !== "confirmed" ||
+      !isCommitment(fill.commitment)) {
     return { status: "refused", reason: "invalid-fill" };
   }
   if (fill.cluster !== "devnet") return { status: "refused", reason: "not-devnet" };
@@ -110,8 +139,12 @@ export function recordDevnetTradeReceipt(evidence: DevnetTradeEvidence): DevnetT
       tokenMint === quoteMint || !positiveUnits(tokenUnits) || !positiveUnits(quoteUnits)) {
     return { status: "refused", reason: "invalid-fill" };
   }
+  const finality = commitment === "finalized" && fill.commitment === "finalized"
+    ? { commitment: "finalized", state: "settled" } as const
+    : { commitment: "confirmed", state: "awaiting-finality" } as const;
   const receipt = Object.freeze({
     cluster, signature, slot, side, tokenMint, quoteMint, tokenUnits, quoteUnits, barkFeeBps: 0, barkFeeUnits,
+    ...finality,
   });
   return { status: "recorded", receipt };
 }

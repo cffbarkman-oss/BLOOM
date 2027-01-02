@@ -30,7 +30,7 @@
  */
 import { caseSourceKey, signatureEvidence, supportCaseIdFor } from "./openers.js";
 import type { CaseSourceKind, OpenerContext } from "./openers.js";
-import type { Case, CaseEntry, ReferenceLink } from "./types.js";
+import type { Case, CaseCategory, CaseEntry, ReferenceLink } from "./types.js";
 
 export type LaunchOpenerRule = "O-3" | "O-4";
 export type LaunchSourceKind = "launch-funding" | "migration-step";
@@ -120,7 +120,7 @@ function launchSource(kind: LaunchSourceKind, launchId: string, stepId: string):
   if (!KINDS.includes(kind)) refuse("source kind");
   // `caseSourceKey` uses the kind only as its digest label and key prefix (openers.ts), so each launch kind
   // has its own key space. Its parameter type lists the support-01 kinds and this row may not edit
-  // openers.ts, so the launch kinds are widened here; the row that exports this module widens the type.
+  // openers.ts, so the launch kinds are widened here.
   // A JSON array keeps every pair apart: no launch and step ID can be cut and rejoined into another pair.
   return [kind as string as CaseSourceKind, JSON.stringify([idOf(launchId, "launchId"), idOf(stepId, "stepId")])];
 }
@@ -133,6 +133,18 @@ export function launchSourceKey(kind: LaunchSourceKind, launchId: string, stepId
 /** The case ID for a launch step, opened or not. */
 export function launchCaseIdFor(kind: LaunchSourceKind, launchId: string, stepId: string): string {
   return supportCaseIdFor(...launchSource(kind, launchId, stepId));
+}
+
+/** The part of a launch that a support case is about. */
+export type LaunchCaseStage = "creation" | "graduation" | "claim";
+
+/** The stage of a case, read from the source key its opener wrote as `subjectId` (O-3, O-4 and O-5). A launch
+ * or claims case with any other subject is `unknown`. Undefined: the case is not about a launch at all. */
+export function launchCaseStage(category: CaseCategory, subjectId: string): LaunchCaseStage | "unknown" | undefined {
+  if (category !== "launch" && category !== "claims") return undefined;
+  const kind = /^([a-z-]+):[0-9a-f]{16}(?:-[0-9a-f]{16}){3}$/.exec(subjectId)?.[1];
+  if (category === "claims") return kind === "claim-request" ? "claim" : "unknown";
+  return kind === "launch-funding" ? "creation" : kind === "migration-step" ? "graduation" : "unknown";
 }
 
 type ReconciliationText = "matched" | "mismatched" | "unresolved" | "unknown" | "unavailable";

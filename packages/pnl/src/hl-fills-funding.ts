@@ -65,7 +65,8 @@ export interface HyperliquidAccountHistoryOptions {
  * venue-limit: the account has 10,000 fills or more. Older ones may be gone already.
  * crowded-moment: the records of one millisecond fill a page, so more can be hidden.
  * changed: a page did not repeat the end of the page before it, so the venue's data changed in between.
- * position-gap: the position moved, but no fill explains it. This affects only that coin.
+ * position-gap: the position moved, but no fill explains it. This affects only that coin. In a portfolio,
+ * the fills must also match the positions that the venue shows.
  */
 export type HyperliquidHistoryProblem =
   | "read-failed" | "page-limit" | "venue-limit" | "crowded-moment" | "changed" | "position-gap";
@@ -168,9 +169,12 @@ export interface HyperliquidAccountHistory {
   readonly user: string;
   /** Fills and funding from `sinceMs` up to `untilMs`, both inclusive. */
   readonly sinceMs: number;
-  /** When the reading began. */
+  /** When the reading began. In a portfolio, the time of the newest account answer. */
   readonly untilMs: number;
-  /** Every perpetual that has a fill or a funding payment, sorted by name. */
+  /**
+   * Every perpetual that has a fill or a funding payment, sorted by name. In a portfolio also those that
+   * only have an open position, or had one since the account was opened.
+   */
   readonly coins: readonly HyperliquidCoinResult[];
   /** Oldest first. */
   readonly fills: HyperliquidHistoryPart<HyperliquidFill>;
@@ -182,7 +186,7 @@ export interface HyperliquidAccountHistory {
   readonly otherMarketFills: number;
 }
 
-const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000, DAY_MS = 24 * HOUR_MS;
 /** The venue promises no more than the newest 10,000 fills. */
 const VENUE_FILL_LIMIT = 10_000;
 /** The venue cuts a page at 500 records, or at 2,000 for fills. */
@@ -197,12 +201,12 @@ function refuse(what: string): never {
   throw new PnlError("Hyperliquid history refused: " + what);
 }
 
-function fields(value: unknown, what: string): Readonly<Record<string, unknown>> {
+export function fields(value: unknown, what: string): Readonly<Record<string, unknown>> {
   if (typeof value !== "object" || value === null) refuse(what + " must be an object");
   return value as Readonly<Record<string, unknown>>;
 }
 
-function list(value: unknown, what: string): readonly unknown[] {
+export function list(value: unknown, what: string): readonly unknown[] {
   if (!Array.isArray(value) || value.length > LONGEST_LIST) refuse(what + " must be a list of normal length");
   return value;
 }
@@ -218,7 +222,7 @@ const DECIMAL = new RegExp(`^-?(?:0|[1-9][0-9]{0,${DIGITS - 1}})(?:\\.[0-9]{1,${
 const isZero = (value: string): boolean => !/[1-9]/.test(value);
 
 /** A plain decimal string, without a plus sign, exponent, space or leading zero. "-0.0" becomes "0.0". */
-function decimal(value: unknown, what: string): string {
+export function decimal(value: unknown, what: string): string {
   if (typeof value !== "string" || !DECIMAL.test(value)) refuse(what + " must be a plain decimal string");
   return isZero(value) ? value.replace("-", "") : value;
 }
@@ -268,6 +272,12 @@ function isPerpetual(coin: string): boolean {
   if (/^(?:[A-Za-z0-9]+|[^:/@#+][^:]*:.+)$/s.test(coin)) return true;
   if (/^(?:[@#+][0-9]+|[^:/]+\/[^:/]+)$/.test(coin)) return false;
   return refuse("a coin name has an unknown form");
+}
+
+/** The builder's dex of a perpetual, or null for the venue's main dex. */
+export function dexOf(coin: string): string | null {
+  const [dex = "", ...rest] = coin.split(":");
+  return rest.length === 0 ? null : dex;
 }
 
 /** One record of a page. `record` is absent for a market that is not a perpetual. */
@@ -334,11 +344,15 @@ function toPayment(value: unknown): Entry<HyperliquidFundingPayment> {
 
 type Reply = { readonly body: unknown } | undefined;
 
+function refuseOtherVersion<T>(one: Entry<T>, other: Entry<T>): void {
+  if (JSON.stringify(one.record) !== JSON.stringify(other.record)) refuse("one record came in two versions");
+}
+
 /** Whether `entry` is kept already. Only records of the same moment are compared. */
 function isKept<T>(kept: readonly Entry<T>[], entry: Entry<T>): boolean {
   for (let at = kept.length - 1; kept[at]?.timeMs === entry.timeMs; at -= 1) {
     if (kept[at]!.id !== entry.id) continue;
-    if (JSON.stringify(kept[at]!.record) !== JSON.stringify(entry.record)) refuse("one record came in two versions");
+    refuseOtherVersion(kept[at]!, entry);
     return true;
   }
   return false;
@@ -427,9 +441,97 @@ interface CoinLine {
   readonly payment?: HyperliquidFundingPayment;
 }
 
+/** The open positions of one dex at one moment, as the venue shows them. */
+export interface PositionsAtMoment {
+  /** Null for the main dex. */
+  readonly dex: string | null;
+  readonly venueTimeMs: number;
+  /** `size` has no sign. */
+  readonly positions: readonly { readonly coin: string; readonly side: "long" | "short"; readonly size: string }[];
+}
+
+/** A position with its sign: `size` is negative for a short. */
+export interface SignedPosition {
+  readonly coin: string;
+  readonly size: string;
+}
+
+/**
+ * What a session has shown of an account so far. Without it, a position that has no fill in the history could
+ * only be compared with itself. So nobody would notice that it changed.
+ */
+export interface ShownBefore {
+  /** The first answer of each dex. */
+  readonly first: readonly PositionsAtMoment[];
+  /** The portfolio that is shown now. */
+  readonly last: {
+    readonly accounts: readonly PositionsAtMoment[];
+    readonly unlistedPositions: readonly SignedPosition[];
+    readonly history: Pick<HyperliquidAccountHistory, "coins">;
+  } | null;
+}
+const NOTHING_SHOWN: ShownBefore = { first: [], last: null };
+
+/** The signed position in an answer, which is zero when it is not listed. Undefined without an answer. */
+function sizeIn(account: PositionsAtMoment | undefined, coin: string): bigint | undefined {
+  if (account === undefined) return undefined;
+  const open = account.positions.find((position) => position.coin === coin);
+  return open === undefined ? 0n : signedSize({ side: open.side === "long" ? "buy" : "sell", size: open.size });
+}
+
+const accountOf = (accounts: readonly PositionsAtMoment[], coin: string): PositionsAtMoment | undefined =>
+  accounts.find(({ dex }) => dex === dexOf(coin));
+
+/** Whether every fill up to the end was read. Without the newest fills, they say nothing about a position. */
+export const reachesEnd = (problems: readonly HyperliquidHistoryProblem[]): boolean =>
+  problems.every((problem) => problem === "venue-limit" || problem === "position-gap");
+
+/**
+ * The signed position that the fills leave at a moment. `fills` are all of one coin and oldest first.
+ * Undefined without any fill, because then only the start of the history can tell.
+ */
+function positionAt(fills: readonly HyperliquidFill[], atMs: number): bigint | undefined {
+  const next = fills.find(({ timeMs }) => timeMs > atMs), last = fills.at(-1);
+  if (next !== undefined) return units(next.positionBefore);
+  return last === undefined ? undefined : units(last.positionBefore) + signedSize(last);
+}
+
+/** The position before the first fill. Undefined when nothing shows it. */
+function startOf(
+  coin: string, fills: readonly HyperliquidFill[], sinceMs: number, { first }: ShownBefore,
+): bigint | undefined {
+  // Every account began without a position.
+  if (sinceMs === 0) return 0n;
+  const [oldest] = fills, account = accountOf(first, coin);
+  // A fill from before that answer shows an earlier position. The venue can have stored it late.
+  const isEarlier = account !== undefined && !(oldest !== undefined && oldest.timeMs <= account.venueTimeMs);
+  return isEarlier ? sizeIn(account, coin) : oldest && units(oldest.positionBefore);
+}
+
+/**
+ * Positions that the venue does not show, although the fills leave them open. Without any fill, the position
+ * that was shown last must still be there.
+ */
+export function unlistedPositions(
+  { coins, fills }: Pick<HyperliquidAccountHistory, "coins" | "fills">, accounts: readonly PositionsAtMoment[],
+  { last }: ShownBefore,
+): readonly SignedPosition[] {
+  if (!reachesEnd(fills.problems)) return [];
+  return coins.flatMap(({ coin }) => {
+    const account = accountOf(accounts, coin);
+    if (account === undefined || account.positions.some((position) => position.coin === coin)) return [];
+    const unlisted = last?.unlistedPositions.find((position) => position.coin === coin);
+    const before = unlisted === undefined ? sizeIn(accountOf(last?.accounts ?? [], coin), coin) : units(unlisted.size);
+    const size = positionAt(fills.records.filter((fill) => fill.coin === coin), account.venueTimeMs) ?? before ?? 0n;
+    return size === 0n ? [] : [{ coin, size: shown(size) }];
+  });
+}
+
 /** `lines` are all of one coin, with its fills oldest first. */
 function toResult(lines: readonly CoinLine[], known: {
   readonly sinceMs: number;
+  readonly accounts: readonly PositionsAtMoment[];
+  readonly before: ShownBefore;
   readonly fillProblems: readonly HyperliquidHistoryProblem[];
   readonly fundingProblems: readonly HyperliquidHistoryProblem[];
 }): HyperliquidCoinResult {
@@ -439,12 +541,19 @@ function toResult(lines: readonly CoinLine[], known: {
   // The closed PnL is in the collateral of the dex. Fees are charged in it too.
   if (fills.some(({ feeAsset }) => feeAsset !== asset)) refuse("the fees of a coin are not in its collateral");
 
-  // Each fill must start where the last one left the position. Every account began without a position.
-  let position = known.sinceMs === 0 ? 0n : units(fills[0]?.positionBefore ?? "0"), hasGap = false;
+  const start = startOf(coin, fills, known.sinceMs, known.before);
+  // Only a fill can explain a gap, also when the position is back where it was.
+  let position = start, hasGap = fills.length === 0 && (known.before.last?.history.coins ?? []).some((line) =>
+    line.coin === coin && line.fees.status === "incomplete" && line.fees.problems.includes("position-gap"));
+  // Each fill must start where the last one left the position.
   for (const fill of fills) {
     const before = units(fill.positionBefore);
     if (before !== position) hasGap = true;
     position = before + signedSize(fill);
+  }
+  const account = accountOf(known.accounts, coin), size = sizeIn(account, coin);
+  if (account !== undefined && reachesEnd(known.fillProblems)) {
+    if ((positionAt(fills, account.venueTimeMs) ?? start ?? size) !== size) hasGap = true;
   }
   const fillProblems = hasGap ? [...known.fillProblems, "position-gap" as const] : known.fillProblems;
   const bothProblems = [
@@ -463,30 +572,82 @@ function toResult(lines: readonly CoinLine[], known: {
 }
 
 /** The lines of each coin together, sorted by coin. Within a coin they keep their order. */
-function byCoin(lines: readonly CoinLine[]): readonly (readonly CoinLine[])[] {
+function byCoin<T extends CoinLine>(lines: readonly T[]): readonly (readonly T[])[] {
   const sorted = [...lines].sort((left, right) => left.coin === right.coin ? 0 : left.coin < right.coin ? -1 : 1);
   const starts = sorted.flatMap(({ coin }, at) => coin === sorted[at - 1]?.coin ? [] : [at]);
   return starts.map((start, at) => sorted.slice(start, starts[at + 1]));
 }
 
+/** The records of one kind that were read so far. */
+interface ReadPart<T> {
+  readonly kept: readonly Entry<T>[];
+  readonly problems: readonly HyperliquidHistoryProblem[];
+  readonly untilMs: number;
+  /** When the last reading from the very start took place. */
+  readonly wholeAtMs: number;
+}
+
+/** A record that was read before must still be there. It must not have changed either. */
+function repeats<T>(kept: readonly Entry<T>[], before: readonly Entry<T>[]): boolean {
+  const byId = Object.fromEntries(kept.map((entry) => [entry.id, entry]));
+  return before.every((entry) => {
+    const again = byId[entry.id];
+    if (again !== undefined) refuseOtherVersion(again, entry);
+    return again !== undefined;
+  });
+}
+
 /**
- * Reads the history of one account, and adds up the realized result per perpetual.
+ * Reads what is new since `held`. The last hour before is read again. This finds a record that the venue
+ * stored late, and shows when an answer is older than the one before.
  *
- * Rejects with a `PnlError` for bad options or an answer that cannot be read, and with the abort reason
- * when `signal` aborts. A failed request does not reject. It leaves its part of the history incomplete.
+ * Once a day, everything is read again from the start. The venue merges old funding, so a record can only
+ * be compared while it is young. It also keeps the list from growing for as long as the session runs.
+ *
+ * After a failure, the result is never shorter than `held`.
  */
-export async function hyperliquidAccountHistory(
-  options: HyperliquidAccountHistoryOptions,
-): Promise<HyperliquidAccountHistory> {
-  const { read, user: address, network = "testnet", sinceMs = 0, maxPages = 10, nowMs = Date.now, signal } = options;
+async function readOn<T>(
+  held: ReadPart<T> | undefined, ask: (startTime: number) => Promise<Reply>, toEntry: (value: unknown) => Entry<T>,
+  range: { readonly sinceMs: number; readonly untilMs: number; readonly maxPages: number },
+): Promise<ReadPart<T>> {
+  const { sinceMs, untilMs } = range;
+  const recent = held !== undefined && untilMs - held.untilMs <= DAY_MS ? held : undefined;
+  const repeatMs = Math.max(sinceMs, (recent?.untilMs ?? 0) - HOUR_MS);
+  const canExtend = recent !== undefined && recent.problems.length === 0 && untilMs - recent.wholeAtMs <= DAY_MS;
+  const base = canExtend ? recent : undefined;
+
+  const read = await readPages(ask, toEntry, { ...range, sinceMs: base === undefined ? sinceMs : repeatMs });
+  const older = base?.kept.filter(({ timeMs }) => timeMs < repeatMs) ?? [];
+  const part = { kept: [...older, ...read.kept], problems: read.problems, untilMs, wholeAtMs: base?.wholeAtMs ?? untilMs };
+  if (held === undefined) return part;
+  if (part.problems.length > 0) return part.kept.length < held.kept.length ? { ...held, problems: part.problems } : part;
+  const isRepeated = recent === undefined || repeats(read.kept, recent.kept.filter(({ timeMs }) => timeMs >= repeatMs));
+  return isRepeated ? part : { ...held, problems: ["changed"] };
+}
+
+/** A history with a gap never replaces one without a gap. */
+const better = <T>(held: ReadPart<T> | undefined, next: ReadPart<T>): ReadPart<T> =>
+  held !== undefined && held.problems.length === 0 && next.problems.length > 0 ? held : next;
+
+export type HistoryReader = (
+  untilMs: number, accounts?: readonly PositionsAtMoment[], before?: ShownBefore,
+) => Promise<HyperliquidAccountHistory>;
+
+/**
+ * Reads the history of one account again and again. It keeps the records, so a later call only asks for
+ * what is new. Call it one at a time. Throws a `PnlError` for bad options.
+ *
+ * `accounts` are compared with the fills and with everything that was shown `before`. They must not be newer
+ * than `untilMs`.
+ */
+export function createHistoryReader(options: Omit<HyperliquidAccountHistoryOptions, "nowMs">): HistoryReader {
+  const { read, user: address, network = "testnet", sinceMs = 0, maxPages = 10, signal } = options;
   if (typeof read !== "function") refuse("a reader is needed");
   if (network !== "testnet") refuse("only the testnet is allowed");
   if (typeof address !== "string" || !/^0x[0-9a-f]{40}$/i.test(address)) refuse("the account must be a public address");
-  const user = address.toLowerCase(), untilMs = whole(nowMs(), 1, "the clock");
-  if (whole(sinceMs, 0, "the start") % DAY_MS !== 0 || sinceMs > untilMs) {
-    refuse("the start must be the start of a UTC day that has begun");
-  }
-  const range = { sinceMs, untilMs, maxPages: whole(maxPages, 1, "the page limit") };
+  const user = address.toLowerCase();
+  if (whole(sinceMs, 0, "the start") % DAY_MS !== 0) refuse("the start must be the start of a UTC day");
+  whole(maxPages, 1, "the page limit");
 
   const ask = async (request: HyperliquidAccountRequest): Promise<Reply> => {
     signal?.throwIfAborted();
@@ -500,29 +661,55 @@ export async function hyperliquidAccountHistory(
     signal?.throwIfAborted();
     return reply;
   };
-  const askFrom = (type: "userFillsByTime" | "userFunding") => (startTime: number) =>
-    ask({ type, user, startTime, endTime: untilMs });
 
-  // One after the other, because the venue's rate limit counts them all together.
-  const fillPages = await readPages(askFrom("userFillsByTime"), (value) => toFill(value, user), range);
-  const fundingPages = await readPages(askFrom("userFunding"), toPayment, range);
-  const listed = await ask({ type: "openOrders", user }), described = await ask({ type: "frontendOpenOrders", user });
+  let heldFills: ReadPart<HyperliquidFill> | undefined, heldFunding: ReadPart<HyperliquidFundingPayment> | undefined;
+  return async (endMs, accounts = [], before = NOTHING_SHOWN) => {
+    // Two dexes answer at slightly different times, so the end can lie just before the last one.
+    const untilMs = Math.max(endMs, heldFills?.untilMs ?? 0, heldFunding?.untilMs ?? 0);
+    if (sinceMs > untilMs) refuse("the start must be the start of a UTC day that has begun");
+    const range = { sinceMs, untilMs, maxPages };
+    const askFrom = (type: "userFillsByTime" | "userFunding") => (startTime: number) =>
+      ask({ type, user, startTime, endTime: untilMs });
 
-  const fills = fillPages.kept.flatMap(({ record }) => record ?? []);
-  const payments = fundingPages.kept.flatMap(({ record }) => record ?? []);
-  const fillProblems = fillPages.kept.length < VENUE_FILL_LIMIT ? fillPages.problems
-    : [...fillPages.problems, "venue-limit" as const];
-  const coins = byCoin([
-    ...fills.map((fill) => ({ coin: fill.coin, fill })),
-    ...payments.map((payment) => ({ coin: payment.coin, payment })),
-  ]).map((lines) => toResult(lines, { sinceMs, fillProblems, fundingProblems: fundingPages.problems }));
-  // A gap leaves the results of other coins alone, but the list of fills is not complete.
-  const hasGap = coins.some(({ fees }) => fees.status === "incomplete" && fees.problems.includes("position-gap"));
-  return {
-    network, user, sinceMs, untilMs, coins,
-    fills: { records: fills, problems: hasGap ? [...fillProblems, "position-gap"] : fillProblems },
-    funding: { records: payments, problems: fundingPages.problems },
-    mainDexOpenOrders: toOrders(listed, described),
-    otherMarketFills: fillPages.kept.length - fills.length,
+    // One after the other, because the venue's rate limit counts them all together.
+    const fillPart = await readOn(heldFills, askFrom("userFillsByTime"), (value) => toFill(value, user), range);
+    heldFills = better(heldFills, fillPart);
+    const fundingPart = await readOn(heldFunding, askFrom("userFunding"), toPayment, range);
+    heldFunding = better(heldFunding, fundingPart);
+    const listed = await ask({ type: "openOrders", user }), described = await ask({ type: "frontendOpenOrders", user });
+
+    const fills = fillPart.kept.flatMap(({ record }) => record ?? []);
+    const payments = fundingPart.kept.flatMap(({ record }) => record ?? []);
+    const fillProblems = fillPart.kept.length < VENUE_FILL_LIMIT ? fillPart.problems
+      : [...fillPart.problems, "venue-limit" as const];
+    const coins = byCoin<CoinLine>([
+      ...fills.map((fill) => ({ coin: fill.coin, fill })),
+      ...payments.map((payment) => ({ coin: payment.coin, payment })),
+      ...accounts.flatMap(({ positions }) => positions.map(({ coin }) => ({ coin }))),
+      // A position that is gone without a fill keeps its line.
+      ...(before.last?.history.coins ?? []).map(({ coin }) => ({ coin })),
+    ]).map((lines) => toResult(lines, { sinceMs, accounts, before, fillProblems, fundingProblems: fundingPart.problems }));
+    // A gap leaves the results of other coins alone, but the list of fills is not complete.
+    const hasGap = coins.some(({ fees }) => fees.status === "incomplete" && fees.problems.includes("position-gap"));
+    return {
+      network, user, sinceMs, untilMs, coins,
+      fills: { records: fills, problems: hasGap ? [...fillProblems, "position-gap"] : fillProblems },
+      funding: { records: payments, problems: fundingPart.problems },
+      mainDexOpenOrders: toOrders(listed, described),
+      otherMarketFills: fillPart.kept.length - fills.length,
+    };
   };
+}
+
+/**
+ * Reads the history of one account, and adds up the realized result per perpetual.
+ *
+ * Rejects with a `PnlError` for bad options or an answer that cannot be read, and with the abort reason
+ * when `signal` aborts. A failed request does not reject. It leaves its part of the history incomplete.
+ */
+export async function hyperliquidAccountHistory(
+  options: HyperliquidAccountHistoryOptions,
+): Promise<HyperliquidAccountHistory> {
+  const { nowMs = Date.now } = options;
+  return createHistoryReader(options)(whole(nowMs(), 1, "the clock"));
 }

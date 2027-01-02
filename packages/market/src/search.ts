@@ -99,16 +99,17 @@ const observed = <T>(entry: Evidence<T>): T | null => entry.state === "observed"
 
 /** Canonical plain data gives the same snapshot bytes for equivalent input
  * ordering (including nested object properties). The named rank inputs above
- * are exhaustive; additional placement metadata cannot escape via evidence. */
+ * are exhaustive; additional placement metadata cannot escape via evidence.
+ * The copy is frozen all the way down, so an answer may share it. */
 function searchCopy<T>(value: T): T {
   const canonical = (item: unknown): unknown => {
     // Match the project repository's canonical numeric domain in both the
     // standalone index and its durable checkpoint.
     if (Object.is(item, -0)) throw new TypeError("Invalid search numeric representation");
-    if (Array.isArray(item)) return item.map(canonical);
+    if (Array.isArray(item)) return Object.freeze(item.map(canonical));
     if (item === null || typeof item !== "object") return item;
-    return Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
-      .map(([key, child]) => [key, canonical(child)]));
+    return Object.freeze(Object.fromEntries(Object.entries(item).sort(([a], [b]) => compareText(a, b))
+      .map(([key, child]) => [key, canonical(child)])));
   };
   return canonical(marketCopy(value)) as T;
 }
@@ -277,9 +278,16 @@ export class MarketSearchIndex {
     return marketCopy({ id, documents: this.documents });
   }
 
+  /** The answer of `search`, with the documents of this index instead of copies.
+   * They are frozen. For a caller that copies what it passes on anyway. */
+  rank(query: string, sort?: MarketSort, limit?: number): SearchResult {
+    return this.search(query, sort, limit, ranked => ranked);
+  }
+
   /** The result echoes the trimmed query. The order is total (project ids are
-   * unique), so it never depends on the order documents were supplied in. */
-  search(query: string, sort: MarketSort = "recency", limit = 50): SearchResult {
+   * unique), so it never depends on the order documents were supplied in.
+   * `copy` is for `rank`, so that both have the one approval check below. */
+  search(query: string, sort: MarketSort = "recency", limit = 50, copy: (ranked: SearchResult) => SearchResult = marketCopy): SearchResult {
     // The length bound applies to the input, before any normalization work.
     // NFKC expands one character to at most 18, so that work stays bounded too.
     const q = typeof query === "string" ? query.trim() : null;
@@ -300,10 +308,10 @@ export class MarketSearchIndex {
       total++;
       keepBest(best, { document, match: matched, metric: rankedValue(document.rankingInputs[sort], sort) }, limit);
     }
-    return marketCopy({
+    return copy({
       query: q, sort,
       ordering: ["exact-address", "selected-data-desc", "prefix", "approximate-prefix", "project-id-asc"],
-      rankingInputs: MARKET_SORTS,
+      rankingInputs: [...MARKET_SORTS],
       total, results: best.map(({ document, match }) => ({ ...document, match })),
     });
   }

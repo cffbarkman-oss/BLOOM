@@ -1,6 +1,11 @@
 export * from "./types.js";
 export { parseNotificationConfig, parsePreference, nextNotificationTime } from "./preferences.js";
 export { NOTIFICATION_RULES, NotificationEngine, notificationCategoryAllows, notificationReleaseStatus } from "./engine.js";
+export {
+  NOTIFICATION_READ_COVERAGE, notificationReadView, type LabelledNotification, type NotificationLoadReport,
+  type NotificationReadCoverage, type NotificationReadLabel, type NotificationReadView, type SavedNotice,
+  type SavedNotificationEvent, type SavedNotifications, type SavedNotificationsReading,
+} from "./preserve-read-notifications.js";
 export * from "./sources.js";
 export {
   ORDER_ALERT_COPY, ORDER_ALERT_TEST_LABEL, ORDER_FINAL_ALERT_COPY, latestOrderAlerts, latestOrderAlertsWithFinal, orderAlertHref,
@@ -15,3 +20,7 @@ export {
   type MarketTradeTicket, type MarketTradeTicketRefusal,
 } from "./market-trade-preview.js";
 export * from "./market-trade-receipt-preview.js";
+export {
+  MAX_CYCLE_BUCKETS, runMarketAlertCycle, type MarketAlertBucket, type MarketAlertCycle, type MarketAlertCycleInput,
+  type MarketAlertObserver, type MarketCycleAlert,
+} from "./market-alert-cycle.js";

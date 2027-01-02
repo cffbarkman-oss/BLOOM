@@ -1,14 +1,17 @@
 /**
- * Display model of the open perpetual positions of one Hyperliquid account.
+ * Display model of the open perpetual positions of one Hyperliquid account on the venue's main dex.
  *
- * It only shapes data that the caller has already read. Nothing here opens a connection, signs, places or
- * closes an order, or changes leverage. There is no liquidation price in the result.
+ * It only shapes data that the caller has already read. Nothing here opens a connection, reads a clock, signs,
+ * places or closes an order, or changes leverage. There is no liquidation price in the result.
  *
  *   - Figures stay the decimal strings of the venue, digit for digit. No float is made.
  *   - A figure that did not arrive is "unknown" and carries no number. So a surface cannot draw it as
  *     zero. A zero that the venue did send stays a zero.
- *   - An answer that cannot be read is refused as a whole. So an empty list always means that the
- *     account has no open position.
+ *   - The account and each mark are judged by their own age, with the limits of the liquidation view in
+ *     `@bark/simulate`. An account answer that is too old gives no positions, only the reason.
+ *   - An answer that cannot be read is refused as a whole. So an empty list only means that this account had
+ *     no open position on the main dex at `venueTimeMs`. It says nothing about the dexes of builders, which
+ *     the portfolio in this package also reads. The address of an agent wallet looks like an empty account.
  *
  * Margin and PnL are the venue's own numbers. The rest of this package computes PnL from fills, so do
  * not add the two together. Do not recompute this PnL from the prices beside it either: the venue
@@ -18,24 +21,38 @@
  * Money is in the collateral of the perp dex, which is USDC on the venue's main one. The data does not
  * say which network it is from, so the caller must label testnet data.
  */
+import { dexOf } from "./hl-fills-funding.js";
 import { PnlError } from "./pnl.js";
+
+const MARK_PROBLEMS = [
+  "missing", "stale", "clock-skew", "delisted", "not-listed", "not-followed", "no-snapshot", "refused",
+] as const;
 
 /**
  * missing: no mark of the coin arrived, or the venue does not have one.
- * The other reasons are those of the market data client.
+ * stale, clock-skew: as in `HyperliquidTimeProblem`. The client can also say so of its whole connection.
+ * The other reasons are those of the market data clients. The last three come only from the live one.
  */
-export type HyperliquidMarkProblem = "missing" | "stale" | "clock-skew" | "delisted" | "not-listed";
+export type HyperliquidMarkProblem = typeof MARK_PROBLEMS[number];
 
-/** The `HyperliquidMark` of the read-only client in `@bark/api-client`. */
+/**
+ * stale: older than 10 seconds.
+ * clock-skew: more than 2 seconds ahead of the caller's clock. So nobody knows the age.
+ */
+export type HyperliquidTimeProblem = "stale" | "clock-skew";
+
+/** The `HyperliquidMark` or the `HyperliquidLiveMark` of the read-only clients in `@bark/api-client`. */
 export type HyperliquidPositionMark =
   | { readonly state: "observed"; readonly coin: string; readonly price: string; readonly receivedAtMs: number }
   | { readonly state: "unknown"; readonly coin: string; readonly reason: HyperliquidMarkProblem };
 
 export interface HyperliquidPositionsSnapshot {
-  /** The decoded JSON of the venue's `clearinghouseState` answer, unchecked. */
+  /** The decoded JSON of the venue's `clearinghouseState` answer for the main dex, unchecked. */
   readonly account: unknown;
   /** At most one mark per coin, in any order. Pass an empty list when the marks could not be read. */
   readonly marks: readonly HyperliquidPositionMark[];
+  /** The caller's clock, in whole Unix milliseconds. */
+  readonly nowMs: number;
 }
 
 export type HyperliquidFigure =
@@ -66,12 +83,23 @@ export interface HyperliquidPositionView {
   readonly unrealizedPnl: HyperliquidFigure;
 }
 
-export interface HyperliquidPositionsView {
-  /** The venue's time of the account data, in Unix milliseconds. The caller decides what is too old. */
+/** Time alone makes a view too old, so a screen must also ask for a new one on a timer. */
+export type HyperliquidPositionsView = {
+  /** Positions on the dex of a builder are not in here. */
+  readonly scope: "main-dex";
+  /** The venue's time of the account data, in Unix milliseconds. */
   readonly venueTimeMs: number;
-  /** In the order of the venue. */
-  readonly positions: readonly HyperliquidPositionView[];
-}
+} & (
+  /** In the order of the venue. Empty means none on the main dex at `venueTimeMs`. */
+  | { readonly status: "observed"; readonly positions: readonly HyperliquidPositionView[] }
+  /** This does not mean that the account has no position. */
+  | { readonly status: "unknown"; readonly reason: HyperliquidTimeProblem }
+);
+
+/** The limits of the liquidation view in `@bark/simulate`. */
+const MAX_AGE_MS = 10_000;
+/** How far a time may lie ahead of `nowMs`. Two clocks never agree exactly. */
+const AHEAD_MS = 2_000;
 
 /** The message names the field, and never repeats any text of the venue. */
 function refuse(what: string): never {
@@ -81,6 +109,12 @@ function refuse(what: string): never {
 function fields(value: unknown, what: string): Readonly<Record<string, unknown>> {
   if (typeof value !== "object" || value === null) refuse(what + " must be an object");
   return value as Readonly<Record<string, unknown>>;
+}
+
+/** Reads each entry once. A hole becomes undefined, which is refused later. */
+function list(value: unknown, what: string): readonly unknown[] {
+  if (!Array.isArray(value)) refuse(what + " must be an array");
+  return Array.from({ length: value.length }, (_, at): unknown => value[at]);
 }
 
 function time(value: unknown, what: string): number {
@@ -113,14 +147,36 @@ function price(value: unknown, what: string): HyperliquidFigure {
   return isZero(read.value) ? { status: "unknown", reason: "missing" } : read;
 }
 
-function markOf(coin: string, marks: readonly HyperliquidPositionMark[]): HyperliquidMarkFigure {
+function timeProblem(atMs: number, nowMs: number): HyperliquidTimeProblem | undefined {
+  if (atMs - nowMs > AHEAD_MS) return "clock-skew";
+  return nowMs - atMs > MAX_AGE_MS ? "stale" : undefined;
+}
+
+/** The unchecked fields of a mark, each read once. */
+function captureMark(value: unknown) {
+  const { coin, state, price: text, reason, receivedAtMs } = fields(value, "a mark");
+  return { coin, state, text, reason, receivedAtMs };
+}
+type CapturedMark = ReturnType<typeof captureMark>;
+
+/** The mark as it was when it arrived. Nothing here looks at its age. */
+function markOf(coin: string, marks: readonly CapturedMark[]): HyperliquidMarkFigure {
   const [mark, another] = marks.filter((candidate) => candidate.coin === coin);
   if (mark === undefined) return { status: "unknown", reason: "missing" };
   if (another !== undefined) refuse("a coin has two marks");
-  if (mark.state === "unknown") return { status: "unknown", reason: mark.reason };
+  if (mark.state === "unknown") {
+    const reason = MARK_PROBLEMS.find((known) => known === mark.reason);
+    return { status: "unknown", reason: reason ?? refuse("a mark is unknown without a known reason") };
+  }
   if (mark.state !== "observed") refuse("a mark is neither observed nor unknown");
-  const read = price(mark.price, "mark price");
+  const read = price(mark.text, "mark price");
   return read.status === "unknown" ? read : { ...read, receivedAtMs: time(mark.receivedAtMs, "mark arrival time") };
+}
+
+/** The mark at `nowMs`. One that is too old or lies in the future loses its price. */
+function markAt(mark: HyperliquidMarkFigure, nowMs: number): HyperliquidMarkFigure {
+  const reason = mark.status === "observed" ? timeProblem(mark.receivedAtMs, nowMs) : undefined;
+  return reason === undefined ? mark : { status: "unknown", reason };
 }
 
 function marginModeOf(leverage: unknown): HyperliquidPositionView["marginMode"] {
@@ -130,7 +186,7 @@ function marginModeOf(leverage: unknown): HyperliquidPositionView["marginMode"] 
 }
 
 /** The position of one entry, or nothing for a size of zero, which is a closed position. */
-function readPosition(entry: unknown, marks: readonly HyperliquidPositionMark[]): readonly HyperliquidPositionView[] {
+function readPosition(entry: unknown, marks: readonly CapturedMark[]): readonly HyperliquidPositionView[] {
   const { coin, szi, entryPx, marginUsed, leverage, unrealizedPnl } =
     fields(fields(entry, "position entry").position, "position");
   if (typeof coin !== "string" || coin === "") refuse("a position has no coin");
@@ -148,14 +204,36 @@ function readPosition(entry: unknown, marks: readonly HyperliquidPositionMark[])
   }];
 }
 
-/** The open positions of a snapshot. Throws a `PnlError` when the account data cannot be read. */
-export function hyperliquidPositionsView(snapshot: HyperliquidPositionsSnapshot): HyperliquidPositionsView {
-  const { account, marks } = snapshot;
+/**
+ * The open positions of one `clearinghouseState` answer, on any dex, with the venue's time of it.
+ *
+ * It does not judge any age, so its result must never be shown as it is. Only the portfolio session uses it,
+ * which has an age limit of its own. The package does not export it.
+ */
+export function readHyperliquidPositions(
+  account: unknown, marks: readonly HyperliquidPositionMark[],
+): { readonly venueTimeMs: number; readonly positions: readonly HyperliquidPositionView[] } {
   const { time: venueTime, assetPositions } = fields(account, "account");
-  if (!Array.isArray(assetPositions)) refuse("the position list must be an array");
-  const positions = [...assetPositions as readonly unknown[]].flatMap((entry) => readPosition(entry, marks));
+  const captured = list(marks, "the mark list").map(captureMark);
+  const positions = list(assetPositions, "the position list").flatMap((entry) => readPosition(entry, captured));
   // The venue nets each coin into one position. A second one would count its PnL twice.
   const coins = positions.map(({ coin }) => coin).sort();
   if (coins.some((coin, at) => coin === coins[at + 1])) refuse("a coin has two positions");
   return { venueTimeMs: time(venueTime, "account time"), positions };
+}
+
+/**
+ * The open positions on the main dex at `nowMs`. Throws a `PnlError` when the snapshot cannot be read, also
+ * when it is too old anyway.
+ */
+export function hyperliquidPositionsView(snapshot: HyperliquidPositionsSnapshot): HyperliquidPositionsView {
+  const { account, marks, nowMs } = snapshot;
+  const now = time(nowMs, "current time"), { venueTimeMs, positions } = readHyperliquidPositions(account, marks);
+  // The answer of a builder's dex would get the wrong label.
+  if (positions.some(({ coin }) => dexOf(coin) !== null)) refuse("a position is on another dex");
+  const about = { scope: "main-dex", venueTimeMs } as const, reason = timeProblem(venueTimeMs, now);
+  if (reason !== undefined) return { ...about, status: "unknown", reason };
+  return {
+    ...about, status: "observed", positions: positions.map((position) => ({ ...position, mark: markAt(position.mark, now) })),
+  };
 }

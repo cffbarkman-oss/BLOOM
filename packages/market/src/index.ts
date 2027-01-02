@@ -7,6 +7,7 @@ export * from "./views.js";
 export * from "./routes.js";
 export * from "./service.js";
 export * from "./watchlist.js";
+export * from "./watchlist-privacy.js";
 
 export * from "./listing-workflow.js";
 
@@ -19,3 +20,7 @@ export { capturedAlertSourceId, type MarketAlertRead } from "./alert-observation
 export * from "./listing-report.js";
 
 export * from "./market-sell-listings.js";
+
+export {
+  MAX_HELD_LISTING_EVENTS, type SellListingEvent, type SellListingNotice, type SellListingObservation, type SellListingsCaughtUp,
+} from "./market-live-listing-fills.js";

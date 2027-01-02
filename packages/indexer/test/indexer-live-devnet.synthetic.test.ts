@@ -17,7 +17,9 @@ import {
   recordCheckpointHoles,
   recoverCheckpointHoles,
   resumeCursor,
+  checkLiveDevnetOptions,
   startLiveDevnetFeed,
+  startMultiMarketFeed,
   type CheckpointHole,
   type CheckpointStore,
   type DecodedTrade,
@@ -30,6 +32,7 @@ import {
   type LiveDevnetLimits,
   type LiveDevnetNotification,
   type LiveDevnetSignature,
+  type MultiMarketBatch,
   type RpcTransaction,
 } from "../src/index.js";
 
@@ -367,6 +370,197 @@ describe("the live devnet feed delivers trades", () => {
     }
     assert.deepEqual([feed.status().counts.ignored, feed.status().counts.announced, feed.status().counts.sessions], [5, 0, 1]);
     await stopCleanly(feed, clock, node);
+  });
+});
+
+describe("the default pace is fast when an address is busy and gentle when it is quiet", () => {
+  /** A feed on a node whose every read takes `ms` of virtual time. A listing shows what there was when it was asked for. */
+  function startSlow(node: Node, ms: number, limits: Partial<LiveDevnetLimits> = {}) {
+    const clock = virtualTimers();
+    const sink = hostSink();
+    const listedAt: number[] = [];
+    const committedAt = new Map<number, number>();
+    const reads = { running: 0, most: 0 };
+    const late = async <T>(reply: Promise<T>): Promise<T> => {
+      const value = await reply;
+      if (ms > 0) await new Promise<void>((resolve) => void clock.timers.set(resolve, ms));
+      return value;
+    };
+    const { rpc } = node.endpoint;
+    node.endpoint = {
+      ...node.endpoint,
+      rpc: {
+        getGenesisHash: (signal) => late(rpc.getGenesisHash(signal)),
+        getSignaturesForAddress: (query, signal) => {
+          // One listing can take several pages. Only the first has no `before`.
+          if (query.before === undefined) listedAt.push(clock.now());
+          return late(rpc.getSignaturesForAddress(query, signal));
+        },
+        getTransaction: async (signature, signal) => {
+          reads.running += 1;
+          reads.most = Math.max(reads.most, reads.running);
+          return late(rpc.getTransaction(signature, signal)).finally(() => void (reads.running -= 1));
+        },
+      },
+    };
+    const run = start([node], {
+      limits, timers: clock.timers,
+      commit: (batch) => {
+        const known = sink.sold().length;
+        sink.commit(batch);
+        for (const n of sink.sold().slice(known)) committedAt.set(n, clock.now());
+      },
+    });
+    return { ...run, clock, sink, listedAt, committedAt, reads };
+  }
+
+  /** The feed is live and waits for news, so the next announcement starts a round at once. */
+  async function quiet({ clock, feed }: Pick<ReturnType<typeof startSlow>, "clock" | "feed">): Promise<number> {
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    await pass(clock, 5_000);
+    return clock.now();
+  }
+
+  /** How long the second of two trades waits for its commit when it comes 10 ms after the first. */
+  async function secondTradeDelay(limits: Partial<LiveDevnetLimits>): Promise<number> {
+    const node = nodeOn(rowsOf(1, 3));
+    const run = startSlow(node, 50, limits);
+    const { clock, sink, feed, committedAt } = run;
+    const from = await quiet(run);
+    node.add(...rowsOf(4, 4));
+    clock.timers.set(() => node.add(...rowsOf(5, 5)), 10);
+    await until(clock, () => committedAt.has(5), "the second trade");
+    // The first listing had been asked for before the second trade, so each trade took a round of its own.
+    assert.deepEqual([sink.batches.map((batch) => batch.events.length), committedAt.get(4)! - from], [[3, 1, 1], 100]);
+    await stopCleanly(feed, clock, node);
+    return committedAt.get(5)! - (from + 10);
+  }
+
+  /** When a transaction that no listing shows is read directly, and how many listings have lacked it by then. */
+  async function directRead(limits: Partial<LiveDevnetLimits>): Promise<{ readonly after: number; readonly listings: number }> {
+    const node = nodeOn(rowsOf(1, 3));
+    const run = startSlow(node, 0, limits);
+    const { clock, sink, feed, listedAt } = run;
+    const from = await quiet(run);
+    const before = listedAt.length;
+    node.listedTo = 30;
+    node.add(...rowsOf(4, 4));
+    await until(clock, () => node.calls.includes("read " + sig(4)), "the direct read");
+    const found = { after: clock.now() - from, listings: listedAt.length - before };
+    await settle();
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 2, 3, 4], [{ reason: "listing-behind", range: { from: 30, to: 40 }, holes: [] }]]);
+    await pass(clock, 60_000);
+    assert.equal(node.calls.filter((call) => call === "read " + sig(4)).length, 1);
+    await stopCleanly(feed, clock, node);
+    return found;
+  }
+
+  /** Every request of 70 seconds without a trade, and the times of the listings. */
+  async function quietRequests(limits: Partial<LiveDevnetLimits>) {
+    const node = nodeOn(rowsOf(1, 3));
+    const { clock, feed, listedAt } = startSlow(node, 0, limits);
+    await pass(clock, 70_000);
+    assert.equal(feed.status().phase, "live");
+    await stopCleanly(feed, clock, node);
+    return { calls: node.calls, listedAt };
+  }
+
+  test("the second of two trades 10 ms apart is committed within 500 ms", async () => {
+    // It waits for the reads of the first round, for the interval, and for its own listing and read.
+    const delay = await secondTradeDelay({});
+    assert.ok(delay <= 500, "it took " + delay + " ms");
+    assert.equal(delay, 90 + 250 + 100);
+  });
+
+  test("70 quiet seconds cost the same requests as at an interval of 1,000 ms", async () => {
+    const [usual, slow] = [await quietRequests({}), await quietRequests({ roundIntervalMs: 1_000 })];
+    assert.deepEqual(usual.calls, slow.calls);
+    assert.deepEqual(usual.calls.filter((call) => call.startsWith("list")), ["list 100", "list 25", "list 25"]);
+    // The interval only comes on top of `idleMs`. A shorter one adds no listing in between.
+    assert.deepEqual([usual.listedAt, slow.listedAt], [[0, 30_250, 60_500], [0, 31_000, 62_000]]);
+  });
+
+  for (const [what, limits, after, listings] of [
+    ["at the default interval", {}, 29_750, 120],
+    ["at 100 ms", { roundIntervalMs: 100 }, 29_900, 300],
+    ["at 700 ms, which does not divide 30 seconds", { roundIntervalMs: 700 }, 29_400, 43],
+    // From 1,000 ms on it takes 30 rounds, as before.
+    ["at 1,000 ms", { roundIntervalMs: 1_000 }, 29_000, 30],
+    ["at 2,000 ms", { roundIntervalMs: 2_000 }, 58_000, 30],
+    ["with its own number of rounds", { maxUnlistedRounds: 5 }, 1_000, 5],
+  ] as const) {
+    test("an announced transaction that is never listed is read directly after " + after + " ms " + what, async () => {
+      assert.deepEqual(await directRead(limits), { after, listings });
+    });
+  }
+
+  test("a minute with 100 trades in each second leaves none waiting, at one listing per interval", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const rows = new Map(node.chain.map((row) => [sig(row.n), row]));
+    node.read = async (signature) => transactionOf(rows.get(signature)!);
+    const run = startSlow(node, 50);
+    const { clock, sink, feed, listedAt, committedAt, reads, codes } = run;
+    const from = await quiet(run);
+    const before = listedAt.length;
+    const landedAt = new Map<number, number>();
+    let most = 0;
+    const land = (n: number): void => {
+      // A slot takes 400 ms.
+      const row: ChainRow = { n, slot: 1_000 + Math.floor(n / 40), err: null };
+      rows.set(sig(n), row);
+      landedAt.set(n, clock.now());
+      node.add(row);
+      most = Math.max(most, feed.status().waiting);
+      if (n < 6_003) clock.timers.set(() => land(n + 1), 10);
+    };
+    land(4);
+    await pass(clock, 60_000);
+    assert.deepEqual([landedAt.size, landedAt.get(6_003)], [6_000, from + 59_990]);
+    const rounds = listedAt.slice(before);
+    assert.ok(rounds.every((at, i) => i === 0 || at - rounds[i - 1]! >= 250), "two listings within one interval");
+    assert.ok(rounds.length > 60 && rounds.length <= 240, rounds.length + " listings");
+    await pass(clock, 2_000);
+    assert.equal(feed.status().waiting, 0);
+    assert.deepEqual([sink.sold(), sink.gaps(), codes(), feed.status().counts.overflowed], [numbers(1, 6_003), [], [], 0]);
+    // It keeps up all the time, not only in the end.
+    const slowest = Math.max(...[...landedAt].map(([n, at]) => committedAt.get(n)! - at));
+    assert.ok(most <= 200 && slowest <= 2_000, most + " waited, and one of them for " + slowest + " ms");
+    assert.equal(reads.most, 8);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("an explicit interval of 1,000 ms behaves as it did before", async () => {
+    const given = { roundIntervalMs: 1_000 };
+    const profile = async (limits: Partial<LiveDevnetLimits>) => ({
+      delay: await secondTradeDelay(limits), direct: await directRead(limits), listedAt: (await quietRequests(limits)).listedAt,
+    });
+    const slow = await profile(given);
+    assert.deepEqual(slow, { delay: 90 + 1_000 + 100, direct: { after: 29_000, listings: 30 }, listedAt: [0, 31_000, 62_000] });
+    // It is not the default any more.
+    const usual = await profile({});
+    assert.ok(usual.delay < slow.delay && usual.direct.listings > slow.direct.listings);
+  });
+
+  test("only the number of unlisted rounds follows from another limit, and every default is pinned", () => {
+    const limitsFor = (limits?: Partial<LiveDevnetLimits>) => checkLiveDevnetOptions({
+      cluster: "devnet", address: PROGRAM, endpoints: [nodeOn([]).endpoint], indexer: { source: "pumpfun", decode },
+      checkpoint: memoryStore(), commit: () => {}, limits,
+    });
+    const usual: LiveDevnetLimits = {
+      requestTimeoutMs: 15_000, maxAttempts: 5, backoffBaseMs: 500, backoffMaxMs: 30_000, maxFailures: 20, roundIntervalMs: 250, idleMs: 30_000,
+      maxUnlistedRounds: 120, initialTransactions: 100, pageSize: 1_000, maxPages: 10, maxBatch: 100, maxConcurrentReads: 8,
+      maxWaiting: 10_000, maxSettled: 50_000,
+    };
+    assert.deepEqual(limitsFor(), usual);
+    for (const [roundIntervalMs, maxUnlistedRounds] of [[1, 30_000], [999, 31], [1_000, 30], [2_147_483_647, 30]] as const) {
+      assert.deepEqual(limitsFor({ roundIntervalMs }), { ...usual, roundIntervalMs, maxUnlistedRounds });
+      assert.equal(limitsFor({ roundIntervalMs, maxUnlistedRounds: 7 }).maxUnlistedRounds, 7);
+    }
+    let reads = 0;
+    const once = { get roundIntervalMs() { return (reads += 1) === 1 ? 500 : 1; } };
+    assert.deepEqual([limitsFor(once), reads], [{ ...usual, roundIntervalMs: 500, maxUnlistedRounds: 60 }, 1]);
+    assert.throws(() => limitsFor({ roundIntervalMs: 0 }), /^RangeError: roundIntervalMs must be/u);
+    assert.throws(() => limitsFor({ maxUnlistedRounds: 100_001 }), /^RangeError: maxUnlistedRounds must be/u);
   });
 });
 
@@ -1103,7 +1297,8 @@ describe("the feed reports what it cannot deliver", () => {
     await until(clock, () => feed.status().phase === "live", "the first round");
     node.listedTo = 10;
     node.add(...rowsOf(3, 3));
-    await pass(clock, 2_500);
+    // Three of the four rounds.
+    await pass(clock, 600);
     node.announce(...rowsOf(2, 2));
     await until(clock, () => sink.sold().includes(3), "the direct read");
     assert.deepEqual(sink.gaps(), [{ reason: "listing-behind", range: { from: 10, to: 30 }, holes: [] }, unlisted(2)]);
@@ -1159,6 +1354,308 @@ describe("the feed reports what it cannot deliver", () => {
     await until(clock, () => sink.sold().includes(99), "the transaction");
     assert.equal(sink.gaps().length, 1);
     await stopCleanly(feed, clock, node);
+  });
+});
+
+describe("a node that is behind the checkpoint is never live", () => {
+  /** Two ways to be behind. The checkpoint of these tests lies at slot 30. */
+  const falls: readonly (readonly [string, (node: Node) => void])[] = [
+    ["lags", (node) => void (node.listedTo = 10)],
+    ["lists nothing", (node) => void (node.list = () => [])],
+  ];
+
+  /** The checkpoint store that an earlier run over these transactions leaves. */
+  async function checkpointAfter(chain: readonly ChainRow[]) {
+    const node = nodeOn([...chain]);
+    const { clock, store, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the earlier run");
+    await stopCleanly(feed, clock, node);
+    store.writes = 0;
+    return store;
+  }
+
+  /** Fires timers until the condition holds. Returns each endpoint with its phases, in the order the status showed them. */
+  async function follow({ clock, feed }: Pick<ReturnType<typeof start>, "clock" | "feed">, condition: () => boolean, what: string): Promise<string[]> {
+    const seen: string[] = [];
+    for (let i = 0; i < 20_000; i += 1) {
+      await settle();
+      const { endpoint, phase } = feed.status();
+      if (seen.at(-1) !== endpoint + " " + phase) seen.push(endpoint + " " + phase);
+      if (condition()) return seen;
+      if (!clock.fire()) break;
+    }
+    return assert.fail("never happened: " + what);
+  }
+
+  for (const [what, fall] of falls) {
+    test("a first endpoint that " + what + " is replaced, and every trade comes once from the next one", async () => {
+      const chain = rowsOf(1, 3);
+      const checkpoint = await checkpointAfter(chain);
+      const [a, b] = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+      fall(a);
+      const run = start([a, b], { checkpoint });
+      const { clock, sink, feed, failures } = run;
+      await until(clock, () => a.calls.filter((call) => call.startsWith("list")).length === 2, "the second listing");
+      // These trades happen while the feed still uses the old node. That node announces one of them.
+      chain.push(...rowsOf(4, 5));
+      a.announce(...rowsOf(5, 5));
+      const phases = await follow(run, () => feed.status().phase === "live", "a live feed");
+      assert.deepEqual(phases, ["a behind", "a waiting", "b live"]);
+      b.add(...rowsOf(6, 6));
+      await until(clock, () => sink.sold().length === 3, "the live trade");
+      await pass(clock, 200_000);
+      assert.deepEqual([sink.sold(), sink.gaps()], [[4, 5, 6], []]);
+      assert.deepEqual(failures.map(({ code, endpoint }) => [code, endpoint]), [["endpoint-behind", "a"]]);
+      assert.match((failures[0]!.cause as Error).message, /in 5 rounds$/u);
+      assert.deepEqual([feed.status().phase, feed.status().endpoint, feed.status().counts.sessions, (await storedAt(checkpoint))!.slot], ["live", "b", 2, 60]);
+      await stopCleanly(feed, clock, a, b);
+    });
+
+    test("a live endpoint that suddenly " + what + " is replaced as well", async () => {
+      const chain = rowsOf(1, 3);
+      const [a, b] = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+      const run = start([a, b]);
+      const { clock, sink, feed, codes } = run;
+      await until(clock, () => feed.status().phase === "live", "the first round");
+      fall(a);
+      chain.push(...rowsOf(4, 5));
+      const phases = await follow(run, () => feed.status().endpoint === "b" && feed.status().phase === "live", "the next endpoint");
+      assert.deepEqual(phases, ["a live", "a behind", "a waiting", "b live"]);
+      assert.deepEqual([sink.sold(), sink.gaps(), codes()], [[1, 2, 3, 4, 5], [], ["endpoint-behind"]]);
+      await stopCleanly(feed, clock, a, b);
+    });
+
+    test("one endpoint that " + what + " for an hour is never live and moves nothing", async () => {
+      const node = nodeOn(rowsOf(1, 3));
+      const checkpoint = await checkpointAfter(node.chain);
+      const { text } = checkpoint;
+      const { list } = node;
+      fall(node);
+      const run = start([node], { checkpoint, limits: { maxFailures: 2 } });
+      const { clock, sink, feed, codes } = run;
+      const phases: string[] = [];
+      for (let minute = 1; minute <= 60; minute += 1) {
+        phases.push(...await follow(run, () => clock.now() >= minute * 60_000, "minute " + minute));
+        // Its subscription still works, so the trades are announced. The listing never shows them.
+        node.add(...rowsOf(minute + 3, minute + 3));
+      }
+      assert.ok(phases.includes("node-a behind") && phases.every((phase) => !phase.endsWith("live")), phases.join());
+      assert.deepEqual([checkpoint.text, checkpoint.writes, sink.batches, feed.status().slot], [text, 0, [], 30]);
+      // The wait between two connections grows to 30 seconds.
+      assert.ok(codes().length > 60 && codes().length < 100, codes().length + " failures");
+      assert.deepEqual(new Set(codes()), new Set(["endpoint-behind"]));
+
+      Object.assign(node, { list, listedTo: Number.MAX_SAFE_INTEGER });
+      await until(clock, () => feed.status().phase === "live", "the recovery");
+      assert.deepEqual([sink.sold(), sink.gaps(), (await storedAt(checkpoint))!.slot], [numbers(4, 63), [], 630]);
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
+  test("a node that catches up within the limit is first behind, then live, in one session", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const checkpoint = await checkpointAfter(node.chain);
+    const limits = { maxAttempts: 4, backoffBaseMs: 100, roundIntervalMs: 55, idleMs: 66, requestTimeoutMs: 77 };
+    const run = start([node], { checkpoint, limits });
+    const { clock, sink, feed, codes } = run;
+    const lists = () => node.calls.filter((call) => call.startsWith("list")).length;
+    // Three rounds behind, one that is not, and three again: that is never four in a row.
+    for (const n of [4, 5]) {
+      node.listedTo = 10;
+      const [listed, waited] = [lists(), clock.waits.length];
+      node.chain.push(...rowsOf(n, n));
+      await until(clock, () => feed.status().phase === "behind", "an old listing");
+      const phases = await follow(run, () => lists() === listed + 3, "the third old listing");
+      node.listedTo = Number.MAX_SAFE_INTEGER;
+      phases.push(...await follow(run, () => feed.status().phase === "live", "the recovery"));
+      assert.deepEqual(new Set(phases), new Set(["node-a behind", "node-a live"]));
+      assert.deepEqual([phases[0], phases.at(-1)], ["node-a behind", "node-a live"]);
+      // Every wait is longer than the last, and none is shorter than the time between two rounds.
+      const waits = clock.waits.slice(waited).filter((ms) => ms !== 77 && ms !== 66);
+      assert.deepEqual(waits.slice(waits.indexOf(100) - 1, -1), [55, 100, 55, 200, 55, 400]);
+    }
+    assert.deepEqual([sink.sold(), sink.gaps(), codes(), feed.status().counts.sessions], [[4, 5], [], [], 1]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("announcements do not use up the attempts of a node that is behind", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const checkpoint = await checkpointAfter(node.chain);
+    node.listedTo = 10;
+    const { clock, feed, codes } = start([node], { checkpoint });
+    const listedAt: number[] = [];
+    const { list } = node;
+    node.list = (...query) => (listedAt.push(clock.now()), list(...query));
+    await settle();
+    for (let n = 4; n < 100 && codes().length === 0; n += 1) {
+      node.add(...rowsOf(n, n));
+      feed.refresh();
+      assert.ok(clock.fire());
+      await settle();
+    }
+    assert.deepEqual([listedAt, codes()], [[0, 750, 2_000, 4_250, 8_500], ["endpoint-behind"]]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a quiet healthy node stays live for an hour, but only while it lists the checkpoint", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const run = start([node], { checkpoint: await checkpointAfter(node.chain) });
+    const { clock, sink, feed, codes } = run;
+    assert.deepEqual(await follow(run, () => clock.now() >= 3_600_000, "an hour"), ["node-a live"]);
+    assert.deepEqual([feed.status().counts.sessions, codes(), sink.batches], [1, [], []]);
+    node.listedTo = 20;
+    assert.deepEqual(await follow(run, () => feed.status().phase !== "live", "the old listing"), ["node-a live", "node-a behind"]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  for (const [what, older] of [["ends above the checkpoint", []], ["has a hole at the checkpoint", rowsOf(1, 1)]] as const) {
+    test("a node whose history " + what + " reports a gap and stays live", async () => {
+      const checkpoint = await checkpointAfter(rowsOf(1, 2));
+      const node = nodeOn([...older, ...rowsOf(5, 6)]);
+      const run = start([node], { checkpoint });
+      const { clock, sink, feed, codes } = run;
+      const { read } = node;
+      const readIn: string[] = [];
+      node.read = (signature) => (readIn.push(feed.status().phase), read(signature));
+      assert.deepEqual(await follow(run, () => feed.status().phase === "live", "the rest"), ["node-a backfilling", "node-a live"]);
+      assert.deepEqual(readIn, ["backfilling", "backfilling"]);
+      const gap: LiveDevnetGap = { reason: "history-unavailable", range: { from: 20, to: 50 }, holes: [] };
+      assert.deepEqual([sink.sold(), sink.gaps(), node.calls.filter((call) => call.startsWith("list 25")).length], [[5, 6], [gap], 5]);
+      await pass(clock, 200_000);
+      assert.deepEqual([feed.status().phase, sink.gaps().length, codes()], ["live", 1, []]);
+      node.chain = [...older];
+      assert.deepEqual(await follow(run, () => feed.status().phase !== "live", "the old listing"), ["node-a live", "node-a behind"]);
+      await stopCleanly(feed, clock, node);
+    });
+  }
+
+  test("a direct read that moves the checkpoint past the listing leaves its node behind", async () => {
+    const chain = rowsOf(1, 1);
+    const [a, b] = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+    const run = start([a, b], { limits: { maxUnlistedRounds: 3 } });
+    const { clock, sink, feed, codes } = run;
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    a.listedTo = 10;
+    chain.push(...rowsOf(2, 2));
+    a.add(...rowsOf(3, 3));
+    await until(clock, () => sink.sold().includes(3), "the direct read");
+    assert.deepEqual([feed.status().slot, feed.status().phase], [30, "behind"]);
+    // From now on a round on this node says nothing about an announcement, so there is no other direct read.
+    a.add(...rowsOf(4, 4));
+    const phases = await follow(run, () => feed.status().phase === "live", "the next endpoint");
+    assert.deepEqual([phases, codes()], [["a behind", "a waiting", "b live"], ["endpoint-behind"]]);
+    assert.deepEqual([sink.sold(), sink.gaps()], [[1, 3, 2, 4], [{ reason: "listing-behind", range: { from: 10, to: 30 }, holes: [] }]]);
+    await stopCleanly(feed, clock, a, b);
+  });
+
+  test("the phase follows the listing, not the end of its round", async () => {
+    const node = nodeOn(chainOf([1, 10], [3, 30]));
+    const { clock, sink, feed } = start([node]);
+    await until(clock, () => feed.status().phase === "live", "the first round");
+    const { read } = node;
+    let release = (): void => {};
+    let reading = false;
+    node.read = async (signature) => {
+      reading = true;
+      await new Promise<void>((resolve) => void (release = resolve));
+      return read(signature);
+    };
+    const finish = async () => {
+      reading = false;
+      release();
+      await settle();
+    };
+    // The old listing shows a trade that turned up late. Reading that takes a while.
+    node.chain.splice(1, 0, ...rowsOf(2, 2));
+    node.listedTo = 20;
+    await until(clock, () => reading, "the late trade");
+    assert.deepEqual([feed.status().phase, sink.sold()], ["behind", [1, 3]]);
+    await finish();
+    assert.deepEqual([feed.status().phase, sink.sold()], ["behind", [1, 3, 2]]);
+    // The node has caught up, but the feed has not.
+    node.listedTo = Number.MAX_SAFE_INTEGER;
+    node.chain.push(...rowsOf(4, 4));
+    await until(clock, () => reading, "the new trade");
+    assert.deepEqual([feed.status().phase, sink.sold()], ["backfilling", [1, 3, 2]]);
+    await finish();
+    assert.deepEqual([feed.status().phase, sink.sold(), sink.gaps()], ["live", [1, 3, 2, 4], []]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a stop during the wait for a node that is behind leaves no timer and no failure", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const checkpoint = await checkpointAfter(node.chain);
+    node.listedTo = 10;
+    for (const wait of [1, 2]) {
+      const { clock, feed, codes } = start([node], { checkpoint });
+      await until(clock, () => clock.waits.filter((ms) => ms !== 15_000).length === wait, "wait " + wait);
+      assert.equal(feed.status().phase, "behind");
+      await stopCleanly(feed, clock, node);
+      assert.deepEqual(codes(), []);
+    }
+  });
+
+  test("a stop in the last round on a node that is behind is no failure either", async () => {
+    const node = nodeOn(chainOf([1, 10], [3, 30]));
+    const sink = hostSink();
+    let feed: LiveDevnetFeed | undefined;
+    const run = start([node], {
+      limits: { maxAttempts: 1 },
+      commit: (batch) => {
+        sink.commit(batch);
+        if (batch.late) void feed!.stop();
+      },
+    });
+    feed = run.feed;
+    await until(run.clock, () => run.feed.status().phase === "live", "the first round");
+    node.chain.splice(1, 0, ...rowsOf(2, 2));
+    node.listedTo = 20;
+    await until(run.clock, () => run.feed.status().phase === "stopped", "the stop");
+    assert.deepEqual([sink.sold(), run.codes(), run.clock.active.size], [[1, 3, 2], [], 0]);
+  });
+
+  test("a group is told that an old listing proves nothing, and the phase agrees by then", async () => {
+    const node = nodeOn(rowsOf(1, 3));
+    const checkpoint = await checkpointAfter(node.chain);
+    const heard: unknown[] = [];
+    node.listedTo = 10;
+    const { clock, feed } = start([node], {
+      checkpoint,
+      group: {
+        enterRead: async () => () => {},
+        startRound: (endpoint, slot) => (open) => void heard.push([endpoint, slot, open, feed.status().phase]),
+      },
+    });
+    await until(clock, () => heard.length === 2, "two rounds behind");
+    node.listedTo = Number.MAX_SAFE_INTEGER;
+    await until(clock, () => feed.status().phase === "live", "the recovery");
+    const old = ["node-a", 30, undefined, "behind"];
+    assert.deepEqual(heard, [old, old, ["node-a", 30, null, "backfilling"]]);
+    await stopCleanly(feed, clock, node);
+  });
+
+  test("a multi-market feed moves such a market to the next endpoint, and no trade is late", async () => {
+    const chain = rowsOf(1, 3);
+    const checkpoint = await checkpointAfter(chain);
+    const [a, b] = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+    a.listedTo = 10;
+    const clock = virtualTimers();
+    const batches: MultiMarketBatch[] = [];
+    const codes: string[] = [];
+    const feed = startMultiMarketFeed({
+      cluster: "devnet", indexers: { pumpfun: { decode } }, timers: clock.timers,
+      endpoints: [a, b].map(({ endpoint }) => ({ ...endpoint, rpc: { ...endpoint.rpc, getSlot: async () => 1_000 } })),
+      markets: [{ address: PROGRAM, source: "pumpfun", checkpoint }],
+      commit: (batch) => void batches.push(batch), onFailure: ({ code, endpoint }) => void codes.push(endpoint + " " + code),
+    });
+    const market = () => feed.status().markets[0]!;
+    await until(clock, () => market().feed.phase === "behind", "the old listing");
+    chain.push(...rowsOf(4, 5));
+    await until(clock, () => market().feed.phase === "live", "the next endpoint");
+    assert.deepEqual([market().feed.endpoint, market().place, codes], ["b", "in-order", ["a endpoint-behind"]]);
+    assert.deepEqual(batches.map(({ events, late, behind }) => [events.map((event) => event.signature), late, behind]), [[[sig(4), sig(5)], false, []]]);
+    await feed.stop();
+    assert.deepEqual([clock.active.size, a.isOpen(), b.isOpen()], [0, false, false]);
   });
 });
 
@@ -1632,5 +2129,91 @@ describe("random faults lose nothing and repeat nothing", () => {
       totals.reported += holes.length;
     }
     assert.ok(totals.hidden > 200 && totals.reported > 100 && totals.late > 50 && totals.restarts > 50, JSON.stringify(totals));
+  });
+
+  test("over sixty seeds with nodes that fall behind, a live feed has just seen its checkpoint", async () => {
+    const totals = { live: 0, behind: 0, failovers: 0, recoveries: 0, restarts: 0 };
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const next = random(seed);
+      const chance = (p: number) => next() < p;
+      const chain = chainOf([1, 100]);
+      const nodes = [nodeOn(chain, "a"), nodeOn(chain, "b")];
+      const empty = new Set<Node>();
+      /** All rows of the last listing of each endpoint, over all its pages. */
+      const shown = new Map<string, LiveDevnetSignature[]>();
+      for (const node of nodes) {
+        const { list, endpoint: { id } } = node;
+        node.list = (limit, before) => {
+          const rows = empty.has(node) ? [] : list(limit, before);
+          shown.set(id, before === undefined ? rows : [...shown.get(id)!, ...rows]);
+          return rows;
+        };
+      }
+      const checkpoint = memoryStore();
+      const { write } = checkpoint;
+      const position = () => JSON.parse(checkpoint.text!) as { slot: number; signature: string };
+      checkpoint.write = (text) => {
+        const before = checkpoint.text === null ? 0 : position().slot;
+        write(text);
+        assert.ok(position().slot >= before, "seed " + seed + " moved the checkpoint back");
+      };
+      const sink = hostSink();
+      // So many rounds take 200 seconds. No listing here is that late, so no direct read happens.
+      const limits = { maxAttempts: 4, maxBatch: 1 + Math.floor(next() * 5), initialTransactions: 5, pageSize: 5, maxPages: 200, maxUnlistedRounds: 800, maxFailures: 3 };
+      const begin = () => start(nodes, { checkpoint, limits, commit: sink.commit });
+      let run = begin();
+      let last = "";
+      /** The oracle reads the listing and the stored checkpoint itself. */
+      const check = (): void => {
+        const { phase, endpoint } = run.feed.status();
+        if (phase === "live" || phase === "behind") {
+          const { slot, signature } = position();
+          const isCurrent = shown.get(endpoint!)!.some((row) => row.signature === signature || row.slot > slot);
+          assert.equal(phase, isCurrent ? "live" : "behind", "seed " + seed + " at " + run.clock.now());
+          totals[phase] += 1;
+          if (last === "behind" && phase === "live") totals.recoveries += 1;
+        }
+        last = phase;
+      };
+      const step = async (ms: number) => {
+        const end = run.clock.now() + ms;
+        for (await settle(); check(), [...run.clock.active.values()].some((timer) => timer.at <= end); await settle()) run.clock.fire();
+      };
+      const tally = () => void (totals.failovers += run.codes().filter((code) => code === "endpoint-behind").length);
+      await until(run.clock, () => checkpoint.writes > 0, "a checkpoint for seed " + seed);
+
+      let slot = 100;
+      for (let n = 2; n <= 40; n += 1) {
+        slot += chance(0.4) ? 0 : 1 + Math.floor(next() * 3);
+        const row: ChainRow = { n, slot, err: null };
+        chain.push(row);
+        for (const node of nodes) {
+          if (chance(0.3)) {
+            empty.delete(node);
+            node.listedTo = chance(0.5) ? Number.MAX_SAFE_INTEGER : slot - Math.floor(next() * 20);
+            if (chance(0.2)) empty.add(node);
+          }
+          if (chance(0.6)) node.announce(row);
+          if (chance(0.05)) node.drop();
+        }
+        await step(1 + Math.floor(next() * 9_000));
+        if (chance(0.05)) {
+          tally();
+          totals.restarts += 1;
+          await stopCleanly(run.feed, run.clock, ...nodes);
+          run = begin();
+        }
+      }
+      empty.clear();
+      for (const node of nodes) node.listedTo = Number.MAX_SAFE_INTEGER;
+      await step(120_000);
+      assert.equal(run.feed.status().phase, "live", "seed " + seed + " did not come back");
+      assert.deepEqual([[...sink.sold()].sort((a, b) => a - b), sink.gaps()], [numbers(1, 40), []], "seed " + seed + " lost or repeated a trade");
+      const slots = sink.batches.filter((batch) => !batch.late).flatMap((batch) => batch.events.map((event) => event.slot));
+      assert.deepEqual(slots, [...slots].sort((a, b) => a - b), "seed " + seed + " left the slot order");
+      tally();
+      await stopCleanly(run.feed, run.clock, ...nodes);
+    }
+    assert.ok(totals.live > 500 && totals.behind > 500 && totals.failovers > 60 && totals.recoveries > 60 && totals.restarts > 50, JSON.stringify(totals));
   });
 });

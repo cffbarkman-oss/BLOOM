@@ -139,23 +139,24 @@ test("no tick is needed between the update and the repeated event", async () => 
 });
 
 test("an update that keeps the URL still deduplicates, before and after the tick", async () => {
-  const same: readonly (readonly [string, SubscriptionInput])[] = [
-    ["identical", to(A)], ["other scopes", to(A, ["project.observed", "alert.fired"])], ["host in capitals", to("HTTPS://Receiver.EXAMPLE/a")],
-    ["default port", to("https://receiver.example:443/a")], ["dot segment", to("https://receiver.example/x/../a")],
+  // Another spelling of the same URL changes nothing, so the waiting copy is sent. Other scopes cancel it.
+  const same: readonly (readonly [string, SubscriptionInput, number])[] = [
+    ["identical", to(A), 1], ["other scopes", to(A, ["project.observed", "alert.fired"]), 0], ["host in capitals", to("HTTPS://Receiver.EXAMPLE/a"), 1],
+    ["default port", to("https://receiver.example:443/a"), 1], ["dot segment", to("https://receiver.example/x/../a"), 1],
   ];
-  for (const [label, input] of same) {
+  for (const [label, input, sent] of same) {
     const { service, sends, history } = setup();
     const { id } = service.create("alice", to(A)).subscription;
     assert.equal(service.enqueue(observed("one"), 10), 1);
     assert.equal(service.update("alice", id, input)?.url, A, label);
     assert.equal(service.enqueue(observed("one"), 10), 0, label);
-    assert.equal(await service.runDue(11), 0, label);
+    assert.equal(await service.runDue(11), sent, label);
     assert.equal(service.enqueue(observed("one"), 12), 0, label);
-    // No URL change caused that cancellation, so a later one does not reopen it.
+    // The copy was sent, or cancelled without a URL change. A later URL change reopens neither.
     service.update("alice", id, to(B));
     assert.equal(service.enqueue(observed("one"), 13), 0, label);
     assert.equal(await service.runDue(13), 0, label);
-    assert.deepEqual([sends(), history(id)], [[], [["one", 11, 0, "cancelled"]]], label);
+    assert.deepEqual([sends(), history(id)], sent === 1 ? [[A + " one"], [["one", 11, 1, "delivered"]]] : [[], [["one", 11, 0, "cancelled"]]], label);
   }
   // The smallest real differences do count as another URL.
   for (const url of [A + "/", A + "?v=2", "https://receiver.example:8443/a", "https://receiver.example/A"]) {
@@ -367,15 +368,16 @@ test("a market alert follows the same rule while its firing and the preference s
 
 test("random updates, repeats, failures and ticks match a plain model of the rule", async () => {
   type Row = { readonly target: number; readonly eventId: string; stale: "no" | "same-url" | "new-url"; attempts: number };
+  const scopes: readonly (readonly WebhookScope[])[] = [["project.observed"], ["project.observed", "alert.fired"]];
   const owners = ["alice", "alice", "bob"], urls = [A, B, C], names = ["e0", "e1", "e2", "e3"];
-  const seen = { queued: 0, requeued: 0, duplicate: 0, movedBack: 0, sent: 0, failed: 0, revoked: 0 };
+  const seen = { queued: 0, requeued: 0, duplicate: 0, movedBack: 0, sent: 0, failed: 0, revoked: 0, unchanged: 0, rescoped: 0 };
   let state = 7;
   const draw = (below: number): number => { state = state * 48_271 % 2_147_483_647; return state % below; };
   for (let run = 0; run < 150; run++) {
     const { service, failing, denied, sends } = setup({ maxAttempts: 2 });
     // Each subscription has its own path, so that a send names its target.
     const address = (target: number, url: number): string => urls[url]! + "/" + target;
-    const targets = owners.map((owner, target) => ({ owner, url: 0, id: service.create(owner, to(address(target, 0))).subscription.id }));
+    const targets = owners.map((owner, target) => ({ owner, url: 0, scope: 0, id: service.create(owner, to(address(target, 0))).subscription.id }));
     // `waiting` is the queue in order. An occurrence is "open" once a URL update has cancelled it. Any other end makes it "closed".
     let waiting: Row[] = [];
     const settled = new Map<string, "open" | "closed">(), expected: string[] = [];
@@ -384,11 +386,16 @@ test("random updates, repeats, failures and ticks match a plain model of the rul
     for (let step = 0; step < 40; step++) {
       const now = 10 + step, action = draw(10), label = `run ${run}, step ${step}`;
       if (action < 3) {
-        const target = draw(targets.length), url = draw(urls.length), row = targets[target]!;
-        const changed = url !== row.url;
-        for (const other of waiting) if (other.target === target && (changed || other.stale === "no")) other.stale = changed ? "new-url" : "same-url";
-        row.url = url;
-        assert.equal(service.update(row.owner, row.id, to(address(target, url)))?.url, address(target, url), label);
+        const target = draw(targets.length), url = draw(urls.length), scope = draw(scopes.length), row = targets[target]!;
+        const moved = url !== row.url, rescoped = scope !== row.scope;
+        for (const other of waiting) {
+          if (other.target !== target) continue;
+          if (moved) other.stale = "new-url";
+          else if (rescoped && other.stale === "no") { other.stale = "same-url"; seen.rescoped++; }
+          else if (!rescoped && other.stale === "no") seen.unchanged++;
+        }
+        Object.assign(row, { url, scope });
+        assert.equal(service.update(row.owner, row.id, to(address(target, url), scopes[scope]!))?.url, address(target, url), label);
       } else if (action < 7) {
         const eventId = names[draw(names.length)]!, audience = [["alice"], ["bob"], ["alice", "bob"]][draw(3)]!;
         for (const row of [...waiting]) if (row.stale === "new-url") settle(row, "open");

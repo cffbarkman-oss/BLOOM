@@ -15,9 +15,9 @@ import { createRateLimiter } from "../src/rate-limit.js";
 import { readBody } from "../src/routes/launchpad/body.js";
 import { parseDraftInput } from "../src/routes/launchpad/draft.js";
 import { frontierPending, validateFrontierBody } from "../src/routes/launchpad/frontier.js";
-import { createLaunchpadHandler } from "../src/routes/launchpad/http.js";
+import { createLaunchpadHandler, type LaunchpadOptions } from "../src/routes/launchpad/http.js";
 import { InMemoryIdempotencyStore, fingerprint, namespace } from "../src/routes/launchpad/idempotency.js";
-import { KeyIdentityProvider } from "../src/routes/launchpad/identity.js";
+import { KeyIdentityProvider, type LaunchpadIdentity } from "../src/routes/launchpad/identity.js";
 import type { AccountContext, DraftInput, DraftRecord, LaunchpadPorts, LaunchpadResult } from "../src/routes/launchpad/ports.js";
 import { LaunchpadInputError } from "../src/routes/launchpad/ports.js";
 import { readLaunchpad } from "../src/routes/launchpad/read.js";
@@ -123,7 +123,7 @@ test("launchpad grant matrix: all routes, subsets and account modes", async () =
         const identity = new KeyIdentityProvider(keys, grants === null ? new Map()
           : new Map([[keyId, { ...context(mode), scopes: grants }]]));
         const handle = createLaunchpadHandler({ identity, ports: mockPorts(calls), idempotency: new InMemoryIdempotencyStore() },
-          createRateLimiter(now).consumeRoute);
+          createRateLimiter(now).consumeRoute, () => now);
         const req = message(row.body === undefined ? [] : [requestBody(row.body)], {
           authorization: "Bearer " + credential,
           ...(row.method === "POST" ? { "idempotency-key": "synthetic-admission-test" } : {}),
@@ -141,6 +141,110 @@ test("launchpad grant matrix: all routes, subsets and account modes", async () =
         if (status === 401 || status === 403) assert.equal(body.error?.code, "unauthorized", label);
       }
     }
+  }
+});
+
+/** Starts one draft upload. The handler runs up to the body read before `between` changes the host. */
+function draftUpload(authenticate: (at: number) => LaunchpadIdentity | null, clock: () => number,
+  mode: LaunchpadMode = "paper", duringDraft: () => void = () => {}) {
+  const calls: string[] = [];
+  const ports = mockPorts(calls);
+  const memory = new InMemoryIdempotencyStore();
+  const checks: number[] = [];
+  const options: LaunchpadOptions = {
+    identity: { authenticate(_authorization, at) { checks.push(at); return authenticate(at); } },
+    ports: { ...ports, createDraft(ctx, input) { duringDraft(); return ports.createDraft(ctx, input); } },
+    idempotency: {
+      begin(...args) { calls.push("begin"); return memory.begin(...args); },
+      complete(...args) { memory.complete(...args); },
+    },
+  };
+  const handle = createLaunchpadHandler(options, createRateLimiter(now).consumeRoute, clock);
+  const url = new URL("http://synthetic.invalid/launchpad/projects?mode=" + mode);
+  const match = matchRoute("POST", url.pathname);
+  assert.ok(match);
+  const send = async (between: () => void) => {
+    const pending = handle(message([requestBody(draftInput)], { authorization: "Bearer " + credential,
+      "idempotency-key": "synthetic-reverify" }), url, match, now, "synthetic-request-id");
+    assert.deepEqual(checks, [now], "the first check runs before the body is read");
+    between();
+    const { status, body } = await pending;
+    return { status, body: body as Partial<ApiError> & { mode?: string } };
+  };
+  return { calls, checks, send };
+}
+type LiveIdentity = { principalId: string; account: { mode: string; id: string; eventId?: string }; beneficiaryId: string; scopes: string[] };
+/** A record that the host keeps and edits in place, which the type of the provider does not rule out. */
+const liveIdentity = (mode: LaunchpadMode): LiveIdentity =>
+  ({ principalId: keyId, account: { ...localAccount(mode) }, beneficiaryId, scopes: [...allScopes] });
+
+test("the key check after the body needs a readable clock and never goes back", async () => {
+  const grant = liveIdentity("paper") as LaunchpadIdentity;
+  // This provider accepts any time, so the handler itself must refuse an unreadable clock.
+  for (const unreadable of [Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, undefined as unknown as number]) {
+    const upload = draftUpload(() => grant, () => unreadable);
+    const refused = await upload.send(() => {});
+    assert.equal(refused.status, 401, String(unreadable));
+    assert.deepEqual(Object.keys(refused.body), ["error"]);
+    assert.deepEqual(upload.calls, []);
+    assert.deepEqual(upload.checks, [now]);
+  }
+  const broken = draftUpload(() => grant, () => { throw new Error("synthetic clock failure"); });
+  const failed = await broken.send(() => {});
+  assert.equal(failed.status, 500);
+  assert.ok(!JSON.stringify(failed.body).includes("clock"));
+  assert.deepEqual(broken.calls, []);
+  // A host clock that was set back is held at the request start.
+  for (const [clock, checkedAt] of [[now - 3600, now], [now, now], [now + 1, now + 1]] as const) {
+    const upload = draftUpload(() => grant, () => clock);
+    assert.equal((await upload.send(() => {})).status, 201);
+    assert.deepEqual(upload.checks, [now, checkedAt]);
+    assert.deepEqual(upload.calls, ["begin", "createDraft"]);
+  }
+});
+
+test("a host record edited in place mid-body is compared with the first binding", async () => {
+  const edits: readonly (readonly [string, number, (live: LiveIdentity) => void])[] = [
+    ["principal", 401, live => { live.principalId = "synthetic-other-key-id"; }],
+    ["account id", 401, live => { live.account.id = "synthetic-other-account"; }],
+    ["account mode", 401, live => { live.account.mode = "demo"; }],
+    ["account", 401, live => { live.account = undefined as unknown as LiveIdentity["account"]; }],
+    ["beneficiary", 401, live => { live.beneficiaryId = "synthetic-other-beneficiary"; }],
+    ["scopes", 403, live => { live.scopes = ["launchpad:read", "launchpad:consent", "launchpad:claim"]; }],
+    ["nothing", 201, () => {}],
+  ];
+  for (const [name, status, edit] of edits) {
+    const live = liveIdentity("event");
+    const upload = draftUpload(() => live as LaunchpadIdentity, () => now, "event");
+    const result = await upload.send(() => edit(live));
+    assert.equal(result.status, status, name);
+    assert.deepEqual(upload.calls, status === 201 ? ["begin", "createDraft"] : [], name);
+  }
+  const live = liveIdentity("event");
+  const moved = draftUpload(() => live as LaunchpadIdentity, () => now, "event");
+  assert.equal((await moved.send(() => { live.account.eventId = "synthetic-other-event"; })).status, 401);
+  assert.deepEqual(moved.calls, []);
+  // Once the draft has started, its result belongs to the account that was checked.
+  const late = liveIdentity("paper");
+  const started = draftUpload(() => late as LaunchpadIdentity, () => now, "paper", () => { late.account.id = "synthetic-other-account"; });
+  const done = await started.send(() => {});
+  assert.equal(done.status, 201);
+  assert.equal(done.body.mode, "paper");
+});
+
+test("an identity provider that fails after the body leaves no draft and no reservation", async () => {
+  const grant = liveIdentity("paper") as LaunchpadIdentity;
+  for (const [answer, status] of [
+    [() => null, 401], [() => undefined as unknown as null, 401],
+    [() => { throw new Error("synthetic provider diagnostic"); }, 500],
+  ] as const) {
+    let answers = 0;
+    const upload = draftUpload(() => answers++ === 0 ? grant : answer(), () => now);
+    const result = await upload.send(() => {});
+    assert.equal(result.status, status);
+    assert.ok(!JSON.stringify(result.body).includes("diagnostic"));
+    assert.deepEqual(upload.calls, []);
+    assert.equal(answers, 2);
   }
 });
 
