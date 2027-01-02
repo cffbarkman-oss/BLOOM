@@ -131,6 +131,17 @@ export function parseLabels(text: string): LabelFile {
   return { records, problems };
 }
 
+/**
+ * True for a verifier name that a script in this repository writes: the captures ("dexscreener-..."),
+ * the launchpad and pool samplers ("...-sample") and the decay rule ("...+decay"). `label add` writes
+ * the user name. A new labelling script needs a name that matches here, or its labels count as a person's.
+ */
+export function isAutomatedVerifier(verifier: string): boolean {
+  if (typeof verifier !== "string") throw new TypeError("isAutomatedVerifier: verifier must be a string");
+  return verifier.startsWith("dexscreener-") || verifier.endsWith("-sample") || verifier.endsWith("+decay");
+}
+
+/** Every figure except `automated` covers only the labels by a person. */
 export interface LabelProgress {
   labelled: number;
   target: number;
@@ -138,31 +149,43 @@ export interface LabelProgress {
   byVerdict: Record<Verdict, number>;
   /** Share of decisions that were "unclear" - a high rate means the definition needs work. */
   unclearRate: number;
+  /** Labels written by a script: they do not count toward the target. Absent when there are none. */
+  automated?: number;
 }
 
 export function labellingProgress(records: LabelRecord[], target = 200): LabelProgress {
   requireRecordList(records, "labellingProgress");
   requireCount(target, "labellingProgress", "target");
   const byVerdict: Record<Verdict, number> = { rug: 0, survivor: 0, unclear: 0 };
+  let labelled = 0;
+  let automated = 0;
   for (let index = 0; index < records.length; index += 1) {
-    const verdict: unknown = (records[index] as LabelRecord).verdict;
+    const { verdict, verifier }: { verdict: unknown; verifier: unknown } = records[index] as LabelRecord;
     // Own keys only: "__proto__" must not reach the prototype or add a bucket.
     if (typeof verdict !== "string" || !Object.hasOwn(byVerdict, verdict)) {
       throw new RangeError("labellingProgress: record " + index + " has an unknown verdict");
     }
+    if (typeof verifier !== "string") throw new TypeError("labellingProgress: record " + index + " has no verifier");
+    if (isAutomatedVerifier(verifier)) {
+      automated += 1;
+      continue;
+    }
     byVerdict[verdict as Verdict] += 1;
+    labelled += 1;
   }
   return {
-    labelled: records.length,
+    labelled,
     target,
-    remaining: Math.max(0, target - records.length),
+    remaining: Math.max(0, target - labelled),
     byVerdict,
-    unclearRate: records.length === 0 ? 0 : Math.round((byVerdict.unclear / records.length) * 1000) / 1000,
+    unclearRate: labelled === 0 ? 0 : Math.round((byVerdict.unclear / labelled) * 1000) / 1000,
+    ...(automated > 0 ? { automated } : {}),
   };
 }
 
 export function renderProgress(progress: LabelProgress, file: string): string {
   const NL = String.fromCharCode(10);
+  const automated = progress.automated ?? 0;
   const lines = [
     "labels " + file,
     "",
@@ -170,8 +193,11 @@ export function renderProgress(progress: LabelProgress, file: string): string {
     "  verdicts  rug " + progress.byVerdict.rug + ", survivor " + progress.byVerdict.survivor + ", unclear " + progress.byVerdict.unclear,
     "  unclear   " + Math.round(progress.unclearRate * 100) + "% of decisions",
   ];
+  if (automated > 0) {
+    lines.push("  scripts   " + automated + " more label" + (automated === 1 ? "" : "s") + ", not counted: the target is labels by a person");
+  }
   if (progress.labelled === 0) {
-    lines.push("", "  no labels yet: the benchmark is blocked on this file, not on code");
+    lines.push("", "  no labels " + (automated > 0 ? "by a person " : "") + "yet: the benchmark is blocked on this file, not on code");
   } else if (progress.unclearRate > 0.2) {
     lines.push("", "  high unclear rate: define rug and survivor more sharply before labelling further");
   }

@@ -37,6 +37,11 @@ record of which is newer is worse than one label.
 ## What the progress line is really saying
 
 - **`labelled 0 of 200`** - the benchmark is blocked on this file, not on code.
+- **`scripts 282 more labels, not counted`** - scripts wrote these labels, so they do not move the
+  target. The other lines cover only the labels by a person. A label counts as a script's when its
+  `verifier` starts with `dexscreener-`, or ends in `-sample` or `+decay`; `label add` writes your
+  user name instead. The line is left out when the file has no such labels. `label cost` does not
+  make this split yet: it still counts every label in the file.
 - **`unclear` above 20%** - the definition of "rug" needs sharpening before more time is spent; the
   tool says so instead of letting a vague label set harden into a benchmark.
 
