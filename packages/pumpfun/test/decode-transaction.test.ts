@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { syncBuiltinESMExports } from "node:module";
+import { test, type TestContext } from "node:test";
 import { fromHex, PublicKey } from "@bark/solana";
 import { decodePumpfunTransaction, decodePumpfunTransactionDetailed } from "../src/decode-transaction.js";
+import { deriveBondingCurveAddress } from "../src/derive.js";
 import type { PostCompleteBuyEvent } from "../src/events.js";
 import { TRADE_CAPTURE } from "./fixtures.js";
 import { syntheticPumpTrace } from "./program-frame.synthetic.js";
@@ -221,4 +224,169 @@ test("pool parts alone are listed in log order, and the reason stays no-trade-ev
     [completing.postComplete.beforeBlock0.fields, completing.postComplete.solQuoted.fields]);
   assert.equal(result.unreadable, 0);
   assert.equal(result.reason, "no-trade-event");
+});
+
+// The remembered bonding-curve addresses. The cache is private, so these tests watch the work it saves:
+// a known-layout trade is hashed only to derive its curve, with one SHA-256 per bump tried from 255 down.
+const CURVE_CACHE_CAP = 4_096;
+
+/** A repeatable synthetic mint. Each test uses its own labels, so none finds a mint another one left. */
+const syntheticMint = (label: string): PublicKey =>
+  new PublicKey(crypto.createHash("sha256").update("synthetic mint " + label).digest());
+
+const curveOf = (mint: PublicKey): { address: string; hashes: number } => {
+  const { address, bump } = deriveBondingCurveAddress(mint);
+  return { address: address.toBase58(), hashes: 256 - bump };
+};
+
+/** The captured trade event, moved to other mints, as one transaction that loads `accountKeys`. */
+function decodeTrades(mints: readonly PublicKey[], accountKeys: readonly string[]) {
+  const lines = mints.map((mint) => {
+    const payload = Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex");
+    payload.set(mint.toBytes(), 8); // the mint follows the 8-byte discriminator
+    return "Program data: " + payload.toString("base64");
+  });
+  return decodePumpfunTransactionDetailed({
+    meta: { err: null, logMessages: syntheticPumpTrace.frame(...lines) },
+    transaction: { message: { accountKeys } },
+  });
+}
+
+/** Counts every SHA-256 started until the test ends, and can make each one fail. */
+function watchHashes(t: TestContext) {
+  const original = crypto.createHash;
+  const watch = {
+    fail: false,
+    count: 0,
+    /** The hashes that `run` starts. */
+    during(run: () => void): number {
+      const before = watch.count;
+      run();
+      return watch.count - before;
+    },
+  };
+  const install = (createHash: typeof original) => {
+    crypto.createHash = createHash;
+    syncBuiltinESMExports();
+  };
+  t.after(() => install(original));
+  install((...args) => {
+    watch.count += 1;
+    if (watch.fail) throw new Error("synthetic hash failure");
+    return original(...args);
+  });
+  return watch;
+}
+
+test("repeated trades of one mint name the same curve and derive it once", (t) => {
+  const mint = syntheticMint("repeated");
+  const curve = curveOf(mint);
+  const hashes = watchHashes(t);
+  const listed = [mint.toBase58(), curve.address];
+
+  assert.equal(hashes.during(() => assert.equal(decodeTrades([mint], []).trades[0]!.pool, undefined)), 0,
+    "without an account list nothing is derived");
+
+  let first: ReturnType<typeof decodeTrades> | undefined;
+  assert.equal(hashes.during(() => { first = decodeTrades([mint, mint], listed); }), curve.hashes,
+    "two trades in one transaction share one derivation");
+  assert.deepEqual(first!.trades.map((trade) => [trade.mint, trade.pool]),
+    [[mint.toBase58(), curve.address], [mint.toBase58(), curve.address]]);
+
+  assert.equal(hashes.during(() => {
+    for (let i = 0; i < 5; i += 1) assert.deepEqual(decodeTrades([mint, mint], listed), first);
+  }), 0, "later transactions reuse it and decode to the same result");
+});
+
+test("a remembered curve is still confirmed against the accounts of each transaction", (t) => {
+  const mint = syntheticMint("confirmed");
+  const neighbour = syntheticMint("confirmed neighbour");
+  const curve = curveOf(mint);
+  const other = curveOf(neighbour);
+  const hashes = watchHashes(t);
+  const poolWith = (accountKeys: string[]) => decodeTrades([mint], accountKeys).trades.map((trade) => trade.pool);
+
+  // derived on a transaction that does not list the curve, so the first use names no pool
+  assert.equal(hashes.during(() => assert.deepEqual(poolWith([mint.toBase58(), other.address]), [undefined])), curve.hashes);
+  assert.equal(hashes.during(() => {
+    assert.deepEqual(poolWith([mint.toBase58(), curve.address]), [curve.address]);
+    assert.deepEqual(poolWith([mint.toBase58(), other.address]), [undefined], "a hit never names an unlisted curve");
+    assert.deepEqual(poolWith([]), [undefined]);
+  }), 0);
+});
+
+test("interleaved mints each keep their own curve", (t) => {
+  const mints = Array.from({ length: 24 }, (_, i) => syntheticMint("interleaved " + i));
+  const curves = mints.map(curveOf);
+  const everyCurve = curves.map((curve) => curve.address);
+  assert.equal(new Set(everyCurve).size, mints.length);
+  const hashes = watchHashes(t);
+  // every transaction lists all the curves, so a swapped entry would name a wrong pool rather than none
+  const steps = [1, 5, 7, 11]; // coprime with 24: each pass visits every mint once, in another order
+  assert.equal(hashes.during(() => {
+    for (const step of steps) {
+      const order = mints.map((_, i) => (i * step) % mints.length);
+      const { trades } = decodeTrades(order.map((i) => mints[i]!), everyCurve);
+      assert.deepEqual(trades.map((trade) => trade.pool), order.map((i) => everyCurve[i]));
+    }
+  }), curves.reduce((sum, curve) => sum + curve.hashes, 0), "four passes derive each curve once");
+});
+
+test("a mint whose curve cannot be derived fails the same way each time and is not remembered", (t) => {
+  const mint = syntheticMint("failing");
+  const curve = curveOf(mint);
+  const hashes = watchHashes(t);
+
+  // a payload cut inside the mint never reaches the derivation
+  const cut = "Program data: " + Buffer.from(TRADE_CAPTURE.tradeEventHex, "hex").subarray(0, 8 + 31).toString("base64");
+  assert.equal(hashes.during(() => {
+    const result = decodePumpfunTransactionDetailed({
+      meta: { err: null, logMessages: syntheticPumpTrace.frame(cut) },
+      transaction: { message: { accountKeys: [curve.address] } },
+    });
+    assert.deepEqual([result.trades, result.unreadable, result.reason], [[], 1, "unreadable"]);
+  }), 0);
+
+  // every bump fails, so derive.ts throws and the line counts as unreadable
+  hashes.fail = true;
+  for (const attempt of ["first", "second"]) {
+    assert.equal(hashes.during(() => {
+      const result = decodeTrades([mint], [curve.address]);
+      assert.deepEqual([result.trades, result.unreadable, result.unpriceable, result.reason], [[], 1, 0, "unreadable"], attempt);
+    }), 256, attempt + " attempt tries every bump again");
+  }
+
+  hashes.fail = false;
+  assert.equal(hashes.during(() => {
+    assert.equal(decodeTrades([mint], [curve.address]).trades[0]!.pool, curve.address);
+  }), curve.hashes, "the earlier failures left nothing behind");
+});
+
+test("the curve cache keeps the 4,096 most recently traded mints and no more", (t) => {
+  const mints = Array.from({ length: CURVE_CACHE_CAP + 1 }, (_, i) => syntheticMint("bound " + i));
+  const failing = syntheticMint("bound failing");
+  const newest = mints[CURVE_CACHE_CAP]!;
+  const oldest = curveOf(mints[2]!);
+  const hashes = watchHashes(t);
+  const elsewhere = [newest.toBase58()]; // a list without any curve still needs the derivation
+  const derives = (mint: PublicKey) => hashes.during(() => { decodeTrades([mint], elsewhere); }) > 0;
+
+  assert.equal(mints.slice(0, CURVE_CACHE_CAP).filter(derives).length, CURVE_CACHE_CAP, "each new mint is derived");
+
+  // Full. The mint from the first trade is still here, and trading again makes it the most recent.
+  assert.equal(derives(mints[0]!), false);
+  hashes.fail = true;
+  assert.equal(decodeTrades([failing], elsewhere).unreadable, 1);
+  hashes.fail = false;
+  assert.equal(derives(mints[1]!), false, "a failed derivation pushes no mint out");
+
+  // One mint past the cap drops exactly one entry: the mint that has gone longest without a trade.
+  assert.equal(derives(newest), true);
+  for (const kept of [0, 1, 3, CURVE_CACHE_CAP - 1, CURVE_CACHE_CAP]) {
+    assert.equal(derives(mints[kept]!), false, "mint " + kept + " is kept");
+  }
+  assert.equal(hashes.during(() => {
+    assert.equal(decodeTrades([mints[2]!], [oldest.address]).trades[0]!.pool, oldest.address);
+  }), oldest.hashes, "the dropped mint is derived again, to the same curve");
+  assert.equal(derives(mints[4]!), true, "which in turn drops the next oldest");
 });

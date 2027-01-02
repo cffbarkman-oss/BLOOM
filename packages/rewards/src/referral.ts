@@ -94,6 +94,21 @@ export interface ReferralSplit {
   carry: bigint[];
 }
 
+function checkedCarry(carry: readonly bigint[] | undefined, levels: number): bigint[] {
+  if (carry === undefined) return Array<bigint>(levels).fill(0n);
+  const message = "a carry needs one non-negative bigint per level";
+  if (!Array.isArray(carry) || carry.length !== levels) throw new Error(message);
+
+  // Array callbacks skip holes. Pay only the values checked here.
+  const values: bigint[] = [];
+  for (let level = 0; level < levels; level++) {
+    const value = Object.hasOwn(carry, level) ? carry[level] : undefined;
+    if (typeof value !== "bigint" || value < 0n) throw new Error(message);
+    values.push(value);
+  }
+  return values;
+}
+
 /**
  * Splits a fee across referral levels. Each level is paid in whole lamports and the rest stays
  * with the platform: its own floored share in `platformShare`, the rounding left over in
@@ -112,10 +127,7 @@ export function splitReferral(feeLamports: bigint, program: ReferralProgram, car
   if (errors.length > 0) {
     throw new Error("invalid referral program - " + errors.map((e) => e.code + ": " + e.message).join("; "));
   }
-  const carried = carry ?? program.levelShareBps.map(() => 0n);
-  if (carried.length !== program.levelShareBps.length || carried.some((value) => typeof value !== "bigint" || value < 0n)) {
-    throw new Error("a carry needs one non-negative bigint per level");
-  }
+  const carried = checkedCarry(carry, program.levelShareBps.length);
   const whole = BigInt(BPS);
   const levels: bigint[] = [];
   const remaining: bigint[] = [];
