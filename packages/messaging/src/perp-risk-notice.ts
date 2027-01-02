@@ -7,6 +7,10 @@
  * - A figure that is missing or too old reads "unknown". It never reads as zero or as safe.
  * - A reading for another coin, or one that cannot be read, gives a reason and no text.
  *
+ * The position can be the venue's own JSON or the `HyperliquidPositionView` that `@bark/pnl` makes from it.
+ * Both forms pass the same checks and give the same text. The age always comes from the venue's time of the
+ * account, so a parsed position that a screen has kept too long loses its figures as well.
+ *
  * Known limits: the text is in English. The reading does not say which network it is from, so the view
  * must label testnet data. The margin is in USDC, the collateral of the venue's main perp dex. Coins of
  * builder-deployed dexes (`dex:COIN`) are refused, because their collateral can be another one. The
@@ -18,16 +22,20 @@ export interface PerpRiskNoticeRequest {
   readonly nowMs: number;
 }
 
-/** Two parts of one `clearinghouseState` answer, as unchecked JSON. */
+/** Two parts of one `clearinghouseState` answer, unchecked. */
 export interface PerpRiskReading {
-  /** `assetPositions[n].position` */
+  /** `assetPositions[n].position`, or the `HyperliquidPositionView` made from it.
+   *
+   * That view holds no liquidation price, so on its own it gives "unknown" there. To show the price, pass
+   * `{ ...view, liquidationPx }`. Take that text from the raw position that the view was made from. */
   readonly position: unknown;
-  /** `time` */
+  /** `time`, which `HyperliquidPositionsView` calls `venueTimeMs`. Never the time at which it was parsed. */
   readonly venueTimeMs: unknown;
 }
 
 /** unsupported-coin: the request names no perpetual of the venue's main dex.
- * invalid-response: a part that every open position has is missing or malformed, or the size is zero. */
+ * invalid-response: a part that every open position has is missing or malformed, or the size is zero. Also
+ * a position with the fields of both forms, because the two can disagree. */
 export type PerpRiskNoticeProblem = "unsupported-coin" | "coin-mismatch" | "invalid-decimal" | "invalid-response";
 
 export type PerpRiskNotice =
@@ -50,7 +58,7 @@ const isMissing = (value: unknown): value is null | undefined => value === undef
 /** No plus sign, exponent, space or leading zero. */
 const isDecimal = (value: unknown): value is string =>
   typeof value === "string" && /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(value);
-const isPrice = (value: unknown): value is string => isDecimal(value) && !value.startsWith("-");
+const isUnsigned = (value: unknown): value is string => isDecimal(value) && !value.startsWith("-");
 const isZero = (decimal: string): boolean => !/[1-9]/.test(decimal);
 const isTime = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= LAST_DATE_MS;
@@ -67,19 +75,52 @@ function marginModeOf(leverage: unknown): string {
   return type === "cross" || type === "isolated" ? type : UNKNOWN;
 }
 
+/** The venue's fields that differ in the parsed form, unchecked. */
+interface VenueFields {
+  readonly szi: unknown;
+  readonly marginUsed: unknown;
+  readonly leverage: unknown;
+}
+
+/** Puts a parsed position back into the venue's fields. So both forms share one set of checks and one text. */
+function toVenueFields(side: unknown, size: unknown, margin: unknown, type: unknown): VenueFields | PerpRiskNoticeProblem {
+  if ((side !== "long" && side !== "short") || isMissing(size)) return "invalid-response";
+  // Checked before the sign goes on, which would turn a number into text. A size with its own sign contradicts the side.
+  if (!isUnsigned(size)) return "invalid-decimal";
+  if (typeof margin !== "object" || margin === null) return "invalid-response";
+  const { status, value } = margin as { status?: unknown; value?: unknown };
+  // "observed" without a value contradicts itself. It is not the same as a margin that the venue left out.
+  if (status !== "unknown" && (status !== "observed" || isMissing(value))) return "invalid-response";
+  return {
+    szi: (side === "short" ? "-" : "") + size,
+    marginUsed: status === "observed" ? value : undefined,
+    leverage: { type },
+  };
+}
+
 export function perpRiskNotice(request: PerpRiskNoticeRequest, reading: PerpRiskReading): PerpRiskNotice {
   const { coin, nowMs } = request, { position, venueTimeMs } = reading;
   // The coin is printed, so this also keeps the text free of anything but a name.
   if (typeof coin !== "string" || !/^[A-Za-z0-9]+$/.test(coin)) return unavailable("unsupported-coin");
   if (typeof position !== "object" || position === null) return unavailable("invalid-response");
-  const { coin: readCoin, szi: size, marginUsed: margin, liquidationPx: price, leverage } =
-    position as Readonly<Record<string, unknown>>;
+  const {
+    coin: readCoin, liquidationPx: price, szi, marginUsed, leverage: rawLeverage,
+    side, size: parsedSize, margin: parsedMargin, marginMode,
+  } = position as Readonly<Record<string, unknown>>;
   if (typeof readCoin !== "string") return unavailable("invalid-response");
   if (readCoin !== coin) return unavailable("coin-mismatch");
-  if (!isTime(venueTimeMs) || isMissing(size)) return unavailable("invalid-response");
+  if (!isTime(venueTimeMs)) return unavailable("invalid-response");
+  const isParsed = !isMissing(side) || !isMissing(parsedSize);
+  if (isParsed && !isMissing(szi)) return unavailable("invalid-response");
+  const venue = isParsed
+    ? toVenueFields(side, parsedSize, parsedMargin, marginMode)
+    : { szi, marginUsed, leverage: rawLeverage };
+  if (typeof venue === "string") return unavailable(venue);
+  const { szi: size, marginUsed: margin, leverage } = venue;
+  if (isMissing(size)) return unavailable("invalid-response");
   if (!isDecimal(size)) return unavailable("invalid-decimal");
   if (!isMissing(margin) && !isDecimal(margin)) return unavailable("invalid-decimal");
-  if (!isMissing(price) && !isPrice(price)) return unavailable("invalid-decimal");
+  if (!isMissing(price) && !isUnsigned(price)) return unavailable("invalid-decimal");
   if (isZero(size)) return unavailable("invalid-response");
 
   const problem = ageProblem(nowMs - venueTimeMs);

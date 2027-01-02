@@ -6,7 +6,7 @@ import { matchRoute } from "@bark/api";
 import { hashKey, KeyStore } from "@bark/auth";
 import {
   CommunityQueries, InMemoryCommunityRepository, ModerationService, PostingService, PreferenceStore, sanitize, SocialBackend,
-  type Announcement, type AppealRecord, type ChatMessage, type CommunityIdentity, type CommunityRecord, type MarkupNode,
+  type Announcement, type AppealRecord, type ChatMessage, type CommunityEvent, type CommunityIdentity, type CommunityRecord, type MarkupNode,
   type Profile, type SocialModerationState,
 } from "@bark/community";
 import { assertNoSecrets } from "@bark/messaging";
@@ -267,7 +267,8 @@ test("a foreign or malformed post fails its panel, unsafe or not", async () => {
 
   const faults: readonly (readonly [string, object])[] = [
     ["project", { projectId: "synthetic-foreign" }], ["id", { id: "synthetic-plain" }], ["timestamp", { createdAt: -1 }],
-    ["fraction", { createdAt: 1.5 }], ["unknown kind", { kind: "synthetic" }],
+    ["time just before the epoch", { createdAt: -0.5 }], ["time without a value", { createdAt: Number.NaN }],
+    ["time past the safe range", { createdAt: 2 ** 53 }], ["time as text", { createdAt: String(time) }], ["unknown kind", { kind: "synthetic" }],
     ["origin", { attribution: { ...chat.attribution, origin: "synthetic" } }],
     ["statement", { attribution: { ...chat.attribution, statement: "synthetic" } }],
     ["content", { content: null }],
@@ -296,6 +297,57 @@ test("a foreign or malformed post fails its panel, unsafe or not", async () => {
       assert.equal(discussion.state, "unavailable", JSON.stringify(bad));
     }
   }
+});
+
+const event = { id: "community-event-" + "3".repeat(64), source: "bark", projectId: project, sequence: 3, recordedAt: time,
+  kind: "community-visibility-changed", payload: { refresh: "project-posts" } };
+/** One injected feed page beside an ordinary chat page. */
+function feedOf(binding: R2SocialBinding, events: readonly unknown[]): R2SocialBinding {
+  const page = pages(binding, { chat: [chat] });
+  return { ...page, community: { ...page.community!, feed: () => ({ items: [...events] as CommunityEvent[] }) } };
+}
+
+test("records and snapshots timed within a second keep their panel, with the time floored", async () => {
+  const { binding, viewer, profile } = fixture();
+  profile();
+  const late = time + 0.999, floored = String(time);
+  const at = { ...binding, observedAt: time + 0.75 };
+  const records = { ...pages(at, { chat: [{ ...chat, createdAt: late }], announcements: [{ ...announcement, createdAt: late }] }) };
+  const view = await hub({ ...records, community: { ...records.community!, feed: () => ({ items: [{ ...event, recordedAt: late }] as CommunityEvent[] }) } });
+  for (const fact of [view.discussion, view.announcements, view.feed]) assert.deepEqual([fact.state, fact.observedAt, fact.coverage], ["observed", floored, "observed"]);
+  assert.deepEqual([view.discussion.value?.[0]?.createdAt, view.announcements.value?.[0]?.createdAt], [floored, floored]);
+  assert.deepEqual([view.feed.value?.[0]?.recordedAt, view.feed.value?.[0]?.sequence], [floored, "3"]);
+
+  const own = await ownProfile({ ...at, observations: () => ({ subscription: { kind: "subscription-status", principalId: viewer.principalId,
+    observation: { state: "observed", status: "subscribed", evidenceReference: "synthetic-evidence", observedAt: late } } }) });
+  for (const fact of [own.identity, own.communityPreferences, own.socialPreferences, own.subscription])
+    assert.deepEqual([fact.state, fact.observedAt], ["observed", floored]);
+
+  const { social } = await cases(socialCases(at, [{ state: "reversed", action: { ...action, createdAt: late }, reversal: { ...reversal, createdAt: late } }],
+    [{ state: "decided", appeal: { ...appeal, createdAt: late }, decision: { ...decision, createdAt: late } }]));
+  assert.deepEqual([social.state, social.observedAt], ["observed", floored]);
+  const [moved] = social.value!.actions, [ruled] = social.value!.appeals;
+  assert.ok(moved?.state === "reversed" && ruled?.state === "decided");
+  assert.deepEqual([moved.action, moved.reversal, ruled.appeal, ruled.decision].map(entry => entry.createdAt), [floored, floored, floored, floored]);
+});
+
+test("a feed sequence is a counter, so a fraction fails the feed and is never rounded", async () => {
+  const { binding } = fixture();
+  for (const [sequence, shown] of [[1, "1"], [Number.MAX_SAFE_INTEGER, "9007199254740991"]] as const)
+    assert.equal((await hub(feedOf(binding, [{ ...event, sequence }]))).feed.value?.[0]?.sequence, shown);
+  for (const sequence of [2.7, 0.5, -1, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53, "3", 3n, null, undefined]) {
+    const view = await hub(feedOf(binding, [event, { ...event, sequence }]));
+    assert.deepEqual([view.feed.state, view.feed.value], ["unavailable", null], String(sequence));
+    assert.equal(view.discussion.state, "observed", "the other panel is independent");
+  }
+});
+
+test("a snapshot without a usable time is unauthorized before any read", async () => {
+  const { binding } = fixture();
+  const deny = () => assert.fail("read without a snapshot time");
+  const community = { announcements: deny, chat: deny, feed: deny, ownModeration: deny, ownAppeals: deny };
+  for (const observedAt of [Number.NaN, Number.POSITIVE_INFINITY, -1, -0.5, 2 ** 53, String(time), BigInt(time), null, undefined])
+    await assert.rejects(() => read({ ...binding, community, observedAt: observedAt as number }, hubPath), { code: "unauthorized" }, String(observedAt));
 });
 
 test("unsafe social moderation reasons are replaced and cases stay", async () => {
@@ -348,7 +400,7 @@ test("a foreign or malformed case fails the panel, unsafe or not", async () => {
     for (const fault of [{ affectedId: otherId }, { role: "synthetic" }, { ground: "synthetic" }, { action: "synthetic" },
       { target: { kind: "synthetic" } }, { createdAt: -1 }, { reason: 7 }, { reason: undefined }])
       assert.equal(await state([{ state: "active", action: { ...hidden, ...fault } }], []), "unavailable", JSON.stringify(fault));
-    for (const fault of [{ role: "synthetic" }, { createdAt: 0.5 }, { reason: null }])
+    for (const fault of [{ role: "synthetic" }, { createdAt: -0.5 }, { reason: null }])
       assert.equal(await state([{ state: "reversed", action: hidden, reversal: { ...back, ...fault } }], []), "unavailable", JSON.stringify(fault));
     for (const fault of [{ appellantId: otherId }, { createdAt: Number.NaN }, { reason: [reason] }])
       assert.equal(await state([], [{ state: "pending", appeal: { ...filed, ...fault } }]), "unavailable", JSON.stringify(fault));

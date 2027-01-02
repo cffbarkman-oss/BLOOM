@@ -1,8 +1,9 @@
 /** Live, read-only market data for Hyperliquid perpetuals: mark prices, order books and recent trades.
  *
- * One WebSocket serves every followed coin. The caller opens it, and so picks the network and labels
- * testnet data. The client can only send `ping`, `subscribe` and `unsubscribe` for three public
- * channels, so an order, a cancel or an account read cannot be expressed.
+ * One WebSocket serves every followed coin. The caller opens it. Only the testnet is allowed (owner
+ * decision PERP4, 29 Dec 2026). Every reading names it, also one without data. The client can only
+ * send `ping`, `subscribe` and `unsubscribe` for three public channels, so an order, a cancel or an
+ * account read cannot be expressed.
  *
  * All data belongs to the connection that delivered it. When the connection ends, the data is gone.
  * Each read is then `unknown` until the next connection has delivered its snapshot. Marks and books
@@ -21,11 +22,12 @@
  *
  * Known limits: the list is read every five minutes, and a delisting stays unnoticed until then. When
  * that read fails once, the old list serves until the next check. When a lag ends, the last late mark
- * counts as current until the next one, about a second later. */
+ * counts as current until the next one, about a second later. No message names its network, so nothing
+ * here notices when `connect` opens another one. */
 import {
   createHyperliquidMarketData,
   type HyperliquidBook, type HyperliquidMark, type HyperliquidMarket, type HyperliquidMarketData,
-  type HyperliquidTimeProblem,
+  type HyperliquidNetwork, type HyperliquidTimeProblem,
 } from "./hyperliquid-market-data.js";
 import { failuresAfter, reconnectDelayMs } from "./reconnect-delay.js";
 
@@ -38,10 +40,12 @@ export interface HyperliquidSocket {
 }
 
 export interface HyperliquidLiveOptions {
+  /** The network that `connect` opens. Every reading repeats it. */
+  readonly network: HyperliquidNetwork;
   /** Opens a new connection to the venue's public WebSocket. Example: `() => new WebSocket(url)`. */
   readonly connect: () => HyperliquidSocket;
-  /** The polling client of the same network. */
-  readonly polling: Pick<HyperliquidMarketData, "markets">;
+  /** The polling client of the same network. One of another network is refused, and so is its list. */
+  readonly polling: Pick<HyperliquidMarketData, "network" | "markets">;
   /** The coins to follow at first, see `follow`. */
   readonly coins: readonly string[];
   /** Called after each change, when the reads already answer with the new data. With a coin, only that
@@ -76,6 +80,7 @@ export type HyperliquidLiveStatus =
 
 export interface HyperliquidLiveGap {
   readonly state: "unknown";
+  readonly network: HyperliquidNetwork;
   readonly coin: string;
   /** no-snapshot: this connection has not delivered the data yet, or there is no connection. For marks
    * and trades also: no venue time has arrived yet.
@@ -98,14 +103,17 @@ export interface HyperliquidTrade {
 }
 export type HyperliquidLiveTrades =
   | {
-    readonly state: "observed"; readonly coin: string;
+    readonly state: "observed"; readonly network: HyperliquidNetwork; readonly coin: string;
     /** Newest first, at most 100. No trade is missing between two of them. Empty means that the venue has none. */
     readonly trades: readonly HyperliquidTrade[];
     /** When the last message of any kind arrived. The connection can run behind it by up to `maxAgeMs`.
      * Trades from that last stretch can still be missing. */
     readonly receivedAtMs: number;
   }
-  | { readonly state: "unknown"; readonly coin: string; readonly reason: HyperliquidTimeProblem; readonly receivedAtMs: number }
+  | {
+    readonly state: "unknown"; readonly network: HyperliquidNetwork; readonly coin: string;
+    readonly reason: HyperliquidTimeProblem; readonly receivedAtMs: number;
+  }
   | HyperliquidLiveGap;
 
 export interface HyperliquidLiveData {
@@ -213,9 +221,12 @@ const newFeed = (coin: string): Feed => ({
   coin, market: undefined, subscribed: false, mark: undefined, book: undefined, trades: undefined, late: [],
 });
 
-/** Connects on the next turn, when the caller already has the client, and runs until `close()`. */
+/** Connects on the next turn, when the caller already has the client, and runs until `close()`.
+ * Throws a `TypeError` for another network or bad options, before anything is opened. */
 export function createHyperliquidLiveData(options: HyperliquidLiveOptions): HyperliquidLiveData {
-  const { connect, polling, changed, maxAgeMs = 10_000, maxRetries = 20, nowMs = Date.now, random = Math.random } = options;
+  const {
+    network, connect, polling, changed, maxAgeMs = 10_000, maxRetries = 20, nowMs = Date.now, random = Math.random,
+  } = options;
   if (typeof connect !== "function" || typeof polling?.markets !== "function" || typeof random !== "function"
     || (changed !== undefined && typeof changed !== "function")) {
     throw new TypeError("expected a connection, a polling client and functions");
@@ -225,9 +236,10 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
   /** The polling client, reading one pushed message instead of an answer. */
   const polled = (body: unknown): HyperliquidMarketData => {
     const receivedAtMs = nowMs();
-    return createHyperliquidMarketData({ read: async () => ({ body, receivedAtMs }), maxAgeMs, nowMs });
+    return createHyperliquidMarketData({ network, read: async () => ({ body, receivedAtMs }), maxAgeMs, nowMs });
   };
-  polled(null);                                       // refuses a useless age limit or clock right away
+  polled(null);                                       // refuses another network and a useless age limit or clock right away
+  if (polling.network !== network) throw new TypeError("expected a polling client of the same network");
 
   let coins = toCoins(options.coins);
   let link: Link | undefined;
@@ -316,7 +328,7 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
     let list: readonly HyperliquidMarket[] | undefined;
     try {
       const answer = await polling.markets(abort.signal);
-      if (answer.state === "observed") list = answer.markets;
+      if (answer.state === "observed" && answer.network === network) list = answer.markets;
     } catch { /* No list. */ }
     if (link !== at || abort.signal.aborted) return;  // `check` can have given this read up
     if (list === undefined) { missList(at); return; }
@@ -445,7 +457,7 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
 
   /** The data of a coin, or why there is none. */
   const look = <T>(coin: string, pick: (feed: Feed, at: Link) => T | "refused" | undefined): T | HyperliquidLiveGap => {
-    const gap = (reason: HyperliquidLiveGap["reason"]): HyperliquidLiveGap => ({ state: "unknown", coin, reason });
+    const gap = (reason: HyperliquidLiveGap["reason"]): HyperliquidLiveGap => ({ state: "unknown", network, coin, reason });
     if (!coins.includes(coin)) return gap("not-followed");
     const feed = link?.feeds.find((one) => one.coin === coin);
     if (link === undefined || feed === undefined || feed.market === undefined) return gap("no-snapshot");
@@ -479,22 +491,22 @@ export function createHyperliquidLiveData(options: HyperliquidLiveOptions): Hype
         if (typeof mark !== "object") return mark;
         const { receivedAtMs } = mark, reason = doubt(at, receivedAtMs);
         if (reason === "no-snapshot") return undefined;
-        return reason === undefined ? mark : { state: "unknown", coin, reason, receivedAtMs };
+        return reason === undefined ? mark : { state: "unknown", network, coin, reason, receivedAtMs };
       });
     },
     book(coin) {
       const book = look(coin, (feed) => feed.book);
       if (book.state !== "observed") return book;
       const { venueTimeMs } = book, reason = timeProblem(venueTimeMs);
-      return reason === undefined ? book : { state: "unknown", coin, reason, venueTimeMs };
+      return reason === undefined ? book : { state: "unknown", network, coin, reason, venueTimeMs };
     },
     trades(coin) {
       return look<HyperliquidLiveTrades>(coin, ({ trades }, at) => {
         if (typeof trades !== "object") return trades;
         const { heardAtMs: receivedAtMs } = at, reason = doubt(at, receivedAtMs);
         if (reason === "no-snapshot") return undefined;
-        return reason === undefined ? { state: "observed", coin, trades, receivedAtMs }
-          : { state: "unknown", coin, reason, receivedAtMs };
+        return reason === undefined ? { state: "observed", network, coin, trades, receivedAtMs }
+          : { state: "unknown", network, coin, reason, receivedAtMs };
       });
     },
     status() {

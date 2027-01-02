@@ -103,7 +103,10 @@ export type LiveTransport = {
 /** Pass one stable object. Another object counts as another network and ends the open session. */
 export type LiveDevnetPorts = {
   readonly market: LiveReads;
-  /** A LiveBalanceFeed of @bark/projection fits as it is. */
+  /**
+   * A LiveBalanceFeed of @bark/projection fits as it is. `refresh` must check the genesis hash of its own endpoint
+   * before it sends the address there. The page does not check that endpoint first.
+   */
   readonly balances: Pick<LiveBalanceFeed, "view" | "read" | "refresh"> | null;
   readonly wallets: readonly LiveWallet[];
   readonly venues: readonly LiveVenue[];
@@ -591,27 +594,38 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
     const trade: LiveTrade = {...before, step: "checking", problem: null, checked: null};
     change({trade, notice: "Preparing and checking the transaction. Nothing is signed."});
     const open = () => read().trade === trade;
+    const stillReviewed = () => { const stale = tradeBlock() ?? staleReview(before); if (stale !== null) refuse(stale); };
+    /** The balances as they stand now. It refuses when the ticket, the token or the balances no longer count. */
+    const balancesNow = (): LiveBalanceSnapshot => {
+      stillReviewed();
+      const view = liveBalances(ports, account);
+      return view?.status === "live" ? view.snapshot : refuse("Your balances could not be read just now, so the trade cannot be checked.");
+    };
     try {
-      const devnet = await onDevnet(transport);
+      // Two reads start together. The balance feed checks its own endpoint's network before it sends the address there,
+      // so it need not wait for this answer. The builder must: it gets the address, and nothing is built for another network.
+      const reading = refreshBalances(), devnet = await onDevnet(transport);
       if (!open()) return;
       if (!devnet) return drop(LEFT_DEVNET);
-      await refreshBalances();
-      if (!open()) return;
-      const view = liveBalances(ports, account);
-      if (view?.status !== "live") return refuse("Your balances could not be read just now, so the trade cannot be checked.");
-      const {tokens, sol: held} = view.snapshot;
-      if (tokens.some(row => row.status === "observed" && row.mint === ticket.token.mint && row.mintFacts.status === "observed" && row.mintFacts.decimals !== ticket.token.decimals)) {
-        return refuse("Devnet reports other decimals for this token, so the amount would mean something else.");
-      }
+      stillReviewed();
       const terms = checkTicket(ticket, now());
       if (terms.status !== "ready") return refuse(terms.reason);
       const {spend, receive, amount} = terms.trade, request: TransactionRequest = {network: "devnet", wallet: account.address, side: ticket.side,
         inputMint: spend.mint, outputMint: receive.mint, amount: String(amount), minimumOut: String(terms.quote.worst.units), barkFeeBps: 0};
-      const bytes = await within(READ_MS, signal => builder.build(request, signal)).catch(() => refuse("The transaction could not be built. Get a new quote and try again."));
+      // The builder works while the balances load. The first failure refuses the trade, and nobody looks at the other's answer.
+      const [bytes] = await Promise.all([
+        within(READ_MS, signal => builder.build(request, signal)).catch(() => refuse("The transaction could not be built. Get a new quote and try again.")),
+        reading.then(balancesNow),
+      ]);
       if (!open()) return;
+      // Asked again, because the slower of the two may have taken a while.
+      const {tokens, sol: held, coverage} = balancesNow();
+      if (tokens.some(row => row.status === "observed" && row.mint === ticket.token.mint && row.mintFacts.status === "observed" && row.mintFacts.decimals !== ticket.token.decimals)) {
+        return refuse("Devnet reports other decimals for this token, so the amount would mean something else.");
+      }
       const checked = readUnsigned(bytes, request, venues, tokens);
       // An account that this reading left out may hold SOL from before, and the test run would not show it.
-      if (checked.uncounted && view.snapshot.coverage !== "complete") return refuse("Some of your balances could not be read, so the trade cannot be checked.");
+      if (checked.uncounted && coverage !== "complete") return refuse("Some of your balances could not be read, so the trade cannot be checked.");
       const {signatureFeeLamports, prioritizationFeeLamports, rentFeeLamports} = ticket.quote!.fees;
       const signatureFee = reported(signatureFeeLamports), priorityFee = reported(prioritizationFeeLamports), rentFee = reported(rentFeeLamports);
       if (signatureFee !== null && priorityFee !== null && checked.networkFee > signatureFee + priorityFee) refuse("The transaction pays a higher network fee than your reviewed quote.");
@@ -626,8 +640,7 @@ export function liveActions(ports: LiveDevnetPorts, read: () => LiveSession, wri
       if (typeof run.lamportsBefore !== "bigint" || typeof run.lamportsAfter !== "bigint") return refuse("The test run did not report your SOL, so there is nothing to sign.");
       const taken = run.lamportsBefore + checked.credit - run.lamportsAfter, rent = taken > known ? taken - known : 0n;
       if (rent > (rentFee ?? BigInt(checked.newAccounts) * MAX_ACCOUNT_RENT)) refuse("In a test run the transaction took " + sol(rent) + " more than the trade and its fees.");
-      const stale = tradeBlock() ?? staleReview(before);
-      if (stale !== null) return refuse(stale);
+      stillReviewed();
       change({trade: {...trade, step: "checked", checked: {...checked, rent, debit: known + rent}},
         notice: "The transaction matches the ticket you reviewed. It is not signed.", focus: {id: "live-check"}});
     } catch (error) {

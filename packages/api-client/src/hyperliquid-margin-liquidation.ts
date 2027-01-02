@@ -235,7 +235,7 @@ export function createHyperliquidMarginClient(options: HyperliquidMarginOptions)
   if (typeof address !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address)) throw new TypeError("expected a public address");
   const user = address.toLowerCase();
   // This also refuses a useless reader, age limit or clock.
-  const market = createHyperliquidMarketData({ read, maxAgeMs, nowMs });
+  const market = createHyperliquidMarketData({ network, read, maxAgeMs, nowMs });
 
   let turns = 0;
   let account: Held<ReturnType<typeof toAccount>["data"]> | undefined;
