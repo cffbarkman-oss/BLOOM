@@ -295,6 +295,10 @@ a log. The `projection` group row covers it.
 10WH spare reads (`packages/rpc/src/spare-read.ts`) are `nonstore`. The module holds the callbacks of the RPC reads
 now under way, counts of answers and spares, and one time. It keeps no response, signature or address after a read ends.
 
+B72-L3-05 adds two sets to the Hyperliquid testnet fill reader (`packages/embedded/src/hyperliquid-testnet-status.ts`),
+which is `nonstore`. One holds the trade and order IDs of the page under check, the other the order IDs of the caller.
+Both go away when the check of that page ends. Nothing reaches a store or a log.
+
 | Store group(s) | Reviewed source | Storage-surface fingerprint |
 | --- | --- | --- |
 | `nonstore` | `packages/evidence/src/reconcile.ts` | `a6a16251ba6d8b94-94109f7b23d18356-bab4ebba6a473033-2fe801766ca0b2ce` |
@@ -406,6 +410,7 @@ now under way, counts of answers and spares, and one time. It keeps no response,
 | `nonstore` | `packages/curve/src/config.ts` | `4b98950f7bcfda99-fe62ce71aa65ba3b-e41ce36ac478097b-6319629e3982cbf0` |
 | `nonstore` | `packages/curve/src/types.ts` | `0f1a3a430a5c8bac-94fef9ee94d1fd1a-81556a20544dd571-a65924a9a62a9f64` |
 | `nonstore` | `packages/embed/src/embed.ts` | `c9176cd363ad8598-2efbf0555d0cad35-d8b6767cf00c5eab-611076e4f0d049a4` |
+| `nonstore` | `packages/embedded/src/hyperliquid-testnet-status.ts` | `ac9a9e6e23858938-57b893dd1f20d0c2-e9ad5851f14498fc-1af995f79b530b90` |
 | `eval-cache` | `packages/eval/src/audit.ts` | `d67462982a6285f0-edb9b989fbf1027c-4f0f65b7f21a95e3-dd956b624896531a` |
 | `eval-cache` | `packages/eval/src/dataset.ts` | `bff6d6d752d8143d-9a11cebf551c9395-2dda092daf14385c-233cb2c2d5f86891` |
 | `eval-cache` | `packages/eval/src/holdout-metrics.ts` | `663c0f8e0b20ca01-d98caeee8c049367-32e8567921ea601c-d127f302f6030ec4` |
