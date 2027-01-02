@@ -1262,7 +1262,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/evidence/src/modelcard.ts](../../packages/evidence/src/modelcard.ts) | `JSON.parse`, `URL`, `parseModelCardHoldoutReport` |
 | [packages/evidence/src/render.ts](../../packages/evidence/src/render.ts) | `JSON.stringify`, `json` |
 | [packages/evidence/test-kit/repository.ts](../../packages/evidence/test-kit/repository.ts) | `JSON.parse` |
-| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `validateCopyTradeConfig` |
+| [packages/execution/src/copy-trade.ts](../../packages/execution/src/copy-trade.ts) | `BigInt`, `validateCopyTradeConfig` |
 | [packages/execution/src/dca.ts](../../packages/execution/src/dca.ts) | `BigInt` |
 | [packages/execution/src/order-state.ts](../../packages/execution/src/order-state.ts) | `BigInt` |
 | [packages/execution/src/order-store.ts](../../packages/execution/src/order-store.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `deserialize` |
@@ -1308,6 +1308,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/frontier/src/registry.ts](../../packages/frontier/src/registry.ts) | `URL` |
 | [packages/harness/src/config.ts](../../packages/harness/src/config.ts) | `URL`, `parseHarnessConfig` |
 | [packages/harness/src/fixtures/lifecycle.synthetic.ts](../../packages/harness/src/fixtures/lifecycle.synthetic.ts) | `BigInt` |
+| [packages/harness/src/gate-m2-lifecycle-checks.ts](../../packages/harness/src/gate-m2-lifecycle-checks.ts) | `BigInt` |
 | [packages/harness/src/lifecycle-actions.ts](../../packages/harness/src/lifecycle-actions.ts) | `BigInt` |
 | [packages/harness/src/runner.ts](../../packages/harness/src/runner.ts) | `URL`, `parseScenario` |
 | [packages/harness/src/seed-read.ts](../../packages/harness/src/seed-read.ts) | `.decode`, `JSON.parse`, `TextDecoder` |
