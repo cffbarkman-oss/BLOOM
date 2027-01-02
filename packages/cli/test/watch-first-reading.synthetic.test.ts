@@ -96,6 +96,21 @@ function withQuotesFile(use: (path: string) => void): void {
   }
 }
 
+test("LaunchLab keeps the reviewed privacy map evidence", async () => {
+  const gate = await import(new URL("../../../../scripts/privacy-data-map.mjs", import.meta.url).href) as {
+    storageSignals(path: string, source: string): string[];
+  };
+  const path = "packages/cli/src/commands/launchlab.ts";
+  const source = readFileSync(new URL("../../src/commands/launchlab.ts", import.meta.url), "utf8");
+  assert.deepEqual(gate.storageSignals(path, source), [
+    'file-operation:runLaunchlab.fixture:readFileSync ( fixturePath , "utf8" )',
+    "store-call:runLaunchlab.progress:launchProgress ( pool )",
+    "store-call:runLaunchlab.state:graduationState ( progress )",
+    "store-call:runLaunchlab:graduationState ( progress )",
+    "store-call:runLaunchlab:launchProgress ( pool )",
+  ]);
+});
+
 test("launchlab --watch reads at once, then waits between readings, with every reading and signal kept", () => {
   const next = random(20_261_226);
   const cases = Array.from({ length: 60 }, () => ({
@@ -198,7 +213,12 @@ test("LaunchLab refuses unknown and regressing statuses before output", () => {
   });
 });
 
-test("LaunchLab rejects older slots even with a newer status", async (t) => {
+test("LaunchLab skips a stale migration and signals the next eligible reading", async (t) => {
+  const readings = [
+    { slot: 23, bytes: pool(500_000n) },
+    { slot: 22, bytes: pool(1_000_000n, 2) },
+    { slot: 24, bytes: pool(1_000_000n, 1) },
+  ];
   let requests = 0;
   const schedule = globalThis.setTimeout;
   t.mock.method(globalThis, "setTimeout", (callback: () => void, delay: number) => {
@@ -207,19 +227,20 @@ test("LaunchLab rejects older slots even with a newer status", async (t) => {
   });
   t.mock.method(globalThis, "fetch", async (_input: unknown, init: RequestInit) => {
     const { id } = JSON.parse(String(init.body));
-    const first = requests++ === 0;
-    const bytes = pool(500_000n, first ? 0 : 2);
+    const { slot, bytes } = readings[requests++]!;
     return Response.json({ synthetic: true, jsonrpc: "2.0", id, result: {
-      context: { slot: first ? 23 : 22 },
+      context: { slot },
       value: { owner: RAYDIUM_LAUNCHLAB_PROGRAM_ID, data: [bytes.toString("base64"), "base64"],
         executable: false, lamports: 1, rentEpoch: 0, space: bytes.length },
     } });
   });
-  const result = await invokeCli(launchlab("--iterations", "2"), { env: {} });
-  assert.equal(requests, 2);
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /stale pool slot/);
-  assert.equal(result.stdout, "poll 1: open, 50.000% (no new signal: below the imminent band)\n");
+  const result = await invokeCli(launchlab("--iterations", "3"), { env: {} });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(requests, 3);
+  assert.equal(result.stdout,
+    "poll 1: open, 50.000% (no new signal: below the imminent band)\n" +
+    "poll 2: stale reading, no new signal\n" +
+    "poll 3: eligible (waiting for migration), 100.000% SIGNAL funding 100.000% (1000000 ppm) - 1000000 of 1000000 lamports\n");
 });
 
 test("LaunchLab shows USDC units and refuses quote changes", () => {

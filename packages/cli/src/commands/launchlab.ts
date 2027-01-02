@@ -1,7 +1,7 @@
 import { SolanaRpc, readProgramAccountData } from "@bark/solana";
 import { existsSync, readFileSync } from "node:fs";
 import { decodeRaydiumLaunchPool, graduationPercent, graduationSignal, graduationState, launchProgress, RAYDIUM_LAUNCHLAB_PROGRAM_ID,
-  LAUNCHLAB_POOL_SIZE, LAUNCHLAB_POOL_DISCRIMINATOR, type GraduationState, type RaydiumLaunchPool } from "@bark/venues";
+  LAUNCHLAB_POOL_SIZE, LAUNCHLAB_POOL_DISCRIMINATOR, type GraduationState } from "@bark/venues";
 import { formatAmount } from "../format.js";
 import { type Args, fail, numericFlag, serializeJson } from "./shared.js";
 
@@ -12,68 +12,67 @@ const launchLabPoolContract = {
   discriminator: LAUNCHLAB_POOL_DISCRIMINATOR,
 };
 
-// Offline layout inspection only. The fixture cannot establish program ownership.
-function fixtureBytes(path: string): Uint8Array {
-  if (!existsSync(path)) fail("launchlab: no such fixture: " + path, 2);
-  try {
-    const fixture = JSON.parse(readFileSync(path, "utf8")) as { dataBase64?: string };
-    const data = Object.hasOwn(fixture, "dataBase64") ? fixture.dataBase64 : undefined;
-    if (typeof data !== "string") fail("launchlab: fixture needs dataBase64", 2);
-    return new Uint8Array(Buffer.from(data, "base64"));
-  } catch (error) {
-    if (error instanceof Error && error.message.startsWith("launchlab:")) throw error;
-    fail("launchlab: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
-  }
-}
-
 function stateLabel(state: GraduationState, status: number): string {
   return status === 1 ? state + " (waiting for migration)" : state;
 }
 
 async function runLaunchlab(rpc: SolanaRpc, address: string, json: boolean, fixturePath = "", watchSeconds = 0, iterations = 0): Promise<void> {
   if (address.length === 0) fail("usage: bark-recon launchlab <pool> [--fixture <file>] [--json]", 2);
-  const fixture = fixturePath.length > 0 ? fixtureBytes(fixturePath) : null;
+  let bytes: Uint8Array;
+  let lastSlot = 0;
+  if (fixturePath.length > 0) {
+    // Offline layout inspection only. The fixture cannot establish program ownership.
+    if (!existsSync(fixturePath)) fail("launchlab: no such fixture: " + fixturePath, 2);
+    try {
+      const fixture = JSON.parse(readFileSync(fixturePath, "utf8")) as { dataBase64?: string };
+      const data = Object.hasOwn(fixture, "dataBase64") ? fixture.dataBase64 : undefined;
+      if (typeof data !== "string") fail("launchlab: fixture needs dataBase64", 2);
+      bytes = new Uint8Array(Buffer.from(data, "base64"));
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("launchlab:")) throw error;
+      fail("launchlab: could not read fixture: " + (error instanceof Error ? error.message : String(error)), 2);
+    }
+  } else {
+    const { slot, value } = watchSeconds > 0
+      ? await rpc.getAccountInfoAt(address, "confirmed")
+      : { slot: 0, value: await rpc.getAccountInfo(address) };
+    if (value === null) fail("no account at " + address, 1);
+    bytes = readProgramAccountData(value, launchLabPoolContract);
+    lastSlot = slot;
+  }
+  let pool = decodeRaydiumLaunchPool(bytes);
+  let progress = launchProgress(pool);
+  let state = graduationState(progress);
   if (watchSeconds > 0) {
     const polls = iterations > 0 ? iterations : 60;
-    let last: { slot: number; pool: RaydiumLaunchPool; state: GraduationState } | undefined;
+    let previous: GraduationState | null = null;
     for (let poll = 0; poll < polls; poll += 1) {
       if (poll > 0) await new Promise((resolve) => setTimeout(resolve, watchSeconds * 1_000));
-      let slot = 0;
-      let bytes = fixture;
-      if (bytes === null) {
-        const { slot: readSlot, value } = await rpc.getAccountInfoAt(address, "confirmed");
+      if (poll > 0 && fixturePath.length === 0) {
+        const { slot, value } = await rpc.getAccountInfoAt(address, "confirmed");
+        if (slot < lastSlot) {
+          process.stdout.write("poll " + (poll + 1) + ": stale reading, no new signal" + String.fromCharCode(10));
+          continue;
+        }
         if (value === null) fail("no account at " + address, 1);
-        slot = readSlot;
-        if (last && slot < last.slot) throw new Error("launchlab: stale pool slot");
-        bytes = readProgramAccountData(value, launchLabPoolContract);
-      }
-      const pool = decodeRaydiumLaunchPool(bytes);
-      const progress = launchProgress(pool);
-      if (last) {
-        const prior = last.pool;
+        const prior = pool;
+        pool = decodeRaydiumLaunchPool(readProgramAccountData(value, launchLabPoolContract));
+        progress = launchProgress(pool);
         if (pool.baseMint !== prior.baseMint || pool.quoteMint !== prior.quoteMint ||
             pool.quoteDecimals !== prior.quoteDecimals || pool.totalQuoteFundRaising !== prior.totalQuoteFundRaising) {
           throw new Error("launchlab: pool identity changed");
         }
         if (progress.status < prior.status) throw new Error("launchlab: pool status regressed");
+        state = graduationState(progress);
+        lastSlot = slot;
       }
-      const state = graduationState(progress);
-      const signal = graduationSignal(last?.state ?? null, state, progress);
-      last = { slot, pool, state };
+      const signal = graduationSignal(previous, state, progress);
+      previous = state;
       process.stdout.write("poll " + (poll + 1) + ": " + stateLabel(state, progress.status) + ", " +
         graduationPercent(progress.progressPpm) + "%" + (signal.fire ? " SIGNAL " + signal.text : " (no new signal: " + signal.reason + ")") + String.fromCharCode(10));
     }
     return;
   }
-  let bytes = fixture;
-  if (bytes === null) {
-    const account = await rpc.getAccountInfo(address);
-    if (account === null) fail("no account at " + address, 1);
-    bytes = readProgramAccountData(account, launchLabPoolContract);
-  }
-  const pool = decodeRaydiumLaunchPool(bytes);
-  const progress = launchProgress(pool);
-  const state = graduationState(progress);
   const signal = graduationSignal(null, state, progress);
   if (json) {
     process.stdout.write(serializeJson({
