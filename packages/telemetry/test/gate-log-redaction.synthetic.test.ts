@@ -622,8 +622,8 @@ test("the word check agrees with the check it replaced, whichever list a word wa
 
 /**
  * SHA-256, cut to 16 digits, of each 10,000 lines that the logger of 9c437c64c wrote for the records below. That commit
- * checked every word and name at every use. The names and words here are fixed, so a new field or word in the
- * module changes no digest. To find a different line, print the lines of its block at both commits.
+ * checked every word and name at every use. A new field or word changes a digest only if these records use it.
+ * To find a different line, print the lines of its block at both commits.
  */
 const LINES_BEFORE = [
   "15d942300f74950c", "90b4fbfa0626ce9c", "dd8bc2617a701216", "bd84e13460c04aae", "60dcd53a63a185e8",
@@ -667,7 +667,7 @@ test("100,000 generated records are written exactly as they were before words we
       const name = one(spelled), rare = pick(25);
       if (rare === 0) Object.defineProperty(target, name, { get: trap, set: () => undefined, enumerable: true, configurable: true });
       else if (rare > 1 && name !== "__proto__") (target as Record<string, unknown>)[name] = node(inner);
-      // Defined, not assigned: a hidden field, and `__proto__` as an own field.
+      // Defined, not assigned: a hidden field, or an own `__proto__`.
       else Object.defineProperty(target, name, { value: node(inner), enumerable: rare > 1, writable: true, configurable: true });
     }
     return target;
