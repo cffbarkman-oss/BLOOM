@@ -57,43 +57,82 @@ deadline. The demo run reports `drained: true in 6ms`. An indexer with unpersist
 ## The dev key file
 
 Each start issues one local API key with the scopes read, trade and admin. It is not a wallet key.
-The key lives in memory. Its only copy on disk is `<data>/dev-key`: mode 0600 whatever the umask, no
-trailing newline. The output shows the path and the first 16 hex digits of the file's SHA-256, never
+The key lives in memory. A running serve has one copy on disk, `<data>/dev-key`: mode 0600 whatever
+the umask, no trailing newline. The output shows the path and the first 16 hex digits of the file's SHA-256, never
 the key. Every exit that Node handles removes the file.
 
-A killed serve (`kill -9`, out of memory) cannot remove it. So each serve also keeps an empty
-owner record beside it for as long as it runs:
+A serve that is killed (`kill -9`, out of memory, Ctrl-C before the banner) cannot remove it. So each
+serve also uses files that carry its identity in their names:
 
 ~~~text
-dev-key                                      the key, mode 0600
-dev-key.owner-<pid>-<scope>-<fingerprint>    who wrote it; holds no key
-dev-key.new-<pid>-<scope>-<fingerprint>      a replacement in progress, mode 0600
+dev-key                                        the key, mode 0600
+dev-key.owner-<pid>-<scope>-<fingerprint>      empty record of a running serve
+dev-key.new-<pid>-<scope>-<fingerprint>        the whole new key, mode 0600, until it is published
+dev-key.replace-<pid>-<scope>-<fingerprint>    empty mark of a serve that is replacing dev-key
 ~~~
 
 `scope` is a hash of the boot id and the PID namespace. A PID proves nothing about another boot,
-container or host. `fingerprint` is the same 16 digits that the output shows, so the record belongs
-to exactly one key.
+container or host. Without Linux `/proc` the scope is unknown and written as zeros. `fingerprint` is
+the same 16 digits that the output shows, so each name belongs to one key.
 
-When something is already at `dev-key`, the next start replaces it only if all of this holds:
+### How a key gets to its path
 
-1. it is a regular file, and a record has the fingerprint of its bytes;
-2. that record is from this boot and this PID namespace;
-3. the system reports that no process has the recorded PID;
-4. every other record from this boot and namespace names a gone process too.
+1. The serve makes its owner record.
+2. It writes the key to its own `dev-key.new-*` file and checks the mode and the bytes.
+3. It looks for `dev-key.replace-*` marks. It stops unless each one is of a serve that is proven gone.
+4. It hard-links the new file to `dev-key`. A link appears in a single step and never over an
+   existing file. The data directory must therefore support hard links.
 
-The new key is then written in full to a new 0600 file that takes the place of the old one in a
-single rename. A line on stderr names the PID that left the old file. The old key was only ever valid
-inside the gone process, so it opens nothing. Leftover records of gone serves are removed as well.
+### When a leftover key is replaced
+
+If something is already at `dev-key`, the start first makes its own `dev-key.replace-*` mark. It then
+replaces the file only if all of this holds:
+
+1. all other owner records are from this boot and PID namespace;
+2. for each of them, the system reports that no process has the recorded PID, or the new serve itself
+   has that PID;
+3. `dev-key` is a regular file, and exactly one of those records has the fingerprint of its bytes.
+
+It then removes the old file and links the new one as described in step 4. A line on stderr names the
+PID that left the old file. The old key was only ever valid inside the gone process, so it opens nothing. The
+leftovers of all those gone serves are removed as well.
 
 In every other case the start is refused with exit 2, the reason is printed, and the file is not
 touched. That covers a running or suspended serve, a process that may not be signalled, a reused PID,
-a record this version cannot read, a symlink, and a file without a record (an older serve wrote none).
-Rule 4 keeps two starters from replacing the same file: each makes its record before it looks. Two
-that start at the same moment over a stale file may both be refused; start one again.
+a record from elsewhere (even beside a matching record of a gone serve), two records for one key, a
+record this version cannot read, a symlink, and a file without a record (an older serve wrote none).
 
-Some leftovers still need a person. After a power cut, a reboot or a recreated container, nothing
-proves that the old serve is gone. The same goes for a system without Linux `/proc`. Check that no
-serve uses the directory, then delete `dev-key`. That alone unblocks the next start.
+### Why a running serve keeps its key
+
+The record comes before the look for marks, and the mark comes before the look for records. So when
+one serve replaces the file and another starts, at least one of them sees the other and stops. That
+holds even if a person deletes the old `dev-key` in the middle of a replacement. Starts that meet
+over a leftover file may all be refused; start one again.
+
+An older serve makes no record and looks for no mark. The link still never overwrites its file. But a
+replacement could remove its file if a person deletes the old `dev-key` and the older serve starts,
+both between the check of the old file and its removal. Do not mix versions on one data directory.
+
+### What a kill leaves behind
+
+| Killed | What is at `dev-key` | The next start on this system |
+| --- | --- | --- |
+| during a first start, before the link | nothing | publishes its key and clears the leftovers |
+| during a replacement, before the removal | the old key | replaces it |
+| during a replacement, between removal and link | nothing | publishes its key and clears the leftovers |
+| at any time after the link | the whole new key | replaces it |
+
+"On this system" means the same boot and PID namespace, with Linux `/proc` and no recorded PID in
+use again. Otherwise nothing proves that the old serve is gone. Some leftovers then need a person:
+
+- After a power cut, a reboot or a recreated container, a leftover `dev-key` blocks the next start.
+  Without `/proc`, every leftover `dev-key` does.
+- So does a leftover `dev-key.replace-*` mark, even without a `dev-key`.
+- A leftover owner record does not block a first key. But while it is there, no later leftover is
+  replaced.
+
+Check that no serve uses the directory, then delete every `dev-key*` file in it. The
+[runbook](runbooks/serve.md#leftover-dev-key) lists the messages.
 
 ---
 
