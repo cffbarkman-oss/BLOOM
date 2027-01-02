@@ -1,5 +1,5 @@
 import { GoPlusVenue, securityFactors } from "@bark/venues";
-import { renderRisk } from "../providers.js";
+import { renderRisk, transferReport } from "../providers.js";
 import { type Args, fail, serializeJson } from "./shared.js";
 
 async function runRisk(mint: string, json: boolean): Promise<void> {
@@ -10,7 +10,7 @@ async function runRisk(mint: string, json: boolean): Promise<void> {
   }
   const factors = securityFactors(security);
   if (json) {
-    process.stdout.write(serializeJson({ security, factors }));
+    process.stdout.write(serializeJson({ security, factors, transfers: transferReport(security) }));
     return;
   }
   process.stdout.write(renderRisk(security, factors) + String.fromCharCode(10));
