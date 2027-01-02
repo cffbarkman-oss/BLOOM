@@ -1,11 +1,10 @@
 import { abuseMetrics, abuseReviewExport } from "./abuse.js";
-import { createHash } from "node:crypto";
-import { clampLimit, paginate } from "@bark/api";
+import { clampLimit, decodeCursor, paginate } from "@bark/api";
 import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import type { Page } from "@bark/api";
 import type { EventEnvelope } from "@bark/stream";
-import { currentCommunity, hasRole, isVisible, requireRead } from "./moderation.js";
-import type { CommunityState } from "./moderation.js";
+import { currentCommunity, hasRole, isVisible, projectFeed, requireRead } from "./moderation.js";
+import type { CommunityState, ProjectChange } from "./moderation.js";
 import type { PreferenceStore } from "./preferences.js";
 import type { CommunityRepository } from "./repository.js";
 import type { Announcement, ChatMessage, CommunityIdentity, CommunityPost, CommunityRecord, ModerationState } from "./types.js";
@@ -47,20 +46,6 @@ function projectOf(record: CommunityRecord, state: CommunityState): string | und
   }
 }
 
-function affectsPost(record: CommunityRecord, state: CommunityState): number | undefined {
-  switch (record.kind) {
-    case "moderation": return record.action.target.kind === "post" ? record.action.createdAt : undefined;
-    case "reversal": return state.actions.get(record.actionId)?.action.target.kind === "post"
-      ? record.reversal.createdAt : undefined;
-    case "appeal-decision": {
-      const appeal = state.appeals.get(record.appealId)?.appeal;
-      return appeal && record.decision.outcome === "overturned" &&
-        state.actions.get(appeal.actionId)?.action.target.kind === "post" ? record.decision.createdAt : undefined;
-    }
-    default: return undefined;
-  }
-}
-
 export interface AffectedAction {
   readonly id: string;
   readonly moderation: ModerationState;
@@ -73,9 +58,14 @@ export class CommunityQueries {
     private readonly preferences: PreferenceStore,
   ) {}
 
-  private visible(identity: CommunityIdentity, projectId: string, state: CommunityState): CommunityPost[] {
+  /** The authors whose posts this viewer does not see. */
+  private excluded(identity: CommunityIdentity): ReadonlySet<string> {
     const prefs = this.preferences.get(identity);
-    const excluded = new Set([...prefs.muted, ...prefs.blocked]);
+    return new Set([...prefs.muted, ...prefs.blocked]);
+  }
+
+  private visible(identity: CommunityIdentity, projectId: string, state: CommunityState): CommunityPost[] {
+    const excluded = this.excluded(identity);
     return [...state.posts.values()].filter(post => post.projectId === projectId &&
       reconCompliance("publication").state === "allow" &&
       !excluded.has(post.authorId) && isVisible(state, post));
@@ -95,34 +85,35 @@ export class CommunityQueries {
 
   /** Feed is a pull projection, not an export of the private audit log. Old
    * post events never disclose newly hidden/removed or viewer-muted bodies.
-   * Visibility changes invalidate a project's snapshot, without target or actor. */
+   * Visibility changes invalidate a project's snapshot, without target or actor.
+   * A page costs the events between its cursor and its end, whatever else the
+   * journal holds. */
   feed(identity: CommunityIdentity, projectId: string, options: PageOptions = {}): Page<CommunityEvent> {
     requireRead(identity);
-    const { state, records } = currentCommunity(this.repository);
+    const project = projectFeed(this.repository, projectId);
     // Retained invalidation events and ordinal metadata must not disclose
     // publication activity when the channel has no approved Q05 scope.
     if (reconCompliance("publication").state !== "allow") return page([], options);
-    const visible = new Map(this.visible(identity, projectId, state).map(post => [post.id, post]));
+    const excluded = this.excluded(identity);
+    /** The event as this viewer may see it now. Undefined when its post is not shown to them. */
+    const shown = ({ id, sequence, recordedAt, postId }: ProjectChange): CommunityEvent | undefined => {
+      const base = { id, source: "bark" as const, projectId, sequence, recordedAt };
+      if (postId === null) return { ...base, kind: "community-visibility-changed", payload: { refresh: "project-posts" } };
+      const post = project.visiblePost(postId);
+      return post && !excluded.has(post.authorId) ? { ...base, kind: "community-post", payload: { post } } : undefined;
+    };
+    const limit = clampLimit(options.limit), { cursor } = options;
+    const lastId = cursor === undefined ? null : decodeCursor(cursor);
+    const last = lastId === null ? undefined : project.find(lastId);
+    // As in `paginate`, a cursor that names no event of this viewer's feed starts at the newest event there.
+    let next = last && shown(last) ? last.sequence - 1 : project.size();
     const events: CommunityEvent[] = [];
-    let sequence = 0;
-    for (const record of records) {
-      if (projectOf(record, state) !== projectId ||
-          (record.kind === "post" && state.abuseHolds.has(record.post.id))) continue;
-      const recordedAt = record.kind === "post" ? record.post.createdAt : affectsPost(record, state);
-      if (recordedAt === undefined) continue;
-      const base = {
-        // Local opaque id; not a transaction signature.
-        id: "community-event-" + createHash("sha256").update(JSON.stringify([projectId, record.id])).digest("hex"),
-        source: "bark" as const, projectId, sequence: ++sequence, recordedAt,
-      };
-      if (record.kind === "post") {
-        const post = visible.get(record.post.id);
-        if (post) events.push({ ...base, kind: "community-post", payload: { post } });
-      } else {
-        events.push({ ...base, kind: "community-visibility-changed", payload: { refresh: "project-posts" } });
-      }
+    // With one event more than the page holds, `paginate` knows whether anything follows.
+    for (; next > 0 && events.length <= limit; next--) {
+      const event = shown(project.change(next)!);
+      if (event) events.push(event);
     }
-    return page(events, options);
+    return structuredClone(paginate(events, limit));
   }
 
   /** Affected users see grounds and their own appeal state; never others' cases. */

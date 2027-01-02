@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { pendingAbuseAppeal, validateAbuseEvidence, type AbuseEvidence } from "./abuse.js";
 import { requireReconCompliance } from "@bark/compliance";
@@ -116,6 +117,24 @@ function validatePost(record: Extract<CommunityRecord, { kind: "post" }>): void 
   if (!isDeepStrictEqual(canonical, post)) throw new Error("Invalid stored post shape");
 }
 
+/** What a project's feed tells of one record: a post came, or the visibility of some post changed.
+ * For the second it names no post and no actor. */
+export interface ProjectChange {
+  /** Local opaque id; not a transaction signature. */
+  readonly id: string;
+  /** Position among the public changes of the project. The first has 1. */
+  readonly sequence: number;
+  readonly recordedAt: number;
+  /** The post that came, or null for a change of visibility. */
+  readonly postId: string | null;
+}
+
+/** The public changes of one project, oldest first, and the same ones by id. */
+interface ProjectChanges {
+  readonly inOrder: ProjectChange[];
+  readonly byId: Map<string, ProjectChange>;
+}
+
 /** Everything that the records read so far amount to. Only a change that `judge` returned alters it. */
 interface Replay {
   /** By id, in journal order. */
@@ -126,13 +145,17 @@ interface Replay {
   readonly abuseHolds: Map<string, AbuseEvidence>;
   readonly abuseEvidence: Map<string, AbuseEvidence>;
   readonly abuseAppeals: Map<string, AppealRecord>;
+  /** By project. A project without a public change has no entry. */
+  readonly changes: Map<string, ProjectChanges>;
+  /** By post: the ids of its active hides and removals. */
+  readonly removals: Map<string, Set<string>>;
   abuseConfigured: boolean;
   lastId: string;
 }
 
 function emptyReplay(): Replay {
   return { records: new Map(), posts: new Map(), actions: new Map(), appeals: new Map(), abuseHolds: new Map(),
-    abuseEvidence: new Map(), abuseAppeals: new Map(), abuseConfigured: false, lastId: "" };
+    abuseEvidence: new Map(), abuseAppeals: new Map(), changes: new Map(), removals: new Map(), abuseConfigured: false, lastId: "" };
 }
 
 /** Freezes a value that this module made or copied, with everything in it. */
@@ -163,14 +186,44 @@ function ruling(replay: Replay, record: ModerationMutation<ModerationAction>): M
   return rules;
 }
 
+/** The public change that the next record makes, if any. No later record alters it: a hold comes with
+ * its post, an action keeps its project and target, and a decision names its outcome. */
+function publicChange(replay: Replay, record: CommunityRecord): { readonly projectId: string; readonly change: ProjectChange } | undefined {
+  const { actions, appeals, changes } = replay;
+  const seen = (projectId: string, recordedAt: number, postId: string | null) => ({ projectId, change: Object.freeze({
+    id: "community-event-" + createHash("sha256").update(JSON.stringify([projectId, record.id])).digest("hex"),
+    sequence: (changes.get(projectId)?.inOrder.length ?? 0) + 1, recordedAt, postId,
+  }) });
+  const visibility = (action: ModerationAction | undefined, recordedAt: number) =>
+    action?.target.kind === "post" ? seen(action.projectId, recordedAt, null) : undefined;
+  switch (record.kind) {
+    case "post": return record.abuse ? undefined : seen(record.post.projectId, record.post.createdAt, record.id);
+    case "moderation": return visibility(record.action, record.action.createdAt);
+    case "reversal": return visibility(actions.get(record.actionId)?.action, record.reversal.createdAt);
+    case "appeal-decision": {
+      const actionId = appeals.get(record.appealId)?.appeal.actionId;
+      return actionId !== undefined && record.decision.outcome === "overturned"
+        ? visibility(actions.get(actionId)?.action, record.decision.createdAt) : undefined;
+    }
+    case "appeal": case "abuse-denied": case "abuse-appeal": return undefined;
+  }
+}
+
 /** Holds the next record against the replay and returns the change that it makes. A record passes
  * every check before anything changes, so a refused one leaves the replay exactly as it was. */
 function judge(replay: Replay, record: CommunityRecord): () => void {
-  const { records, posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals } = replay;
+  const { records, posts, actions, appeals, abuseHolds, abuseEvidence, abuseAppeals, changes, removals } = replay;
   assertId(record.id);
   if (records.has(record.id)) throw new Error("Duplicate journal record");
   const onceTaken = (change: () => void) => () => {
+    const shown = publicChange(replay, record);
     change();
+    if (shown) {
+      const project: ProjectChanges = changes.get(shown.projectId) ?? { inOrder: [], byId: new Map() };
+      project.inOrder.push(shown.change);
+      project.byId.set(shown.change.id, shown.change);
+      changes.set(shown.projectId, project);
+    }
     records.set(record.id, record);
     replay.lastId = record.id;
   };
@@ -229,7 +282,14 @@ function judge(replay: Replay, record: CommunityRecord): () => void {
     case "appeal-decision": {
       const rules = ruling(replay, record);
       return onceTaken(() => {
-        for (const [id, entry] of rules.actions) actions.set(id, frozen(entry));
+        for (const [id, entry] of rules.actions) {
+          actions.set(id, frozen(entry));
+          const { target } = entry.action;
+          if (target.kind !== "post") continue;
+          const active = removals.get(target.postId) ?? new Set();
+          if (entry.state === "active") active.add(id); else active.delete(id);
+          removals.set(target.postId, active);
+        }
         for (const [id, entry] of rules.appeals) appeals.set(id, frozen(entry));
       });
     }
@@ -285,6 +345,32 @@ export function currentCommunity(repository: CommunityRepository<CommunityRecord
     posts: new Map(posts), actions: new Map(actions), appeals: new Map(appeals),
     abuseHolds: new Map(abuseHolds), abuseEvidence: new Map(abuseEvidence), abuseAppeals: new Map(abuseAppeals),
   } };
+}
+
+/** What the feed of one project reads. It never looks at the records of another project. It hands out
+ * functions and frozen values only. Use it at once: a later write can change what the functions answer. */
+export interface ProjectFeed {
+  /** How many public changes the project has. The newest one has this sequence number. */
+  size(): number;
+  change(sequence: number): ProjectChange | undefined;
+  /** Finds changes of this project only. */
+  find(id: string): ProjectChange | undefined;
+  /** A post of this project that is neither held nor hidden nor removed: the rule of `isVisible`.
+   * The caller checks what the viewer muted or blocked, and whether publication is approved. */
+  visiblePost(postId: string): CommunityPost | undefined;
+}
+
+export function projectFeed(repository: CommunityRepository<CommunityRecord>, projectId: string): ProjectFeed {
+  const { posts, abuseHolds, changes, removals } = current(repository), project = changes.get(projectId);
+  return {
+    size: () => project?.inOrder.length ?? 0,
+    change: sequence => project?.inOrder[sequence - 1],
+    find: id => project?.byId.get(id),
+    visiblePost: postId => {
+      const post = posts.get(postId);
+      return post?.projectId === projectId && !abuseHolds.has(postId) && !removals.get(postId)?.size ? post : undefined;
+    },
+  };
 }
 
 /** Refuses a record that does not fit the journal as it is now. Otherwise returns its write, to be
