@@ -1,4 +1,5 @@
 import { translate, type Locale } from "@bark/i18n";
+import { NATIVE_SOL_MINT, UNKNOWN_QUOTE_MINT, quoteDenomination, type Denomination } from "@bark/solana";
 import type { RaydiumLaunchPool } from "./raydium-launchlab.js";
 
 /**
@@ -23,34 +24,52 @@ const STATUS_MIGRATE = 1;
 const STATUS_MIGRATED = 2;
 
 export interface LaunchProgress {
+  status: 0 | 1 | 2;
+  quote: Denomination;
   realQuote: bigint;
   targetQuote: bigint;
   progressBps: number;
   /** Parts per million: basis points round early pools to zero, which a sniper cannot rank. */
   progressPpm: number;
-  /** True when funding has ended by the pool's status, or when the raise has met the target. */
+  /** Waiting for migration, or still funding with the target met. */
   eligible: boolean;
   /** True when the pool's status says it has already migrated. */
   migrated: boolean;
 }
 
-/**
- * The amounts stay as measured: a pool that ended one unit short is eligible and still reads 999,999 ppm.
- * A status outside 0, 1 and 2 is refused, because the amount alone cannot say whether that pool is open.
- */
-export function launchProgress(pool: Pick<RaydiumLaunchPool, "status" | "realQuote" | "totalQuoteFundRaising">): LaunchProgress {
-  const { status, realQuote, totalQuoteFundRaising: targetQuote } = pool;
+type LaunchReading = Pick<RaydiumLaunchPool, "status" | "realQuote" | "totalQuoteFundRaising">
+  & Partial<Pick<RaydiumLaunchPool, "quoteMint" | "quoteDecimals">>;
+
+function poolStatus(reading: { status: number }): LaunchProgress["status"] {
+  const status = Object.hasOwn(reading, "status") ? reading.status : undefined;
   if (status !== STATUS_FUNDING && status !== STATUS_MIGRATE && status !== STATUS_MIGRATED) {
     throw new Error("pool status " + String(status) + " is not 0, 1 or 2: graduation is unknown");
   }
+  return status;
+}
+
+/** Snapshot status and denomination alongside the amounts. Migration never rounds up the raise. */
+export function launchProgress(pool: LaunchReading): LaunchProgress {
+  const status = poolStatus(pool);
+  const realQuote = Object.hasOwn(pool, "realQuote") ? pool.realQuote : undefined;
+  const targetQuote = Object.hasOwn(pool, "totalQuoteFundRaising") ? pool.totalQuoteFundRaising : undefined;
+  if (typeof realQuote !== "bigint" || realQuote < 0n || typeof targetQuote !== "bigint") {
+    throw new Error("invalid fund-raising amounts");
+  }
   if (targetQuote <= 0n) throw new Error("fund-raising target is zero: progress is undefined");
-  const rawBps = Number((realQuote * 10_000n) / targetQuote);
+  const quote = quoteDenomination(
+    Object.hasOwn(pool, "quoteMint") ? pool.quoteMint : undefined,
+    Object.hasOwn(pool, "quoteDecimals") ? pool.quoteDecimals : undefined,
+  );
+  const ppm = realQuote >= targetQuote ? 1_000_000n : realQuote * 1_000_000n / targetQuote;
   return {
+    status,
+    quote,
     realQuote,
     targetQuote,
-    progressBps: Math.min(10_000, Math.max(0, rawBps)),
-    progressPpm: Math.min(1_000_000, Math.max(0, Number((realQuote * 1_000_000n) / targetQuote))),
-    eligible: status !== STATUS_FUNDING || realQuote >= targetQuote,
+    progressBps: Number(ppm / 100n),
+    progressPpm: Number(ppm),
+    eligible: status === STATUS_MIGRATE || (status === STATUS_FUNDING && realQuote >= targetQuote),
     migrated: status === STATUS_MIGRATED,
   };
 }
@@ -73,13 +92,20 @@ export function graduationPercent(progressPpm: number, locale: Locale = "en"): s
     new Intl.NumberFormat(locale, { useGrouping: false, minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(percent);
 }
 
-/** A named band, so "imminent" means one thing everywhere it is used. */
-export function graduationState(progress: LaunchProgress, imminentBps = 9_900): "open" | "imminent" | "eligible" {
-  if (progress.eligible) return "eligible";
-  return progress.progressBps >= imminentBps ? "imminent" : "open";
+function progressField<K extends keyof LaunchProgress>(progress: LaunchProgress, key: K): LaunchProgress[K] {
+  if (!Object.hasOwn(progress, key)) throw new Error("missing graduation progress field: " + key);
+  return progress[key];
 }
 
-export type GraduationState = "open" | "imminent" | "eligible";
+/** A named band, so "imminent" means one thing everywhere it is used. */
+export function graduationState(progress: LaunchProgress, imminentBps = 9_900): GraduationState {
+  const status = poolStatus(progress);
+  if (status === STATUS_MIGRATED) return "migrated";
+  if (status === STATUS_MIGRATE || progressField(progress, "eligible")) return "eligible";
+  return progressField(progress, "progressBps") >= imminentBps ? "imminent" : "open";
+}
+
+export type GraduationState = "open" | "imminent" | "eligible" | "migrated";
 
 export interface GraduationSignal {
   fire: boolean;
@@ -87,6 +113,15 @@ export interface GraduationSignal {
   /** Present only when fire is true. */
   text: string | null;
   reason: string;
+}
+
+function quoteUnits(quote: Denomination, locale: Locale): string {
+  const mint = Object.hasOwn(quote, "mint") ? quote.mint : UNKNOWN_QUOTE_MINT;
+  if (mint === NATIVE_SOL_MINT && Object.hasOwn(quote, "decimals") && quote.decimals === 9) {
+    return translate("alert.graduation.lamports", {}, locale);
+  }
+  if (mint === UNKNOWN_QUOTE_MINT) return translate("alert.graduation.unknown-mint", {}, locale);
+  return translate("alert.graduation.base-units", { mint }, locale);
 }
 
 /**
@@ -97,18 +132,30 @@ export interface GraduationSignal {
  * fires nothing. Repeating a level every poll is how a bot teaches its user to mute it.
  */
 export function graduationSignal(previous: GraduationState | null, current: GraduationState, progress: LaunchProgress, locale: Locale = "en"): GraduationSignal {
-  const ppm = progress.progressPpm;
-  const text = translate("alert.graduation.observation", {
-    percent: graduationPercent(ppm, locale), ppm: String(ppm), realQuote: progress.realQuote.toString(), targetQuote: progress.targetQuote.toString(),
-  }, locale);
+  const status = poolStatus(progress);
+  // A stale band supplied by a caller cannot re-arm a migrated pool.
+  if (status === STATUS_MIGRATED) {
+    return { fire: false, state: "migrated", text: null, reason: translate("alert.graduation.migrated", {}, locale) };
+  }
+  if (previous === "migrated") {
+    return { fire: false, state: previous, text: null, reason: translate("alert.graduation.stale", {}, locale) };
+  }
+  if ((current !== "open" && current !== "imminent" && current !== "eligible") ||
+      (current === "eligible") !== progressField(progress, "eligible")) {
+    throw new Error("graduation state disagrees with pool progress");
+  }
   if (current === "open") return { fire: false, state: current, text: null, reason: translate("alert.graduation.below-band", {}, locale) };
   if (previous === current) return { fire: false, state: current, text: null, reason: translate("alert.graduation.unchanged", {}, locale) };
   if (previous === "eligible" && current === "imminent") return { fire: false, state: current, text: null, reason: translate("alert.graduation.regressed", {}, locale) };
-  if (current === "eligible") {
-    // The full sentence claims a met target and no migration yet, so it is used only when both are true.
-    const waiting = progress.realQuote >= progress.targetQuote && !progress.migrated;
-    const reason = waiting ? translate("alert.graduation.target-met", {}, locale) : translate("alert.graduation.eligible", {}, locale);
-    return { fire: true, state: current, text, reason };
-  }
-  return { fire: true, state: current, text, reason: translate("alert.graduation.entered-band", {}, locale) };
+  const ppm = progressField(progress, "progressPpm");
+  const text = translate("alert.graduation.observation", {
+    percent: graduationPercent(ppm, locale), ppm: String(ppm),
+    realQuote: progressField(progress, "realQuote").toString(),
+    targetQuote: progressField(progress, "targetQuote").toString(),
+    units: quoteUnits(progressField(progress, "quote"), locale),
+  }, locale);
+  const reason = status === STATUS_MIGRATE ? translate("alert.graduation.waiting", {}, locale)
+    : current === "eligible" ? translate("alert.graduation.target-met", {}, locale)
+    : translate("alert.graduation.entered-band", {}, locale);
+  return { fire: true, state: current, text, reason };
 }

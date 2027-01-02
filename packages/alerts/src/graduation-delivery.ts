@@ -12,7 +12,7 @@ import type { AlertChannel, Delivery, DeliveryResult } from "./delivery.js";
 
 export interface GraduationSignalLike {
   fire: boolean;
-  state: "open" | "imminent" | "eligible";
+  state: "open" | "imminent" | "eligible" | "migrated";
   text: string | null;
   reason: string;
 }
@@ -32,18 +32,20 @@ export interface GraduationAlertContext {
 
 /** Null when the signal did not fire: nothing to send is different from sending nothing successfully. */
 export function graduationDelivery(signal: GraduationSignalLike, context: GraduationAlertContext): Delivery | null {
-  if (!signal.fire) return null;
+  if (!Object.hasOwn(signal, "fire") || signal.fire !== true || !Object.hasOwn(signal, "state")) return null;
+  const band = signal.state;
+  if (band !== "imminent" && band !== "eligible") return null;
   const locale = context.locale ?? "en";
-  if (signal.text === null) throw new Error(translate("alert.graduation.text-required", {}, locale));
+  const text = Object.hasOwn(signal, "text") ? signal.text : null;
+  if (typeof text !== "string") throw new Error(translate("alert.graduation.text-required", {}, locale));
   const ruleId = context.ruleId ?? "launchlab-graduation";
-  const state = signal.state === "imminent" ? translate("alert.graduation.imminent", {}, locale) :
-    signal.state === "eligible" ? translate("alert.graduation.eligible", {}, locale) :
-      signal.state === "open" ? translate("alert.graduation.open", {}, locale) : signal.state;
+  const state = band === "imminent" ? translate("alert.graduation.imminent", {}, locale)
+    : translate("alert.graduation.eligible", {}, locale);
   return {
     ruleId,
     mint: context.mint,
     channels: context.channels,
-    message: translate("alert.graduation.delivery", { state, text: signal.text, pool: context.pool.slice(0, 8) }, locale),
+    message: translate("alert.graduation.delivery", { state, text, pool: context.pool.slice(0, 8) }, locale),
     at: context.at,
   };
 }
