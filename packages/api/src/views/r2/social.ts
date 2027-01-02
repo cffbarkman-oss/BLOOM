@@ -3,7 +3,7 @@
 import type { LaunchpadMode } from "../../launchpad.js";
 import type { R1MarkupNode, R1ModerationGround, R1ModerationRole } from "../r1/community.js";
 import { array, choices, literal, nil, nullable, obj, query, ref, str, union, type WireRoute, type WireSchema } from "../../wire-schema.js";
-import { pending, pendingSchema, r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema } from "./common.js";
+import { pending, pendingSchema, r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, wholeSeconds } from "./common.js";
 
 const stamp = { ...str, pattern: "^(0|[1-9][0-9]*)$", description: "Exact Unix seconds, serialized as an integer string." } as const;
 const sources = ["community.synthetic-query", "community.synthetic-preferences", "social.synthetic-profile",
@@ -21,9 +21,12 @@ export function missingSocialFact<T>(state: "unknown" | "unavailable" = "unavail
   return { state, value: null, observedAt: null, source: null, coverage: "unknown", confidence: null };
 }
 
+/** Unix seconds for a wire time field. A fraction is floored, as in the other R2 views, so the record
+ * keeps its time. Throws for an unusable time. Times only: a counter must not be rounded. */
 export function socialTimestamp(value: number): string {
-  if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid synthetic social observation time");
-  return BigInt(value).toString();
+  const seconds = wholeSeconds(value);
+  if (seconds === null) throw new Error("Invalid synthetic social observation time");
+  return BigInt(seconds).toString();
 }
 
 /** Snapshot time is explicitly supplied by the scoped host, not a composition clock.
