@@ -37,7 +37,7 @@ const evidence = (over: Over<GraduationEvidence> = {}) => ({
 const readings = (over: Over<GraduationProgressInput> = {}) =>
   ({ network: "devnet", curve: raised(TARGET / 2n), evidence: null, ...over }) as GraduationProgressInput;
 
-/** A page whose launch amounts say "graduated" by themselves. So a graduation without evidence would show. */
+/** A page whose launch amounts say "target-reached" by themselves. So a phase that ignores the readings would show. */
 const pageInput = (graduation?: unknown, over: Partial<TokenPageInput> = {}): TokenPageInput => ({
   identity: { mint: MINT, symbol: "SYN", name: "Synthetic", decimals: 6 }, tradeSubject: { mint: MINT, chain: "solana" },
   candles: [], markers: [], risks: [], concentration: { holders: 0, top10Bps: 0, hhi: 0 },
@@ -242,7 +242,7 @@ describe("graduation", () => {
       for (const reading of [raised(TARGET), raised(TARGET / 2n)]) {
         const { page, section: shown } = composed(readings({ curve: reading, evidence: evidence(over) }));
         const label = JSON.stringify(over);
-        assert.equal(page.phase, "curve", label);
+        assert.equal(page.phase, "unknown", label);
         assert.deepEqual([shown.state, shown.market, shown.migration], ["unknown", null, null], label);
         assert.equal(shown.reason, "A graduation was reported but is not verified: " + why + ".", label);
         // What the curve itself showed still stands.
@@ -257,12 +257,40 @@ describe("graduation", () => {
   });
 
   test("a full or closed curve without evidence is not a graduation", () => {
-    for (const reading of [raised(TARGET), raised(TARGET, { open: false }), raised(TARGET + 1n), raised(0n, { open: false }), null]) {
+    for (const [reading, phase] of [[raised(TARGET), "target-reached"], [raised(TARGET, { open: false }), "target-reached"],
+      [raised(TARGET + 1n), "target-reached"], [raised(0n, { open: false }), "unknown"], [null, "unknown"]] as const) {
       for (const none of [null, undefined]) {
         const { page, section: shown } = composed(readings({ curve: reading, evidence: none }));
-        assert.equal(page.phase, "curve");
+        assert.equal(page.phase, phase);
         assert.notEqual(shown.state, "graduated");
         assert.equal(shown.market, null);
+      }
+    }
+  });
+
+  test("the page's phase follows the section's state, whatever the launch amounts may say", () => {
+    const cases: [GraduationProgressInput, GraduationSection["state"], TokenPage["phase"]][] = [
+      [readings({ curve: raised(0n) }), "on-curve", "curve"],
+      [readings({ curve: raised(TARGET - 1n) }), "on-curve", "curve"],
+      [readings({ curve: raised(TARGET) }), "target-reached", "target-reached"],
+      [readings({ evidence: evidence() }), "graduated", "graduated"],
+      // Old, partial, unread and early readings are unknown, and never "curve".
+      [readings({ curve: raised(TARGET / 2n, {}, 61) }), "unknown", "unknown"],
+      [readings({ curve: raised(TARGET, {}, 61) }), "unknown", "unknown"],
+      [readings({ curve: raised(TARGET / 2n, { coverage: "partial" }) }), "unknown", "unknown"],
+      [readings({ curve: curve({ amounts: { status: "unknown" } }) }), "unknown", "unknown"],
+      [readings({ curve: curve({ amounts: { status: "unavailable", reason: "synthetic outage" } }) }), "unknown", "unknown"],
+      [readings({ curve: raised(TARGET / 2n, {}, -1) }), "unknown", "unknown"],
+      [readings({ curve: null }), "unknown", "unknown"],
+      [readings({ evidence: evidence({ commitment: "confirmed" }) }), "unknown", "unknown"],
+      [readings({ curve: curve({ mint: OTHER_MINT }), evidence: evidence({ mint: OTHER_MINT }) }), "refused", "unknown"],
+      [readings({ evidence: evidence({ network: "localnet" }) }), "refused", "unknown"],
+      [readings({ network: "mainnet-beta" }), "refused", "unknown"],
+    ];
+    for (const [supplied, state, phase] of cases) {
+      for (const raisedLamports of [0n, TARGET - 1n, TARGET, TARGET * 2n]) {
+        const { page, section: shown } = composed(supplied, { launch: { targetLamports: TARGET, raisedLamports, reservedReleasedBps: 0 } });
+        assert.deepEqual([shown.state, page.phase], [state, phase], state + " at " + raisedLamports);
       }
     }
   });
@@ -282,7 +310,7 @@ describe("a reading for something else", () => {
       // Good evidence next to a mixed-up curve reading is refused too.
       const both = composed(readings({ curve: curve({ mint }), evidence: evidence() }));
       assertRefused(both.section, "The curve reading is for another token.", label);
-      assert.equal(both.page.phase, "curve", label);
+      assert.equal(both.page.phase, "unknown", label);
     }
     // The same readings on the other token's page: only the page decides which token it is about.
     const other = composed(readings({ evidence: evidence() }), { identity: { mint: OTHER_MINT, symbol: "SYN", name: "Synthetic", decimals: 6 },
@@ -304,7 +332,7 @@ describe("a reading for something else", () => {
     for (const network of ["mainnet-beta", "mainnet", "testnet", "", undefined, null, 1]) {
       const { page, section: shown } = composed(readings({ network, curve: curve({ network }), evidence: evidence({ network }) }));
       assertRefused(shown, "This section supports devnet and localnet only.", String(network));
-      assert.deepEqual([shown.network, page.phase], [null, "curve"]);
+      assert.deepEqual([shown.network, page.phase], [null, "unknown"]);
     }
   });
 
@@ -385,7 +413,7 @@ describe("the contract", () => {
   test("a page without graduation readings is unchanged", () => {
     const page = composeTokenPage(pageInput());
     assert.ok(!Object.hasOwn(page, "graduation"));
-    assert.equal(page.phase, "graduated", "launch amounts alone still decide there");
+    assert.equal(page.phase, "target-reached", "launch amounts alone still decide there");
     assert.deepEqual(composeTokenPage({ ...pageInput(), graduation: undefined } as unknown as TokenPageInput), page);
     // Bad launch amounts are refused with readings as well.
     assert.throws(() => composed(readings(), { launch: { targetLamports: 0n, raisedLamports: 0n, reservedReleasedBps: 0 } }), RangeError);

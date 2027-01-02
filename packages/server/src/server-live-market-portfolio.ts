@@ -111,7 +111,8 @@ type PublicHit = PublicBody<"marketplace">["results"][number];
 /** The public discovery row without its clock-dependent ages. Every fact still has its own `observedAt`. */
 export interface LiveMarketRow
   extends Pick<PublicHit, "id" | "name" | "symbol" | "address" | "rankingInputs" | "listing" | "commitment" | "stage" | "group"> {
-  /** Unix time of the latest chain event of this project. Null when unknown. */
+  /** Unix time of the last trade, as the chain gives it in `rankingInputs.recency`. Null when that is unknown: the time
+   * at which Bark read a trade never stands in. It is never cut, so it can be a little ahead of `asOf`. */
   readonly observedAt: number | null;
 }
 
@@ -225,7 +226,9 @@ function marketRow(hit: PublicHit, network: LiveNetwork): LiveMarketRow {
   const { id, name, symbol, address, rankingInputs, listing, commitment, stage, group } = hit;
   // An unknown chain stays visible as unknown. Another chain contradicts the network this answer names.
   if (address.state === "observed" && address.value.chain !== network) return broken("a project on another chain");
-  return { id, name, symbol, address, rankingInputs, listing, commitment, stage, group, observedAt: hit.projectionAge.observedAt };
+  const { recency } = rankingInputs;
+  return { id, name, symbol, address, rankingInputs, listing, commitment, stage, group,
+    observedAt: recency.state === "observed" ? recency.value : null };
 }
 
 /** All rows come from one stream, so its coverage stands once. Otherwise each new slot would change every row. */
