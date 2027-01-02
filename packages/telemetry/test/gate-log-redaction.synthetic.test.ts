@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { getHeapSnapshot } from "node:v8";
 import vm from "node:vm";
+import { detectSecret } from "@bark/support";
 import fc from "fast-check";
 import {
   createLogger, explainProductEventRefusal, redactLogFields, redactLogUrl, validateProductAnalyticsInput,
@@ -490,4 +493,231 @@ test("generated records are ASCII, hold no secret, name only known fields and su
 
 test("every literal that a record can hold is ASCII", () => {
   assert.match(readFileSync(new URL("../src/gate-log-redaction.js", import.meta.url), "utf8"), /^[\n\x20-\x7e]+$/);
+});
+
+type Gate = typeof import("../src/gate-log-redaction.js");
+let copies = 0;
+/** A new copy of the module. It has checked no word yet except its own field names. */
+const freshGate = (): Promise<Gate> => import("../src/gate-log-redaction.js?copy=" + copies++) as Promise<Gate>;
+
+/** The texts that were normalized while `run` worked. `detectSecret` starts with that step, and so does the lookup of a field name. */
+async function scanned(run: () => unknown): Promise<string[]> {
+  const seen: string[] = [];
+  const native = String.prototype.normalize;
+  String.prototype.normalize = function (this: string, form?: string) { seen.push(String(this)); return native.call(this, form); };
+  try { await run(); } finally { String.prototype.normalize = native; }
+  return seen;
+}
+
+/** The two records that the server writes for one HTTP request. */
+const requestRecords = (logger: ReturnType<typeof createLogger>, durationMs = 1.5): void => {
+  logger.log("info", "request.start", { method: "GET", route: "/tokens/:mint" });
+  logger.log("info", "request.end", { method: "GET", route: "/tokens/:mint", status: 200, durationMs, errorCode: null, outcome: "finished" });
+};
+
+test("a listed word or a usual field name is checked for a secret shape only once", async () => {
+  assert.deepEqual(await scanned(() => detectSecret("probe")), ["probe"]);
+  let gate!: Gate;
+  const atLoad = await scanned(async () => { gate = await freshGate(); });
+  for (const name of ["route", "method", "status", "durationMs", "errorCode", "errorcode", "outcome", "rpcUrl", "walletAssociation", "tx"]) {
+    assert.equal(atLoad.filter(text => text === name).length, 1, name);
+  }
+  // If a list ever holds such a word, the first check and all later ones hide it.
+  for (const word of [SECRET.apiKey, SECRET.phrase, SECRET.base58, SECRET.hex, "GET"]) {
+    for (const texts of [[word], [], []]) {
+      let answer = "";
+      assert.deepEqual(await scanned(() => { answer = gate.allowedWord(word, ["POST", word]); }), texts);
+      assert.equal(answer, word === "GET" ? word : REDACTED);
+    }
+  }
+  // A property planted on the shared prototype is not a remembered answer, for a word or for a field name.
+  const word = ["sk", "synthetic", "planted", "key"].join("-");
+  const planted = Object.prototype as Record<string, unknown>;
+  try {
+    planted[word] = false;
+    assert.equal(gate.allowedWord(word, [word]), REDACTED);
+    planted[word + "-name"] = false;
+    assert.equal(JSON.stringify(gate.redactLogFields({ [word + "-name"]: 1 })), '{"omitted":1}');
+  } finally { delete planted[word]; delete planted[word + "-name"]; }
+
+  const lines: string[] = [];
+  const logger = createLogger("server", { salt: "", now: () => 0, sink: line => lines.push(line) });
+  requestRecords(logger);
+  // What is left is the lookup of each name. No word and no name is checked again.
+  assert.deepEqual(await scanned(() => requestRecords(logger)),
+    ["method", "route", "method", "route", "status", "durationMs", "errorCode", "outcome"]);
+  assert.deepEqual(lines.slice(2), lines.slice(0, 2));
+  assert.deepEqual(JSON.parse(lines[3]!).fields,
+    { method: "GET", route: "/tokens/:mint", status: 200, durationMs: 1.5, errorCode: null, outcome: "finished" });
+  // Any other spelling is a caller's text. It is checked and then looked up, each time.
+  for (let round = 0; round < 2; round++) {
+    assert.deepEqual(await scanned(() => gate.redactLogFields({ "duration-ms": 7 })), ["duration-ms", "duration-ms"]);
+  }
+});
+
+test("10,000 unknown words are never checked, and no caller's text stays in memory", async () => {
+  const gate = await freshGate();
+  const LIST = ["GET", "upstream_unavailable"];
+  // A flat string, as a socket or a parser makes it.
+  const unknown = (at: number, tail: string) => Buffer.from(`unlisted${at}-${SECRET.apiKey}-${tail}`).toString();
+  const checked = (await scanned(() => {
+    for (let at = 0; at < 10_000; at++) {
+      const text = unknown(at, "value");
+      assert.equal(gate.allowedWord(text, LIST), REDACTED);
+      assert.deepEqual({ ...gate.redactLogFields({ method: text, kind: text, code: text, reason: text, outcome: text, route: text }) as object },
+        { method: REDACTED, kind: REDACTED, code: REDACTED, reason: REDACTED, outcome: REDACTED, route: "<unmatched>" });
+    }
+  })).filter(text => text.includes("unlisted"));
+  assert.equal(checked.length, 0);
+  for (let at = 0; at < 10_000; at++) {
+    assert.equal(JSON.stringify(gate.redactLogFields({ [unknown(at, "name")]: 1, count: 2 })), '{"count":2,"omitted":1}');
+  }
+  // A listed word that was cut from a longer text must not keep that text alive. This is its first check.
+  assert.equal(gate.allowedWord(unknown(10_000, "upstream_unavailable").slice(-20), LIST), "upstream_unavailable");
+  assert.deepEqual(await scanned(() => gate.allowedWord("upstream_unavailable", LIST)), []);
+
+  const control = unknown(10_001, "control");
+  let snapshot = "";
+  for await (const part of getHeapSnapshot()) snapshot += part;
+  const { strings } = JSON.parse(snapshot) as { strings: string[] };
+  // The control shows that a text still in memory is found.
+  assert.deepEqual(strings.filter(text => /^unlisted\d/.test(text)), [control]);
+});
+
+/** A small seeded generator (mulberry32). Each Node and fast-check version builds the same records with it. */
+function seeded(state: number): (below: number) => number {
+  return below => {
+    state = state + 0x6d2b79f5 | 0;
+    let mixed = Math.imul(state ^ state >>> 15, 1 | state);
+    mixed = mixed + Math.imul(mixed ^ mixed >>> 7, 61 | mixed) ^ mixed;
+    return ((mixed ^ mixed >>> 14) >>> 0) % below;
+  };
+}
+const fullWidth = (text: string) => text.replace(/[!-~]/g, letter => String.fromCharCode(letter.charCodeAt(0) + 0xfee0));
+/** At least one word of each closed list. */
+const LISTED = [
+  "GET", "<other>", "sendTransaction", "bad_request", "upstream_unavailable", "secret-fields-forbidden", "ECONNRESET", "ERR_INVALID_URL", "TypeError",
+  "RpcError", "finished", "aborted", "persisted", "pumpfun", "all", "unknown", "event", "pipeline", "append", "history_gaps", "trade_intent", "HTTP failure",
+  "confirmed", "malformed", "unexpected-field", "/tokens/:mint", "/health", "<unmatched>",
+];
+
+test("the word check agrees with the check it replaced, whichever list a word was first seen in", async () => {
+  const gate = await freshGate();
+  const before = (value: unknown, vocabulary: readonly string[]): string =>
+    typeof value === "string" && value.length <= 256 && !detectSecret(value) && vocabulary.includes(value) ? value : REDACTED;
+  const words = [...LISTED, ...secrets, ...LISTED.map(fullWidth), fullWidth(SECRET.apiKey), "__proto__", "constructor", "", "\ud800", "x".repeat(256), "x".repeat(257)];
+  const pick = seeded(7_204);
+  const answers = { shown: 0, listedButHidden: 0, unlisted: 0 };
+  for (let at = 0; at < 20_000; at++) {
+    const vocabulary = Array.from({ length: pick(12) }, () => words[pick(words.length)]!);
+    const value = pick(20) === 0 ? [null, 7, [words[0]], Object(words[0])][pick(4)] : pick(2) === 0 ? vocabulary[0] : words[pick(words.length)];
+    const answer = gate.allowedWord(value, vocabulary);
+    assert.equal(answer, before(value, vocabulary));
+    if (answer !== REDACTED) answers.shown++;
+    else if (vocabulary.includes(value as string)) answers.listedButHidden++;
+    else answers.unlisted++;
+  }
+  assert.ok(Object.values(answers).every(count => count > 500), JSON.stringify(answers));
+});
+
+/**
+ * SHA-256, cut to 16 digits, of each 10,000 lines that the logger of 9c437c64c wrote for the records below. That commit
+ * checked every word and name at every use. The names and words here are fixed, so a new field or word in the
+ * module changes no digest. To find a different line, print the lines of its block at both commits.
+ */
+const LINES_BEFORE = [
+  "15d942300f74950c", "90b4fbfa0626ce9c", "dd8bc2617a701216", "bd84e13460c04aae", "60dcd53a63a185e8",
+  "283d79b8862e6d7a", "b8410071cd95020d", "1dea4082d23c6e11", "fc0fd8b63e21067b", "5559d5a04da0b20e",
+];
+
+test("100,000 generated records are written exactly as they were before words were remembered", () => {
+  const names = [
+    "route", "method", "errorCode", "outcome", "stage", "venue", "store", "operation", "synthetic", "kind", "commitment", "status", "statusCode",
+    "count", "checkpointCount", "malformedRows", "conflicts", "rejectedRows", "attempt", "retries", "slot", "bytes", "durationMs", "timeoutMs",
+    "retryAfterMs", "details", "metadata", "context", "counts", "fields", "request", "response", "attempts", "error", "err", "exception", "lastError",
+    "cause", "errors", "reason", "type", "name", "code", "url", "uri", "href", "endpoint", "rpcUrl", "rpcEndpoint", "wsUrl", "baseUrl", "host",
+    "hostname", "transaction", "tx", "signedTransaction", "rawTransaction", "serializedTransaction", "transactions", "wallet", "walletAddress",
+    "walletAssociation", "omitted", "sensitive", "apiKey", "Authorization", "message", "stack", "toJSON", "unlisted", "constructor", "__proto__",
+    ["sk", "key", "synthetic"].join("-"), "k".repeat(129), ...secrets,
+  ];
+  // The usual spelling comes up most often, as in real records.
+  const spelled = names.flatMap(name => [
+    name, name, name, name.toLowerCase(), name.toUpperCase(), fullWidth(name), name.replace(/[A-Z]/g, letter => "_" + letter.toLowerCase()),
+    [...name].join("-"), "\u00a0" + name + "\u200b", name + "\u0301", name.slice(1),
+  ]);
+  const texts = [
+    ...LISTED, ...secrets, WALLET, RPC_URL, "https://rpc.example.invalid/", "rpc.example.invalid", "https://" + SECRET.bearer + ".example.invalid",
+    "/tokens/" + WALLET, "get", "", "\u4f60\u597d", "\ud800", REDACTED, "x".repeat(257), ...LISTED.map(fullWidth), fullWidth(SECRET.apiKey),
+  ];
+  let ran = 0;
+  const trap = (): string => { ran++; return SECRET.password; };
+  const pick = seeded(7_205);
+  const one = <T>(list: readonly T[]): T => list[pick(list.length)]!;
+  const scalars = [null, undefined, true, false, 0, -0, 1, 200, 404, 599, 600, 1_006, -32_005, 1.5, NaN, Infinity, 5n, 2n ** 70n, Symbol("x"), trap];
+
+  const named = { name: "TypeError" };
+  const objects = [
+    new URL(RPC_URL), Buffer.from(SECRET.password), Object(SECRET.password), new Map([[SECRET.password, 1]]), new DOMException(SECRET.password, "AbortError"),
+    new Proxy({ count: 1 }, { get: trap, ownKeys: () => [trap()], getPrototypeOf: () => { trap(); return null; } }),
+  ];
+
+  const fill = (target: object, path: readonly object[], keys: number): object => {
+    const inner = [...path, target];
+    for (let at = 0; at < keys; at++) {
+      const name = one(spelled), rare = pick(25);
+      if (rare === 0) Object.defineProperty(target, name, { get: trap, set: () => undefined, enumerable: true, configurable: true });
+      else if (rare > 1 && name !== "__proto__") (target as Record<string, unknown>)[name] = node(inner);
+      // Defined, not assigned: a hidden field, and `__proto__` as an own field.
+      else Object.defineProperty(target, name, { value: node(inner), enumerable: rare > 1, writable: true, configurable: true });
+    }
+    return target;
+  };
+  const node = (path: readonly object[]): unknown => {
+    const kind = pick(path.length > 3 ? 12 : 16);
+    if (kind < 8) return one(texts);
+    if (kind < 11) return one(scalars);
+    // The second choice closes a cycle.
+    if (kind === 11) return pick(4) > 0 ? one(objects) : one(path);
+    if (kind < 14) return fill({}, path, 1 + pick(4));
+    if (kind === 14) return Array.from({ length: pick(10) === 0 ? 18 : pick(4) }, () => node(path));
+    const text = one(texts), cause = node(path);
+    const errors = [() => new Error(text, { cause }), () => new TypeError(text), () => new AggregateError([cause], text), () => Object.create(named) as object];
+    return fill(one(errors)(), path, pick(4));
+  };
+
+  const levels = ["debug", "info", "warn", "error", SECRET.apiKey, "INFO"], events = ["request.start", "request.end", "pipeline.failure", SECRET.phrase, "request.END"];
+  let line = "";
+  const loggers = ["server", "runner", SECRET.bearer].map(name => createLogger(name, { salt, now: () => 0, sink: written => { line = written; } }));
+  let unseen = LISTED;
+  const digests: string[] = [];
+  for (let block = 0; block < 10; block++) {
+    const hash = createHash("sha256");
+    for (let at = 0; at < 10_000; at++) {
+      const input = pick(50) === 0 ? node([{}]) : fill({}, [], pick(100) === 0 ? 70 : 1 + pick(6));
+      line = "";
+      one(loggers).log(one(levels) as "info", one(events), input as Record<string, unknown>);
+      assert.ok(line !== "" && !secrets.some(secret => line.includes(secret)));
+      hash.update(line + "\n");
+      unseen = unseen.filter(word => !line.includes(JSON.stringify(word)));
+    }
+    digests.push(hash.digest("hex").slice(0, 16));
+  }
+  assert.equal(ran, 0);
+  assert.deepEqual(unseen, [], "each listed word was written at least once");
+  assert.deepEqual(digests, LINES_BEFORE);
+});
+
+test("half of all requests spend less than 60 microseconds on their two log records", () => {
+  let written = 0;
+  const logger = createLogger("server", { salt: "", sink: () => { written++; } });
+  const times: bigint[] = [];
+  for (let at = 0; at < 6_000; at++) {
+    const started = process.hrtime.bigint();
+    requestRecords(logger, at);
+    // The first requests only warm up the code.
+    if (at >= 3_000) times.push(process.hrtime.bigint() - started);
+  }
+  assert.equal(written, 12_000);
+  const p50 = times.sort((a, b) => Number(a - b))[times.length / 2]!;
+  assert.ok(p50 < 60_000n, "p50 was " + p50 + " ns");
 });
