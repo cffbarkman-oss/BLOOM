@@ -555,6 +555,32 @@ test("a listed word or a usual field name is checked for a secret shape only onc
   }
 });
 
+/** Every field name that the module knows, in its usual spelling. */
+const USUAL_NAMES = [
+  "route", "method", "errorCode", "outcome", "stage", "venue", "store", "operation", "synthetic", "kind", "commitment", "status", "statusCode",
+  "count", "checkpointCount", "malformedRows", "conflicts", "rejectedRows", "attempt", "retries", "slot", "bytes", "durationMs", "timeoutMs",
+  "retryAfterMs", "details", "metadata", "context", "counts", "fields", "request", "response", "attempts", "error", "err", "exception", "lastError",
+  "cause", "errors", "reason", "type", "name", "code", "url", "uri", "href", "endpoint", "rpcUrl", "rpcEndpoint", "wsUrl", "baseUrl", "host",
+  "hostname", "transaction", "tx", "signedTransaction", "rawTransaction", "serializedTransaction", "transactions", "wallet", "walletAddress",
+  "walletAssociation", "omitted", "sensitive",
+];
+
+test("every field name in its usual spelling is checked when the module loads, and never again", async () => {
+  let gate!: Gate;
+  const atLoad = await scanned(async () => { gate = await freshGate(); });
+  // A new field must be added to the list above, and the loop below then needs its usual spelling.
+  const lower = (names: readonly string[]) => [...new Set(names.map(name => name.toLowerCase()))].sort();
+  assert.deepEqual(lower(atLoad), lower(USUAL_NAMES));
+  for (const name of USUAL_NAMES) {
+    assert.equal(atLoad.filter(text => text === name).length, 1, name);
+    // What is left is the lookup of the name.
+    for (let use = 0; use < 2; use++) assert.deepEqual(await scanned(() => gate.redactLogFields({ [name]: 1 })), [name]);
+  }
+  // The module adds `omitted` itself when it shortens a list.
+  const long = { details: Array.from({ length: 20 }, () => null) };
+  assert.deepEqual(await scanned(() => gate.redactLogFields(long)), ["details", "omitted"]);
+});
+
 test("10,000 unknown words are never checked, and no caller's text stays in memory", async () => {
   const gate = await freshGate();
   const LIST = ["GET", "upstream_unavailable"];

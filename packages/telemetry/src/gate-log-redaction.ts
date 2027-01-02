@@ -254,8 +254,12 @@ const RULES: Readonly<Record<string, readonly [name: string, clean: Clean]>> = {
   walletaddress: ["walletAssociation", (value, step) => step.walk.wallet(value)],
   walletassociation: ["walletAssociation", (value, step) => step.walk.wallet(value)],
 };
-// Both names of each rule are checked here, once. Any other spelling comes from a caller, so each use checks it again.
+// Each usual spelling is checked here, once. Any other spelling comes from a caller, so each use checks it again.
 for (const [input, [written]] of Object.entries(RULES)) { looksSecret(input); looksSecret(written); }
+// Input names whose usual spelling is not in the table, and the two names that `visitObject` adds.
+for (const name of [
+  "statusCode", "rpcEndpoint", "signedTransaction", "rawTransaction", "serializedTransaction", "walletAddress", "omitted", "sensitive",
+]) looksSecret(name);
 
 /** The nearest class name that is in the vocabulary. A subclass or instance can use any text as a name. */
 function errorType(value: object): string {
