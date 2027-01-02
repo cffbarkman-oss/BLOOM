@@ -15,6 +15,7 @@
  *   - A refresh is used as a whole or not at all. When a request fails, the last good portfolio stays, but it
  *     is "stale". The same goes for an answer that is older than the one before.
  *   - Each account has its own records and requests. An answer that arrives after a switch is dropped.
+ *   - The funding of a position is the sum of these payments since it was opened, up to the time of its account.
  *
  * Where the collateral is depends on the account. About half of the active testnet accounts are "unified":
  * their spot balances secure the positions, and the account value of a dex can be zero. In that case
@@ -31,6 +32,7 @@ import {
   type HistoryReader, type HyperliquidAccountHistory, type HyperliquidAccountHistoryOptions,
   type HyperliquidAccountRequest, type HyperliquidHistoryProblem, type PositionsAtMoment, type ShownBefore,
 } from "./hl-fills-funding.js";
+import { fundingSinceOpen, type HyperliquidPositionFunding } from "./hl-position-funding.js";
 import {
   readHyperliquidPositions, type HyperliquidPositionMark, type HyperliquidPositionView,
 } from "./hyperliquid-positions.js";
@@ -90,6 +92,11 @@ export type HyperliquidMarginFigure =
   | { readonly status: "observed"; readonly value: string }
   | { readonly status: "unknown"; readonly reason: "missing" | "shared-balance" | "mode-unknown" };
 
+export interface HyperliquidPortfolioPosition extends HyperliquidPositionView {
+  /** In the `asset` of the account. It is not in `unrealizedPnl`, so show the two apart. */
+  readonly fundingSinceOpen: HyperliquidPositionFunding;
+}
+
 export interface HyperliquidDexAccount {
   /** Null for the venue's main dex, which always comes first. */
   readonly dex: string | null;
@@ -97,7 +104,7 @@ export interface HyperliquidDexAccount {
   readonly asset: string | null;
   readonly venueTimeMs: number;
   /** In the order of the venue. */
-  readonly positions: readonly HyperliquidPositionView[];
+  readonly positions: readonly HyperliquidPortfolioPosition[];
   /** The collateral that all positions tie up. */
   readonly marginUsed: HyperliquidMarginFigure;
   /** Cross positions are liquidated when their collateral falls below this. */
@@ -143,7 +150,8 @@ export interface HyperliquidAccountPortfolio {
 /**
  * no-account: call `open` first.
  * unread: no portfolio could be read yet. This does not mean that the account is empty.
- * current: complete, and not older than `maxAgeMs`. A mark can still be unknown, and then says why.
+ * current: complete, and not older than `maxAgeMs`. A mark or a liquidation price can still be unknown, and the
+ *   funding of a position can also be incomplete. Each of them then says why.
  * partial: not older than that, but something is known to be missing.
  * stale: the portfolio is too old, or the last refresh could not replace it. It can have gaps too.
  */
@@ -214,6 +222,11 @@ interface OpenAccount {
   running: Promise<void> | undefined;
 }
 
+/** The account on one dex. Its fills and funding are not read yet. */
+interface ReadAccount extends Omit<HyperliquidDexAccount, "asset" | "positions"> {
+  readonly positions: readonly HyperliquidPositionView[];
+}
+
 /** Ends a refresh without a new portfolio. */
 class Unusable extends Error {
   constructor(readonly problem: HyperliquidPortfolioProblem) { super(problem.kind); }
@@ -282,7 +295,9 @@ function hasGap({ accounts, history, unlistedPositions: unlisted, unread }: Hype
   const { fills, funding, mainDexOpenOrders } = history;
   const figures = accounts.flatMap(({ positions, marginUsed, crossMaintenanceMargin, accountValue, withdrawable }) => [
     marginUsed, crossMaintenanceMargin, accountValue, withdrawable,
-    ...positions.flatMap(({ entry, margin, unrealizedPnl }) => [entry, margin, unrealizedPnl]),
+    // Not the liquidation price: the venue itself has none for many positions.
+    ...positions.flatMap(({ entry, margin, leverage, maxLeverage, unrealizedPnl }) =>
+      [entry, margin, leverage, maxLeverage, unrealizedPnl]),
   ]);
   return unread.length + unlisted.length + fills.problems.length + funding.problems.length
     + mainDexOpenOrders.problems.length > 0
@@ -334,7 +349,7 @@ export function createHyperliquidAccountPortfolio(
     const marks = Array.isArray(received) && received.every((mark) => typeof mark === "object" && mark !== null)
       ? received as readonly HyperliquidPositionMark[] : undefined;
 
-    const readAccount = async (dex: string | null): Promise<Omit<HyperliquidDexAccount, "asset"> | undefined> => {
+    const readAccount = async (dex: string | null): Promise<ReadAccount | undefined> => {
       const answer = await ask({ type: "clearinghouseState", user, ...(dex === null ? {} : { dex }) });
       if (answer === undefined) return undefined;
       const { venueTimeMs, positions } = readHyperliquidPositions(answer, marks ?? []);
@@ -395,6 +410,8 @@ export function createHyperliquidAccountPortfolio(
         ...account,
         asset: account.dex === null ? "USDC"
           : history.coins.find(({ coin, asset }) => asset !== null && dexOf(coin) === account.dex)?.asset ?? null,
+        positions: account.positions.map((position) =>
+          ({ ...position, fundingSinceOpen: fundingSinceOpen(position, account.venueTimeMs, history) })),
         ...(mode === "separate" ? {} : { accountValue: hidden, withdrawable: hidden }),
       })),
       collateral, history, unlistedPositions: unlistedPositions(history, accounts, before), unread,
