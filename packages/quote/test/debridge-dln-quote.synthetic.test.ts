@@ -146,6 +146,7 @@ test("synthetic GET binds one unsigned quote and reconciles every unit", async (
   assert.deepEqual(result, {
     status: "indicative", quote: {
       ...request, dstChainTokenOutAmount: output, allowedTaker: null, barkFeeBps: 0,
+      srcChainTokenInDecimals: 6, dstChainTokenOutDecimals: 6,
       protocolFee: "36028797018963972", fixedNativeFee: "1000000000000000",
       solverMargin: "36014385500156386", operatingExpenses: "101",
       recovery: {
@@ -157,6 +158,67 @@ test("synthetic GET binds one unsigned quote and reconciles every unit", async (
   });
   assert.equal(result.status, "indicative");
   assert.ok(Object.isFrozen(result.quote) && Object.isFrozen(result.quote.recovery));
+});
+
+test("disclosed costs bind the output to the last base unit", async () => {
+  const body = fixture();
+  const { costsDetails, dstChainTokenOut } = body.estimation;
+  const net = costsDetails.reduce((balance, step) => balance - BigInt(step.payload.feeAmount),
+    BigInt(request.srcChainTokenInAmount));
+  const take = (net - 1n).toString();
+  Object.assign(dstChainTokenOut, { amount: take, recommendedAmount: take, withoutAdditionalTakerRewardsAmount: take });
+  body.tx.data = orderData({ take });
+  await invalid(body, "estimate and calldata agree one unit below net");
+
+  // Disclosing one more unit of expenses makes this output valid.
+  const expenses = costsDetails[2];
+  expenses.amountOut = take;
+  expenses.payload.feeAmount = body.estimation.srcChainTokenIn.approximateOperatingExpense = "102";
+  const result = await quoteDeBridgeDln(request, lookup, transport(body));
+  assert.equal(result.status, "indicative");
+  assert.equal(result.quote.dstChainTokenOutAmount, take);
+  assert.equal(result.quote.operatingExpenses, "102");
+  assert.ok("dstChainTokenOutDecimals" in result.quote);
+  assert.equal(result.quote.dstChainTokenOutDecimals, reserve.decimals);
+});
+
+test("a twenty-byte zero taker is invalid", async () => {
+  const body = fixture();
+  body.tx.data = orderData({ taker: account("00") });
+  await invalid(body, "zero address in a twenty-byte restriction");
+});
+
+test("a quote cannot outlive either reserve pin", async () => {
+  for (const changed of [request.srcChainTokenIn, request.dstChainTokenOut, "both"]) {
+    let returned = false;
+    const result = await quoteDeBridgeDln(request, (chain, wallet) => {
+      const found = lookup(chain, wallet);
+      if (returned && found === reserve && (changed === "both" || changed === wallet)) {
+        return { ...reserve, decimals: 18 };
+      }
+      return found;
+    }, {
+      cluster: "localnet",
+      async request() { returned = true; return { status: 200, body: fixture() }; },
+    });
+    assert.deepEqual(result, { status: "unavailable", reason: "invalid-response" }, changed);
+  }
+});
+
+test("reserve decimals include both uint8 boundaries", async () => {
+  for (const decimals of [0, 255]) {
+    const body = fixture();
+    body.estimation.srcChainTokenIn.decimals = body.estimation.dstChainTokenOut.decimals = decimals;
+    const result = await quoteDeBridgeDln(request, (chain, wallet) => {
+      const current = lookup(chain, wallet);
+      return current === reserve ? { ...reserve, decimals } : current;
+    }, transport(body));
+    assert.equal(result.status, "indicative");
+    assert.ok("srcChainTokenInDecimals" in result.quote && "dstChainTokenOutDecimals" in result.quote);
+    assert.equal(result.quote.srcChainTokenInDecimals, decimals);
+    assert.equal(result.quote.dstChainTokenOutDecimals, decimals);
+    assert.equal(result.quote.dstChainTokenOutAmount, output);
+  }
 });
 
 test("documented display fields reject malformed values and conflicting rewards", async () => {
@@ -431,6 +493,15 @@ test("missing, mixed and hostile responses never expose provider data", async ()
   const body = fixture();
   Object.defineProperty(body.estimation.costsDetails, "0", getter);
   await invalid(body, "fee getter");
+  const sparse = fixture();
+  sparse.estimation.costsDetails.length = 4;
+  sparse.estimation.costsDetails = new Proxy(sparse.estimation.costsDetails, {
+    get(target, key) {
+      if (key === "length") { reads++; return 3; }
+      return Reflect.get(target, key);
+    },
+  });
+  await invalid(sparse, "a forged length hides an empty cost slot");
   assert.equal(reads, 0);
 });
 
