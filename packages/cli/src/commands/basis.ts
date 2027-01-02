@@ -116,6 +116,12 @@ async function runBasis(pair: string, json: boolean, chain: boolean, watchSecond
 }
 
 async function commandBasis(args: Args, argv: readonly string[] = process.argv): Promise<void> {
+    // Refused before any read, request or write: otherwise the run would silently ignore the flag.
+    const watch = argv.includes("--watch");
+    if (watch && !argv.includes("--chain")) fail("basis: --watch needs --chain", 2);
+    // Not args.json: the legacy parser takes the word after --watch as its value, so it misses `--watch --json`.
+    if (watch && argv.includes("--json")) fail("basis: --watch cannot be used with --json", 2);
+    if (!watch && argv.includes("--out")) fail("basis: --out needs --watch", 2);
     const venuesAt = argv.indexOf("--venues");
     const venuesFileAt = argv.indexOf("--venues-file");
     if (venuesAt >= 0 || venuesFileAt >= 0) {
@@ -138,7 +144,8 @@ async function commandBasis(args: Args, argv: readonly string[] = process.argv):
           }
           resolvedFrom = symbol;
           mint = resolution.contractAddress;
-          process.stdout.write("resolved " + symbol + " -> " + mint + String.fromCharCode(10));
+          // With --json, stdout holds the one document and nothing else.
+          (args.json ? process.stderr : process.stdout).write("resolved " + symbol + " -> " + mint + String.fromCharCode(10));
         } catch (error) {
           fail("venues: could not resolve " + symbol + ": " + (error instanceof Error ? error.message : String(error)), 1);
         }
@@ -163,20 +170,38 @@ async function commandBasis(args: Args, argv: readonly string[] = process.argv):
       if (summary.venues.length === 0) {
         fail(parsed.skipped > 0 ? "venues: no accepted pair observations for " + mint : "venues: no pairs for " + mint, 1);
       }
-      process.stdout.write(
-        renderVenueSpread({
-          mint,
-          venues: summary.venues,
-          spread: summary.spread,
-          pairs: parsed.pairs.length,
-          unpriced: parsed.pairs.filter((pair) => pair.priceUsd === null).length,
-          capturedAt: new Date().toISOString(),
-        }) + String.fromCharCode(10),
-      );
+      const report = {
+        mint,
+        venues: summary.venues,
+        spread: summary.spread,
+        pairs: parsed.pairs.length,
+        unpriced: parsed.pairs.filter((pair) => pair.priceUsd === null).length,
+        capturedAt: new Date().toISOString(),
+      };
+      // Rendered for both outputs: it checks every field, so JSON never holds a figure that the text refuses.
+      const text = renderVenueSpread(report);
+      if (args.json) {
+        // A total over no published figure is 0 but measures nothing: null here, as the text says "unknown".
+        // With some pairs unknown the total is a floor, so both counts are printed.
+        const venues = summary.venues.map((venue) => {
+          const { pairs, liquidityUnknownPairs = 0, volume24hUnknownPairs = 0 } = venue;
+          return {
+            ...venue,
+            liquidityUsd: liquidityUnknownPairs === pairs ? null : venue.liquidityUsd,
+            volume24hUsd: volume24hUnknownPairs === pairs ? null : venue.volume24hUsd,
+            liquidityUnknownPairs,
+            volume24hUnknownPairs,
+          };
+        });
+        process.stdout.write(serializeJson({ ...report, venues, rejectedPairs: parsed.skipped }));
+        return;
+      }
+      process.stdout.write(text + String.fromCharCode(10));
       return;
     }
 
-    const flags = readSeriesFlags(argv.slice(2), { watchSeconds: 0, server: "" });
+    // A bare --watch runs for 60 seconds, as the help says; 0 means no watch.
+    const flags = readSeriesFlags(argv.slice(2), { watchSeconds: watch ? 60 : 0, server: "" });
     await runBasis(args.target, args.json, argv.includes("--chain"), flags.watchSeconds, flags.outPath, flags.summaryPath);
     return;
   }

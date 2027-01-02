@@ -8,15 +8,15 @@ async function commandLiqalert(args: Args, argv: readonly string[] = process.arg
     const mint = args.target;
     if (mint.length < 32) fail("liqalert: needs a mint", 2);
     const recoverBaseline = argv.includes("--recover-baseline");
-    if (recoverBaseline) {
-      // Recovery must be intentional; the legacy flag scanner cannot distinguish
-      // a flag-shaped argument from a missing value on a preceding option.
-      for (const [index, flag] of argv.entries()) {
-        if (!["--state", "--fixture", "--min-drop-bps"].includes(flag)) continue;
-        const value = argv[index + 1];
-        if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
-          fail("liqalert: " + flag + " needs a value before recovering a baseline", 2);
-        }
+    // Without its value, --state would use the default file and --fixture would ask the live provider.
+    // Recovery must be intentional, so it checks the threshold here too; otherwise numericFlag does that below.
+    const needValue = recoverBaseline ? ["--state", "--fixture", "--min-drop-bps"] : ["--state", "--fixture"];
+    for (const [index, flag] of argv.entries()) {
+      if (!needValue.includes(flag)) continue;
+      const value = argv[index + 1];
+      // The legacy flag scanner cannot distinguish a flag-shaped argument from a missing value.
+      if (value === undefined || value.trim().length === 0 || value.startsWith("--")) {
+        fail("liqalert: " + flag + " needs a value" + (recoverBaseline ? " before recovering a baseline" : ""), 2);
       }
     }
     const statePath = valueOf("--state").length > 0 ? valueOf("--state") : ".bark-watch.json";
