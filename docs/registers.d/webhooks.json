@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/webhooks",
   "path": "packages/webhooks",
-  "tests": 198,
+  "tests": 218,
   "readmeRow": "| [@bark/webhooks](packages/webhooks) | Scoped synthetic read-only webhook subscriptions and delivery worker. | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection |",
-  "indexRow": "| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 198 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |",
+  "indexRow": "| [@bark/webhooks](../packages/webhooks/README.md) | Scoped synthetic read-only webhook subscriptions and delivery worker. | 218 | @bark/alerts, @bark/compliance, @bark/market, @bark/notify, @bark/project, @bark/projection | - |",
   "section": [
     "### @bark/webhooks",
     "",
