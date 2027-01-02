@@ -28,7 +28,7 @@ function integer(value: number): number {
 }
 
 function units(value: bigint): string {
-  if (typeof value !== "bigint") throw new LaunchpadViewError();
+  if (typeof value !== "bigint" || value < 0n) throw new LaunchpadViewError();
   return value.toString(10);
 }
 
