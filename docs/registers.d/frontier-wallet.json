@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/frontier-wallet",
   "path": "packages/frontier-wallet",
-  "tests": 69,
+  "tests": 102,
   "readmeRow": "| [@bark/frontier-wallet](docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance |",
-  "indexRow": "| [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 69 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |",
+  "indexRow": "| [@bark/frontier-wallet](../docs/packages/frontier-wallet/README.md) | Scoped external-wallet session and exact signing qualification for F9. | 102 | @bark/frontier-gates, @bark/solana, @bark/server, @bark/frontier-compliance | - |",
   "section": [
     "### @bark/frontier-wallet",
     "",
@@ -16,6 +16,11 @@
     "",
     "- `@bark/frontier-wallet` ([src/index.ts](../packages/frontier-wallet/src/index.ts))",
     "  - Types only from [src/port.ts](../packages/frontier-wallet/src/port.ts): `WalletPort`, `WalletSigningRequest`.",
+    "  - Types only from [src/devnet-signer-transport-bind.ts](../packages/frontier-wallet/src/devnet-signer-transport-bind.ts): `DevnetBindingCluster`, `DevnetBindingRefusal`, `DevnetCluster`, `DevnetPreview`, `DevnetSignerSession`, `DevnetTestKey`, `DevnetUnsignedBinding`.",
+    "- `@bark/frontier-wallet/devnet-signer` ([src/devnet-signer-transport-bind.ts](../packages/frontier-wallet/src/devnet-signer-transport-bind.ts))",
+    "  - Declared: `DevnetBindingCluster`, `DevnetBindingRefusal`, `DevnetUnsignedBinding`, `bindDevnetSignerTransport`.",
+    "  - From [src/devnet-signer-session.ts](../packages/frontier-wallet/src/devnet-signer-session.ts): `createDevnetSignerSession`.",
+    "  - Types only from [src/devnet-signer-session.ts](../packages/frontier-wallet/src/devnet-signer-session.ts): `DevnetCluster`, `DevnetPreview`, `DevnetSignerSession`, `DevnetTestKey`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

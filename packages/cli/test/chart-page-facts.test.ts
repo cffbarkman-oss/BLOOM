@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { summarisePage, renderPageFacts } from "../src/chart-page.js";
+import { summariseCandles, summarisePage, renderPageFacts } from "../src/chart-page.js";
+import { renderPageHtml } from "../src/page-html.js";
 
 const trade = (timestamp: number, price: number) => ({ timestamp, price, quoteMint: "synthetic-quote", quoteDecimals: 6 });
 
@@ -30,7 +31,7 @@ test("AUD-064: the page's last observation follows time, retaining supplied orde
 
 test("phase is never inferred from the presence of trades", () => {
   const text = renderPageFacts(summarisePage([trade(1, 1)], []), "MINT", "s");
-  assert.doesNotMatch(text, /phase:\s*(curve|pool|graduated)/i);
+  assert.doesNotMatch(text, /phase:?\s+(curve|pool|target-reached|graduated|unknown)/i);
   assert.match(text, /launch phase/);
 });
 
@@ -45,6 +46,18 @@ test("with a launch config the phase comes from the canonical rule", () => {
   const below = summarisePage([trade(1, 1)], [], { targetLamports: 85_000_000_000n, raisedLamports: 40_000_000_000n, reservedReleasedBps: 0 });
   const at = summarisePage([trade(1, 1)], [], { targetLamports: 85_000_000_000n, raisedLamports: 85_000_000_000n, reservedReleasedBps: 0 });
   assert.equal(below.phase, "curve");
-  assert.equal(at.phase, "graduated");
+  assert.equal(at.phase, "target-reached");
   assert.equal(below.missing.includes("launch phase"), false);
+});
+
+test("a full raise prints target-reached in the text and the HTML, and never graduated", () => {
+  const targetLamports = 9_007_199_254_740_993n;
+  for (const [raisedLamports, phase] of [[targetLamports - 1n, "curve"], [targetLamports, "target-reached"], [targetLamports + 1n, "target-reached"]] as const) {
+    const facts = summarisePage([trade(1, 1)], [], { targetLamports, raisedLamports, reservedReleasedBps: 0 });
+    const text = renderPageFacts(facts, "MINT", "s");
+    assert.ok(text.split("\n").includes("  phase      " + phase + " (from the supplied launch config)"), text);
+    const html = renderPageHtml({ facts, candles: summariseCandles([]), svg: null, mint: "MINT", store: "s", generatedAt: "synthetic" });
+    assert.ok(html.includes("<tr><th>phase</th><td>" + phase + "</td></tr>"), phase);
+    for (const output of [text, html]) assert.doesNotMatch(output, /graduated/i);
+  }
 });

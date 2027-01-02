@@ -38,6 +38,11 @@ export interface DexVenueSummary {
    * Its `liquidityUsd` of 0 then measures nothing: show "unknown", never 0.
    */
   liquidityUnknownPairs?: number;
+  /**
+   * Pairs here without a usable USD 24h volume, set only when there is one.
+   * When this equals `pairs`, the 24h volume is unknown: show "unknown", never 0.
+   */
+  volume24hUnknownPairs?: number;
 }
 
 export interface DexSpread {
@@ -126,6 +131,7 @@ export function summariseDexVenues(pairs: DexPairRow[]): { venues: DexVenueSumma
     if (isUsdNumber(pair.liquidityUsd)) entry.liquidityUsd += pair.liquidityUsd;
     else entry.liquidityUnknownPairs = (entry.liquidityUnknownPairs ?? 0) + 1;
     if (isUsdNumber(pair.volume24hUsd)) entry.volume24hUsd += pair.volume24hUsd;
+    else entry.volume24hUnknownPairs = (entry.volume24hUnknownPairs ?? 0) + 1;
     if (!Number.isFinite(entry.liquidityUsd) || !Number.isFinite(entry.volume24hUsd)) {
       throw new RangeError("dex screener: venue totals must be finite");
     }

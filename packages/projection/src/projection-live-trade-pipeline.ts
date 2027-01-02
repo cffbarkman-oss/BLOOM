@@ -16,7 +16,7 @@
  *   JavaScript clock gives it. Here only `epochMillisecondsFromUnixSeconds` turns the first unit into the second.
  */
 
-import { decodeBase58, encodeBase58 } from "@bark/solana";
+import { decodeBase58 } from "@bark/solana";
 import { compareEvents, type EventEnvelope, type EventSource, type SlotRange } from "@bark/stream";
 import type { EvidenceReference, ProjectId } from "@bark/project";
 import { isDeepStrictEqual } from "node:util";
@@ -49,13 +49,10 @@ export function assertLive(value: unknown, what: string): void {
 export const isSlot = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
-/** The base58 form of exactly 64 bytes. */
+/** The base58 form of exactly 64 bytes. Each byte value has only one such text, so a single decode is enough. */
 export function isTransactionSignature(value: unknown): value is string {
   if (typeof value !== "string" || value.length < 64 || value.length > 88) return false;
-  try {
-    const bytes = decodeBase58(value);
-    return bytes.length === 64 && encodeBase58(bytes) === value;
-  } catch { return false; }
+  try { return decodeBase58(value).length === 64; } catch { return false; }
 }
 
 /** Whole seconds since 1970-01-01T00:00:00Z: the unit of a Solana block time. */

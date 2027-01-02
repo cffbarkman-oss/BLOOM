@@ -56,6 +56,15 @@
     "@bark/wallet-tracking": "0.1.0",
     "@bark/compliance": "0.1.0",
     "@bark/webhooks": "0.1.0",
-    "@bark/alerts": "0.1.0"
+    "@bark/alerts": "0.1.0",
+    "@bark/costs": "0.1.0",
+    "@bark/curve": "0.1.0",
+    "@bark/embed": "0.1.0",
+    "@bark/execution": "0.1.0",
+    "@bark/i18n": "0.1.0",
+    "@bark/launch": "0.1.0",
+    "@bark/orderentry": "0.1.0",
+    "@bark/series": "0.1.0",
+    "@bark/simulate": "0.1.0"
   }
 }

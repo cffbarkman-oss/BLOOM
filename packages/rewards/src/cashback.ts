@@ -50,9 +50,12 @@ export function validateCashbackProgram(program: CashbackProgram): CashbackError
     errors.push({ code: "first-tier-not-zero", message: "the first tier must start at zero volume" });
   }
   let previousVolume = -1n;
-  for (const tier of program.tiers) {
-    if (tier.minVolumeLamports <= previousVolume) {
-      errors.push({ code: "tiers-not-ascending", message: "tiers must ascend by volume" });
+  for (const [i, tier] of program.tiers.entries()) {
+    const volume = tier.minVolumeLamports;
+    // The opening tier already requires 0n. Never coerce either threshold.
+    const outOfOrder = typeof volume === "bigint" && typeof previousVolume === "bigint" && volume <= previousVolume;
+    if ((i > 0 && typeof volume !== "bigint") || outOfOrder) {
+      errors.push({ code: "tiers-not-ascending", message: "tiers must ascend by whole lamports of volume" });
     }
     if (!Number.isInteger(tier.cashbackBps) || tier.cashbackBps < 0 || tier.cashbackBps > program.maxCashbackBps) {
       errors.push({
@@ -60,7 +63,7 @@ export function validateCashbackProgram(program: CashbackProgram): CashbackError
         message: "tier " + tier.name + " pays " + tier.cashbackBps + " bps; expected an integer from 0 to " + program.maxCashbackBps,
       });
     }
-    previousVolume = tier.minVolumeLamports;
+    previousVolume = volume;
   }
   return errors;
 }

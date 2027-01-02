@@ -1,6 +1,6 @@
 import { requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
-import type { ProjectId, Repository, Timestamp, VersionedRecord } from "@bark/project";
+import { keepsRevisions, type ProjectId, type Repository, type Timestamp, type VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionPolicy, type AdmissionSubject } from "./admission.js";
 import { immutable } from "./data.js";
 
@@ -123,6 +123,29 @@ export class ListingService {
       if (stored && detail !== null && isDeepStrictEqual(stored.value, detail.record) && immutable(stored)) this.checked.set(stored, projectId);
     } catch { /* Not marked as checked, so the next read is a full one too. */ }
     return detail?.record.status;
+  }
+
+  /** The stored, deeply frozen revision of this listing, once a full `get` accepted it. While a
+   * caller gets the same object, the answer of `get` is unchanged. Undefined means that nothing may
+   * be reused, and it is no statement about the listing: only `get` and `status` say what that is. */
+  revision(projectId: ProjectId): VersionedRecord<ListingRecord> | undefined {
+    try {
+      const stored = this.revisionsKept() ? this.repository.stored?.(projectId) : undefined;
+      if (stored === undefined) return undefined;
+      if (this.checked.get(stored) !== projectId) this.status(projectId);
+      return this.checked.get(stored) === projectId ? stored : undefined;
+    } catch { return undefined; /* `get` reports what is wrong. */ }
+  }
+
+  /** Grows with every stored revision of any listing. While a caller reads the same number, no
+   * answer of `get` changed. Undefined means that nothing may be reused. */
+  get storeRevision(): number | undefined {
+    return this.revisionsKept() ? this.repository.revision : undefined;
+  }
+
+  /** A replaced `get` decides what is current, and another repository's promises are not checked. */
+  private revisionsKept(): boolean {
+    return this.get === ListingService.prototype.get && keepsRevisions(this.repository);
   }
 
   review(subject: AdmissionSubject, actorId: string, at: Timestamp): ListingHistory {
