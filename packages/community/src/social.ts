@@ -168,6 +168,17 @@ function profileData(ownerId: string, input: ProfileInput, hosts: readonly strin
   return { id: ownerId, handle: handle.toLowerCase(), displayName, bio: markup(bio, hosts, enforcePolicy), links, privacy };
 }
 
+/** Does this save show nobody anything new? That is all a restricted account may save. Part of a bio can
+ * say something else than the whole, so a bio stays or goes. Links may go one by one. Followers and friends
+ * are two separate groups, so neither is the smaller audience. The processing settings show nothing to anyone. */
+function showsNothingNew(stored: ProfileData | undefined, next: ProfileData): boolean {
+  if (!stored || next.handle !== stored.handle || next.displayName !== stored.displayName) return false;
+  const was = stored.privacy.visibility, now = next.privacy.visibility;
+  return (next.bio.length === 0 || isDeepStrictEqual(next.bio, stored.bio)) &&
+    next.links.every(link => stored.links.includes(link)) &&
+    (now === was || was === "public" || now === "private");
+}
+
 function linked(value: unknown): SocialLink {
   fields(value, ["kind", "id"]);
   if (value.kind !== "asset" && value.kind !== "project") invalid();
@@ -542,6 +553,11 @@ export class SocialService {
       id = older.author;
     }
   }
+  /** Posts, edits and profiles share this one answer, asked live at each write. A port without this
+   * question restricts nobody. With it, only a clear "no" lets the account write. */
+  private restricted(principalId: string): boolean {
+    return this.moderation.isPostingRestricted !== undefined && this.moderation.isPostingRestricted(principalId) !== false;
+  }
   private evidence(s: State): AbuseEvidence[] {
     return [...s.holds.values()].map(item => item.evidence);
   }
@@ -578,13 +594,15 @@ export class SocialService {
     return { state: "pending", appeal };
   }
   upsertProfile(identity: CommunityIdentity, input: ProfileInput): Profile {
-    const owner = this.actor(identity), s = this.state();
-    const profile = profileData(owner, input, this.hosts, s.profiles.get(owner));
+    const owner = this.actor(identity), s = this.state(), stored = s.profiles.get(owner);
+    const profile = profileData(owner, input, this.hosts, stored);
+    // Showing less never needs an answer from moderation, so nothing there can keep a profile public.
+    if (!showsNothingNew(stored, profile) && this.restricted(owner)) denied();
     // Private owner metadata remains accessible; audience-facing copy has
     // no approved Q05 channel. Allow withdrawal to private visibility.
     if (profile.privacy.visibility !== "private") requireReconCompliance("publication");
     if (handleTaken(s, profile)) conflict();
-    if (!isDeepStrictEqual(profile, s.profiles.get(owner))) {
+    if (!isDeepStrictEqual(profile, stored)) {
       this.append({ ...this.base(s), kind: "profile", profile, originalBio: input.bio }, profile.privacy.visibility !== "private");
     }
     return this.view(this.state(), profile, owner);
@@ -625,6 +643,8 @@ export class SocialService {
     const publication = visible && profile.privacy.visibility !== "private";
     if (publication) requireReconCompliance("publication");
     if (s.wallets.get(directed(ownerId, walletId))?.visible === visible) return;
+    // The reference is the owner's own text on the profile, so a restricted account can only take it off.
+    if (visible && this.restricted(ownerId)) denied();
     this.append({ ...this.base(s), kind: "wallet", ownerId, walletId, visible }, publication);
   }
 
@@ -682,7 +702,7 @@ export class SocialService {
 
   publish(identity: CommunityIdentity, input: SocialPostInput): Post {
     const authorId = this.actor(identity), s = this.state(), base = this.base(s);
-    if (!s.profiles.has(authorId) || this.moderation.isPostingRestricted?.(authorId) === true) denied();
+    if (!s.profiles.has(authorId) || this.restricted(authorId)) denied();
     const post = postData(authorId, "social-post-" + randomUUID(), input, base.at, this.hosts);
     requireReconCompliance("publication");
     const abuse = this.assess(s, post);
@@ -695,7 +715,7 @@ export class SocialService {
     const authorId = this.actor(identity), s = this.state();
     identifier(postId);
     const previous = current(s, postId);
-    if (!previous || previous.authorId !== authorId || s.holds.has(postId) || this.moderation.isPostingRestricted?.(authorId) === true) return denied();
+    if (!previous || previous.authorId !== authorId || s.holds.has(postId) || this.restricted(authorId)) return denied();
     const base = this.base(s);
     const post = editData(previous, input, base.at, this.hosts);
     requireReconCompliance("publication");
