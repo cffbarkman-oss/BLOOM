@@ -67,7 +67,9 @@ test("a wallet with an oversold mint is marked incomplete instead of silently ra
   assert.equal(row("grace")?.incomplete, true);
   assert.equal(row("grace")?.realizedPnl, 30n);
   assert.equal(row("heidi")?.incomplete, true);
-  assert.deepEqual(row("ivan"), { wallet: "ivan", realizedPnl: 40n, volume: 340n, trades: 3, mints: 2, incomplete: false });
+  assert.deepEqual(["frank", "grace", "heidi"].map((wallet) => row(wallet)?.openCost), [null, 0n, null],
+    "a refused position and a sum over two units are unknown, and nothing held costs 0 in any unit");
+  assert.deepEqual(row("ivan"), { wallet: "ivan", realizedPnl: 40n, openCost: 100n, volume: 340n, trades: 3, mints: 2, incomplete: false });
   // The ranking rule itself is unchanged: realized PnL, then volume, then address.
   assert.deepEqual(board.map((rank) => rank.wallet), ["ivan", "frank", "grace", "heidi"]);
   // A fill that was refused before is still refused, not absorbed as incomplete.
