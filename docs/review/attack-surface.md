@@ -1244,11 +1244,13 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/compliance/src/privacy.ts](../../packages/compliance/src/privacy.ts) | `BigInt`, `JSON.stringify` |
 | [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
+| [packages/curve/src/sell-progress-label.ts](../../packages/curve/src/sell-progress-label.ts) | `BigInt` |
 | [packages/embed/src/bridge-route-choice-embed.ts](../../packages/embed/src/bridge-route-choice-embed.ts) | `BigInt` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `.text`, `BigInt`, `JSON.parse`, `JSON.stringify`, `parseReply` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
 | [packages/eval/src/labelling.ts](../../packages/eval/src/labelling.ts) | `JSON.parse`, `parseLabels` |
+| [packages/eval/src/m2-rehearsal-score.ts](../../packages/eval/src/m2-rehearsal-score.ts) | `BigInt`, `JSON.stringify` |
 | [packages/eval/src/protocol.ts](../../packages/eval/src/protocol.ts) | `JSON.parse`, `JSON.stringify`, `parseHoldoutLabels`, `validateEvalProtocol` |
 | [packages/eval/src/replay-capture-records.ts](../../packages/eval/src/replay-capture-records.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/eval/src/signal-cache.ts](../../packages/eval/src/signal-cache.ts) | `JSON.parse` |
