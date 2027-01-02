@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { GoPlusVenue, securityFactors } from "@bark/venues";
-import { PublicKey, NATIVE_SOL_MINT, quoteDenomination } from "@bark/solana";
+import { PublicKey, NATIVE_SOL_MINT, quoteDenomination, type RpcTransaction } from "@bark/solana";
+import { PUMP_PROGRAM_ID, parsePumpTransaction, reconcileTrade, type ParsedPumpTransaction } from "@bark/pumpfun";
 import type { Pool } from "@bark/pumpswap";
 import {
   formatAmount,
@@ -15,6 +16,8 @@ import {
 } from "../src/format.js";
 import { renderPool } from "../src/pool.js";
 import { renderRisk } from "../src/providers.js";
+import { renderTransaction } from "../src/render.js";
+import { spawnCli } from "./cli-invoke.js";
 
 const USDC = "EPjFWdd5AufqSSqeM2qACszvjVcVrXSWAo3mNJBEnUE";
 
@@ -104,4 +107,99 @@ test("renders unknown GoPlus authority evidence without a benign percentage", as
   // Provider symbol and name cannot reorder or erase the operator's view.
   assert.match(text, /^token {6}\ufffdKRAB\ufffd\[2K \/ Bark\ufffdinjected {3}line$/m);
   assert.doesNotMatch(text, /[\u001b\u202e]/);
+});
+
+test("a capture report says when event frames could not be read", async (t) => {
+  const { TRADE_CAPTURE } = await import(new URL("../../../pumpfun/dist/test/fixtures.js", import.meta.url).href) as {
+    TRADE_CAPTURE: { signature: string; slot: number; blockTime: number; logLines: readonly string[] };
+  };
+  const program = PUMP_PROGRAM_ID.toBase58();
+  // Recorded log lines and balances inside a synthetic program frame.
+  const whole = [`Program ${program} invoke [1]`, ...TRADE_CAPTURE.logLines, `Program ${program} success`];
+  const cut = whole.map(line => line.startsWith("Program data: ") ? line.slice(0, 54) : line);
+  const user = "HMjMJZsQp6ykQyNSk8ZdmcJnNg5w9tRdU3q1DG3sW4ag";
+  const recipient = "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV";
+  const transaction = (...logMessages: string[]): RpcTransaction => ({
+    slot: TRADE_CAPTURE.slot,
+    blockTime: TRADE_CAPTURE.blockTime,
+    meta: {
+      err: null, fee: 5_000, logMessages,
+      preBalances: [1_000_000_000, 10_000_000], postBalances: [2_523_511_448, 17_408_479],
+    },
+    transaction: {
+      message: { accountKeys: [{ pubkey: user }, { pubkey: recipient }], instructions: [] },
+      signatures: [TRADE_CAPTURE.signature],
+    },
+  });
+  const report = (tx: RpcTransaction) => {
+    const parsed = parsePumpTransaction(tx);
+    return renderTransaction(parsed, parsed.trades.map(trade => reconcileTrade(trade, tx, parsed)));
+  };
+  const counts = (trades: number) => [
+    "signature  " + TRADE_CAPTURE.signature, "slot       466943651", "status     ok",
+    "trades     " + trades, "launches   0", "completes  0",
+  ];
+  const sell = [
+    "",
+    "  SELL  C6CSnQ...Mbpump  1.559679 SOL  30428421475159 base units of " +
+      "C6CSnQBoSQG8ShsHjAuVHFK7DusAfA4iJbKLJeMbpump (precision unknown)",
+    "  fees     protocol 0.014816 SOL @95bps, creator 0.004679 SOL @30bps",
+    "  user     HMjMJZ...3sW4ag   creator 4sx4Ac...5ob3p2",
+  ];
+  const settled = [
+    "  settled   user 1.523511 SOL, costs 0.036168 SOL (transaction balance estimate)",
+    "  credit    62qc...fNgV  +0.007408 SOL",
+  ];
+  const withheld = ["  settlement not individually reconciled"];
+  const incomplete = "; the counts above may be incomplete";
+  const warning = (frames: number) => "unreadable " + frames + " event frame(s) could not be decoded" + incomplete;
+  const notReported = "unreadable not reported" + incomplete;
+
+  await t.test("a transaction without unread frames keeps its exact text", () => {
+    assert.deepEqual(report(transaction(...whole)).split("\n"), [...counts(1), ...sell, ...settled]);
+    assert.deepEqual(report(transaction(...whole, ...whole)).split("\n"),
+      [...counts(2), ...sell, ...withheld, ...sell, ...withheld]);
+    assert.deepEqual(report(transaction()).split("\n"), counts(0));
+  });
+
+  await t.test("a cut sell is a warning, not a quiet zero", () => {
+    assert.deepEqual(report(transaction(...cut)).split("\n"), [...counts(0), warning(1)]);
+    assert.deepEqual(report(transaction(...cut, ...cut)).split("\n"), [...counts(0), warning(2)]);
+  });
+
+  await t.test("a cut sell beside a whole one withholds the costs", () => {
+    for (const logs of [[...whole, ...cut], [...cut, ...whole]]) {
+      assert.deepEqual(report(transaction(...logs)).split("\n"), [...counts(1), warning(1), ...sell, ...withheld]);
+    }
+  });
+
+  await t.test("an absent or malformed count is not reported, never zero", () => {
+    const tx = transaction(...whole);
+    const { unreadable, ...absent } = parsePumpTransaction(tx);
+    assert.equal(unreadable, 0);
+    const malformed = [undefined, null, -1, 0.5, Number.NaN, Infinity, "0", "3\u001b[2K", 0n, {}]
+      .map(value => ({ ...absent, unreadable: value }) as ParsedPumpTransaction);
+    const unknown: ParsedPumpTransaction[] = [absent, ...malformed];
+    for (const parsed of unknown) {
+      const text = renderTransaction(parsed, parsed.trades.map(trade => reconcileTrade(trade, tx, parsed)));
+      assert.deepEqual(text.split("\n"), [...counts(1), notReported, ...sell, ...withheld], String(parsed.unreadable));
+    }
+  });
+
+  await t.test("the capture command warns in text and withholds costs in JSON", () => {
+    const reply = { jsonrpc: "2.0", id: 1, result: transaction(...whole, ...cut) };
+    // Every fetch in the child is mocked before the CLI loads.
+    const mock = `globalThis.fetch = async () => Response.json(${JSON.stringify(reply)});`;
+    const execArgv = ["--import", "data:text/javascript;base64," + Buffer.from(mock).toString("base64")];
+    const capture = (...flags: string[]) => {
+      const argv = ["capture", TRADE_CAPTURE.signature, "--rpc", "https://rpc.invalid", ...flags];
+      const result = spawnCli(argv, { env: {}, execArgv });
+      assert.deepEqual([result.status, result.stderr], [0, ""]);
+      return result.stdout;
+    };
+    assert.deepEqual(capture().split("\n"), [...counts(1), warning(1), ...sell, ...withheld, ""]);
+    const json = JSON.parse(capture("--json"));
+    assert.deepEqual([json.parsed.trades.length, json.parsed.unreadable], [1, 1]);
+    assert.deepEqual([json.settlements[0].totalCosts, json.settlements[0].userDelta], [null, "1523511448"]);
+  });
 });
