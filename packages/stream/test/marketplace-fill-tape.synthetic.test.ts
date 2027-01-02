@@ -12,6 +12,7 @@ import {
   tradesFromEvents,
   type CommittedEvent,
   type EventEnvelope,
+  type LiveTapeGaps,
   type LiveTapePolicy,
   type MarketplaceFill,
   type MarketplaceFillTape,
@@ -60,7 +61,7 @@ function open(policy: Partial<LiveTapePolicy> = {}): { tape: MarketplaceFillTape
   return { tape, pass(ms) { elapsed += ms; } };
 }
 
-const fillsOf = (tape: MarketplaceFillTape): readonly MarketplaceFill[] => tape.fills(MAX_AGE_MS).fills;
+const fillsOf = (tape: MarketplaceFillTape): readonly MarketplaceFill[] => tape.fills(MAX_AGE_MS, []).fills;
 /** "signature index side filled status", in the order of the list. */
 const shown = (tape: MarketplaceFillTape): string[] =>
   fillsOf(tape).map((fill) => [fill.signature, fill.index, fill.side, fill.filled, fill.status].join(" "));
@@ -99,9 +100,9 @@ describe("marketplace fills: sides, order and amounts", () => {
       at: 4, envelope: { pool: "pool-a" },
       payload: { quoteDecimals: 9, layout: "extended-unknown", remainingBaseSize: HUGE },
     }), "confirmed"));
-    const read = tape.fills(MAX_AGE_MS);
+    const read = tape.fills(MAX_AGE_MS, []);
     assert.deepEqual(read, {
-      network: "devnet", revision: 1, freshness: tape.freshness(MAX_AGE_MS),
+      network: "devnet", revision: 1, freshness: tape.freshness(MAX_AGE_MS, []),
       fills: [{
         id: "sig-a:pumpfun:trade:0", signature: "sig-a", slot: 100, transactionIndex: 4, index: 0, blockTime: T0 + 100,
         source: "pumpfun", mint: "mint-a", pool: "pool-a", side: "buy", filled: "partial", status: "confirmed",
@@ -210,9 +211,9 @@ describe("marketplace fills: rollbacks", () => {
     ]);
     assert.deepEqual(tape.snapshot().rows.map(({ signature }) => signature), ["sig-d", "sig-a"]);
     // The same notice again changes nothing.
-    const before = tape.fills(MAX_AGE_MS);
+    const before = tape.fills(MAX_AGE_MS, []);
     assert.deepEqual(tape.rollback({ slot: 100 }).removed, []);
-    assert.deepEqual(tape.fills(MAX_AGE_MS), before);
+    assert.deepEqual(tape.fills(MAX_AGE_MS, []), before);
   });
 
   test("a late copy from the dead fork stays rolled-back, and finality brings the fill back once", () => {
@@ -255,7 +256,7 @@ describe("marketplace fills: rollbacks", () => {
     const { tape } = open();
     tape.observe(seen(trade("sig-a", { slot: 105, payload: { baseSize: 10n } })));
     tape.notice(status("sig-a", "confirmed", 106));
-    assert.deepEqual([fillsOf(tape), tape.fills(MAX_AGE_MS).freshness.awaiting], [[], ["sig-a"]]);
+    assert.deepEqual([fillsOf(tape), tape.fills(MAX_AGE_MS, []).freshness.awaiting], [[], ["sig-a"]]);
     tape.observe(seen(trade("sig-a", { slot: 106, payload: { baseSize: 9n } }), "confirmed"));
     assert.deepEqual([onlyFill(tape).baseSize, onlyFill(tape).status], [9n, "confirmed"]);
   });
@@ -318,11 +319,11 @@ describe("marketplace fills: repeats and unknowns", () => {
     const { tape } = open();
     const event = trade("sig-a", { payload: { remainingBaseSize: 1n } });
     tape.observe(seen(event));
-    const before = tape.fills(MAX_AGE_MS);
+    const before = tape.fills(MAX_AGE_MS, []);
     for (const again of [event, structuredClone(event), { ...event, id: "sig-a:0" }]) {
       assert.deepEqual(tape.observe(seen(again)), { status: "unchanged" });
     }
-    assert.deepEqual(tape.fills(MAX_AGE_MS), before);
+    assert.deepEqual(tape.fills(MAX_AGE_MS, []), before);
     assert.equal(before.fills.length, 1);
     tape.observe(seen(event, "finalized"));
     tape.observe(seen(event));
@@ -368,7 +369,7 @@ describe("marketplace fills: what the feed can vouch for", () => {
     assert.deepEqual(shown(tape), ["sig-a 0 buy full finalized", "sig-b 0 buy full confirmed"]);
     pass(1);
     assert.deepEqual(shown(tape), ["sig-a 0 buy full finalized", "sig-b 0 buy unknown stale"]);
-    assert.equal(tape.fills(MAX_AGE_MS).freshness.label, "stale");
+    assert.equal(tape.fills(MAX_AGE_MS, []).freshness.label, "stale");
   });
 
   test("a feed without a slot clock never shows a live level", () => {
@@ -382,6 +383,35 @@ describe("marketplace fills: what the feed can vouch for", () => {
     assert.deepEqual(shown(tape), ["sig-a 0 buy unknown confirmed"]);
   });
 
+  test("a gap leaves the fills up to its end in doubt until a backfill closes it", () => {
+    const { tape } = open();
+    const full = { remainingBaseSize: 0n };
+    tape.observe(seen(trade("sig-a", { slot: 100, payload: full }), "finalized"));
+    tape.observe(seen(trade("sig-b", { slot: 101, payload: full }), "confirmed"));
+    tape.observe(seen(trade("sig-c", { slot: 104, payload: full }), "confirmed"));
+    const read = (gaps: LiveTapeGaps): [string, string[]] => {
+      const { freshness, fills } = tape.fills(MAX_AGE_MS, gaps);
+      return [freshness.label, fills.map(({ filled, status: level }) => filled + " " + level)];
+    };
+    assert.deepEqual(read([{ from: 101, to: 103 }]), ["partial", ["full finalized", "unknown stale", "full confirmed"]]);
+    for (const gaps of ["unknown", [{ from: 103, to: null }]] as const) {
+      assert.deepEqual(read(gaps), ["partial", ["full finalized", "unknown stale", "unknown stale"]]);
+    }
+    assert.deepEqual(read([]), ["live", ["full finalized", "full confirmed", "full confirmed"]]);
+  });
+
+  test("a list without fills is empty only when the feed can vouch for it", () => {
+    const { tape, pass } = open();
+    const label = (gaps: LiveTapeGaps): string => {
+      const { freshness, fills } = tape.fills(MAX_AGE_MS, gaps);
+      assert.deepEqual(fills, []);
+      return freshness.label;
+    };
+    assert.deepEqual([label([]), label("unknown"), label([{ from: 5, to: 5 }])], ["empty", "unknown", "unknown"]);
+    pass(MAX_AGE_MS + 1);
+    assert.equal(label([]), "unknown");
+  });
+
   test("a made-up trade says so on every network", () => {
     for (const [network, synthetic, simulated] of [
       ["synthetic", undefined, true], ["devnet", true, true], ["devnet", "yes", true], ["devnet", null, true],
@@ -390,7 +420,7 @@ describe("marketplace fills: what the feed can vouch for", () => {
       const { tape } = open({ network });
       tape.observe(seen(trade("sig-a", { payload: { synthetic } })));
       assert.equal(onlyFill(tape).simulated, simulated, network + " " + String(synthetic));
-      assert.equal(tape.fills(MAX_AGE_MS).network, network);
+      assert.equal(tape.fills(MAX_AGE_MS, []).network, network);
     }
     // One marked copy is enough. A copy without the marker does not undo it.
     const { tape } = open();
@@ -400,7 +430,8 @@ describe("marketplace fills: what the feed can vouch for", () => {
 
   test("mainnet and a bad age limit are refused", () => {
     assert.throws(() => open({ network: "mainnet" as never }), /devnet, localnet or synthetic/);
-    for (const maxAgeMs of [0, -1, 1.5, Number.NaN]) assert.throws(() => open().tape.fills(maxAgeMs), RangeError);
+    for (const maxAgeMs of [0, -1, 1.5, Number.NaN]) assert.throws(() => open().tape.fills(maxAgeMs, []), RangeError);
+    assert.throws(() => open().tape.fills(MAX_AGE_MS, undefined as never), TypeError);
   });
 });
 

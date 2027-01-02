@@ -16,10 +16,12 @@
  * - Token accounts of a live model are those seen in trades. They never become a holder count or a list of holders.
  *
  * Every trade gives a new model, and most of its tokens are the same objects as before. Only the others are turned
- * into rows again. The service keeps the rows. This module keeps nothing, and it has no network or clock.
+ * into rows again. A token without a new trade keeps its row object. The service then reuses what it made of that row.
+ * Only the coverage of the stream moves on for every token. The service has it once for each commitment, and no row
+ * states it. The service keeps the rows. This module keeps nothing, and it has no network or clock.
  */
 import type {
-  Commitment, LiveMarketplaceRow, liveMarketRows, LiveNetwork, LiveProject, LiveProjectionFeed, LiveReadModel, ProjectId,
+  Commitment, LiveMarketplaceRow, liveMarketRows, LiveNetwork, LiveProject, LiveProjectionFeed, LiveReadModel, ProjectId, StreamCoverage,
 } from "@bark/projection";
 
 export interface LiveMarketplace {
@@ -30,8 +32,16 @@ export interface LiveMarketplace {
   readonly rows: typeof liveMarketRows;
 }
 
-/** The row of each live project for one commitment. A project is frozen, so its row holds for as long as it exists. */
-export type KnownLiveRows = Readonly<Record<Commitment, WeakMap<LiveProject, LiveMarketplaceRow>>>;
+/** A frozen row, and the project it was made of. It holds only while the model has this very project object. */
+export interface HeldLiveRow {
+  readonly project: LiveProject;
+  /** Its `streamCoverage` is null: see `LiveCoverage`. */
+  readonly row: LiveMarketplaceRow;
+}
+/** The rows of one model, by project id. */
+export type HeldLiveRows = Readonly<Record<Commitment, ReadonlyMap<ProjectId, HeldLiveRow>>>;
+/** The coverage in the newest model, which goes for all of its rows. */
+export type LiveCoverage = Readonly<Record<Commitment, StreamCoverage | null>>;
 
 /** The source as given, with each field read once. */
 export function liveSource(given: LiveMarketplace): LiveMarketplace {
@@ -44,11 +54,11 @@ export function liveSource(given: LiveMarketplace): LiveMarketplace {
 const inTrack = (model: LiveReadModel, commitment: Commitment) =>
   [...model.projects].filter(([, project]) => project[commitment].tokenId.status === "observed");
 
-/** The projects to turn into rows now: those without a known row. If a track has none, its first project stands in,
+/** The projects to turn into rows now: those without a held row. If a track has none, its first project stands in,
  * because each read also brings the newest stream coverage. */
-export function projectsToRead(model: LiveReadModel, known: KnownLiveRows): readonly (readonly [ProjectId, LiveProject])[] {
+export function projectsToRead(model: LiveReadModel, held: HeldLiveRows): readonly (readonly [ProjectId, LiveProject])[] {
   return (["confirmed", "finalized"] as const).flatMap(commitment => {
-    const track = inTrack(model, commitment), changed = track.filter(([, project]) => !known[commitment].has(project));
+    const track = inTrack(model, commitment), changed = track.filter(([id, project]) => held[commitment].get(id)?.project !== project);
     return changed.length > 0 ? changed : track.slice(0, 1);
   });
 }
@@ -65,25 +75,42 @@ function fits(row: LiveMarketplaceRow, network: LiveNetwork, commitment: Commitm
 
 function inconsistent(): never { throw new Error("Inconsistent live marketplace snapshot"); }
 
-/** All rows of `model` for each commitment. Only the projects in `reading` are read; `known` has the other rows and takes
- * the new ones. It throws when the model or a row is synthetic, of another network or commitment, or missing. */
+/** Freeze a value all the way down. It stops at frozen parts: they come from the feed, which does the same. */
+function frozen<T>(value: T): T {
+  if (typeof value === "object" && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const part of Object.values(value)) frozen(part);
+  }
+  return value;
+}
+
+/** All rows of `model` for each commitment, with the coverage that they share. Only the projects in `reading` are read; `held`
+ * has the other rows. `next` is empty and takes what to hold from now on. `held` does not change, so a model that is
+ * refused leaves nothing behind. It throws when the model or a row is synthetic, of another network or commitment, or missing. */
 export function liveRows(
-  source: LiveMarketplace, model: LiveReadModel, reading: ReadonlyMap<ProjectId, LiveProject>, known: KnownLiveRows,
-): Readonly<Record<Commitment, readonly LiveMarketplaceRow[]>> {
+  source: LiveMarketplace, model: LiveReadModel, reading: ReadonlyMap<ProjectId, LiveProject>, held: HeldLiveRows,
+  next: Readonly<Record<Commitment, Map<ProjectId, HeldLiveRow>>>,
+): Readonly<Record<Commitment, readonly LiveMarketplaceRow[]>> & { readonly coverage: LiveCoverage } {
   const { network } = source;
   const read = source.rows({ ...model, projects: reading });
   if (model.synthetic !== false || model.network !== network || read.synthetic !== false || read.network !== network)
     throw new TypeError("Only live data of the chosen network enters a live marketplace");
   const rowsAt = (commitment: Commitment): readonly LiveMarketplaceRow[] => {
-    const fresh = read.discovery[commitment];
-    for (const row of fresh) {
+    const before = held[commitment], now = next[commitment];
+    for (const row of read.discovery[commitment]) {
       const project = reading.get(row.id);
       if (project === undefined || !Object.isFrozen(project) || !fits(row, network, commitment)) return inconsistent();
-      known[commitment].set(project, row);
+      // One that only stood in has its row already, and that one stays.
+      if (before.get(row.id)?.project !== project) now.set(row.id, { project, row: frozen({ ...row, streamCoverage: null }) });
     }
-    // The coverage is that of the stream, so it moves on for the tokens without a new trade as well.
-    const streamCoverage = fresh[0]?.streamCoverage ?? null;
-    return inTrack(model, commitment).map(([, project]) => ({ ...known[commitment].get(project) ?? inconsistent(), streamCoverage }));
+    return inTrack(model, commitment).map(([id, project]) => {
+      const entry = now.get(id) ?? before.get(id);
+      if (entry?.project !== project) return inconsistent();
+      now.set(id, entry);
+      return entry.row;
+    });
   };
-  return { confirmed: rowsAt("confirmed"), finalized: rowsAt("finalized") };
+  const confirmed = rowsAt("confirmed"), finalized = rowsAt("finalized");
+  const coverageAt = (commitment: Commitment) => frozen(read.discovery[commitment][0]?.streamCoverage ?? null);
+  return { confirmed, finalized, coverage: { confirmed: coverageAt("confirmed"), finalized: coverageAt("finalized") } };
 }

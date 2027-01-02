@@ -78,6 +78,25 @@ text are not safe HTML; a downstream renderer must use text nodes, never raw HTM
 must not auto-link, and must never fetch or execute embeds. Host allowlisting is
 not link reputation or redirect checking; no URL is fetched.
 
+A new post must show the reader something, and so must the label of each link.
+Characters that draw nothing are refused, such as joiners, Hangul fillers, variation
+selectors, tags and the blank Braille cell. They are allowed only where writing needs
+them:
+
+- inside an emoji, a keycap or the flags of England, Scotland and Wales;
+- one joiner next to a letter or digit of a script that spells with joiners, such as
+  Persian or Hindi;
+- a variation selector right after a Han or Mongolian letter;
+- an inherent vowel right after a Khmer consonant;
+- a filler that completes a single Korean letter;
+- blank cells within Braille.
+
+`PostingService` checks this at admission only. Stored posts keep their text, still open
+after a restart and still answer an exact retry. `checkAnnouncement` applies the same rule.
+So the scheduler for launch announcements shows such a text as held, not scheduled.
+Social posts and room messages do not have this refusal yet. The sanitizer still refuses
+the zero-width space and the Mongolian vowel separator, which some spellings use.
+
 Source records distinguish `origin: bark` and `origin: x`. X references have
 a numeric string post ID and a claimed ASCII handle, not a verified account,
 renderable embed or X API response. Authenticated Bark principal is the submitter,
@@ -101,9 +120,19 @@ these local pilot values are conservative, configurable and not asserted settled
 | Rate | 5 accepted posts per 60 seconds, per principal/project/kind |
 | Duplicate suppression | 120 seconds, same principal/project/kind and content/source |
 
-Duplicate comparison flattens presentation and normalizes whitespace/NFC, retaining
-link destinations and source reference. At the exact window boundary the previous
-post expires from that window. These limits are structural, not spam detection.
+Duplicate comparison uses only the characters that a reader sees, in their order
+(`comparableText`). Presentation, spaces, invisible characters, compatibility forms and
+case do not count. Link destinations and the source reference do. The check for a removed
+announcement compares the same way, but ignores the source. So a joiner, a filler or other
+capitals do not bring removed text back. The comparison never changes the stored text.
+At the exact window boundary the previous post expires from it. These limits are
+structural, not spam detection.
+
+The abuse guard compares repeats by the same key. It looks for mentions, addresses and
+host names in three readings of a text: as written, without its invisible characters, and
+with a gap in their place. A match in any reading counts. A post that it holds stays held,
+with its original text.
+
 `ContentPolicy` returns allow/hold/deny and nonempty reasons; holds and denials
 never append. A host may supply explicit policy, but cannot override limits or
 sanitization. The default holds clickable or URL-like content if structurally
