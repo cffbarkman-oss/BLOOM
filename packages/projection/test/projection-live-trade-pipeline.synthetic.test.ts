@@ -7,13 +7,14 @@ import { test } from "node:test";
 import fc from "fast-check";
 import { decodePumpfunTransactionDetailed } from "@bark/pumpfun";
 import { FileEventStore, runOnce } from "@bark/runner";
-import { encodeBase58, NATIVE_SOL_MINT } from "@bark/solana";
+import { decodeBase58, encodeBase58, NATIVE_SOL_MINT } from "@bark/solana";
 import { eventId, type EventEnvelope } from "@bark/stream";
 import {
   createProgramRegistry, discover, discoverLive, fixtureTradeFromIndexer, LiveProjectionFeed, parseProgramRegistry, PipelineObserver, projectEvents,
   type Commitment, type LiveHolderFact, type LiveObservation, type LiveProjectTrack, type LiveProjectionOptions, type LiveReadModel,
   type Observation, type Projection,
 } from "../src/index.js";
+import { isTransactionSignature } from "../src/projection-live-trade-pipeline.js";
 import { blockTime, fixture, LAUNCHLAB, PUMP, PUMP_SWAP, time } from "./fixtures/replay.synthetic.js";
 
 // Every transaction here is hand-built. Addresses and signatures are hashes of a label, not chain data.
@@ -809,3 +810,62 @@ test("live discovery groups, filters, sorts and pages by what was observed", () 
   assert.throws(() => discoverLive(empty, { commitment: "finalized", sort: "volume" as never }), /Unknown discovery sort/);
   assert.throws(() => discoverLive(empty, { commitment: "finalized", holderFreshnessLimitSeconds: -1 }), /freshness limit/);
 });
+
+test("a transaction signature is the base58 form of exactly 64 bytes", () => {
+  // The rule before one decode was enough: the text also had to come back from its own bytes.
+  const roundTrips = (text: string): boolean => {
+    if (text.length < 64 || text.length > 88) return false;
+    try {
+      const bytes = decodeBase58(text);
+      return bytes.length === 64 && encodeBase58(bytes) === text;
+    } catch { return false; }
+  };
+  const check = (text: string, expected: boolean, label: string): void => {
+    assert.equal(isTransactionSignature(text), expected, label);
+    assert.equal(roundTrips(text), expected, label + ", by the round trip");
+  };
+  const bytesOf = (length: number, label: number): Uint8Array =>
+    createHash("shake256", { outputLength: length }).update("signature bytes " + label).digest();
+  for (let i = 0; i < 300; i += 1) {
+    check(encodeBase58(bytesOf(64, i)), true, "64 bytes, " + i);
+    check(encodeBase58(bytesOf(63, i)), false, "63 bytes, " + i);
+    check(encodeBase58(bytesOf(65, i)), false, "65 bytes, " + i);
+    check(encodeBase58(bytesOf(64, i).fill(0, 0, i % 65)), true, "64 bytes, the first " + i % 65 + " zero");
+  }
+  check(encodeBase58(new Uint8Array(64).fill(255)), true, "the largest signature");
+  check(encodeBase58(new Uint8Array(64)), true, "all zero");
+  // These two have as many characters as a signature can have. Only the byte count refuses them.
+  const over = encodeBase58(Uint8Array.of(1, ...new Uint8Array(64)));
+  const under = encodeBase58(new Uint8Array(63).fill(255));
+  assert.deepEqual([over.length, under.length], [88, 87]);
+  check(over, false, "2^512 needs 65 bytes");
+  check(under, false, "63 bytes of 0xff");
+  for (const length of [0, 1, 63, 65, 88, 89]) check("1".repeat(length), false, length + " ones");
+
+  const good = signature("good");
+  for (const char of ["0", "O", "I", "l", " ", "\u0000", "\u0131", "\ud83d"]) {
+    for (const at of [0, 40, good.length - 1]) check(good.slice(0, at) + char + good.slice(at + 1), false, JSON.stringify(char) + " at " + at);
+  }
+  check(good + " ", false, "a trailing space");
+  const untouched = new Proxy({}, { get() { throw new Error("read"); } });
+  for (const value of [undefined, null, 64, 64n, true, Symbol("s"), [good], new String(good), { length: 64 }, decodeBase58(good), untouched]) {
+    assert.equal(isTransactionSignature(value), false);
+  }
+});
+
+test("a signature check makes one conversion and uses no BigInt", () => {
+  const text = signature("one conversion");
+  const once = conversions(() => decodeBase58(text));
+  assert.deepEqual(once, { limbArrays: 1, bigInts: 0 });
+  assert.deepEqual(conversions(() => assert.ok(isTransactionSignature(text))), once);
+});
+
+/** Counts what a base58 conversion allocates: one limb array on the fixed path, one BigInt per digit on the other. */
+function conversions(run: () => unknown): { limbArrays: number; bigInts: number } {
+  const { BigInt: bigInt, Uint16Array: limbs } = globalThis;
+  const count = { limbArrays: 0, bigInts: 0 };
+  globalThis.BigInt = new Proxy(bigInt, { apply(target, self, args) { count.bigInts += 1; return Reflect.apply(target, self, args); } });
+  globalThis.Uint16Array = new Proxy(limbs, { construct(target, args) { count.limbArrays += 1; return Reflect.construct(target, args); } });
+  try { run(); } finally { globalThis.BigInt = bigInt; globalThis.Uint16Array = limbs; }
+  return count;
+}

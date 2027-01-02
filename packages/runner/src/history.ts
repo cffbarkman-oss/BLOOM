@@ -2,7 +2,7 @@
 import { constants as bufferConstants } from "node:buffer";
 import { randomUUID } from "node:crypto";
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync,
-  readSync, renameSync, rmSync, writeFileSync } from "node:fs";
+  readSync, renameSync, rmSync, writeFileSync, type BigIntStats } from "node:fs";
 import { dirname } from "node:path";
 import type { EventSource } from "@bark/stream";
 
@@ -213,6 +213,17 @@ export function countDistinct(sets: readonly ReadonlySet<string>[]): number {
 // Bound on the journal bytes one reader keeps. A longer journal is parsed in full on every read.
 const MAX_KEPT_BYTES = 64 * 1024 * 1024;
 const BLOCK_BYTES = 2 * 1024 * 1024;
+// Two changes inside one step of the file system's clock can share a time. A step is some milliseconds
+// on ext4, xfs and tmpfs, and 1 second on some older systems. (FAT, with 2 seconds, is too coarse.)
+const SETTLED_MS = 2_000;
+
+const sameStamp = (a: BigIntStats, b: BigIntStats): boolean =>
+  a.dev === b.dev && a.ino === b.ino && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+
+/** The last change was at least `SETTLED_MS` before `now`. A time in the future is not settled.
+ * These two fields are whole milliseconds, rounded down, so an equal one may be up to 1 ms too young. */
+const isSettled = (file: BigIntStats, now: number): boolean =>
+  file.mtimeMs < now - SETTLED_MS && file.ctimeMs < now - SETTLED_MS;
 
 /** Fill `target` from `position`, or report that the file ended first. */
 function readExactly(fd: number, target: Buffer, position: number): boolean {
@@ -251,14 +262,25 @@ interface KeptRows {
   length: number;
   /** The facts parsed from exactly those bytes. */
   facts: GapFold;
+  /** The full answer of the read that kept these rows, set only if the file had settled before it. */
+  quiet: { stamp: BigIntStats; folds: readonly GapFold[] } | undefined;
 }
 
 /** Repeated reads of one gap journal, always equal to a fresh `readGapJournal`.
  *
- * Every read loads the whole file. Kept facts are used only while the file still starts with
+ * A quiet file is opened but not read. That needs the same stamp (device, inode, size, modification
+ * and change time) as at the last complete read, and a last change at least 2 seconds before that
+ * read. Any later change then gets another change time, even if the modification time is put back.
+ * A younger stamp proves nothing, and neither does one that moved during the read.
+ *
+ * Every other read loads the whole file. Kept facts are used only while the file still starts with
  * exactly the bytes they were parsed from; then only later rows are parsed. Any other content
- * (replaced, truncated, rewritten) is parsed from the start. File times are never trusted, and
- * whatever cannot be read this way is left to `readGapJournal`. */
+ * (replaced, truncated, rewritten) is parsed from the start. Whatever cannot be read this way is
+ * left to `readGapJournal`.
+ *
+ * Known limit: the system may not stamp every store through a shared memory map, nor the end of an
+ * overwrite that stalled for 2 seconds. Such a change to a quiet file is seen at its next stamp.
+ * Bark never writes a journal like that: it only appends, and an append always changes the size. */
 export class GapJournalReader {
   private readonly path: string;
   private readonly maxKeptBytes: number;
@@ -272,15 +294,20 @@ export class GapJournalReader {
   /** The folds together cover the file. They are the reader's own state: do not edit them. */
   read(): readonly GapFold[] {
     const kept = this.kept;
-    // Set again only by a complete read, so a failure on the way leaves nothing half updated.
+    // Only a complete read or a quiet file sets it again. A failure leaves nothing half updated.
     this.kept = undefined;
+    const now = Date.now(); // before the read: a later time would make the last change look older
     let fd: number | undefined;
     try {
-      fd = openSync(this.path, "r");
-      const file = fstatSync(fd);
+      fd = openSync(this.path, "r"); // a quiet file too: it must still be there and readable
+      const file = fstatSync(fd, { bigint: true });
+      if (kept?.quiet !== undefined && sameStamp(file, kept.quiet.stamp)) {
+        this.kept = kept;
+        return kept.quiet.folds;
+      }
       // A file too long for one string is unreadable evidence; readGapJournal reports it so.
       const readable = file.isFile() && file.size <= bufferConstants.MAX_STRING_LENGTH;
-      const folds = readable ? this.observe(fd, file.size, kept) : undefined;
+      const folds = readable ? this.observe(fd, file, now, kept) : undefined;
       if (folds !== undefined) return folds;
     } catch (error) {
       if (fd === undefined && (error as NodeJS.ErrnoException).code === "ENOENT") return [];
@@ -290,7 +317,8 @@ export class GapJournalReader {
     return [foldGaps([readGapJournal(this.path)])];
   }
 
-  private observe(fd: number, reported: number, kept: KeptRows | undefined): readonly GapFold[] | undefined {
+  private observe(fd: number, file: BigIntStats, now: number, kept: KeptRows | undefined): readonly GapFold[] | undefined {
+    const reported = Number(file.size);
     const known = kept !== undefined && kept.length <= reported && startsWith(fd, kept.buffer.subarray(0, kept.length)) ? kept : undefined;
     const start = known?.length ?? 0;
     let buffer = known?.buffer ?? Buffer.alloc(0);
@@ -316,8 +344,13 @@ export class GapJournalReader {
     const later = foldGaps(parseBlocks(added.subarray(0, end)));
     const facts = known === undefined ? later : end === 0 ? known.facts : extendFold(known.facts, later);
     const tail = foldGaps([parseGapRows(added.toString("utf8", end))]);
-    if (size <= this.maxKeptBytes) this.kept = { buffer, length: start + end, facts };
-    return [facts, tail];
+    const folds = [facts, tail];
+    if (size <= this.maxKeptBytes) {
+      // A file can hold more than its reported size. Its stamp then says nothing about the rest.
+      const quiet = size === reported && isSettled(file, now) && sameStamp(file, fstatSync(fd, { bigint: true }));
+      this.kept = { buffer, length: start + end, facts, quiet: quiet ? { stamp: file, folds } : undefined };
+    }
+    return folds;
   }
 }
 

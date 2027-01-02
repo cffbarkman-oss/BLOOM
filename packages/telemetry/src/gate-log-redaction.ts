@@ -83,9 +83,16 @@ export const PRODUCT_EVENT_REFUSALS = [
 const sensitiveKey = /key|secret|seed|mnemonic|passw|passcode|passphrase|credential|auth|token|jwt|bearer|cookie|session|header|url|uri|path|webhook|body|message|payload|signature|signed|signer|serialized|transaction|userid|accountid|email|address|sensitive/;
 const normalizedKey = (key: string) => key.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Returns the value only when it is a word of the vocabulary. */
+/** What `detectSecret` said about each constant word so far. It holds words of the closed lists and the field names
+ * of this module, never text from a caller, so no input can make it grow. Any other text reads as undefined.
+ * It is not a Map, because a Map key is the caller's own string. If that was cut from a longer text, all of it stays in memory. */
+const secretShaped: Record<string, boolean> = Object.create(null);
+/** Checks a word once. Call it only with a word from a list in the code, because the answer stays. */
+const looksSecret = (listed: string): boolean => secretShaped[listed] ??= detectSecret(listed);
+
+/** Returns the value only when it is in the vocabulary, a constant list in the code. */
 export function allowedWord(value: unknown, vocabulary: readonly string[]): string {
-  return typeof value === "string" && value.length <= MAX_WORD_LENGTH && !detectSecret(value) && vocabulary.includes(value) ? value : REDACTED;
+  return typeof value === "string" && value.length <= MAX_WORD_LENGTH && vocabulary.includes(value) && !looksSecret(value) ? value : REDACTED;
 }
 
 /** Reads an own data property. A getter reads as undefined and does not run. The caller has refused proxies. */
@@ -158,7 +165,7 @@ const orNull = (clean: Clean): Clean => (value, step) => value === null ? null :
 const cleanRoute: Clean = value => {
   // A literal registered route, never an arbitrary path, query or credential URL.
   const route = routeLabel(value);
-  return route === value && !detectSecret(route) ? route : UNMATCHED;
+  return route === value && !looksSecret(route) ? route : UNMATCHED;
 };
 const cleanStatus: Clean = value => typeof value === "number" && Number.isInteger(value) && value >= 100 && value <= 599 ? value : REDACTED;
 const cleanMillis: Clean = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : REDACTED;
@@ -247,6 +254,12 @@ const RULES: Readonly<Record<string, readonly [name: string, clean: Clean]>> = {
   walletaddress: ["walletAssociation", (value, step) => step.walk.wallet(value)],
   walletassociation: ["walletAssociation", (value, step) => step.walk.wallet(value)],
 };
+// Each usual spelling is checked here, once. Any other spelling comes from a caller, so each use checks it again.
+for (const [input, [written]] of Object.entries(RULES)) { looksSecret(input); looksSecret(written); }
+// Input names whose usual spelling is not in the table, and the two names that `visitObject` adds.
+for (const name of [
+  "statusCode", "rpcEndpoint", "signedTransaction", "rawTransaction", "serializedTransaction", "walletAddress", "omitted", "sensitive",
+]) looksSecret(name);
 
 /** The nearest class name that is in the vocabulary. A subclass or instance can use any text as a name. */
 function errorType(value: object): string {
@@ -286,7 +299,7 @@ function visitObject(value: object, step: Step): RedactedLogValue {
     // The text of an exception is never logged, so it is not counted for each error.
     if (native && (key === "message" || key === "stack")) continue;
     // In older V8 versions, looking up this property formats the trace, and that runs Error.prepareStackTrace.
-    if (typeof key !== "string" || key === "stack" || key.length > MAX_KEY_LENGTH || detectSecret(key)) { omitted++; continue; }
+    if (typeof key !== "string" || key === "stack" || key.length > MAX_KEY_LENGTH || (secretShaped[key] ?? detectSecret(key))) { omitted++; continue; }
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     // On a native error, `cause` and `errors` are not enumerable.
     if (descriptor === undefined || !Object.hasOwn(descriptor, "value") || !descriptor.enumerable && !native) { omitted++; continue; }

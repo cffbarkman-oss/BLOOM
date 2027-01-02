@@ -225,7 +225,9 @@ function parseRouterBuild(value: unknown, query: Query): JupiterRouterBuild {
   check(typeof outAmount === "string" && typeof otherAmountThreshold === "string");
   const out = parseUnits(outAmount);
   const minimum = parseUnits(otherAmountThreshold);
-  check(out > 0n && minimum <= out && minimum >= applyBps(out, 10_000 - slippageBps, "floor"));
+  const floor = applyBps(out, 10_000 - slippageBps, "floor");
+  check(out > 0n && (minimum === floor || minimum === applyBps(out, 10_000 - slippageBps, "ceil")));
+  check(minimum > 0n || slippageBps === 10_000);
   check(!("tipInstruction" in body) || body.tipInstruction === null);
 
   const readInstruction = (entry: unknown) => parseInstruction(entry, taker);
