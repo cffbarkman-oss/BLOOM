@@ -5,7 +5,7 @@ import { attribute } from "./attribution.js";
 import type { AttributionInput } from "./attribution.js";
 import { admitRecord, assertTime, canPublish, currentCommunity, isRemoved, isRestricted, isVisible } from "./moderation.js";
 import type { CommunityState } from "./moderation.js";
-import { conservativeContentPolicy, loadChatPolicy, parseChatPolicy } from "./policy.js";
+import { comparableText, conservativeContentPolicy, hiddenTextReason, loadChatPolicy, parseChatPolicy } from "./policy.js";
 import type { ChatPolicy, ContentPolicy } from "./policy.js";
 import type { CommunityRepository } from "./repository.js";
 import { assessAbuse, parseAbusePolicy, type AbuseEvidence, type AbusePolicy } from "./abuse.js";
@@ -51,14 +51,19 @@ function sourceReference(post: CommunityPost): AttributionInput {
 }
 
 function contentKey(post: Pick<CommunityPost, "content">): string {
-  // Ignore flat presentation and whitespace, but preserve exact link destinations.
-  const words = post.content.map(node => node.text).join("").trim().replace(/\s+/gu, " ").normalize("NFC");
+  // Only what a reader sees counts, but link destinations stay exact.
+  const words = comparableText(post.content.map(node => node.text).join(""));
   const links = post.content.flatMap(node => node.kind === "link" ? [node.href] : []);
   return JSON.stringify([words, links]);
 }
 
 function duplicateKey(post: CommunityPost): string {
   return JSON.stringify([contentKey(post), sourceReference(post)]);
+}
+
+function requireVisibleText(content: CommunityPost["content"]): void {
+  const reason = hiddenTextReason(content);
+  if (reason !== null) deny(reason);
 }
 
 /** Offline synchronous single-writer service; no subscription, ranking or trading inputs. */
@@ -105,14 +110,17 @@ export class PostingService {
     this.announcements?.require(state, post.authorId, post.projectId, [post.id, ...same.map(item => item.id)]);
   }
 
-  /** Throws the PostingDenied that post() would throw for permission or moderation. Writes nothing.
-   * It does not judge the text, the rate limit or the duplicate window. */
+  /** Throws the PostingDenied that post() would throw for permission, moderation or hidden text. Writes
+   * nothing. It does not judge length, links, the rate limit or the duplicate window. */
   checkAnnouncement(identity: CommunityIdentity, input: Pick<PostInput, "projectId" | "text" | "idempotencyKey">): void {
     if (this.writeFailed) deny("Community journal requires validated reopen", "unavailable");
     const { projectId, text, idempotencyKey } = input;
     if (!canPublish(identity, "announcement", projectId)) deny("Posting grant required");
-    this.admitAnnouncement({ id: communityPostId(identity.principalId, projectId, idempotencyKey), projectId,
-      authorId: identity.principalId, content: sanitize(text, this.policy.allowedHosts) });
+    const id = communityPostId(identity.principalId, projectId, idempotencyKey);
+    const content = sanitize(text, this.policy.allowedHosts);
+    this.admitAnnouncement({ id, projectId, authorId: identity.principalId, content });
+    // A stored announcement keeps its text, and post() returns it as it is.
+    if (this.repository.get(id) === undefined) requireVisibleText(content);
   }
 
   post(identity: CommunityIdentity, request: PostInput): CommunityPost {
@@ -155,6 +163,7 @@ export class PostingService {
     if (typeof input.text !== "string" || !input.text.trim() || input.text.length > limit) deny("Post length limit");
     const content = sanitize(input.text, this.policy.allowedHosts);
     if (!content.some(node => node.text.trim())) deny("Post length limit");
+    requireVisibleText(content);
     if (content.filter(node => node.kind === "link").length > this.policy.maxLinks) deny("Link limit");
     const now = this.clock(); assertTime(now);
     const common = { id, projectId: input.projectId, authorId: identity.principalId, createdAt: now, content, attribution };
@@ -173,7 +182,8 @@ export class PostingService {
     }
     // Existing duplicate denial and content policy remain authoritative.
     // The optional detector cannot grant admission they previously refused.
-    const duplicate = prior.some(item => now - item.createdAt < this.policy.duplicateWindowSeconds && duplicateKey(item) === duplicateKey(post));
+    const key = duplicateKey(post);
+    const duplicate = prior.some(item => now - item.createdAt < this.policy.duplicateWindowSeconds && duplicateKey(item) === key);
     if (duplicate && !this.abuse) deny("Duplicate content", "conflict");
     let accountCreatedAt: number | null = null;
     try {

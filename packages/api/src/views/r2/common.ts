@@ -32,3 +32,15 @@ export function r2EnvelopeSchema(screen: R2Screen, data: WireSchema, mode: WireS
     freshness: choices("not-established", "stale"), action: literal("blocked"), data: nullable(data) });
 }
 export const r2ModeQuery = { mode: query(modeSchema, true) };
+
+/** The one rule for an observation time in the R2 views. Sources report Unix seconds, often with
+ * milliseconds as a fraction. A usable time comes back unchanged. Null means it is not one: not a
+ * number, not finite, before the epoch, or past the safe-integer range. */
+export function observedSeconds(value: unknown): number | null {
+  return typeof value === "number" && value >= 0 && Number.isSafeInteger(Math.floor(value)) ? value : null;
+}
+/** The same rule for a wire field of whole seconds. Flooring never shows a time later than the source reported. */
+export function wholeSeconds(value: unknown): number | null {
+  const seconds = observedSeconds(value);
+  return seconds === null ? null : Math.floor(seconds);
+}

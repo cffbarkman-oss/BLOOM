@@ -165,7 +165,9 @@ function judgeVersion1(
   const reason = verdict.valid ? null : verdict.reason;
   // `verifyClaim` looks at the dates last, so both date reasons mean that the signature is good.
   // The dates settle nothing here: whether this proof was ever about this network is not known.
-  const genuine = reason === null || reason === "expired" || reason === "future-dated";
+  // "unsigned-field" comes after the dates, so the claim is good then too. It is the usual answer:
+  // `claim` always has the fields of version 2. No field of a version 1 claim is passed on.
+  const genuine = reason === null || reason === "expired" || reason === "future-dated" || reason === "unsigned-field";
   if (!genuine) return asProofReason(reason);
   return claim.mint === mint ? "network-unbound" : "wrong-subject";
 }

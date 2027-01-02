@@ -2,7 +2,7 @@ import { requireReconCompliance } from "@bark/compliance";
 /** R2 project/community, profile and own moderation reads. Visibility is owned
  * by the existing query services. This adapter accepts no write or bulk audit port. */
 import {
-  buildR2Community, buildR2Moderation, buildR2Profile, missingSocialFact, observedSocialFact, socialTimestamp,
+  buildR2Community, buildR2Moderation, buildR2Profile, missingSocialFact, observedSocialFact, socialTimestamp, wholeSeconds,
   type LaunchpadMode, type Page, type RouteMatch, type R1MarkupNode, type R2Announcement, type R2Discussion, type R2CommunityEvent,
   type R2ModerationAppeal, type R2ModerationCases, type R2ModerationState, type R2Participation,
   type R2Preferences, type R2ProfileIdentity, type R2SocialAttribution, type R2SocialFact, type R2Subscription,
@@ -144,9 +144,13 @@ function postsFact<K extends CommunityPost["kind"]>(page: Page<CommunityPost>, p
     page.nextCursor !== undefined || shown.length < views.length);
 }
 
+/** A feed sequence is a counter, not a time. A fraction is malformed and is never rounded. */
+function sequenceView(value: number): string {
+  return Number.isSafeInteger(value) && value >= 0 ? value.toString() : invalid();
+}
 function eventView(source: CommunityEvent, projectId: string): R2CommunityEvent {
   if (source.projectId !== projectId || source.source !== "bark") return invalid();
-  const base = { id: queryId(source.id, "community-event"), projectId, sequence: socialTimestamp(source.sequence), recordedAt: socialTimestamp(source.recordedAt) };
+  const base = { id: queryId(source.id, "community-event"), projectId, sequence: sequenceView(source.sequence), recordedAt: socialTimestamp(source.recordedAt) };
   if (source.kind === "community-post") return { ...base, kind: "community-post" };
   if (source.kind === "community-visibility-changed") return { ...base, kind: "community-visibility-changed", refresh: "project-posts" };
   return invalid();
@@ -163,7 +167,7 @@ function bound(binding: R2SocialBinding | null, credentialId: string, mode: Laun
     binding.viewer.credential.id === credentialId && binding.viewer.credential.scopes.includes("read") &&
     isId(binding.viewer.principalId) && Array.isArray(binding.projectIds) && Array.isArray(binding.profileIds) &&
     binding.projectIds.every(isId) && binding.profileIds.every(isId) &&
-    Number.isSafeInteger(binding.observedAt) && binding.observedAt >= 0;
+    wholeSeconds(binding.observedAt) !== null;
 }
 
 async function communityView(binding: R2SocialBinding, projectId: string) {
