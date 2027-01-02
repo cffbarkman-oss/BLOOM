@@ -45,8 +45,9 @@ function cursorScope(viewerId: string, q: string): string {
 
 function wireItem(item: SearchHit): SearchResultItem {
   return {
-    id: item.id, kind: item.kind, subjectId: item.subjectId, title: item.title, ticker: item.ticker,
-    address: item.address, label: item.label,
+    id: item.id, kind: item.kind, subjectId: item.subjectId, title: item.title,
+    ...(item.handle === undefined ? {} : { handle: item.handle }),
+    ticker: item.ticker, address: item.address, label: item.label,
     components: {
       verifiedMatch: item.components.verifiedMatch, exactAddress: item.components.exactAddress,
       textMatch: item.components.textMatch, recency: item.components.recency, barkLaunched: item.components.barkLaunched,

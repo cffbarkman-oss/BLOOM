@@ -18542,7 +18542,7 @@ Required fields: `synthetic`, `rankingVersion`, `items`, `total`, `suggestions`.
 | `barkLaunched` | required | [Inline schema 227](#inline-schema-227) |
 | `exactAddress` | required | `boolean` |
 | `recency` | required | [Inline schema 48](#inline-schema-48) |
-| `textMatch` | required | `integer`; 3 exact name or ticker; 2 all exact words; 1 prefix or skeleton; 0 address only.; `maximum` `3`; `minimum` `0` |
+| `textMatch` | required | `integer`; 3 exact name or ticker (for an item with a handle: only that handle); 2 all exact words; 1 prefix or skeleton; 0 address only.; `maximum` `3`; `minimum` `0` |
 | `verifiedMatch` | required | `boolean` |
 
 Required fields: `verifiedMatch`, `exactAddress`, `textMatch`, `recency`, `barkLaunched`.
@@ -18558,6 +18558,7 @@ Required fields: `verifiedMatch`, `exactAddress`, `textMatch`, `recency`, `barkL
 | --- | --- | --- |
 | `address` | required | [Inline schema 80](#inline-schema-80) |
 | `components` | required | [SearchRankingComponents](#schema-searchrankingcomponents) |
+| `handle` | optional | `string`; The own handle of a profile, absent for every other kind. The item is an exact handle match only when components.textMatch is 3.; `pattern` `"^[a-z0-9_]{1,32}$"` |
 | `id` | required | `string` |
 | `kind` | required | `string`; `enum` `["token","project","profile","post","room"]` |
 | `label` | required | [Inline schema 228](#inline-schema-228) |

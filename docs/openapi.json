@@ -113852,7 +113852,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 3,
-            "description": "3 exact name or ticker; 2 all exact words; 1 prefix or skeleton; 0 address only."
+            "description": "3 exact name or ticker (for an item with a handle: only that handle); 2 all exact words; 1 prefix or skeleton; 0 address only."
           },
           "recency": {
             "anyOf": [
@@ -113906,6 +113906,11 @@
           },
           "title": {
             "type": "string"
+          },
+          "handle": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "description": "The own handle of a profile, absent for every other kind. The item is an exact handle match only when components.textMatch is 3."
           },
           "ticker": {
             "anyOf": [

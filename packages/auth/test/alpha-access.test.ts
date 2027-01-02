@@ -1,10 +1,11 @@
 /**
  * Acceptance tests for the private-alpha access core, written from the spec text in
  * docs/bark/engineering/alpha/invite-waitlist.md section 8 (T-W1 to T-W7, T-W10 to T-W13, T-W16,
- * T-W21, T-W22), plus the section 2.1 rules those tests lean on.
+ * T-W21, T-W22), plus the section 2.1 rules those tests lean on. T-W20 is covered for the two budgets
+ * this module spends: contact confirmations and redemption attempts.
  *
  * Offline and deterministic: an injected integer clock, a seeded random source, a synthetic
- * eligibility port, a recording delivery fake and in-memory stores. No network, wallet or signing.
+ * eligibility port, a recording delivery fake, a rolling-hour limiter and in-memory stores. No network, wallet or signing.
  * Every account, person and notice value below is fictitious.
  */
 import assert from "node:assert/strict";
@@ -14,9 +15,11 @@ import { test } from "node:test";
 import { inspect } from "node:util";
 import {
   ACCESS_EVENT_KINDS, ACCESS_STATES, ALPHA_CONFIRMATION_PREFIX, ALPHA_INVITE_PREFIX, AlphaAccessStore,
-  CONFIRMATION_TTL_SECONDS, DEFAULT_INVITE_SECONDS, MAX_CONFIRMATION_FAILURES, MAX_INVITE_SECONDS,
+  CONFIRMATION_TTL_SECONDS, CONTACT_CONFIRMATION_BUDGET, DEFAULT_INVITE_SECONDS, MAX_ACCESS_LOG_ENTRIES,
+  MAX_CONFIRMATION_FAILURES, MAX_INVITE_SECONDS, REDEEM_INVITE_BUDGET,
   accessTransition, defaultRoleTargets, parseAlphaInviteCode,
-  type AccessEventKind, type AccessState, type AlphaAccessEvent, type AlphaAccessOptions, type AlphaRole,
+  type AccessEventKind, type AccessState, type AlphaAccessEvent, type AlphaAccessOptions, type AlphaBudget,
+  type AlphaLimitsPort, type AlphaRole,
 } from "../src/alpha-access.js";
 
 const T0 = 1_766_000_000;
@@ -44,6 +47,31 @@ function seededRandom(seed: string): (size: number) => Uint8Array {
   };
 }
 
+interface LimitCall {
+  budget: AlphaBudget;
+  subject: string;
+  now: number;
+}
+
+/** An independent limiter: at most `max` spends in any rolling window, and a refusal spends nothing. */
+function rollingLimits(calls: LimitCall[]): AlphaLimitsPort {
+  const spent = new Map<string, number[]>();
+  return {
+    consume(budget, subject, now) {
+      calls.push({ budget, subject, now });
+      const key = JSON.stringify([budget.name, subject]);
+      const recent = (spent.get(key) ?? []).filter(at => now - at < budget.windowSeconds);
+      spent.set(key, recent);
+      if (recent.length >= budget.max) return { allowed: false, retryAfterSeconds: recent[0]! + budget.windowSeconds - now };
+      recent.push(now);
+      return { allowed: true, retryAfterSeconds: 0 };
+    },
+  };
+}
+
+/** For tests of other rules that need more attempts on one invitation than a budget gives in an hour. */
+const NO_BUDGET: Partial<AlphaAccessOptions> = { limits: { consume: () => ({ allowed: true, retryAfterSeconds: 0 }) } };
+
 interface Harness {
   store: AlphaAccessStore;
   options: AlphaAccessOptions;
@@ -51,6 +79,7 @@ interface Harness {
   deliveries: { personId: string; secret: string; expiresAt: number }[];
   eligibility: { verdict: () => unknown; queries: unknown[] };
   notice: { version: () => unknown };
+  spends: LimitCall[];
 }
 
 function harness(seed = "alpha-01", overrides: Partial<AlphaAccessOptions> = {}): Harness {
@@ -58,16 +87,18 @@ function harness(seed = "alpha-01", overrides: Partial<AlphaAccessOptions> = {})
   const deliveries: Harness["deliveries"] = [];
   const eligibility: Harness["eligibility"] = { verdict: () => ALLOW, queries: [] };
   const notice: Harness["notice"] = { version: () => NOTICE };
+  const spends: LimitCall[] = [];
   const options: AlphaAccessOptions = {
     roster: ROSTER,
     eligibility: { check: query => { eligibility.queries.push(query); return eligibility.verdict(); } },
     notice: { currentVersion: () => notice.version() },
     delivery: { sendConfirmation: message => { deliveries.push({ ...message }); } },
+    limits: rollingLimits(spends),
     now: () => clock.now,
     random: seededRandom(seed),
     ...overrides,
   };
-  return { store: new AlphaAccessStore(options), options, clock, deliveries, eligibility, notice };
+  return { store: new AlphaAccessStore(options), options, clock, deliveries, eligibility, notice, spends };
 }
 
 function openWave(h: Harness, waveId = 1, seatTarget = 15): void {
@@ -472,7 +503,7 @@ test("T-W7: direct invitations after wave 1 are out of order (W9)", () => {
 // T-W10: every eligibility gate must permit (W16)
 
 test("T-W10: only a permit from the eligibility port redeems", () => {
-  const h = harness();
+  const h = harness("alpha-01", NO_BUDGET);
   openWave(h);
   const issued = issue(h, "community-organizer");
   const secret = confirm(h, issued.code);
@@ -544,7 +575,7 @@ test("T-W11: a new notice version gates sessions; the state stays active", () =>
 // T-W12: proof of contact, and five failures revoke (W17, W31)
 
 test("T-W12: the code alone never redeems; five wrong confirmations revoke", () => {
-  const h = harness();
+  const h = harness("alpha-01", NO_BUDGET);
   openWave(h);
   const issued = issue(h, "experienced-trader");
   const id = issued.invitation.inviteId;
@@ -814,6 +845,371 @@ test("removal, pause and leaving check their inputs", () => {
   assert.equal(h.store.remove(ISSUER, { personId, evidenceRefs: ["evidence-1", "evidence-2"], reason: "synthetic conduct finding" }).ok, true);
   assert.deepEqual(h.store.status(personId), { line: "removed", reason: "synthetic conduct finding", appealable: true });
   assert.deepEqual(h.store.session(personId), { ok: false, reason: "no-access" });
+});
+
+// ------------------------------------------------------------------------------------------
+// T-W20: budgets per person and per invitation (W30, W33), and a bounded refusal log
+
+const HOUR = 3_600;
+
+test("T-W20: both budgets hold the section 6 numbers and are frozen", () => {
+  assert.deepEqual(CONTACT_CONFIRMATION_BUDGET, { name: "alpha-access:contact-confirmation", max: 3, windowSeconds: HOUR });
+  assert.deepEqual(REDEEM_INVITE_BUDGET, { name: "alpha-access:redeem-invite", max: 5, windowSeconds: HOUR });
+  assert.ok(Object.isFrozen(CONTACT_CONFIRMATION_BUDGET) && Object.isFrozen(REDEEM_INVITE_BUDGET));
+});
+
+test("T-W20: 2,000 confirmation requests in one second send three messages", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "creator");
+  const results = Array.from({ length: 2_000 }, () => h.store.requestConfirmation({ code: issued.code }));
+  assert.deepEqual(results.slice(0, 3), Array(3).fill({ ok: true, expiresAt: T0 + CONFIRMATION_TTL_SECONDS }));
+  assert.deepEqual(results.slice(3), Array(1_997).fill({ ok: false, reason: "rate-limited", retryAfterSeconds: HOUR }));
+  assert.equal(h.deliveries.length, 3);
+  assert.equal(count(h, "confirmation-issued"), 3);
+  assert.equal(h.store.eventLog().length, 5, "one wave, one invitation and three confirmations");
+  assert.deepEqual(lastLog(h), { at: T0, operation: "request-confirmation", answer: "rate-limited", reason: "rate-limited", inviteId: issued.invitation.inviteId });
+  // the refused requests did not replace the third confirmation, so it still redeems
+  const last = h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: h.deliveries[2]!.secret, agreedNoticeVersion: NOTICE });
+  assert.equal(last.ok, true);
+});
+
+test("T-W20: one hour later one more confirmation is sent", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "creator");
+  for (let i = 0; i < 3; i++) confirm(h, issued.code);
+  for (const [later, retryAfterSeconds] of [[0, HOUR], [1, HOUR - 1], [HOUR - 1, 1]] as const) {
+    h.clock.now = T0 + later;
+    writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "rate-limited", retryAfterSeconds });
+  }
+  assert.equal(h.deliveries.length, 3);
+  h.clock.now = T0 + HOUR;
+  assert.deepEqual(h.store.requestConfirmation({ code: issued.code }), { ok: true, expiresAt: T0 + HOUR + CONFIRMATION_TTL_SECONDS });
+  assert.equal(h.deliveries.length, 4);
+  assert.equal(count(h, "confirmation-issued"), 4);
+});
+
+test("T-W20: a sixth redemption within an hour is rate-limited and changes nothing at all", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "beginner");
+  const secret = confirm(h, issued.code);
+  const attempt = (confirmation?: string) => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation, agreedNoticeVersion: NOTICE });
+  assert.deepEqual(attempt("bac_wrong"), { ok: false, reason: "confirmation-failed" });
+  for (let i = 0; i < 4; i++) assert.deepEqual(attempt(), { ok: false, reason: "confirmation-required" });
+  const before = h.store.snapshot();
+  assert.equal(before.invitations[0]?.state, "issued");
+  const asked = h.eligibility.queries.length;
+  // the right confirmation, a wrong one and a malformed request are all refused before any check
+  const limited = { ok: false, reason: "rate-limited", retryAfterSeconds: HOUR };
+  writesNothing(h, () => attempt(secret), limited);
+  writesNothing(h, () => attempt("bac_wrong"), limited);
+  writesNothing(h, () => h.store.redeem({ code: issued.code, requestId: "short" }), limited);
+  assert.deepEqual(lastLog(h), { at: T0, operation: "redeem", answer: "rate-limited", reason: "rate-limited", inviteId: issued.invitation.inviteId });
+  assert.equal(h.eligibility.queries.length, asked);
+  assert.equal(count(h, "confirmation-failed"), 1, "an attempt over budget is not a confirmation failure");
+  assert.deepEqual(h.store.snapshot(), before);
+  assert.deepEqual(h.store.status(issued.invitation.personId), { line: "invited", expiresAt: issued.invitation.expiresAt });
+  // the budget is the invitation's own, and it comes back after an hour
+  assert.equal(redeem(h, issue(h, "creator").code).result.ok, true);
+  h.clock.now = T0 + HOUR;
+  const fresh = confirm(h, issued.code);
+  assert.deepEqual(attempt("bac_wrong"), { ok: false, reason: "confirmation-failed" });
+  const failed = h.store.eventLog().at(-1);
+  assert.ok(failed?.kind === "confirmation-failed");
+  assert.equal(failed.data.failures, 2, "the wrong attempt over budget was never counted");
+  assert.equal(attempt(fresh).ok, true);
+});
+
+test("T-W20: five wrong confirmations still revoke within the redemption budget", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "beginner");
+  confirm(h, issued.code);
+  const attempt = () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: "bac_wrong", agreedNoticeVersion: NOTICE });
+  for (let i = 0; i < MAX_CONFIRMATION_FAILURES; i++) assert.deepEqual(attempt(), { ok: false, reason: "confirmation-failed" });
+  assert.equal(h.store.snapshot().invitations[0]?.state, "revoked");
+  writesNothing(h, attempt, { ok: false, reason: "not-valid" });
+  assert.equal(h.spends.length, 1 + MAX_CONFIRMATION_FAILURES, "a revoked code spends nothing");
+});
+
+test("T-W20: only a live invitation spends budget, and the port never sees a secret", () => {
+  const h = harness();
+  const other = harness("another-store");
+  openWave(h);
+  openWave(other);
+  const live = issue(h, "creator");
+  const revoked = issue(h, "beginner");
+  const short = issue(h, "experienced-trader", { expiresAt: T0 + 60 });
+  assert.equal(h.store.revoke(ISSUER, { inviteId: revoked.invitation.inviteId, reason: "synthetic revocation" }).ok, true);
+  h.clock.now = T0 + 60;
+  const unknown = issue(other, "creator").code;
+  const dead: [unknown, string][] = [[unknown, "not-valid"], [revoked.code, "not-valid"], [short.code, "expired"], [live.code + " ", "malformed"], [undefined, "malformed"]];
+  for (const [code, reason] of dead) {
+    for (let i = 0; i < 10; i++) {
+      assert.deepEqual(h.store.requestConfirmation({ code }), { ok: false, reason });
+      assert.deepEqual(h.store.redeem({ code, requestId: requestId() }), { ok: false, reason });
+    }
+  }
+  assert.deepEqual(h.spends, []);
+  assert.equal(h.deliveries.length, 0);
+
+  const done = redeem(h, live.code);
+  const expected = [
+    { budget: CONTACT_CONFIRMATION_BUDGET, subject: live.invitation.personId, now: T0 + 60 },
+    { budget: REDEEM_INVITE_BUDGET, subject: live.invitation.inviteId, now: T0 + 60 },
+  ];
+  assert.deepEqual(h.spends, expected);
+  // a retry of the finished redemption and a second redemption spend nothing either
+  for (let i = 0; i < 10; i++) {
+    assert.deepEqual(h.store.redeem({ code: live.code, requestId: done.requestId, confirmation: done.secret, agreedNoticeVersion: NOTICE }), { ...done.result, replay: true });
+    assert.deepEqual(h.store.redeem({ code: live.code, requestId: requestId(), agreedNoticeVersion: NOTICE }), { ok: false, reason: "not-valid" });
+  }
+  assert.deepEqual(h.spends, expected);
+  const seen = JSON.stringify(h.spends);
+  assert.equal(seen.includes(live.code.slice(ALPHA_INVITE_PREFIX.length)) || seen.includes(done.secret), false);
+  // rebuilding the store from its events spends nothing
+  assert.ok(AlphaAccessStore.fromEvents(h.store.eventLog(), h.options).ok);
+  assert.deepEqual(h.spends, expected);
+});
+
+test("T-W20: a reissued invitation gives the same person no extra messages", () => {
+  const h = harness();
+  openWave(h);
+  const first = issue(h, "creator");
+  const personId = first.invitation.personId;
+  for (let i = 0; i < 3; i++) confirm(h, first.code);
+  assert.equal(h.store.revoke(ISSUER, { inviteId: first.invitation.inviteId, reason: "synthetic revocation" }).ok, true);
+  const second = issue(h, "creator", { personId });
+  writesNothing(h, () => h.store.requestConfirmation({ code: second.code }), { ok: false, reason: "rate-limited", retryAfterSeconds: HOUR });
+  assert.equal(h.deliveries.length, 3);
+  confirm(h, issue(h, "beginner").code);
+  assert.equal(h.deliveries.length, 4, "another person has a budget of their own");
+});
+
+test("T-W20: a failed send spends the budget, so a broken relay is not hammered", () => {
+  let sends = 0;
+  const h = harness("alpha-01", { delivery: { sendConfirmation: () => { sends++; throw new Error("mail relay down"); } } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  for (let i = 0; i < 3; i++) writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "delivery-unavailable" });
+  writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "rate-limited", retryAfterSeconds: HOUR });
+  assert.equal(sends, 3);
+});
+
+test("T-W20: a missing limits port throws at construction", () => {
+  const h = harness();
+  const { limits: _limits, ...without } = h.options;
+  for (const options of [without, ...[undefined, null, {}, { consume: "3 per hour" }, () => ({ allowed: true, retryAfterSeconds: 0 })]
+    .map(limits => ({ ...h.options, limits }))]) {
+    assert.throws(() => new AlphaAccessStore(options as AlphaAccessOptions), { name: "TypeError", message: "the limits port is required" });
+    assert.throws(() => AlphaAccessStore.fromEvents([], options as AlphaAccessOptions), { name: "TypeError", message: "the limits port is required" });
+  }
+});
+
+test("T-W20: a throwing or unclear limits port refuses and sends nothing", () => {
+  let consume: () => unknown = () => ({ allowed: true, retryAfterSeconds: 0 });
+  const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  const before = h.store.snapshot();
+  const broken: (() => unknown)[] = [
+    () => { throw new Error("limiter down for synthetic-contact"); },
+    () => undefined, () => null, () => true, () => "allowed", () => ({}), () => [],
+    () => Promise.resolve({ allowed: true, retryAfterSeconds: 0 }),
+    () => Object.create({ allowed: true, retryAfterSeconds: 0 }),
+    () => ({ allowed: true }), () => ({ allowed: 1, retryAfterSeconds: 0 }), () => ({ allowed: "true", retryAfterSeconds: 0 }),
+    () => ({ allowed: true, retryAfterSeconds: 60 }), () => ({ allowed: true, retryAfterSeconds: Number.NaN }),
+    () => ({ allowed: false }), () => ({ allowed: false, retryAfterSeconds: 0 }), () => ({ allowed: false, retryAfterSeconds: -1 }),
+    () => ({ allowed: false, retryAfterSeconds: 0.5 }), () => ({ allowed: false, retryAfterSeconds: Number.POSITIVE_INFINITY }),
+    () => ({ allowed: false, retryAfterSeconds: "60" }),
+    () => ({ allowed: true, get retryAfterSeconds(): number { throw new Error("limiter down"); } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, get saved(): boolean { throw new Error("limiter down"); } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, get [Symbol("saved")](): boolean { throw new Error("limiter down"); } }),
+    // a yes has plain values only, so a promise cannot hide deeper in it
+    () => ({ allowed: true, retryAfterSeconds: 0, saved: { audit: Promise.resolve() } }),
+    () => ({ allowed: true, retryAfterSeconds: 0, [Symbol("saved")]: [Promise.resolve()] }),
+    () => ({ allowed: true, retryAfterSeconds: 0, saved: () => 0 }),
+    () => Object.assign(() => 0, { allowed: true, retryAfterSeconds: 0 }),
+  ];
+  for (const answer of broken) {
+    consume = answer;
+    writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "limits-unavailable" });
+    assert.equal(lastLog(h)?.reason, "limits-unavailable");
+    writesNothing(h, () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }),
+      { ok: false, reason: "limits-unavailable" });
+    assert.equal(lastLog(h)?.reason, "limits-unavailable");
+  }
+  assert.equal(h.deliveries.length, 1, "only the setup message was sent");
+  assert.deepEqual(h.store.snapshot(), before);
+  assert.equal(JSON.stringify(h.store.accessLog()).includes("synthetic-contact"), false, "the host's error text is not kept");
+
+  // each field is read once: an answer that turns into a yes on a second read stays a refusal
+  let reads = 0;
+  consume = () => ({ get allowed() { return ++reads > 1; }, retryAfterSeconds: 7 });
+  writesNothing(h, () => h.store.requestConfirmation({ code: issued.code }), { ok: false, reason: "rate-limited", retryAfterSeconds: 7 });
+  assert.equal(reads, 1);
+  consume = () => ({ allowed: true, retryAfterSeconds: 0 });
+  assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
+});
+
+test("T-W20: a limits port that answers later refuses at once, and its rejection never ends the process", async t => {
+  const unhandled: unknown[] = [];
+  const keep = (error: unknown): void => { unhandled.push(error); };
+  process.on("unhandledRejection", keep);
+  t.after(() => { process.off("unhandledRejection", keep); });
+  const down = () => new Error("limiter down for synthetic-contact");
+  const yes = { allowed: true, retryAfterSeconds: 0 };
+  class OtherPromise<T> extends Promise<T> {}
+  /** Takes no executor, so the language's own `then` cannot make its result with it. */
+  class SelfMadePromise extends Promise<never> { constructor() { super((_resolve, reject) => { reject(down()); }); } }
+  const pending: (() => void)[] = [];
+  let consume: () => unknown = () => yes;
+  const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  const before = h.store.snapshot();
+  const late: (() => unknown)[] = [
+    () => Promise.reject(down()),
+    async () => { throw down(); },
+    () => new Promise((_resolve, reject) => { pending.push(() => reject(down())); }),
+    () => OtherPromise.reject(down()),
+    () => ({ then: (_resolve: unknown, reject: (error: Error) => void) => { reject(down()); } }),
+    // the fields of a yes on a promise, or a promise in a field, are not an answer either
+    () => Object.assign(Promise.reject(down()), yes),
+    () => Object.assign(Promise.resolve(yes), yes),
+    () => ({ allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    () => ({ allowed: true, retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: Promise.reject(down()), retryAfterSeconds: Promise.reject(down()) }),
+    // the other field is missing or throws, and the promise is still dropped
+    () => ({ allowed: Promise.reject(down()) }),
+    () => ({ retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: Promise.reject(down()), get retryAfterSeconds() { throw down(); } }),
+    () => ({ get allowed() { throw down(); }, retryAfterSeconds: Promise.reject(down()) }),
+    () => ({ allowed: { get then() { throw down(); } }, retryAfterSeconds: Promise.reject(down()) }),
+    // so is one beside a clear yes, in a list, or in a field of a promise
+    () => ({ ...yes, saved: Promise.reject(down()) }),
+    () => [Promise.reject(down())],
+    () => Object.assign(Promise.reject(down()), { allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    () => ({ get then() { throw down(); }, allowed: Promise.reject(down()), retryAfterSeconds: 0 }),
+    // a symbol key hides nothing, and neither does a field that is not enumerable
+    () => ({ ...yes, [Symbol("saved")]: Promise.reject(down()) }),
+    () => Object.defineProperty({ ...yes }, Symbol("saved"), { value: Promise.reject(down()) }),
+    () => Object.defineProperty({ ...yes }, "saved", { value: Promise.reject(down()) }),
+    // a `then` getter with a new rejected promise on every read: own, inherited, and in a field
+    () => ({ ...yes, get then() { return Promise.reject(down()); } }),
+    () => Object.assign(Object.create({ get then() { return Promise.reject(down()); } }) as object, yes),
+    () => ({ ...yes, saved: { get then() { return Promise.reject(down()); } } }),
+    // a promise that hides its `then`, or whose class or `constructor` breaks it
+    () => Object.assign(Promise.reject(down()), yes, { then: undefined }),
+    () => Object.defineProperty(Promise.reject(down()), "then", { get() { throw down(); } }),
+    () => ({ ...yes, saved: Object.defineProperty(Promise.reject(down()), "then", { get() { throw down(); } }) }),
+    () => new SelfMadePromise(),
+    () => Object.assign(Promise.reject(down()), yes, { then: undefined, constructor: 1 }),
+    () => ({ ...yes, saved: Object.defineProperty(Promise.reject(down()), "constructor", { configurable: true, get() { return Promise.reject(down()); } }) }),
+    // another library's `then` that is async, inherited, or passes a rejected promise on
+    () => ({ ...yes, then: async () => { throw down(); } }),
+    () => Object.assign(Object.create({ then: async () => { throw down(); } }) as object, yes),
+    () => ({ then: (resolve: (value: unknown) => void) => { resolve(Promise.reject(down())); } }),
+    () => ({ then: (_resolve: unknown, reject: (reason: unknown) => void) => { reject(Promise.reject(down())); } }),
+    // a rejected promise on a function, or one thrown by the port, a field or a `then`
+    () => Object.assign(() => 0, { ...yes, saved: Promise.reject(down()) }),
+    () => { throw Promise.reject(down()); },
+    () => ({ ...yes, get saved() { throw Promise.reject(down()); } }),
+    () => ({ then: () => { throw Promise.reject(down()); } }),
+  ];
+  const operations: readonly [string, () => unknown][] = [
+    ["confirmation", () => h.store.requestConfirmation({ code: issued.code })],
+    ["redemption", () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE })],
+  ];
+  for (const answer of late) {
+    consume = answer;
+    for (const [operation, run] of operations) {
+      writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+      for (const reject of pending.splice(0)) reject();
+      await new Promise(resolve => setImmediate(resolve));
+      assert.deepEqual(unhandled, [], operation + " left a rejection unhandled: " + answer.toString());
+    }
+  }
+  assert.equal(h.deliveries.length, 1, "only the setup message was sent");
+  assert.deepEqual(h.store.snapshot(), before);
+  assert.equal(JSON.stringify(h.store.accessLog()).includes("synthetic-contact"), false, "the host's error text is not kept");
+  // plain extra fields are fine, also under a symbol
+  consume = () => ({ ...yes, limit: 5, remaining: 4, note: null, [Symbol("trace")]: "synthetic-trace" });
+  assert.equal(h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }).ok, true);
+});
+
+test("T-W20: a limits answer is read once, its `then` runs once and later, and its promise stays as it was", async () => {
+  const yes = { allowed: true, retryAfterSeconds: 0 };
+  let consume: () => unknown = () => yes;
+  const h = harness("alpha-01", { limits: { consume: () => consume() as never } });
+  openWave(h);
+  const issued = issue(h, "creator");
+  const secret = confirm(h, issued.code);
+  const operations: readonly (() => unknown)[] = [
+    () => h.store.requestConfirmation({ code: issued.code }),
+    () => h.store.redeem({ code: issued.code, requestId: requestId(), confirmation: secret, agreedNoticeVersion: NOTICE }),
+  ];
+  let reads = 0;
+  const calls: { self: unknown; handlers: string[] }[] = [];
+  /** Passes itself on. That would never end if the store followed it. */
+  const then = function (this: unknown, ...handlers: ((value: unknown) => void)[]): void {
+    calls.push({ self: this, handlers: handlers.map(handler => typeof handler) });
+    if (calls.length < 10) handlers[0]!(this);
+  };
+  const counted = { get then() { reads++; return then; } };
+  const own = Object.defineProperties({ ...yes }, Object.getOwnPropertyDescriptors(counted));
+  const inherited = Object.assign(Object.create(counted) as object, yes);
+  const foreign: [unknown, unknown][] = [[own, own], [inherited, inherited], [{ ...yes, saved: counted }, counted], [{ ...yes, [Symbol("saved")]: counted }, counted]];
+  for (const [answer, self] of foreign) {
+    consume = () => answer;
+    for (const run of operations) {
+      reads = 0;
+      calls.length = 0;
+      writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+      assert.equal(calls.length, 0, "the host's `then` never runs inside the operation");
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(reads, 1);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0]!.self, self);
+      assert.deepEqual(calls[0]!.handlers, ["function", "function"]);
+    }
+  }
+
+  class OtherPromise<T> extends Promise<T> {}
+  const shared = OtherPromise.resolve(yes);
+  const marked = Object.defineProperty(Promise.resolve(yes), "constructor", { value: OtherPromise, configurable: true });
+  const before = Object.getOwnPropertyDescriptor(marked, "constructor");
+  for (const promise of [shared, marked]) {
+    for (const answer of [promise, { ...yes, saved: promise }]) {
+      consume = () => answer;
+      for (const run of operations) writesNothing(h, run, { ok: false, reason: "limits-unavailable" });
+    }
+  }
+  assert.equal(Object.hasOwn(shared, "constructor"), false);
+  assert.ok(shared.then() instanceof OtherPromise, "the host can still use its promise");
+  assert.deepEqual(Object.getOwnPropertyDescriptor(marked, "constructor"), before);
+  assert.equal(h.deliveries.length, 1, "only the setup message was sent");
+});
+
+test("T-W20: the refusal log is bounded and counts dropped entries", () => {
+  const h = harness();
+  openWave(h);
+  const issued = issue(h, "creator");
+  assert.equal(h.store.droppedRefusals(), 0);
+  for (let i = 0; i < MAX_ACCESS_LOG_ENTRIES; i++) h.store.redeem({ code: "junk", requestId: requestId() });
+  assert.equal(h.store.accessLog().length, MAX_ACCESS_LOG_ENTRIES);
+  assert.equal(h.store.droppedRefusals(), 0, "a full log has lost nothing yet");
+  h.clock.now = T0 + 1;
+  for (let i = 0; i < 3 + 250; i++) h.store.requestConfirmation({ code: issued.code });
+  const log = h.store.accessLog();
+  assert.equal(log.length, MAX_ACCESS_LOG_ENTRIES);
+  assert.equal(h.store.droppedRefusals(), 250);
+  assert.deepEqual(log.map(entry => entry.reason), [...Array(MAX_ACCESS_LOG_ENTRIES - 250).fill("malformed"), ...Array(250).fill("rate-limited")]);
+  assert.equal(MAX_ACCESS_LOG_ENTRIES, 1_000);
 });
 
 // ------------------------------------------------------------------------------------------
