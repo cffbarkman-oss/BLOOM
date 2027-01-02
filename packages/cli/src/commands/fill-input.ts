@@ -58,12 +58,36 @@ function parseFill(value: unknown, json: string): Fill & { quoteMint: string; qu
   };
 }
 
+type Listed = { id: string; wallet: string; line: number };
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function sameFill(a: Listed, b: Listed): boolean {
+  return a.id === b.id && a.wallet === b.wallet;
+}
+
+/** A fill listed twice would count twice in PnL and volume. The wallet and the id name a fill together,
+ * because both sides of a trade can share one id. Both are case-sensitive, so the match is exact.
+ * `listed` is in line order and the sort is stable, so each repeat ends up right behind an earlier line.
+ */
+function refuseRepeats(listed: readonly Listed[]): void {
+  const sorted = [...listed].sort((a, b) => compareText(a.id, b.id) || compareText(a.wallet, b.wallet));
+  const [repeat] = sorted.filter((fill, at) => at > 0 && sameFill(fill, sorted[at - 1]!))
+    .sort((a, b) => a.line - b.line);
+  if (repeat === undefined) return;
+  const first = listed.find(fill => sameFill(fill, repeat))!;
+  throw new Error("line " + repeat.line + ": fill id is already listed for the same wallet on line " + first.line);
+}
+
 /** Validate the entire file and its common denomination before publishing analytics.
  * TODO(frontier: F16) Heterogeneous quote portfolios require separately reviewed accounting;
  * do not feed unresolved or incompatible denominations into the legacy single-unit report.
  */
 export function readFills(path: string): { fills: Fill[]; quote: Denomination | null } {
   const fills: Fill[] = [];
+  const listed: Listed[] = [];
   let quote: Denomination | null = null;
   const lines = readFileSync(path, "utf8").split("\n");
   for (const [index, line] of lines.entries()) {
@@ -83,9 +107,11 @@ export function readFills(path: string): { fills: Fill[]; quote: Denomination | 
       }
       quote = denomination;
       fills.push(fill);
+      listed.push({ id: fill.id, wallet: fill.wallet, line: index + 1 });
     } catch (error) {
       throw new Error(location + (error instanceof Error ? error.message : "invalid fill"));
     }
   }
+  refuseRepeats(listed);
   return { fills, quote };
 }
