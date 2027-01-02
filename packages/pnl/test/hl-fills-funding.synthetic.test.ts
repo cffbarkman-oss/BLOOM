@@ -420,17 +420,103 @@ test("an order shows its trigger, and an undescribed order is unknown", async ()
     assert.deepEqual(records.map((order) => [order.orderId, order.type, order.triggerPrice, order.limitPrice, order.reduceOnly]),
       [[801, type, "48395.0", "49847.0", true], [800, "limit", null, "3100.0", false]]);
   }
-  // Not described, of a new type, or the description could not be read.
-  const { read } = venue({ orders: [ORDER] });
+  // Not described, or of a new type. Every request worked, so nothing failed here.
   const undescribed = [
     historyOf({ orders: [ORDER] }), historyOf({ orders: [ORDER], details: [described(ORDER, { orderType: "Scale" })] }),
     historyOf({ orders: [ORDER], details: [described(ORDER, { isTrigger: true, triggerPx: "1.0", orderType: "Scale" })] }),
-    historyOf({}, { read: (request) => request.type === "frontendOpenOrders" ? Promise.reject(new Error("offline")) : read(request) }),
   ];
   for (const history of await Promise.all(undescribed)) {
     const { records: [order], problems } = history.mainDexOpenOrders;
     assert.deepEqual([order!.type, order!.triggerPrice, problems], ["unknown", null, []]);
   }
+});
+
+/** Every way in which a reader can fail. */
+const FAILURES: readonly (() => Promise<{ body: unknown }>)[] = [
+  () => Promise.reject(new Error("offline")), () => { throw new Error("offline"); },
+  async () => undefined as unknown as { body: unknown },
+];
+type RequestType = HyperliquidAccountRequest["type"];
+
+test("a details failure keeps the orders and reports details-failed", async () => {
+  // This stop waits for 48395. Without the details, it looks like a limit order at 49847.
+  const stop = { ...ORDER, coin: "BTC", oid: 801, limitPx: "49847.0", sz: "0.0", reduceOnly: true };
+  const details = [described(stop, { isTrigger: true, triggerPx: "48395.0", orderType: "Stop Market" }), described(ORDER)];
+  const lists = { fills: [FILL, CLOSE], funding: [payment(NOW, "0.5")], orders: [stop, ORDER], details };
+  const whole = await historyOf(lists);
+  assert.deepEqual(whole.mainDexOpenOrders.problems, []);
+  assert.deepEqual(whole.mainDexOpenOrders.records.map(({ type, triggerPrice }) => [type, triggerPrice]),
+    [["stop-market", "48395.0"], ["limit", null]]);
+
+  for (const fail of FAILURES) {
+    const { read } = venue(lists);
+    const history = await historyOf({}, { read: (request) => request.type === "frontendOpenOrders" ? fail() : read(request) });
+    assert.deepEqual(history, {
+      // Fills, funding and results do not depend on it.
+      ...whole,
+      mainDexOpenOrders: {
+        problems: ["details-failed"],
+        records: whole.mainDexOpenOrders.records.map((order) => ({ ...order, type: "unknown", triggerPrice: null })),
+      },
+    });
+    // It is named without any order too, because the failure is a fact of its own.
+    const none = await historyOf({}, { read: (request) => request.type === "frontendOpenOrders" ? fail() : venue({}).read(request) });
+    assert.deepEqual(none.mainDexOpenOrders, { records: [], problems: ["details-failed"] });
+  }
+});
+
+test("a list failure still reports read-failed", async () => {
+  const problemsWithout = async (failing: readonly RequestType[], fail: (typeof FAILURES)[number]) => {
+    const { read } = venue({ orders: [ORDER], details: [described(ORDER)] });
+    const { mainDexOpenOrders, fills, funding } =
+      await historyOf({}, { read: (request) => failing.includes(request.type) ? fail() : read(request) });
+    assert.deepEqual([fills.problems, funding.problems], [[], []]);
+    return [mainDexOpenOrders.records.length, ...mainDexOpenOrders.problems];
+  };
+  for (const fail of FAILURES) {
+    // The details alone do not make an order. Nobody knows whether it is still open.
+    assert.deepEqual(await problemsWithout(["openOrders"], fail), [0, "read-failed"]);
+    assert.deepEqual(await problemsWithout(["openOrders", "frontendOpenOrders"], fail), [0, "read-failed"]);
+    // Here only the other request failed. The two are told apart.
+    assert.deepEqual(await problemsWithout(["frontendOpenOrders"], fail), [1, "details-failed"]);
+  }
+});
+
+test("the history reads stay sequential, also after a failed one", async () => {
+  // Fills and funding take three pages each. The third one shows the end.
+  const lists = {
+    fills: fillsOf(4), funding: [1, 2, 3, 4].map((at) => payment(TODAY + at, "0.1")), orders: [ORDER],
+    details: [described(ORDER)], pageLength: 3,
+  };
+  const inOrder: readonly RequestType[] = [
+    "userFillsByTime", "userFillsByTime", "userFillsByTime", "userFunding", "userFunding", "userFunding", "openOrders",
+    "frontendOpenOrders",
+  ];
+  /** `types` has the requests in order. `most` is how many waited at the same moment. */
+  const sentWhile = async (failing: RequestType | undefined) => {
+    const { read, requests } = venue(lists);
+    let waiting = 0, most = 0;
+    const { fills, funding, mainDexOpenOrders } = await historyOf({}, {
+      read: async (request) => {
+        waiting += 1;
+        most = Math.max(most, waiting);
+        // Any other request has time to start before this answer.
+        await new Promise((resolve) => { setImmediate(resolve); });
+        const reply = await read(request);
+        waiting -= 1;
+        if (request.type === failing) throw new Error("status 429");
+        return reply;
+      },
+    });
+    const problems = [fills.problems, funding.problems, mainDexOpenOrders.problems];
+    return { most, types: requests.map(({ type }) => type), problems };
+  };
+  assert.deepEqual(await sentWhile(undefined), { most: 1, types: inOrder, problems: [[], [], []] });
+  // A chain ends with its first failure, and the next one begins after that.
+  assert.deepEqual(await sentWhile("userFillsByTime"), { most: 1, types: inOrder.slice(2), problems: [["read-failed"], [], []] });
+  assert.deepEqual(await sentWhile("userFunding"),
+    { most: 1, types: inOrder.filter((type, at) => at < 4 || type !== "userFunding"), problems: [[], ["read-failed"], []] });
+  assert.deepEqual(await sentWhile("frontendOpenOrders"), { most: 1, types: inOrder, problems: [[], [], ["details-failed"]] });
 });
 
 test("an order without a size has none, and a repeated order is refused", async () => {
