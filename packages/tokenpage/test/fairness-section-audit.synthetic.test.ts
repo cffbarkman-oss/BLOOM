@@ -19,6 +19,7 @@ import {
   type IdentitySection, type IdentitySectionInput, type MintAccountRead,
 } from "../src/identity-section.js";
 import { composeTokenPage, fairnessVerdict, type LaunchState, type TokenPageInput } from "../src/page.js";
+import type { GraduationProgressInput, GraduationSection } from "../src/tokenpage-graduation-progress.js";
 
 // Synthetic fixtures only, offline. The mints are made-up texts, not real tokens.
 const MINT = "1".repeat(31) + "2";
@@ -137,7 +138,7 @@ test("a consistent page has no findings", () => {
     sections: { identity: "complete", launch: "complete", fairness: "complete", holders: "complete" },
     address: MINT,
     addressProblem: null,
-    phase: "graduated",
+    phase: "target-reached",
     verdict: "late buyers are net up 7000 lamports",
     concentration: "below-thresholds",
     findings: [],
@@ -372,6 +373,104 @@ test("the shown phase must follow from the raise", () => {
   assert.deepEqual([codes(early), early.phase], [["phase-mismatch"], "curve"]);
   assert.equal(detailOf(early, "phase-mismatch"), "The page shows graduated. The raise figures say curve.");
   assert.deepEqual(auditedCodes({ page: withLaunch(raise(TARGET), "curve") }), ["phase-mismatch"]);
+  assert.deepEqual(auditedCodes({ page: withLaunch(raise(TARGET), "target-reached") }), []);
+  // A full raise does not show a graduation, so a page that claims one contradicts its figures.
+  const full = summarizeTokenPageFairnessAudit(input({ page: withLaunch(raise(TARGET), "graduated") }));
+  assert.deepEqual([codes(full), full.phase, full.status], [["phase-mismatch"], "target-reached", "defective"]);
+  assert.equal(detailOf(full, "phase-mismatch"), "The page shows graduated. The raise figures say target-reached.");
+});
+
+const CURVE = "SyntheticCurve111111111111111111";
+const graduationOf = (raisedUnits: bigint, migrated: boolean, over: Partial<GraduationProgressInput> = {}): GraduationProgressInput => ({
+  network: "devnet",
+  curve: {
+    network: "devnet", mint: MINT, curve: CURVE, quote: { mint: "SyntheticQuote111111111111111111", symbol: "synSOL", decimals: 9 },
+    amounts: { status: "observed", source: "synthetic", observedAt: NOW - 5, value: { raisedUnits, targetUnits: TARGET, open: true, coverage: "complete" } },
+  },
+  evidence: !migrated ? null : {
+    network: "devnet", mint: MINT, curve: CURVE, pool: "SyntheticPoo11111111111111111111", signature: "2".repeat(8) + "3".repeat(72) + "4".repeat(8),
+    slot: 4_000, commitment: "finalized", succeeded: true, source: "synthetic", observedAt: NOW - 5,
+  },
+  ...over,
+});
+/** A page with a graduation section of each kind, composed by the builder that hosts use. */
+const withSection = (graduation: GraduationProgressInput, overrides: Partial<TokenPageInput> = {}) => page(holders(), { graduation, ...overrides });
+
+test("with a graduation section the shown phase follows from it, not from the raise", () => {
+  const cases: [GraduationProgressInput, string, string[], string][] = [
+    [graduationOf(TARGET - 1n, false), "curve", [], "complete"],
+    [graduationOf(TARGET, false), "target-reached", [], "complete"],
+    [graduationOf(TARGET, true), "graduated", [], "complete"],
+    // Both parts agree that it is not known. That is still a gap, and never a pass.
+    [graduationOf(TARGET, false, { curve: null }), "unknown", ["phase-unknown"], "incomplete"],
+    [graduationOf(TARGET, true, { network: "localnet" }), "unknown", ["phase-unknown"], "incomplete"],
+  ];
+  const phases = ["curve", "target-reached", "graduated", "unknown"] as const;
+  for (const [graduation, phase, expected, status] of cases) {
+    // The raise of this page contradicts each section in turn and must not matter.
+    for (const raisedLamports of [0n, TARGET]) {
+      const view = withSection(graduation, { launch: raise(raisedLamports) });
+      assert.equal(view.phase, phase);
+      const report = summarizeTokenPageFairnessAudit(input({ page: view }));
+      assert.deepEqual([codes(report), report.phase, report.sections.launch], [expected, phase, status], phase);
+      for (const shown of phases.filter((other) => other !== phase)) {
+        const edited = summarizeTokenPageFairnessAudit(input({ page: { ...view, phase: shown } }));
+        assert.deepEqual([codes(edited), edited.phase, edited.status], [["phase-mismatch"], phase, "defective"], shown + " over " + phase);
+        assert.equal(detailOf(edited, "phase-mismatch"), "The page shows " + shown + ". The graduation section says " + phase + ".");
+      }
+    }
+  }
+  assert.equal(detailOf(summarizeTokenPageFairnessAudit(input({ page: withSection(graduationOf(0n, false, { curve: null })) })), "phase-unknown"),
+    "The page shows no known phase. The graduation section says unknown.");
+});
+
+test("a section that does not hold together supports no phase", () => {
+  const view = withSection(graduationOf(TARGET, true));
+  for (const section of [{ ...view.graduation, migration: null }, { ...view.graduation, state: "migrated" }, {}, "graduated", ["graduated"]]) {
+    const report = summarizeTokenPageFairnessAudit(input({ page: forged({ ...view, graduation: section }) }));
+    assert.deepEqual([codes(report), report.phase, report.status], [["phase-mismatch"], "unknown", "defective"], JSON.stringify(section));
+  }
+  // A page without the part is judged by its raise.
+  for (const absent of [null, undefined]) {
+    const report = summarizeTokenPageFairnessAudit(input({ page: forged({ ...view, graduation: absent }) }));
+    assert.deepEqual([codes(report), report.phase], [["phase-mismatch"], "target-reached"]);
+  }
+});
+
+test("a section stands without raise figures, and bad figures are still a finding", () => {
+  const view = withSection(graduationOf(TARGET, true));
+  const unread = summarizeTokenPageFairnessAudit(input({ page: { ...view, launch: null } }));
+  assert.deepEqual([codes(unread), unread.phase, unread.status], [["launch-missing"], "graduated", "incomplete"]);
+  for (const launch of [{ ...raise(1n), targetLamports: 0n }, { ...raise(1n), reservedReleasedBps: 10_001 }]) {
+    const report = summarizeTokenPageFairnessAudit(input({ page: { ...view, launch } }));
+    assert.deepEqual([codes(report), report.phase, report.status], [["launch-malformed"], "graduated", "defective"]);
+  }
+});
+
+test("the phase of another token is never reported for this one", () => {
+  const view = withSection(graduationOf(TARGET, true));
+  const other = { ...view, identity: { ...view.identity, mint: OTHER_MINT } };
+  const report = summarizeTokenPageFairnessAudit(input({ page: other }));
+  assert.deepEqual([codes(report), report.phase, report.status], [["page-mint-mismatch"], "unknown", "defective"]);
+  const nameless = summarizeTokenPageFairnessAudit(input({ page: forged({ ...view, identity: null }) }));
+  assert.deepEqual([codes(nameless), nameless.phase], [["page-identity-malformed"], "unknown"]);
+  // Without an identity section the page itself names the token.
+  const alone = summarizeTokenPageFairnessAudit(input({ page: view, identity: null }));
+  assert.deepEqual([codes(alone), alone.phase], [["identity-missing"], "graduated"]);
+});
+
+test("the shown phase and its section are each read once", () => {
+  const view = withSection(graduationOf(TARGET, true));
+  const reads = { phase: 0, graduation: 0, launch: 0 };
+  const later: GraduationSection = { ...view.graduation!, state: "refused", migration: null };
+  const shifting = {
+    ...view,
+    get phase() { reads.phase += 1; return reads.phase === 1 ? view.phase : "curve" as const; },
+    get graduation() { reads.graduation += 1; return reads.graduation === 1 ? view.graduation! : later; },
+    get launch() { reads.launch += 1; return reads.launch === 1 ? view.launch : null; },
+  };
+  const report = summarizeTokenPageFairnessAudit({ page: shifting, shownVerdict: fairnessVerdict(view), identity: identity(), holders: holders() });
+  assert.deepEqual([codes(report), report.phase, reads], [[], "graduated", { phase: 1, graduation: 1, launch: 1 }]);
 });
 
 test("an unknown phase is a gap beside the figures", () => {
@@ -408,13 +507,15 @@ test("late buyers under water are a warning with exact lamports", () => {
 });
 
 test("an empty flow reads differently after graduation", () => {
-  const quiet = page(holders(), { flow: flowOf(0n) });
+  const quiet = withSection(graduationOf(TARGET, true), { flow: flowOf(0n) });
   assert.deepEqual(auditedCodes({ page: quiet }), ["late-flow-absent-after-graduation"]);
+  // A full raise is not over yet: no graduation is verified.
+  assert.deepEqual(auditedCodes({ page: page(holders(), { flow: flowOf(0n) }) }), ["late-flow-unrecorded"]);
   const launch = { targetLamports: TARGET, raisedLamports: 0n, reservedReleasedBps: 0 };
   const early = page(holders(), { flow: flowOf(0n), launch });
   assert.deepEqual(auditedCodes({ page: early }), ["late-flow-unrecorded"]);
-  // Without raise figures nothing says that the curve is over.
-  assert.deepEqual(auditedCodes({ page: { ...quiet, launch: null } }), ["launch-missing", "late-flow-unrecorded"]);
+  // Without raise figures and a graduation section nothing says that the curve is over.
+  assert.deepEqual(auditedCodes({ page: forged({ ...quiet, launch: null, graduation: undefined }) }), ["launch-missing", "late-flow-unrecorded"]);
 });
 
 test("the shown line must be the one the flow gives", () => {
