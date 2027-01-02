@@ -7,7 +7,7 @@ import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { InMemoryEventLog, type LifecycleEventType, type LifecycleStepRecord, type LoggedLifecycleEvent } from "@bark/lifecycle";
+import { InMemoryEventLog, TRANSITION_TABLE, type LifecycleEventType, type LifecycleStepRecord, type LoggedLifecycleEvent } from "@bark/lifecycle";
 import {
   LIFECYCLE_ALERT_COPY, LIFECYCLE_ALERT_KINDS, NOTIFICATION_CATEGORIES, NotificationEngine, lifecycleAlertEvent,
   lifecycleAlertNotificationEvent, lifecycleNotificationEvent, type LaunchCreatorBinding, type LifecycleAlertKind,
@@ -115,7 +115,8 @@ test("each notice has its own kind, and curve completion is never called graduat
     // A graduation that is not known to be final stays neutral.
     [logged("graduation-observed", NOW + 4), "launch-stage-recorded"],
     [logged("graduation-observed", NOW + 5, { status: "unavailable", reason: "rpc timeout" }), "launch-stage-recorded"],
-    [logged("direct-pool-observed", NOW + 6, finalized), "launch-graduated"],
+    // A direct pool is its own end state (direct-pool-created). It had no curve and did not graduate.
+    [logged("direct-pool-observed", NOW + 6, finalized), "launch-stage-recorded"],
     [logged("failure-recorded", NOW + 7, finalized), "launch-needs-review"],
   ];
   for (const [record, kind] of records) {
@@ -131,6 +132,12 @@ test("each notice has its own kind, and curve completion is never called graduat
   const pending = logged("graduation-observed", NOW);
   const forged = { ...pending, event: { ...pending.event, step: { ...pending.event.step, finality: confirmed } } };
   assert.equal(lifecycleAlertNotificationEvent(forged, audience(pending), creator())?.alert, "launch-stage-recorded");
+  // The state machine decides: with final evidence, only an event that leads to `graduated` is called graduated.
+  for (const { event: type, to } of TRANSITION_TABLE) {
+    const record = logged(type, NOW, finalized);
+    const alert = lifecycleAlertNotificationEvent(record, audience(record), creator())?.alert;
+    assert.equal(alert === "launch-graduated", to === "graduated", `${type} to ${to}`);
+  }
   // Creator departure and the creator's own steps give no alert.
   for (const type of ["creator-departure-recorded", "validation-recorded", "funding-started"] as const) {
     const record = logged(type, NOW);
@@ -362,7 +369,7 @@ test("quiet hours, opt-in and opt-out keep their rules for every kind", () => {
   left.setPreference(CREATOR, optIn());
   for (const event of [launched, graduated, needsReview]) assert.equal(left.ingest(event, NOW + 51 * MINUTE).repeated, 1);
   assert.deepEqual(kinds(left, NOW + HOUR), []);
-  for (const record of [logged("direct-pool-observed", NOW + HOUR, finalized), logged("migration-started", NOW + HOUR)]) {
+  for (const record of [logged("graduation-observed", NOW + HOUR, finalized), logged("migration-started", NOW + HOUR)]) {
     assert.equal(left.ingest(alertFor(record), NOW + HOUR).noticed, 1, record.event.type);
   }
 
@@ -375,7 +382,7 @@ test("quiet hours, opt-in and opt-out keep their rules for every kind", () => {
 test("each launch has its own windows, and a neutral notice keeps today's copy", () => {
   const engine = start();
   const elsewhere = alertFor(logged("graduation-observed", NOW + 41 * MINUTE, finalized, "launch-b"));
-  const again = alertFor(logged("direct-pool-observed", NOW + 42 * MINUTE, finalized));
+  const again = alertFor(logged("graduation-observed", NOW + 42 * MINUTE, finalized));
   const at = NOW + 50 * MINUTE;
   assert.deepEqual([graduated, elsewhere, again].map(event => engine.ingest(event, at).noticed), [1, 1, 0]);
   const record = logged("publication-observed", at);

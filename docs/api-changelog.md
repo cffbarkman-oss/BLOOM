@@ -505,7 +505,7 @@ against the base of the PR or push, not only the generated file in the checkout.
   notice of the category `lifecycle` can have it, and only a launch's creator
   gets such a notice. Until now a creator could not tell these notices apart.
 - `launch-graduated` needs observed finality. A completed curve is
-  `launch-stage-recorded`.
+  `launch-stage-recorded`. So is a direct pool, which never graduates.
 - `alert` says what was recorded when the notice was made. It is not the
   launch's status now: open `href` for that.
 - All other items have no `alert` field, never a `null`. Their fields, order,

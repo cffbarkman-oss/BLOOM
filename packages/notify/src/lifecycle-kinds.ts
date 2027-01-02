@@ -150,11 +150,14 @@ export function lifecycleAlertEvent(record: LoggedLifecycleEvent, audience: Proj
 }
 
 /** The same alert as NotificationEngine.ingest takes it. There `kind` is the category and `alert`
- * the alert kind. The arguments and the refusals are those of lifecycleAlertEvent. */
+ * the alert kind. The arguments, the refusals and the event ID are those of lifecycleAlertEvent.
+ * One kind differs. SPEC 2.4 gives a final direct pool L2, but that launch is `direct-pool-created`
+ * and never `graduated` (packages/lifecycle/src/table.ts). Its creator gets the neutral L1. */
 export function lifecycleAlertNotificationEvent(record: LoggedLifecycleEvent, audience: ProjectAudience,
   creator: LaunchCreatorBinding): NotificationEvent | null {
   const event = lifecycleAlertEvent(record, audience, creator);
   if (event === null) return null;
   const { synthetic, eventId, category, kind, subjectId, recipientIds, observedAt } = event;
-  return Object.freeze({ synthetic, eventId, kind: category, alert: kind, subjectId, recipientIds, observedAt });
+  const alert = kind === "launch-graduated" && record.event.type !== "graduation-observed" ? "launch-stage-recorded" : kind;
+  return Object.freeze({ synthetic, eventId, kind: category, alert, subjectId, recipientIds, observedAt });
 }
