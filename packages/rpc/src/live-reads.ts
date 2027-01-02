@@ -154,6 +154,23 @@ function transactionOf(result: unknown, asked: string): LiveTransaction | null |
   return { ...known, meta: { err, logMessages: logMessages as string[] | null, innerInstructions, preTokenBalances, postTokenBalances } };
 }
 
+/** `text()`, but an abort always ends it. Node's fetch can forget its signal when a major GC runs after the headers are in. */
+async function textOf(response: Awaited<ReturnType<FetchLike>>, signal: AbortSignal | undefined): Promise<string> {
+  if (!signal || !response.body) return response.text();
+  const reader = response.body.getReader();
+  const stop = () => { reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", stop, { once: true });
+  if (signal.aborted) stop();
+  const chunks: Uint8Array[] = [];
+  try {
+    for (let part = await reader.read(); !part.done; part = await reader.read()) chunks.push(part.value);
+  } finally {
+    signal.removeEventListener("abort", stop);
+  }
+  signal.throwIfAborted(); // A cancelled read ends like a finished one. Half a body must not pass for a whole one.
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 /** Bad options throw at once. Nothing is sent before the first call. */
 export function createLiveReads(options: LiveReadsOptions): LiveReads {
   const { url, fetchImpl, genesisHash, onRequest } = options;
@@ -197,7 +214,7 @@ export function createLiveReads(options: LiveReadsOptions): LiveReads {
         redirect: "error",
       });
       ({ status, ok: isOk } = response);
-      text = await response.text();
+      text = await textOf(response, signal);
     } catch {
       // What was thrown can name the whole URL, so it is not passed on.
       throw new RpcError("transport failure", url, { status });

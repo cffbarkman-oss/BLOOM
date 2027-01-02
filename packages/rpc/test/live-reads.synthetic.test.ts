@@ -5,6 +5,8 @@
  * public genesis hashes.
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { getEventListeners } from "node:events";
 import { describe, test } from "node:test";
 import { inspect } from "node:util";
 import {
@@ -530,6 +532,111 @@ describe("stopping and setting up", () => {
       await assert.rejects(call(between.reads, "confirmed", stop.signal), isRefused("transport failure"));
       assert.deepEqual(between.methods(), ["getGenesisHash"]);
     }
+  });
+
+  /** A reply whose body is a stream. Its `text()` never settles, like that of a fetch that has lost its signal. */
+  function streamed(chunks: readonly Uint8Array[], isComplete: boolean) {
+    const seen = { cancelled: 0 };
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(chunk);
+        if (isComplete) controller.close();
+      },
+      cancel() { seen.cancelled += 1; },
+    });
+    return { seen, reply: { ok: true, status: 200, body, text: () => new Promise<string>(() => {}) } satisfies Reply };
+  }
+  const bytes = (text: string) => new TextEncoder().encode(text);
+  /** Fails a read that hangs, instead of the whole file. */
+  const soon = <T>(reading: Promise<T>) => {
+    let timer: NodeJS.Timeout;
+    const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("the read did not end")), 2_000); });
+    return Promise.race([reading, late]).finally(() => clearTimeout(timer));
+  };
+
+  for (const [method, call] of [...READS, ["getGenesisHash", (reads: LiveReads, _?: LiveCommitment, signal?: AbortSignal) => reads.getGenesisHash(signal)] as const]) {
+    test("an abort ends a read with a stalled body and cancels the stream: " + method, async () => {
+      const whole = JSON.stringify({ jsonrpc: "2.0", id: 2, result: GOOD[method] });
+      // The last one has the whole answer, but its stream is still open. So nobody knows that it is whole.
+      for (const chunks of [[], [bytes(whole.slice(0, 20))], [bytes(whole)]]) {
+        const { seen, reply } = streamed(chunks, false);
+        const { reads, answers } = setup();
+        await reads.proveCluster();
+        answers[method] = () => reply;
+        const stop = new AbortController();
+        const reading = call(reads, "confirmed", stop.signal);
+        await settle();
+        assert.equal(seen.cancelled, 0);
+        stop.abort(new Error(MARKED_URL));
+        await assert.rejects(soon(reading), (error: unknown) => isRefused("transport failure")(error) && !inspect(error).includes(MARK));
+        assert.equal(seen.cancelled, 1);
+        assert.deepEqual(getEventListeners(stop.signal, "abort"), []);
+      }
+    });
+  }
+
+  test("an abort while the headers come in closes the stream too", async () => {
+    const stop = new AbortController();
+    const { seen, reply } = streamed([bytes("{")], false);
+    const { reads } = setup({ getSlot: () => { stop.abort(); return reply; } });
+    await assert.rejects(soon(reads.getSlot("confirmed", stop.signal)), isRefused("transport failure"));
+    assert.equal(seen.cancelled, 1);
+  });
+
+  test("a body that comes in pieces is read whole, and leaves no listener on the signal", async () => {
+    const { signal } = new AbortController();
+    const err = { InstructionError: [0, "Größe €"] };
+    const { reads, answers } = setup();
+    await reads.proveCluster(signal);
+    answers.getSignaturesForAddress = ({ id }) => {
+      // One byte at a time, so each longer character is cut.
+      const whole = bytes(JSON.stringify({ jsonrpc: "2.0", id, result: [row("T", 120, { err })] }));
+      return streamed(Array.from(whole, (byte) => Uint8Array.of(byte)), true).reply;
+    };
+    const found = await soon(reads.getSignaturesForAddress({ address: CURVE, limit: 1 }, "confirmed", signal));
+    assert.deepEqual(found.map((one) => one.err), [err]);
+    assert.deepEqual(getEventListeners(signal, "abort"), []);
+  });
+
+  test("an abort ends a stalled read of Node's own fetch after a major GC", () => {
+    // Node 22 loses the signal to such a GC. Each case prints how the read ended once the server saw the connection close.
+    const program = `
+      import { createServer } from "node:http";
+      import { setTimeout as sleep } from "node:timers/promises";
+      const { createLiveReads } = await import(process.argv[1]);
+      const genesisHash = process.argv[2];
+      const cases = await Promise.all(["headers", "half"].map(async (kind) => {
+        const [stalled, closed] = [Promise.withResolvers(), Promise.withResolvers()];
+        const server = createServer(async (request, response) => {
+          const { id, method } = JSON.parse(Buffer.concat(await request.toArray()).toString());
+          if (method === "getGenesisHash") { response.end(JSON.stringify({ jsonrpc: "2.0", id, result: genesisHash })); return; }
+          response.on("close", closed.resolve);
+          response.flushHeaders();
+          if (kind === "half") response.write('{"jsonrpc":');
+        });
+        await new Promise((resolve) => { server.listen(0, "127.0.0.1", resolve); });
+        const fetchImpl = async (url, init) => {
+          const response = await fetch(url, init);
+          if (init.body.includes("getSlot")) stalled.resolve();
+          return response;
+        };
+        const reads = createLiveReads({ url: "http://127.0.0.1:" + server.address().port, genesisHash, fetchImpl });
+        const stop = new AbortController();
+        const ended = reads.getSlot("confirmed", stop.signal).then(() => "an answer", (error) => error.message.split(" (")[0]);
+        await stalled.promise;
+        return { kind, stop, ended: Promise.all([ended, closed.promise]).then(([outcome]) => outcome) };
+      }));
+      for (let i = 0; i < 4; i += 1) { await sleep(50); globalThis.gc(); }
+      for (const { stop } of cases) stop.abort(new Error("synthetic shutdown"));
+      const late = sleep(5000, "open");
+      for (const { kind, ended } of cases) console.log(kind, await Promise.race([ended, late]));
+      process.exit(0);
+    `;
+    const liveReads = new URL("../src/live-reads.js", import.meta.url).href;
+    const result = spawnSync(process.execPath, ["--expose-gc", "--input-type=module", "--eval", program, liveReads, DEVNET],
+      { encoding: "utf8", timeout: 60_000 });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trim().split("\n"), ["headers transport failure", "half transport failure"]);
   });
 
   test("a caller who gives up does not end another caller's read", async () => {
