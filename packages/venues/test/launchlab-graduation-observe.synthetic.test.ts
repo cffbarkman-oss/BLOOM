@@ -220,7 +220,7 @@ test("recorded devnet graduation joins curve, migration, successor and fee", () 
   assert.equal(record.cluster, "devnet");
   assert.deepEqual(record.curve, {
     address: RECORDED.curve.address, programId: RAYDIUM_DEVNET_PROGRAM_IDS.launchLab, slot: RECORDED.readSlot,
-    state: "eligible", status: "migrated", baseMint: BASE_MINT, quoteMint: WSOL, creator: LAUNCH_CREATOR,
+    state: "migrated", status: "migrated", baseMint: BASE_MINT, quoteMint: WSOL, creator: LAUNCH_CREATOR,
     realQuote: 50_000_001n, targetQuote: 50_000_000n, progressBps: 10_000, progressPpm: 1_000_000,
   });
   assert.deepEqual(record.migration, {
