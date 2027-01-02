@@ -689,6 +689,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `mkdtempSync(join(tmpdir(), "bark-fail-"))`, `mkdtempSync(join(tmpdir(), "bark-fail-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-migration-"))`, `mkdtempSync(join(tmpdir(), "bark-scenario-"))` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
+| [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `appendFileSync(this.#path)`, `fsyncSync(directory)`, `openSync(dirname(this.#path), flags: "r")` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
 | [packages/market/src/watchlist.ts](../../packages/market/src/watchlist.ts) | `fsyncSync(entry)`, `openSync(path, flags: "r")`, `openSync(staged, flags: "wx")`, `renameSync(staged, target)`, `rmSync(staged)` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(file)`, `ftruncateSync(file)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: "a")` |
@@ -1243,11 +1244,13 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/compliance/src/privacy.ts](../../packages/compliance/src/privacy.ts) | `BigInt`, `JSON.stringify` |
 | [packages/costs/src/gate-rpc-budget.ts](../../packages/costs/src/gate-rpc-budget.ts) | `JSON.parse`, `JSON.stringify`, `URL` |
 | [packages/curve/src/config.ts](../../packages/curve/src/config.ts) | `.decode`, `BigInt`, `JSON.parse`, `TextDecoder`, `URL`, `parseConfigurationA` |
+| [packages/curve/src/sell-progress-label.ts](../../packages/curve/src/sell-progress-label.ts) | `BigInt` |
 | [packages/embed/src/bridge-route-choice-embed.ts](../../packages/embed/src/bridge-route-choice-embed.ts) | `BigInt` |
 | [packages/embed/src/embed.ts](../../packages/embed/src/embed.ts) | `Buffer.from`, `JSON.stringify`, `URL`, `URLSearchParams` |
 | [packages/embedded/src/hyperliquid-testnet-status.ts](../../packages/embedded/src/hyperliquid-testnet-status.ts) | `.text`, `BigInt`, `JSON.parse`, `JSON.stringify`, `parseReply` |
 | [packages/embedded/src/provider-cost-matrix.ts](../../packages/embedded/src/provider-cost-matrix.ts) | `BigInt` |
 | [packages/eval/src/labelling.ts](../../packages/eval/src/labelling.ts) | `JSON.parse`, `parseLabels` |
+| [packages/eval/src/m2-rehearsal-score.ts](../../packages/eval/src/m2-rehearsal-score.ts) | `BigInt`, `JSON.stringify` |
 | [packages/eval/src/protocol.ts](../../packages/eval/src/protocol.ts) | `JSON.parse`, `JSON.stringify`, `parseHoldoutLabels`, `validateEvalProtocol` |
 | [packages/eval/src/replay-capture-records.ts](../../packages/eval/src/replay-capture-records.ts) | `JSON.parse`, `JSON.stringify` |
 | [packages/eval/src/signal-cache.ts](../../packages/eval/src/signal-cache.ts) | `JSON.parse` |
@@ -1328,6 +1331,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `.decode`, `TextDecoder`, `URL`, `parseLedgerConfig` |
 | [packages/ledger/src/integer-json.ts](../../packages/ledger/src/integer-json.ts) | `JSON.parse`, `parseIntegerJson` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `.decode`, `JSON.stringify`, `TextDecoder` |
+| [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
 | [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
 | [packages/lifecycle/src/harness.ts](../../packages/lifecycle/src/harness.ts) | `JSON.stringify` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeLine` |
