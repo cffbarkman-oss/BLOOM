@@ -51803,7 +51803,9 @@
                 "type": "string",
                 "enum": [
                   "curve",
-                  "graduated"
+                  "target-reached",
+                  "graduated",
+                  "unknown"
                 ]
               },
               "candles": {
@@ -113741,6 +113743,15 @@
               "unknown"
             ],
             "description": "Unknown means the notice may already have been read before a service restart. It is never unread."
+          },
+          "alert": {
+            "type": "string",
+            "enum": [
+              "launch-stage-recorded",
+              "launch-graduated",
+              "launch-needs-review"
+            ],
+            "description": "Only on a lifecycle notice to a launch's creator. It says what was recorded when the notice was made. It is not the launch's status now. A lifecycle notice without it only says that a status changed."
           }
         },
         "required": [

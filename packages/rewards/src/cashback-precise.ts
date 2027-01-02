@@ -37,19 +37,25 @@ export function validatePreciseProgram(program: PreciseCashbackProgram): Precise
     errors.push({ code: "no-tiers", message: "a cashback program needs at least one tier" });
     return errors;
   }
-  if (!Number.isInteger(program.maxCashbackCentiBps) || program.maxCashbackCentiBps > CENTI_BPS_PER_WHOLE) {
-    errors.push({ code: "max-above-whole", message: "a rebate cannot exceed the fee it refunds" });
+  const max = program.maxCashbackCentiBps;
+  if (!Number.isInteger(max) || max < 0 || max > CENTI_BPS_PER_WHOLE) {
+    errors.push({ code: "max-above-whole", message: "cashback ceiling must be an integer from 0 to " + CENTI_BPS_PER_WHOLE + " centiBps" });
   }
   if (program.tiers[0]!.minVolumeLamports !== 0n) {
     errors.push({ code: "first-tier-not-zero", message: "the first tier must start at zero volume" });
   }
-  let previous = -1n;
-  for (const tier of program.tiers) {
-    if (tier.minVolumeLamports <= previous) errors.push({ code: "tiers-not-ascending", message: "tiers must ascend by volume" });
-    if (!Number.isInteger(tier.cashbackCentiBps) || tier.cashbackCentiBps < 0 || tier.cashbackCentiBps > program.maxCashbackCentiBps) {
-      errors.push({ code: "tier-out-of-range", message: "tier " + tier.name + " pays " + tier.cashbackCentiBps + " centiBps, outside 0.." + program.maxCashbackCentiBps });
+  let previousVolume = -1n;
+  for (const [i, tier] of program.tiers.entries()) {
+    const volume = tier.minVolumeLamports;
+    // The opening tier already requires 0n. Never coerce either threshold.
+    const outOfOrder = typeof volume === "bigint" && typeof previousVolume === "bigint" && volume <= previousVolume;
+    if ((i > 0 && typeof volume !== "bigint") || outOfOrder) {
+      errors.push({ code: "tiers-not-ascending", message: "tiers must ascend by whole lamports of volume" });
     }
-    previous = tier.minVolumeLamports;
+    if (!Number.isInteger(tier.cashbackCentiBps) || tier.cashbackCentiBps < 0 || tier.cashbackCentiBps > max) {
+      errors.push({ code: "tier-out-of-range", message: "tier " + tier.name + " pays " + tier.cashbackCentiBps + " centiBps, outside 0.." + max });
+    }
+    previousVolume = volume;
   }
   return errors;
 }

@@ -5,6 +5,8 @@ export interface NotificationInboxItem {
   readonly synthetic: true;
   readonly id: string;
   readonly category: "launch" | "lifecycle" | "claims" | "social" | "support" | "moderation" | "wallet-activity" | "market-alert";
+  /** What a creator's notice is about. Only a lifecycle notice has it, and not every one. */
+  readonly alert?: "launch-stage-recorded" | "launch-graduated" | "launch-needs-review";
   readonly title: string;
   readonly body: string;
   readonly href: string;
@@ -39,7 +41,9 @@ export const notifySchemas = {
     synthetic: literal(true), id, category: choices("launch", "lifecycle", "claims", "social", "support", "moderation", "wallet-activity", "market-alert"),
     title: str, body: str, href, createdAt: nonnegative, acknowledgedAt: nullable(nonnegative),
     read: { ...choices("read", "unread", "unknown"), description: "Unknown means the notice may already have been read before a service restart. It is never unread." },
-  }),
+    alert: { ...choices("launch-stage-recorded", "launch-graduated", "launch-needs-review"),
+      description: "Only on a lifecycle notice to a launch's creator. It says what was recorded when the notice was made. It is not the launch's status now. A lifecycle notice without it only says that a status changed." },
+  }, ["alert"]),
   NotificationInboxPage: obj({ synthetic: literal(true),
     coverage: { ...choices("complete", "partial", "stale", "unknown"),
       description: "How much of this user's read history the service knows. Unless it is complete, notices may be missing and an empty inbox does not mean nothing new." },

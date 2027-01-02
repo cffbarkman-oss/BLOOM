@@ -15,7 +15,7 @@
  * A copy holds no preferences, so loading one never brings back an old choice.
  * This module only checks and labels. It keeps nothing and does no input or output. */
 import { isNotificationTime, record, validId } from "./preferences.js";
-import { NOTIFICATION_CATEGORIES, type InboxItem, type NotificationCategory } from "./types.js";
+import { LIFECYCLE_ALERT_KINDS, NOTIFICATION_CATEGORIES, type InboxItem, type LifecycleAlertKind, type NotificationCategory } from "./types.js";
 
 /** "unread" is a claim: the owner has not acknowledged this notice, in this
  * process or an earlier one. Where that is not known, the label is "unknown". */
@@ -46,6 +46,8 @@ export interface SavedNotice {
 export interface SavedNotificationEvent {
   readonly eventId: string;
   readonly category: NotificationCategory;
+  /** The event's alert kind. Left out if it had none, as in every copy from before alert kinds. */
+  readonly alert?: LifecycleAlertKind;
   readonly subjectId: string;
   readonly observedAt: number;
   readonly notice: SavedNotice | null;
@@ -115,6 +117,11 @@ export interface ReadableNotifications {
   readonly refused: number;
 }
 
+/** The alert kind as a field. Without a kind there is no field, as before alert kinds. */
+export function alertField(alert: LifecycleAlertKind | undefined): { readonly alert?: LifecycleAlertKind } {
+  return alert === undefined ? {} : { alert };
+}
+
 /** The most entries that an engine can hold for one user. */
 const MAX_SAVED_EVENTS = 100_000;
 const MAX_TEXT = 4096;
@@ -140,32 +147,37 @@ function valuesOf(value: unknown): readonly unknown[] | undefined {
   }
 }
 
-function savedNotice(value: unknown, category: NotificationCategory, id: string, observedAt: number, savedAt: number): SavedNotice | undefined {
+function savedNotice(value: unknown, category: NotificationCategory, alert: LifecycleAlertKind | undefined, id: string, observedAt: number,
+  savedAt: number): SavedNotice | undefined {
   const fields = record(value, ["item", "notBefore", "read"]);
-  const item = record(fields?.item, ["synthetic", "id", "category", "title", "body", "href", "createdAt", "acknowledgedAt"]);
-  if (!fields || !item || item.synthetic !== true || item.id !== id || item.category !== category ||
+  const item = record(fields?.item, ["synthetic", "id", "category", "alert", "title", "body", "href", "createdAt", "acknowledgedAt"]);
+  if (!fields || !item || item.synthetic !== true || item.id !== id || item.category !== category || item.alert !== alert ||
     !isText(item.title) || !isText(item.body) || !isInternalPath(item.href) ||
     !isNotificationTime(item.createdAt) || item.createdAt < observedAt || item.createdAt > savedAt ||
     !isNotificationTime(fields.notBefore) || fields.notBefore < item.createdAt) return undefined;
   const { title, body, href, createdAt, acknowledgedAt } = item;
   const { notBefore, read } = fields;
+  const named = { synthetic: true as const, id, category, ...alertField(alert) };
   // The label and the acknowledgement time must agree. A missing time is not "unread".
   if (acknowledgedAt === null) {
     if (read !== "unread" && read !== "unknown") return undefined;
-    return Object.freeze({ item: Object.freeze({ synthetic: true, id, category, title, body, href, createdAt, acknowledgedAt }), notBefore, read });
+    return Object.freeze({ item: Object.freeze({ ...named, title, body, href, createdAt, acknowledgedAt }), notBefore, read });
   }
   if (read !== "read" || !isNotificationTime(acknowledgedAt) || acknowledgedAt < notBefore || acknowledgedAt > savedAt) return undefined;
-  return Object.freeze({ item: Object.freeze({ synthetic: true, id, category, title, body, href, createdAt, acknowledgedAt }), notBefore, read });
+  return Object.freeze({ item: Object.freeze({ ...named, title, body, href, createdAt, acknowledgedAt }), notBefore, read });
 }
 
 function savedEvent(value: unknown, savedAt: number, noticeId: (eventId: string) => string): SavedNotificationEvent | undefined {
-  const fields = record(value, ["eventId", "category", "subjectId", "observedAt", "notice"]);
+  const fields = record(value, ["eventId", "category", "alert", "subjectId", "observedAt", "notice"]);
   const category = NOTIFICATION_CATEGORIES.find(name => name === fields?.category);
-  if (!fields || category === undefined || !validId(fields.eventId) || !validId(fields.subjectId) ||
+  const alert = LIFECYCLE_ALERT_KINDS.find(kind => kind === fields?.alert);
+  // An unknown kind, or one outside lifecycle, must not load as a neutral notice.
+  if (!fields || category === undefined || fields.alert !== alert || (alert !== undefined && category !== "lifecycle") ||
+    !validId(fields.eventId) || !validId(fields.subjectId) ||
     !isNotificationTime(fields.observedAt) || fields.observedAt > savedAt) return undefined;
   const { eventId, subjectId, observedAt } = fields;
-  const notice = fields.notice === null ? null : savedNotice(fields.notice, category, noticeId(eventId), observedAt, savedAt);
-  return notice === undefined ? undefined : Object.freeze({ eventId, category, subjectId, observedAt, notice });
+  const notice = fields.notice === null ? null : savedNotice(fields.notice, category, alert, noticeId(eventId), observedAt, savedAt);
+  return notice === undefined ? undefined : Object.freeze({ eventId, category, ...alertField(alert), subjectId, observedAt, notice });
 }
 
 /** Check the host's answer. Undefined means that nothing in it can be used: the

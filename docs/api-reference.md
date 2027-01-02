@@ -17547,6 +17547,7 @@ Required fields: `synthetic`, `acknowledged`, `id`, `acknowledgedAt`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `acknowledgedAt` | required | [Inline schema 48](#inline-schema-48) |
+| `alert` | optional | `string`; Only on a lifecycle notice to a launch's creator. It says what was recorded when the notice was made. It is not the launch's status now. A lifecycle notice without it only says that a status changed.; `enum` `["launch-stage-recorded","launch-graduated","launch-needs-review"]` |
 | `body` | required | `string` |
 | `category` | required | `string`; `enum` `["launch","lifecycle","claims","social","support","moderation","wallet-activity","market-alert"]` |
 | `createdAt` | required | `integer`; `minimum` `0` |
@@ -20222,7 +20223,7 @@ No scalar constraints declared
 | `identity` | required | [Inline schema 304](#inline-schema-304) |
 | `launch` | required | [Inline schema 305](#inline-schema-305) |
 | `markers` | required | [Inline schema 306](#inline-schema-306) |
-| `phase` | required | `string`; `enum` `["curve","graduated"]` |
+| `phase` | required | `string`; `enum` `["curve","target-reached","graduated","unknown"]` |
 | `risks` | required | [Inline schema 307](#inline-schema-307) |
 
 Required fields: `identity`, `phase`, `candles`, `markers`, `cost`, `risks`, `highestRisk`, `concentration`, `flow`, `launch`, `authenticity`, `generatedAt`.
