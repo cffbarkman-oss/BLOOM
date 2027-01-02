@@ -120,6 +120,11 @@ function readFeeConfig(fees: unknown): AmmFeeConfig {
  * a non-negative bigint, and a virtualQuote that is not a bigint.
  */
 export function effectiveQuote(reserves: PoolReserves): bigint {
+  return readDepth(reserves).effQuote;
+}
+
+/** Keep the validated base alongside the signed depth for spot pricing. */
+function readDepth(reserves: PoolReserves): { base: bigint; effQuote: bigint } {
   if (reserves === null || typeof reserves !== "object") {
     throw new TypeError("reserves must be a PoolReserves object");
   }
@@ -129,7 +134,7 @@ export function effectiveQuote(reserves: PoolReserves): bigint {
   if (typeof virtualQuote !== "bigint") {
     throw new TypeError("reserves.virtualQuote must be a bigint");
   }
-  return quote + virtualQuote;
+  return { base, effQuote: quote + virtualQuote };
 }
 
 export interface AmmFees {
@@ -228,21 +233,27 @@ export interface AmmBuyQuote {
   priceImpact: number;
 }
 
-/** Spot price in quote units per base unit, on effective depth. */
+/**
+ * Quote units per base unit. Effective depth must be positive,
+ * even for an empty base (which returns zero).
+ */
 export function spotPrice(reserves: PoolReserves): number {
-  const effQuote = effectiveQuote(reserves);
-  if (reserves.base === 0n) {
-    return 0;
-  }
-  return Number(effQuote) / Number(reserves.base);
+  const { base, effQuote } = readDepth(reserves);
+  assertPositiveDepth(effQuote);
+  return base === 0n ? 0 : Number(effQuote) / Number(base);
 }
 
-/** Pricing needs base on one side and positive effective quote depth on the other. */
-function assertPriceable(reserves: PoolReserves): bigint {
-  const effQuote = effectiveQuote(reserves);
-  if (reserves.base <= 0n || effQuote <= 0n) {
+function assertPositiveDepth(depth: bigint): void {
+  if (depth <= 0n) {
     throw new RangeError("Pool has no priceable depth");
   }
+}
+
+/** Trade quotes require positive depth on both sides. */
+function assertPriceable(reserves: PoolReserves): bigint {
+  const effQuote = effectiveQuote(reserves);
+  assertPositiveDepth(reserves.base);
+  assertPositiveDepth(effQuote);
   return effQuote;
 }
 

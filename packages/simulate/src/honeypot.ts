@@ -20,6 +20,9 @@ export interface SimulationRequest {
   params: [string, Record<string, unknown>];
 }
 
+/** Padded base64 in the standard alphabet. It also matches "", which has its own refusal. */
+const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u;
+
 /**
  * Builds a simulateTransaction call for an already-built sell transaction.
  *
@@ -27,10 +30,19 @@ export interface SimulationRequest {
  * needed and no key ever touches the path. It is sent explicitly rather than left to the RPC
  * default. replaceRecentBlockhash is deliberately false: the point is to test the transaction the
  * user would actually send, not a repaired version of it.
+ *
+ * The input is not trusted: it throws on anything but non-empty padded base64 and one of the two
+ * commitments. The transaction is not decoded here.
  */
 export function buildSellSimulation(transactionBase64: string, commitment: "processed" | "confirmed" = "confirmed"): SimulationRequest {
-  if (transactionBase64.length === 0) {
+  if (transactionBase64 === "") {
     throw new Error("a simulation needs a serialized transaction");
+  }
+  if (typeof transactionBase64 !== "string" || !BASE64.test(transactionBase64)) {
+    throw new Error("a simulation needs a padded base64 transaction");
+  }
+  if (commitment !== "processed" && commitment !== "confirmed") {
+    throw new Error("a simulation runs at processed or confirmed commitment");
   }
   return {
     jsonrpc: "2.0",
@@ -249,13 +261,27 @@ export function honeypotFactor(detail: VerdictDetail):
     sentence: "the sell path could not be simulated: " + (Array.isArray(reasons) ? reasons.join("; ") : "no reason given") };
 }
 
+/** A shortfall under this many simulations is taken as rounding in the rate. */
+const RATE_ROUNDING = 2 ** -20;
+
 /**
- * How many simulations a minute Bark can afford at a given RPC rate limit.
+ * How many simulations a minute Bark can afford at a given RPC rate limit: 20% of 60 seconds of
+ * calls, so 12 times the rate, rounded down.
  *
  * Simulation is one call per token, so this is the constraint that decides whether the check runs
  * on every token page or only on demand.
+ *
+ * NaN, zero and negative rates give 0. Up to `Number.MAX_SAFE_INTEGER` the floor is exact, with one
+ * allowance. k / 12 is rarely a double. The nearest one can fall just short of k simulations. A
+ * shortfall under `RATE_ROUNDING` is ignored. That way k / 12 gives k for every k below 12 billion.
+ *
+ * A result past the safe integers, or Infinity, is no budget. The risk matrix refuses it.
  */
 export function simulationCapacity(requestsPerSecond: number): number {
-  if (requestsPerSecond <= 0) return 0;
-  return Math.floor(requestsPerSecond * 60 * 0.2);
+  if (!(requestsPerSecond > 0)) return 0;
+  const budget = Math.floor(requestsPerSecond * 12);
+  // The product is rounded, so it can reach a whole number that 12 times the rate does not. When it
+  // does, both subtractions are exact: 8 and 4 are powers of two and the operands lie close together.
+  const overshoot = budget - 8 * requestsPerSecond - 4 * requestsPerSecond;
+  return overshoot >= RATE_ROUNDING ? budget - 1 : budget;
 }

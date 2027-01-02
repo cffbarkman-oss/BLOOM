@@ -11,6 +11,10 @@
  */
 
 import { assertCandles, type Candle, type Marker, markersInWindow } from "@bark/chart";
+import { buildJupiterPreviewSection, JUPITER_PREVIEW_STALE_AFTER_SECONDS, type JupiterPreviewInput, type JupiterPreviewSection } from "./jupiter-zero-fee-preview.js";
+import {
+  buildGraduationSection, GRADUATION_STALE_AFTER_SECONDS, type GraduationProgressInput, type GraduationSection,
+} from "./tokenpage-graduation-progress.js";
 
 export interface TokenIdentity {
   mint: string;
@@ -103,12 +107,17 @@ export interface TokenPage {
   flow: FlowSummary;
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
+  /** Curve progress and graduation state. Present only when the caller supplied graduation readings. */
+  graduation?: GraduationSection;
+  /** A read-only Jupiter preview of one swap, or the reason that there is none. Present only when the caller supplied one. */
+  jupiterPreview?: JupiterPreviewSection;
   /** Unix seconds when this view was composed. */
   generatedAt: number;
 }
 
 /**
- * The single rule for a token's phase: graduated once the raise meets the target.
+ * The rule for a token's phase from its launch amounts alone: graduated once the raise meets the target.
+ * A page that also has graduation readings follows those instead (`TokenPageInput.graduation`).
  *
  * Exported because a second copy of this comparison in the CLI would eventually disagree with this
  * one, and a product that shows two phases for one token has no phase at all.
@@ -135,6 +144,14 @@ export interface TokenPageInput {
   flow: FlowSummary;
   launch: LaunchState;
   authenticity: { verified: boolean; warnings: string[] };
+  /**
+   * The host's curve reading and graduation evidence for this mint. With them the page's `phase` is
+   * "graduated" only for a verified graduation, whatever the amounts in `launch` say. "curve" then means
+   * that no graduation is verified, and the section's own state says what is known.
+   */
+  graduation?: GraduationProgressInput;
+  /** The host's last Jupiter Router `/build` preview for this mint, without its transaction. */
+  jupiterPreview?: JupiterPreviewInput;
   now: number;
   /**
    * Optional display window for markers, both ends included. The default runs from the first candle's
@@ -210,7 +227,16 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
   };
 
   const sortedRisks = [...input.risks].sort((a, b) => ORDER[b.severity] - ORDER[a.severity]);
-  const phase = launchPhase(input.launch);
+  const byAmounts = launchPhase(input.launch);
+  const now = input.now;
+  const readings = input.graduation ?? null;
+  const at = { mint: input.tradeSubject.mint, atMs: Number.isFinite(now) ? now * 1000 : null };
+  const graduation = readings === null ? null : buildGraduationSection(readings, { ...at, staleAfterSeconds: GRADUATION_STALE_AFTER_SECONDS });
+  const swap = input.jupiterPreview ?? null;
+  const jupiterPreview = swap === null ? null : buildJupiterPreviewSection(swap, {
+    ...at, staleAfterSeconds: JUPITER_PREVIEW_STALE_AFTER_SECONDS, tokenDecimals: input.identity.decimals,
+  });
+  const phase: Phase = graduation === null ? byAmounts : graduation.state === "graduated" ? "graduated" : "curve";
   if (!Number.isInteger(input.launch.reservedReleasedBps) || input.launch.reservedReleasedBps < 0 || input.launch.reservedReleasedBps > 10_000) {
     throw new RangeError("reservedReleasedBps must be an integer within 0..10000 bps");
   }
@@ -233,7 +259,9 @@ export function composeTokenPage(input: TokenPageInput): TokenPage {
     flow: input.flow,
     launch: input.launch,
     authenticity: input.authenticity,
-    generatedAt: input.now,
+    ...(graduation === null ? {} : { graduation }),
+    ...(jupiterPreview === null ? {} : { jupiterPreview }),
+    generatedAt: now,
   };
 }
 

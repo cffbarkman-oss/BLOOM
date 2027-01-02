@@ -1,7 +1,9 @@
-import { prepareReplay, type StreamCoverage } from "./coverage.js";
+import { isDeepStrictEqual } from "node:util";
+import { canonicalEventId, compareEvents, dedupe, orderEvents } from "@bark/stream";
+import { partitionKey, prepareReplay, streamCoverageOf, type StreamCoverage } from "./coverage.js";
 import type { CanonicalTokenId, PoolId, ProjectId, Timestamp, EvidenceReference } from "@bark/project";
 import type { LaunchStage } from "@bark/lifecycle";
-import type { Commitment, EventSource, FixtureEvent } from "./source.js";
+import { assertFixtureEvent, type Commitment, type EventSource, type FixtureEvent } from "./source.js";
 import { type Observation, type Observed, observed, unknown, unavailable } from "./observations.js";
 import { createVenueRegistry, type VenueRegistry, type VenueDefinition, type CurveFact, type PoolFact, type SwapState, decodeVenueInstruction, migrationDestination, type VenueInstructionIdentity, type DecodedTradeFact } from "./accounts.js";
 import { holderFact, type HolderFact } from "./holders.js";
@@ -342,18 +344,29 @@ function fold(track: WorkingTrack, event: FixtureEvent, venue: VenueDefinition |
   }
 }
 
-/** Rebuild the read model from a detached synthetic event snapshot, never mutate source/storage. */
-export function projectEvents(source: EventSource, registry: VenueRegistry = createVenueRegistry()): Projection {
+function readSnapshot(source: EventSource): readonly FixtureEvent[] {
   if (source.synthetic !== true) throw new Error("Only synthetic fixture replay is supported");
   const snapshot = source.read();
   if (!Array.isArray(snapshot)) throw new Error("Expected a fixture event array");
-  const input = structuredClone(snapshot);
+  return snapshot;
+}
+
+/** Rebuild the read model from a detached synthetic event snapshot, never mutate source/storage. */
+export function projectEvents(source: EventSource, registry: VenueRegistry = createVenueRegistry()): Projection {
+  const { events, streamCoverage } = prepareReplay(structuredClone(readSnapshot(source)));
+  return { synthetic: true, projects: foldProjects(events, registry), streamCoverage };
+}
+
+type WorkingProject = { id: ProjectId; confirmed: WorkingTrack; finalized: WorkingTrack };
+const tokenKey = (event: FixtureEvent) => JSON.stringify([event.chain, event.mint]);
+
+/** Fold deduplicated events in replay order. The projects come out in the order of their first event. */
+function foldProjects(events: readonly FixtureEvent[], registry: VenueRegistry): Map<ProjectId, WorkingProject> {
   const bindings = new Map<ProjectId, string>();
-  const projects = new Map<ProjectId, { id: ProjectId; confirmed: WorkingTrack; finalized: WorkingTrack }>();
+  const projects = new Map<ProjectId, WorkingProject>();
   const projectsByMint = new Map<string, ProjectId>();
-  const { events, streamCoverage } = prepareReplay(input);
   for (const event of events) {
-    const key = JSON.stringify([event.chain, event.mint]);
+    const key = tokenKey(event);
     if ((bindings.has(event.projectId) && bindings.get(event.projectId) !== key) ||
         (projectsByMint.has(key) && projectsByMint.get(key) !== event.projectId)) {
       throw new Error("Conflicting stable project identity: " + event.projectId);
@@ -371,5 +384,227 @@ export function projectEvents(source: EventSource, registry: VenueRegistry = cre
     linkObservedPools(project.confirmed);
     linkObservedPools(project.finalized);
   }
-  return { synthetic: true, projects, streamCoverage };
+  return projects;
+}
+
+/** Why an update folded every project. It names what comparing two snapshots shows, not the cause.
+ * - `first-projection`: there was nothing to compare with.
+ * - `reorganisation`: a known event changed its slot, block time or transaction position.
+ * - `removal`: a known event is gone.
+ * - `unknown-change`: anything else, such as other facts for a known event or another delivery order. */
+export type ProjectionRebuildReason = "first-projection" | "reorganisation" | "removal" | "unknown-change";
+export type ProjectionUpdate = {
+  /** Equal to `projectEvents` over the same snapshot. The projects are deeply frozen, because later
+   * updates share those that gained nothing. The map and the coverage list belong to the caller. */
+  readonly projection: Projection;
+  /** The projects folded in this update, in ascending order of ID. */
+  readonly reprojected: readonly ProjectId[];
+} & (
+  | { readonly mode: "incremental"; readonly rebuildReason: null }
+  | { readonly mode: "full"; readonly rebuildReason: ProjectionRebuildReason }
+);
+
+interface ReplayedPartition {
+  readonly events: readonly FixtureEvent[];
+  readonly coverage: StreamCoverage;
+}
+interface ReplayedProject {
+  readonly events: readonly FixtureEvent[];
+  readonly token: string;
+  readonly project: ProjectState;
+}
+/** What the next update is compared with. It never leaves this module and is replaced, not edited. */
+interface Replayed {
+  /** Detached events in delivery order, repeats included. */
+  readonly input: readonly FixtureEvent[];
+  /** The event that counts for each ID of a partition: the first one delivered. */
+  readonly counted: ReadonlyMap<string, FixtureEvent>;
+  /** By partition key, ascending. Events are deduplicated and in replay order, here and per project. */
+  readonly partitions: ReadonlyMap<string, ReplayedPartition>;
+  /** In the order of their first event. */
+  readonly projects: ReadonlyMap<ProjectId, ReplayedProject>;
+}
+
+const compareText = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+/** The order of `prepareReplay`. One ID in two partitions ties. Then the partition key decides. */
+const compareReplay = (a: FixtureEvent, b: FixtureEvent) => compareEvents(a, b) || compareText(partitionKey(a), partitionKey(b));
+const countedKey = (event: FixtureEvent) => JSON.stringify([event.chain, event.commitment, canonicalEventId(event)]);
+
+function grouped<K>(events: readonly FixtureEvent[], keyOf: (event: FixtureEvent) => K): Map<K, FixtureEvent[]> {
+  const groups = new Map<K, FixtureEvent[]>();
+  for (const event of events) {
+    const key = keyOf(event), group = groups.get(key);
+    if (group) group.push(event);
+    else groups.set(key, [event]);
+  }
+  return groups;
+}
+function countedEvents(input: readonly FixtureEvent[]): Map<string, FixtureEvent> {
+  const counted = new Map<string, FixtureEvent>();
+  for (const event of input) {
+    const key = countedKey(event);
+    if (!counted.has(key)) counted.set(key, event);
+  }
+  return counted;
+}
+
+/** Copy plain data all the way down and freeze the copy. A venue decoder may return an object it keeps,
+ * so the original is neither frozen nor shared. Other objects cannot be made safe to share: refuse them. */
+function frozenCopy<T>(value: T): T {
+  if (typeof value === "function") throw new TypeError("Only plain projection data can be kept");
+  if (typeof value !== "object" || value === null) return value;
+  const list = Array.isArray(value);
+  if (!list && Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError("Only plain projection data can be kept");
+  const copy = (list ? [...value] : {...value}) as Record<string, unknown>;
+  for (const key of Object.keys(copy)) copy[key] = frozenCopy(copy[key]);
+  return Object.freeze(copy) as T;
+}
+const keptPartition = (events: readonly FixtureEvent[], coverage: StreamCoverage): ReplayedPartition =>
+  ({events, coverage: frozenCopy(coverage)});
+const keptProject = (events: readonly FixtureEvent[], project: ProjectState): ReplayedProject =>
+  ({events, token: tokenKey(events[0]!), project: frozenCopy(project)});
+
+function replayAll(input: readonly FixtureEvent[], counted: ReadonlyMap<string, FixtureEvent>,
+  { events, streamCoverage }: ReturnType<typeof prepareReplay>, folded: ReadonlyMap<ProjectId, ProjectState>): Replayed {
+  const byPartition = grouped(events, partitionKey), byProject = grouped(events, event => event.projectId);
+  return {input, counted,
+    partitions: new Map(streamCoverage.map(coverage => {
+      const key = partitionKey(coverage);
+      return [key, keptPartition(byPartition.get(key)!, coverage)];
+    })),
+    projects: new Map([...folded].map(([id, project]) => [id, keptProject(byProject.get(id)!, project)]))};
+}
+
+/** Add the new events of a snapshot to a kept replay and fold only their projects. Null when the
+ * snapshot is not just the kept one plus new events. Null too when a new event displaces one that counted. */
+function extendReplay(kept: Replayed, snapshot: readonly FixtureEvent[], registry: VenueRegistry):
+  { readonly replayed: Replayed; readonly reprojected: readonly ProjectId[] } | null {
+  const input: FixtureEvent[] = [];
+  /** Where each new event stands, and how many kept events were delivered before it. */
+  const added: { readonly at: number; readonly after: number }[] = [];
+  let matched = 0;
+  for (const event of snapshot) {
+    const known = kept.input[matched];
+    if (known !== undefined && isDeepStrictEqual(known, event)) {
+      input.push(known);
+      matched++;
+    } else {
+      added.push({at: input.length, after: matched});
+      input.push(event);
+    }
+  }
+  if (matched < kept.input.length) return null;
+  if (added.length === 0) return {replayed: kept, reprojected: []};
+
+  const detached = structuredClone(added.map(({at}) => input[at]!));
+  const counted = new Map(kept.counted);
+  const fresh: FixtureEvent[] = [];
+  let delivered: Map<FixtureEvent, number> | undefined;
+  for (const [position, {at, after}] of added.entries()) {
+    const event = detached[position]!;
+    assertFixtureEvent(event);
+    input[at] = event;
+    const key = countedKey(event), previous = counted.get(key);
+    if (previous === undefined) {
+      counted.set(key, event);
+      fresh.push(...dedupe([event]) as FixtureEvent[]); // Gives a legacy ID its canonical form.
+      continue;
+    }
+    if (delivered === undefined) {
+      delivered = new Map();
+      for (const [index, item] of kept.input.entries()) if (!delivered.has(item)) delivered.set(item, index);
+    }
+    // The first copy counts. If this one comes before the kept copy, the kept one stops counting.
+    if ((delivered.get(previous) ?? -1) >= after) return null;
+  }
+
+  const partitions = new Map(kept.partitions);
+  for (const [key, events] of grouped(fresh, partitionKey)) {
+    const ordered = orderEvents([...partitions.get(key)?.events ?? [], ...events]);
+    partitions.set(key, keptPartition(ordered, streamCoverageOf(ordered)));
+  }
+  const projects = new Map(kept.projects);
+  const touched = grouped(fresh, event => event.projectId);
+  for (const [id, events] of touched) {
+    const ordered = [...projects.get(id)?.events ?? [], ...events].sort(compareReplay);
+    projects.set(id, keptProject(ordered, foldProjects(ordered, registry).get(id)!));
+  }
+  // Two projects that claim one mint conflict. The full rebuild names the right one.
+  if (new Set([...projects.values()].map(({token}) => token)).size !== projects.size) return null;
+  return {
+    replayed: {input, counted,
+      partitions: new Map([...partitions].sort(([a], [b]) => compareText(a, b))),
+      projects: new Map([...projects].sort(([, a], [, b]) => compareReplay(a.events[0]!, b.events[0]!)))},
+    reprojected: [...touched.keys()].sort(compareText),
+  };
+}
+
+function rebuildReason(before: ReadonlyMap<string, FixtureEvent>, after: ReadonlyMap<string, FixtureEvent>): ProjectionRebuildReason {
+  let removed = false;
+  for (const [key, known] of before) {
+    const event = after.get(key);
+    if (event === undefined) removed = true;
+    else if (event.slot !== known.slot || event.blockTime !== known.blockTime ||
+      // A position that only becomes known, or is no longer reported, does not move the event.
+      (event.transactionIndex !== undefined && known.transactionIndex !== undefined &&
+        event.transactionIndex !== known.transactionIndex)) return "reorganisation";
+  }
+  return removed ? "removal" : "unknown-change";
+}
+
+/** The same projection as `projectEvents`, kept up to date over growing snapshots of one synthetic source.
+ *
+ * Each update takes the complete snapshot, not a claim about what changed, and compares it with the
+ * last one. If that only gained events, just their projects are folded again, each from all of its events.
+ * Late events and new repeats are fine. A reorganisation, a removal or any change this cannot explain
+ * folds every project. A refused snapshot throws what `projectEvents` throws. The next update then still
+ * starts from the last accepted one.
+ *
+ * It keeps the last snapshot and its projection in memory. Use one per source. */
+export class IncrementalDiscoveryProjection {
+  private readonly registry: VenueRegistry;
+  private kept: Replayed | null = null;
+  private reasonWithoutKept: ProjectionRebuildReason = "first-projection";
+
+  /** The registry is copied: kept projects stay true only to the decoders that made them. */
+  constructor(registry: VenueRegistry = createVenueRegistry()) {
+    this.registry = new Map([...registry].map(([id, venue]) => [id, {...venue, accounts: {...venue.accounts}}]));
+  }
+
+  update(source: EventSource): ProjectionUpdate {
+    const snapshot = readSnapshot(source);
+    if (this.kept !== null) {
+      let extended: ReturnType<typeof extendReplay> = null;
+      try { extended = extendReplay(this.kept, snapshot, this.registry); }
+      catch { /* The rebuild below meets the same bad event, and reports the first one in replay order. */ }
+      if (extended !== null) {
+        this.kept = extended.replayed;
+        return {projection: keptProjection(this.kept), mode: "incremental", rebuildReason: null, reprojected: extended.reprojected};
+      }
+    }
+    return this.rebuild(snapshot);
+  }
+
+  private rebuild(snapshot: readonly FixtureEvent[]): ProjectionUpdate {
+    const input = structuredClone(snapshot);
+    const prepared = prepareReplay(input);
+    const folded = foldProjects(prepared.events, this.registry);
+    const counted = countedEvents(input);
+    const reason = this.kept === null ? this.reasonWithoutKept : rebuildReason(this.kept.counted, counted);
+    let projection: Projection = {synthetic: true, projects: folded, streamCoverage: prepared.streamCoverage};
+    try {
+      this.kept = replayAll(input, counted, prepared, folded);
+      projection = keptProjection(this.kept);
+    } catch {
+      // A custom decoder returned something that cannot be shared. Hand out this rebuild and keep nothing.
+      this.kept = null;
+      this.reasonWithoutKept = "unknown-change";
+    }
+    return {projection, mode: "full", rebuildReason: reason, reprojected: [...folded.keys()].sort(compareText)};
+  }
+}
+
+function keptProjection({ projects, partitions }: Replayed): Projection {
+  return {synthetic: true, projects: new Map([...projects].map(([id, {project}]) => [id, project])),
+    streamCoverage: [...partitions.values()].map(({coverage}) => coverage)};
 }

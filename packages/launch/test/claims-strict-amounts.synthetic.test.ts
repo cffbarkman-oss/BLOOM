@@ -27,6 +27,7 @@ function funded(policy: ClaimPolicy = owner): ClaimLedger {
   const ledger = new ClaimLedger();
   ledger.setPolicy("creator", policy);
   ledger.accrue("creator", 7n);
+  ledger.setPolicy("leftover", owner);
   ledger.accrue("leftover", 2n);
   return ledger;
 }
@@ -153,7 +154,7 @@ test("a wrong bucket, claimer or destination is refused before the amount is loo
     const amount = value as bigint;
     const open = funded();
     const closed = funded({ ...owner, permissionless: false });
-    assert.deepEqual(open.claim("leftover", "owner", "vault", amount), { ok: false, reason: "unknown-bucket" }, label);
+    assert.deepEqual(open.claim("referral", "owner", "vault", amount), { ok: false, reason: "unknown-bucket" }, label);
     assert.deepEqual(closed.claim("creator", "payer", "vault", amount), { ok: false, reason: "not-authorized" }, label);
     assert.deepEqual(closed.claim("creator", "payer", "payer", amount), { ok: false, reason: "not-authorized" }, label);
     for (const [ledger, caller] of [[open, "payer"], [open, "owner"], [closed, "owner"]] as const) {

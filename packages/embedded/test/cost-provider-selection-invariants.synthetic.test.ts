@@ -202,17 +202,13 @@ test("signature counts stop at the safe integer limit", () => {
   }
 });
 
-test("an unbounded user count prices per-user plans at Infinity", () => {
-  // Current behaviour: only the signature count is range checked, not users.
-  const crowd: Usage = { maus: 1e308, signaturesPerUserPerDay: 0 };
-  const ranked = rankByCost(crowd).map((estimate) => [estimate.vendor, estimate.usdPerMonth]);
-  assert.deepEqual(ranked, [
-    ["turnkeyPayg", 0],
-    ["turnkeyPro", 99],
-    ["privy", 299],
-    ["paraFree", Infinity],
-    ["paraStarter", Infinity],
-  ]);
+test("a user count past the safe integer limit is refused on every plan", () => {
+  const refusal = { name: "RangeError", message: "user count exceeds supported range" };
+  for (const maus of [Number.MAX_SAFE_INTEGER + 1, 1e308]) {
+    const crowd: Usage = { maus, signaturesPerUserPerDay: 0 };
+    for (const vendor of VENDORS) assert.throws(() => estimateMonthlyCost(vendor, crowd), refusal, vendor);
+    assert.throws(() => rankByCost(crowd), refusal);
+  }
 });
 
 test("bad usage is refused and unknown vendors are refused first", () => {
@@ -236,15 +232,13 @@ test("bad usage is refused and unknown vendors are refused first", () => {
   }
 });
 
-test("inherited object names pass the vendor guard as NaN", () => {
-  // Current behaviour: the lookup is not an own-property check.
+test("inherited object names are refused as unknown vendors", () => {
   for (const name of ["toString", "constructor", "valueOf", "hasOwnProperty", "__proto__"]) {
-    assert.ok(Number.isNaN(estimateMonthlyCost(name, TRADING).usdPerMonth), name);
+    const refusal = { name: "Error", message: "no published terms for " + name };
+    assert.throws(() => estimateMonthlyCost(name, TRADING), refusal);
+    // One bad name stops the ranking, so it can never leave the real vendors out of order.
+    assert.throws(() => rankByCost({ maus: 3_000, signaturesPerUserPerDay: 0 }, ["privy", name, "paraFree"]), refusal);
   }
-  // That NaN also leaves the real vendors out of order.
-  const ranked = rankByCost({ maus: 3_000, signaturesPerUserPerDay: 0 }, ["privy", "toString", "paraFree"]);
-  assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["privy", "toString", "paraFree"]);
-  assert.deepEqual([ranked[0]!.usdPerMonth, ranked[2]!.usdPerMonth], [299, 108]);
 });
 
 test("estimates stay within one cent above the exact bill", () => {
@@ -295,40 +289,42 @@ test("default ranking lists every vendor once, cheapest first", () => {
   }
 });
 
-test("equal prices keep the order the caller listed", () => {
+test("equal prices rank by vendor name in any listed order", () => {
   const nothing: Usage = { maus: 0, signaturesPerUserPerDay: 0 };
-  assert.deepEqual(vendorsOf(nothing), ["turnkeyPayg", "paraFree", "turnkeyPro", "paraStarter", "privy"]);
-  assert.deepEqual(
-    vendorsOf(nothing, [...VENDORS].reverse()),
-    ["paraFree", "turnkeyPayg", "turnkeyPro", "paraStarter", "privy"],
-  );
-  // Each pair below bills the same amount, listed both ways round.
+  const byName = ["paraFree", "turnkeyPayg", "turnkeyPro", "paraStarter", "privy"];
+  assert.deepEqual(vendorsOf(nothing), byName);
+  assert.deepEqual(vendorsOf(nothing, [...VENDORS].reverse()), byName);
+  // Each pair bills the same amount and stands in name order.
   const ties: Array<[Usage, string, string]> = [
-    [{ maus: 4_150, signaturesPerUserPerDay: 0 }, "privy", "paraStarter"],
+    [{ maus: 4_150, signaturesPerUserPerDay: 0 }, "paraStarter", "privy"],
     [{ maus: 1, signaturesPerUserPerDay: 2_005, days: 1 }, "turnkeyPayg", "turnkeyPro"],
   ];
   for (const [usage, one, other] of ties) {
     assert.equal(estimateMonthlyCost(one, usage).usdPerMonth, estimateMonthlyCost(other, usage).usdPerMonth);
     assert.deepEqual(vendorsOf(usage, [one, other]), [one, other]);
-    assert.deepEqual(vendorsOf(usage, [other, one]), [other, one]);
+    assert.deepEqual(vendorsOf(usage, [other, one]), [one, other]);
   }
 });
 
 test("ranking never edits the list or usage it receives", () => {
-  const listed = Object.freeze(["paraStarter", "privy", "turnkeyPayg", "privy"]) as string[];
+  const listed = Object.freeze(["turnkeyPayg", "paraStarter", "privy"]) as string[];
   const usage = Object.freeze({ maus: 1_000, signaturesPerUserPerDay: 20 });
   const ranked = rankByCost(usage, listed);
-  assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
-  assert.deepEqual(listed, ["paraStarter", "privy", "turnkeyPayg", "privy"]);
+  assert.deepEqual(ranked.map((estimate) => estimate.vendor), ["paraStarter", "privy", "turnkeyPayg"]);
+  assert.deepEqual(listed, ["turnkeyPayg", "paraStarter", "privy"]);
   // A frozen list cannot show edits made only to mutable input.
-  const open = ["turnkeyPayg", "privy", "paraStarter", "privy"];
+  const open = ["turnkeyPayg", "privy", "paraStarter"];
   const openUsage: Usage = { maus: 1_000, signaturesPerUserPerDay: 20 };
   const before = { list: [...open], usage: { ...openUsage } };
-  assert.deepEqual(vendorsOf(openUsage, open), ["paraStarter", "privy", "privy", "turnkeyPayg"]);
+  assert.deepEqual(vendorsOf(openUsage, open), ["paraStarter", "privy", "turnkeyPayg"]);
   assert.deepEqual({ list: open, usage: openUsage }, before);
   assert.deepEqual(rankByCost(usage, []), []);
   // An unlisted vendor stops the ranking; it is never dropped quietly.
   assert.throws(() => rankByCost(usage, ["privy", "unlisted"]), /no published terms for unlisted/);
+  // A repeated vendor stops it too, and the caller's list stays as it was.
+  const repeated = ["paraStarter", "privy", "turnkeyPayg", "privy"];
+  assert.throws(() => rankByCost(usage, repeated), { name: "RangeError", message: "vendor listed twice: privy" });
+  assert.deepEqual(repeated, ["paraStarter", "privy", "turnkeyPayg", "privy"]);
 });
 
 test("every mix of profile fields matches an independent verdict table", () => {
@@ -374,7 +370,7 @@ test("every mix of profile fields matches an independent verdict table", () => {
   assert.equal(accepted, 24);
 });
 
-test("each requirement flag is read live and gates one rule", () => {
+test("each requirement flag is frozen, read live and gates one rule", async () => {
   assert.deepEqual(REQUIREMENTS, {
     allowCustodial: false,
     requireExport: true,
@@ -382,8 +378,18 @@ test("each requirement flag is read live and gates one rule", () => {
     requireRecovery: true,
     preferPolicyEngine: true,
   });
-  // Current behaviour: the object is typed readonly but not frozen.
-  assert.equal(Object.isFrozen(REQUIREMENTS), false);
+  assert.equal(Object.isFrozen(REQUIREMENTS), true);
+  // The flips need writable flags. They run on a second module copy, loaded without freezing.
+  const secondCopy = "../src/providers.js?requirements=writable";
+  const freeze = Object.freeze;
+  let copy: typeof import("../src/providers.js");
+  try {
+    Object.freeze = ((value: unknown) => value) as typeof Object.freeze;
+    copy = await import(secondCopy) as typeof import("../src/providers.js");
+  } finally {
+    Object.freeze = freeze;
+  }
+  assert.notEqual(copy.REQUIREMENTS, REQUIREMENTS);
   const worst = profile({
     custody: "custodial",
     exportable: false,
@@ -392,7 +398,7 @@ test("each requirement flag is read live and gates one rule", () => {
     policyEngine: false,
   });
   const allFailures: Failure[] = ["custodial", "not-exportable", "no-solana", "no-recovery"];
-  const live = REQUIREMENTS as unknown as Record<keyof typeof REQUIREMENTS, boolean>;
+  const live = copy.REQUIREMENTS as unknown as Record<keyof typeof REQUIREMENTS, boolean>;
   const flips: Array<[keyof typeof REQUIREMENTS, Failure[], number]> = [
     ["allowCustodial", ["not-exportable", "no-solana", "no-recovery"], 1],
     ["requireExport", ["custodial", "no-solana", "no-recovery"], 1],
@@ -402,15 +408,12 @@ test("each requirement flag is read live and gates one rule", () => {
   ];
   for (const [flag, failures, warningCount] of flips) {
     const original = live[flag];
-    try {
-      live[flag] = !original;
-      const assessment = assess(worst, CHAIN);
-      assert.deepEqual(assessment.failures, failures, flag);
-      assert.equal(assessment.warnings.length, warningCount, flag);
-    } finally {
-      live[flag] = original;
-    }
-    assert.deepEqual(assess(worst, CHAIN).failures, allFailures, flag + " restored");
+    live[flag] = !original;
+    const assessment = copy.assess(worst, CHAIN);
+    assert.deepEqual(assessment.failures, failures, flag);
+    assert.equal(assessment.warnings.length, warningCount, flag);
+    live[flag] = original;
+    assert.deepEqual(copy.assess(worst, CHAIN).failures, allFailures, flag + " restored");
   }
 });
 
@@ -513,24 +516,14 @@ test("score ties fall to locale name order, then input order", () => {
   assert.equal(chooseProvider([second, first], CHAIN), second);
 });
 
-test("a nameless record is not refused by name", () => {
-  // Current behaviour: no rule checks the name field.
+test("a nameless record is never chosen and cannot break a tie", () => {
   const nameless = profile({ name: undefined });
-  assert.equal(assess(nameless, CHAIN).ok, true);
-  assert.equal(chooseProvider([nameless], CHAIN), nameless);
-  assert.equal(describeFit(nameless, CHAIN), "undefined: acceptable (enclave, score 27)");
-  // In a score tie, one of the two input orders throws while sorting.
   const named = profile({ name: "Named" });
-  const outcomes = [[nameless, named], [named, nameless]].map((listed) => {
-    try {
-      chooseProvider(listed, CHAIN);
-      return "chose";
-    } catch (error) {
-      assert.ok(error instanceof TypeError);
-      return "threw";
-    }
-  });
-  assert.deepEqual(outcomes.sort(), ["chose", "threw"]);
+  assert.equal(chooseProvider([nameless], CHAIN), null);
+  for (const listed of [[nameless, named], [named, nameless]]) assert.equal(chooseProvider(listed, CHAIN), named);
+  // assess() judges fit, not identity, so the name is no failure reason there.
+  assert.equal(assess(nameless, CHAIN).ok, true);
+  assert.equal(describeFit(nameless, CHAIN), "undefined: acceptable (enclave, score 27)");
 });
 
 test("the decision line shows every failure but one warning", () => {

@@ -2,6 +2,7 @@ import { reconCompliance, requireReconCompliance } from "@bark/compliance";
 import { isDeepStrictEqual } from "node:util";
 import type { CanonicalTokenId, Repository, Timestamp, VersionedRecord } from "@bark/project";
 import { barkOnlyAdmission, referenceCopy, type AdmissionDecision, type AdmissionSubject } from "./admission.js";
+import { immutable } from "./data.js";
 import { DELIST_REASONS, type DelistReason, type ListingHistory, type ListingRecord } from "./listing.js";
 
 export const LISTING_REQUEST_STATES = ["submitted", "in-review", "admitted", "rejected", "removed", "appealed"] as const;
@@ -255,6 +256,16 @@ interface ValidRows {
   readonly rows: readonly VersionedRecord<ListingRequest>[];
   readonly byProject: ReadonlyMap<string, ListingRequest>;
   readonly byAsset: ReadonlyMap<string, ListingRequest>;
+  /** Each row by the repository's own immutable revision that it was checked against. */
+  readonly checked: ReadonlyMap<VersionedRecord<ListingRequest>, VersionedRecord<ListingRequest>>;
+}
+/** The repository's own object for this row, or undefined when it cannot stand for
+ * the row: none is offered, reading it fails, it differs, or it can still change. */
+function storedRevision(repository: Repository<ListingRequest>, row: VersionedRecord<ListingRequest>): VersionedRecord<ListingRequest> | undefined {
+  try {
+    const stored = repository.stored?.(row.id);
+    return stored !== undefined && isDeepStrictEqual(stored, row) && immutable(stored) ? stored : undefined;
+  } catch { return undefined; }
 }
 function assetKey(asset: CanonicalTokenId): string { return JSON.stringify([asset.chain, asset.address]); }
 function deepFreeze<T>(value: T): T {
@@ -284,40 +295,54 @@ export class ListingWorkflow {
   private rows(): readonly VersionedRecord<ListingRequest>[] { return this.valid().rows; }
 
   /** Validates again unless the repository reports the revision of the kept rows.
-   * Without a usable revision nothing is kept, so every read validates. */
+   * After a higher revision, only listings whose stored object changed are checked.
+   * Without a usable revision nothing is kept, so every read validates every listing. */
   private valid(): ValidRows {
     if (this.poisoned) unavailable();
     try {
-      const revision = this.repository.revision;
-      if (this.kept !== undefined && this.kept.revision === revision) return this.kept.valid;
+      const revision = this.repository.revision, kept = this.kept;
+      if (kept !== undefined && kept.revision === revision) return kept.valid;
       this.kept = undefined;
-      const valid = this.validatedRows();
+      const usable = typeof revision === "number" && Number.isSafeInteger(revision);
+      // A revision only grows. A lower one belongs to other data, so nothing carries over.
+      const valid = this.validatedRows(usable && kept !== undefined && revision > kept.revision ? kept.valid.checked : undefined);
       // If a revision was stored during the checks, these rows may miss it.
-      if (typeof revision === "number" && Number.isSafeInteger(revision) && this.repository.revision === revision)
-        this.kept = { revision, valid };
+      if (usable && this.repository.revision === revision) this.kept = { revision, valid };
       return valid;
     } catch { return unavailable(); }
   }
 
-  private validatedRows(): ValidRows {
-    const rows: VersionedRecord<ListingRequest>[] = [];
+  /** `passed` holds rows that passed before. The repository promises that a listing
+   * and its history are unchanged while it hands out the same stored object. Each
+   * latest row is still read and compared, and a second project or asset is refused. */
+  private validatedRows(passed?: ValidRows["checked"]): ValidRows {
+    const rows: VersionedRecord<ListingRequest>[] = [], checked = new Map<VersionedRecord<ListingRequest>, VersionedRecord<ListingRequest>>();
     const ids = new Set<string>(), byProject = new Map<string, ListingRequest>(), byAsset = new Map<string, ListingRequest>();
-    for (const row of [...this.repository.all()]) {
-      const history = this.repository.history(row.id);
-      if (history.length !== row.version || !isDeepStrictEqual(history.at(-1), row) ||
-          !isDeepStrictEqual(this.repository.get(row.id), row)) unavailable();
-      for (let i = 0; i < history.length; i++) {
-        const version = history[i];
-        if (version.id !== row.id || version.value.id !== row.id || version.version !== i + 1) unavailable();
-        validateRevision(version.value, history[i - 1]?.value);
-      }
-      // A copy, because a repository may hand out its own objects: never freeze those.
-      const value = deepFreeze(structuredClone(row.value)), asset = assetKey(value.asset);
+    const latest = [...this.repository.all()].map(row => ({ row, stored: storedRevision(this.repository, row) }));
+    // One unusable stored object puts the promise in doubt for all: check every listing.
+    const reuse = latest.every(({ stored }) => stored !== undefined) ? passed : undefined;
+    for (const { row, stored } of latest) {
+      const valid = (stored && reuse?.get(stored)) ?? this.validatedRow(row), { value } = valid, asset = assetKey(value.asset);
       if (ids.has(row.id) || byProject.has(value.projectId) || byAsset.has(asset)) unavailable();
       ids.add(row.id); byProject.set(value.projectId, value); byAsset.set(asset, value);
-      rows.push(Object.freeze({ ...row, value }));
+      rows.push(valid);
+      if (stored) checked.set(stored, valid);
     }
-    return { rows: Object.freeze(rows), byProject, byAsset };
+    return { rows: Object.freeze(rows), byProject, byAsset, checked };
+  }
+
+  /** One listing after every retained revision of it passed, as a frozen private copy. */
+  private validatedRow(row: VersionedRecord<ListingRequest>): VersionedRecord<ListingRequest> {
+    const history = this.repository.history(row.id);
+    if (history.length !== row.version || !isDeepStrictEqual(history.at(-1), row) ||
+        !isDeepStrictEqual(this.repository.get(row.id), row)) unavailable();
+    for (let i = 0; i < history.length; i++) {
+      const version = history[i];
+      if (version.id !== row.id || version.value.id !== row.id || version.version !== i + 1) unavailable();
+      validateRevision(version.value, history[i - 1]?.value);
+    }
+    // A copy, because a repository may hand out its own objects: never freeze those.
+    return Object.freeze({ ...row, value: deepFreeze(structuredClone(row.value)) });
   }
 
   private write(operation: (rows: readonly VersionedRecord<ListingRequest>[]) => ListingRequest): ListingRequest {

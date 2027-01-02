@@ -141,6 +141,16 @@ export function foldText(value: string): string {
   return bounded(fold(value));
 }
 
+/** The whole folded form of a title or ticker, to tell displayed titles apart.
+ * It accepts a title that `foldText` refuses. Nothing is left out, so a cut
+ * cannot make two titles compare as equal. The raw title limit bounds the
+ * result: one unit folds to at most 18 (U+FDFA), so 512 units to 9,216.
+ */
+export function foldTitle(value: string): string {
+  if (typeof value !== "string" || value.length > MAX_TITLE_LENGTH) throw new RangeError("invalid search text");
+  return fold(value);
+}
+
 const WORD = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
 
 function words(value: string): string[] {
@@ -152,11 +162,11 @@ export function tokenize(value: string): string[] {
   return words(foldText(value));
 }
 
-/** Unicode words of body text. Folding can lengthen a body that passed the raw
- * limit: "\u2026" becomes "...". Such a body is not refused. Keep the whole words
- * that end within MAX_TEXT_LENGTH folded units, and never a part of a word.
- * Body text is not a name, so leaving words out cannot make two names compare
- * as equal.
+/** Unicode words of text that is not a name: a body, or the title of a post or
+ * help article. Folding can lengthen text that passed the raw limit: "\u2026"
+ * becomes "...". Such text is not refused. Keep the whole words that end within
+ * MAX_TEXT_LENGTH folded units, and never a part of a word. Never use this for a
+ * name: leaving words out could make two names compare as equal.
  */
 export function tokenizeBody(value: string): string[] {
   const folded = fold(value);

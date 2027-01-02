@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "default": "./dist/src/index.js"
+    },
+    "./devnet-signer": {
+      "types": "./dist/src/devnet-signer-transport-bind.d.ts",
+      "default": "./dist/src/devnet-signer-transport-bind.js"
     }
   },
   "files": [

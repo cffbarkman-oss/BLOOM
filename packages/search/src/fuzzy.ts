@@ -4,7 +4,7 @@ import {
 } from "./tokenizer.js";
 
 /** Typo-tolerant token lookup by name or symbol, with exact-mint precedence
- * and a symbol check against a caller-supplied reference list.
+ * and a check of symbol and name against a caller-supplied reference list.
  *
  * Matching runs on the package's own normalisation: NFKC, case folding and
  * the conservative confusable skeleton of `confusableSkeleton` (Greek and
@@ -34,22 +34,32 @@ export interface FuzzyToken {
   readonly symbol: string | null;
 }
 
-/** One well-known symbol and the mint the caller's list binds it to. The list
- * is caller-supplied evidence (for example a reviewed allowlist); this module
- * ships none. A symbol may name several mints. */
+/** One well-known symbol or brand, with the mint the caller's list gives it.
+ * The list is caller-supplied evidence (for example a reviewed allowlist); this
+ * module ships none. A symbol may name several mints. A very short or everyday
+ * word on the list matches every token name that uses that word. */
 export interface ReferenceSymbol {
   readonly symbol: string;
   readonly mint: string;
 }
 
-/** How a token's symbol relates to the reference list.
+/** How a token relates to the reference list. The symbol decides first; a
+ * missing or unlisted symbol leaves the verdict to the name.
  * - `unchecked`: no reference list was supplied, so nothing was compared.
- * - `unknown`: the token has no comparable symbol.
- * - `not-listed`: the symbol is not on the list. This is not a safety claim.
+ * - `unknown`: no match was found, and the token has no comparable symbol or
+ *   its name is too long to compare.
+ * - `not-listed`: the symbol is not on the list and the name mentions nothing
+ *   on it. This is not a safety claim.
  * - `reference`: the symbol is on the list for this very mint.
  * - `impersonation`: the symbol (exactly, through the confusable skeleton, or
  *   through the digit/letter look-alike fold) is on the list for a different
  *   mint.
+ * - `name-mentions-reference`: the name contains a listed symbol or brand as
+ *   whole words. Spacing inside a brand does not count, so `Dog Wif Hat`
+ *   mentions `DOGWIFHAT`. Han text has no word breaks, so a brand may also
+ *   start or end next to any Han character. This is a signal for a reader or reviewer:
+ *   it is never `impersonation`, never evidence of misconduct, and does not
+ *   change the ranking.
  */
 export type ReferenceCheck =
   | { readonly state: "unchecked" }
@@ -65,6 +75,20 @@ export type ReferenceCheck =
     /** `exact`: same folded words; `skeleton`: equal only after folding
      * separators and spacing, confusables or digit/letter look-alikes. */
     readonly via: "exact" | "skeleton";
+  }
+  | {
+    readonly state: "name-mentions-reference";
+    /** Every distinct match in the name, in name order; never empty. Of brands
+     * that overlap, the first to start counts, and of those the longest. */
+    readonly mentions: readonly {
+      /** The reference list's spelling of the brand. */
+      readonly symbol: string;
+      /** Every mint the list binds that brand to, sorted. It may include this
+       * token's own mint: then the list itself ties the brand to this token. */
+      readonly referenceMints: readonly string[];
+      /** As for `impersonation`, compared with the words of the name. */
+      readonly via: "exact" | "skeleton";
+    }[];
   };
 
 /** Ordinal match classes, strongest first. `exact` ignores case, width and
@@ -180,6 +204,9 @@ interface QueryKeys {
 interface FoldedField {
   readonly text: string;
   readonly words: string | null;
+  /** The confusable skeleton, its words separated by single spaces. */
+  readonly skeleton: string | null;
+  /** `skeleton` without the spaces, as `fuzzyKey` returns it. */
   readonly key: string | null;
   /** Code points in `key`. */
   readonly length: number;
@@ -213,8 +240,9 @@ function foldedForm(fold: (value: string) => string, value: string): string | nu
 }
 
 function foldField(text: string): FoldedField {
-  const key = foldedForm(fuzzyKey, text);
-  return { text, words: foldedForm(spacedWords, text), key, length: key === null ? 0 : codePoints(key) };
+  const skeleton = foldedForm(confusableSkeleton, text);
+  const key = skeleton === null ? null : skeleton.replaceAll(" ", "");
+  return { text, words: foldedForm(spacedWords, text), skeleton, key, length: key === null ? 0 : codePoints(key) };
 }
 
 function requireForm(form: string | null): string {
@@ -254,12 +282,16 @@ interface ReferenceGroups {
   /** The same groups by `lookalikeKey`, sorted by key; used only when no
    * group has the token's own key. */
   readonly byLookalike: Record<string, ReferenceGroup[] | undefined>;
+  /** `lengths[n]` is true when a `byLookalike` key is `n` UTF-16 units long. */
+  readonly lengths: readonly (true | undefined)[];
 }
 
 /** Reference-check-only fold applied after `fuzzyKey` (already case folded):
- * the digit/letter look-alikes of UTS #39 that ranking treats as typos. */
+ * the digit/letter look-alikes of UTS #39 that ranking treats as typos. It
+ * writes `m` as `rn`, not the reverse, so that folding the parts of a key and
+ * joining them gives the same text as folding the whole key. */
 function lookalikeKey(key: string): string {
-  return key.replaceAll("rn", "m").replace(/[01i]/g, char => char === "0" ? "o" : "l");
+  return key.replace(/[01im]/g, char => char === "0" ? "o" : char === "m" ? "rn" : "l");
 }
 
 function referenceGroups(references: readonly ReferenceSymbol[]): ReferenceGroups {
@@ -277,21 +309,81 @@ function referenceGroups(references: readonly ReferenceSymbol[]): ReferenceGroup
     if (!group.mints.includes(reference.mint)) group.mints.push(reference.mint);
   }
   const byLookalike: Record<string, ReferenceGroup[] | undefined> = Object.create(null);
+  const lengths: (true | undefined)[] = [];
   for (const key of Object.keys(groups).sort(compare)) {
     const group = groups[key]!;
     group.mints.sort(compare);
-    (byLookalike[lookalikeKey(key)] ??= []).push(group);
+    const folded = lookalikeKey(key);
+    (byLookalike[folded] ??= []).push(group);
+    lengths[folded.length] = true;
   }
-  return { checked: references.length > 0, byKey: groups, byLookalike };
+  return { checked: references.length > 0, byKey: groups, byLookalike, lengths };
 }
 
-/** Builds a new object, with a new mint list, each time. */
-function referenceCheck(token: FoldedToken, groups: ReferenceGroups): ReferenceCheck {
+/** A new, sorted list of the mints of `groups`, without repeats. */
+function mintsOf(groups: readonly ReferenceGroup[]): string[] {
+  return groups.flatMap(group => group.mints).sort(compare)
+    .filter((mint, at, sorted) => at === 0 || sorted[at - 1] !== mint);
+}
+
+/** Split space-separated words into the parts a brand can start or end at:
+ * each Han character alone, and each stretch of other text whole. */
+function nameParts(words: string): string[] {
+  return words.match(/\p{Script=Han}|[^\p{Script=Han} ]+/gu) ?? [];
+}
+
+const spacedParts = (words: string): string => " " + nameParts(words).join(" ") + " ";
+
+type NameMention = Extract<ReferenceCheck, { state: "name-mentions-reference" }>["mentions"][number];
+
+/** Listed brands in a name, from left to right without overlaps. */
+function nameMentions(words: string | null, skeleton: string, groups: ReferenceGroups): NameMention[] {
+  const parts = nameParts(skeleton), folded = parts.map(lookalikeKey);
+  const mentions: NameMention[] = [];
+  const seen: Record<string, true | undefined> = Object.create(null);
+  const spaced = words === null ? "" : spacedParts(words);
+  for (let start = 0; start < parts.length;) {
+    let run = "", alike: ReferenceGroup[] | undefined, end = start + 1;
+    for (let at = start; at < parts.length; at++) {
+      run += folded[at]!;
+      if (run.length >= groups.lengths.length) break;
+      const found = groups.lengths[run.length] ? groups.byLookalike[run] : undefined;
+      if (found !== undefined) { alike = found; end = at + 1; }
+    }
+    if (alike !== undefined) {
+      const same = groups.byKey[parts.slice(start, end).join("")];
+      const matched = same === undefined ? alike : [same];
+      const { key, symbol } = matched[0]!, referenceMints = mintsOf(matched);
+      const via = same?.words.some(own => spaced.includes(spacedParts(own))) ? "exact" : "skeleton";
+      // Keys and mints hold no spaces, so two different mentions never share an id.
+      const id = [key, via, ...referenceMints].join(" ");
+      if (!seen[id]) {
+        seen[id] = true;
+        mentions.push({ symbol, referenceMints, via });
+      }
+    }
+    start = end;
+  }
+  return mentions;
+}
+
+/** The verdict for a token whose symbol is missing or unlisted. */
+function nameCheck({ name, symbol }: FoldedToken, groups: ReferenceGroups): ReferenceCheck {
+  // A name that cannot be folded was not compared, so it clears nothing.
+  if (name.skeleton === null) return { state: "unknown" };
+  const mentions = nameMentions(name.words, name.skeleton, groups);
+  if (mentions.length > 0) return { state: "name-mentions-reference", mentions };
+  return { state: symbol === null || symbol.key === "" ? "unknown" : "not-listed" };
+}
+
+/** The verdict from the symbol, or null when the name decides. Builds a
+ * new object, with new lists, each time. */
+function symbolCheck(token: FoldedToken, groups: ReferenceGroups): ReferenceCheck | null {
   if (!groups.checked) return { state: "unchecked" };
   const { symbol } = token;
-  if (symbol === null) return { state: "unknown" };
+  if (symbol === null) return null;
   const key = requireForm(symbol.key);
-  if (key === "") return { state: "unknown" };
+  if (key === "") return null;
   const group = groups.byKey[key];
   if (group !== undefined) {
     if (group.mints.includes(token.mint)) return { state: "reference", symbol: group.symbol };
@@ -301,22 +393,27 @@ function referenceCheck(token: FoldedToken, groups: ReferenceGroups): ReferenceC
     };
   }
   const alike = groups.byLookalike[lookalikeKey(key)];
-  if (alike === undefined) return { state: "not-listed" };
+  if (alike === undefined) return null;
   const own = alike.find(entry => entry.mints.includes(token.mint));
   if (own !== undefined) return { state: "reference", symbol: own.symbol };
-  const referenceMints = alike.flatMap(entry => entry.mints).sort(compare)
-    .filter((mint, at, sorted) => at === 0 || sorted[at - 1] !== mint);
-  return { state: "impersonation", symbol: alike[0]!.symbol, referenceMints, via: "skeleton" };
+  return { state: "impersonation", symbol: alike[0]!.symbol, referenceMints: mintsOf(alike), via: "skeleton" };
+}
+
+/** A matching token before the limit. A name verdict never affects the order.
+ * So `ranked` works it out only for the hits it returns. */
+interface Candidate extends FieldMatch {
+  readonly token: FoldedToken;
+  readonly reference: ReferenceCheck | null;
 }
 
 /** Strongest match first; ties put the reference-listed mint first, then a
  * symbol match before a name match, then the mint in code-unit order. */
-function compareHits(a: FuzzyHit, b: FuzzyHit): number {
+function compareHits(a: Candidate, b: Candidate): number {
   return RANKS[b.match] - RANKS[a.match] ||
     a.distance - b.distance ||
-    Number(b.reference.state === "reference") - Number(a.reference.state === "reference") ||
+    Number(b.reference?.state === "reference") - Number(a.reference?.state === "reference") ||
     Number(a.field !== "symbol") - Number(b.field !== "symbol") ||
-    compare(a.mint, b.mint);
+    compare(a.token.mint, b.token.mint);
 }
 
 function requireQuery(query: string): void {
@@ -361,29 +458,31 @@ function foldTokens(tokens: readonly FuzzyToken[], visit: (token: FoldedToken) =
   }
 }
 
-/** The hit for one token, or null. It shares nothing with the list. */
-function tokenHit(query: QueryKeys, token: FoldedToken, groups: ReferenceGroups): FuzzyHit | null {
+/** How one token matches, or null when it does not. */
+function candidate(query: QueryKeys, token: FoldedToken, groups: ReferenceGroups): Candidate | null {
   const found: FieldMatch | null = token.mint === query.text
     ? { match: "exact-mint", distance: 0, field: "mint" }
     : stronger(token.symbol === null ? null : fieldMatch(query, token.symbol, "symbol"),
       fieldMatch(query, token.name, "name"));
-  if (found === null) return null;
-  return {
-    mint: token.mint, name: token.name.text, symbol: token.symbol === null ? null : token.symbol.text, ...found,
-    reference: referenceCheck(token, groups),
-  };
+  return found === null ? null : { ...found, token, reference: symbolCheck(token, groups) };
 }
 
-function ranked(hits: FuzzyHit[], limit: number): FuzzyResponse {
-  hits.sort(compareHits);
+/** Sort and cut the candidates. The hits are new objects that share nothing
+ * with the list. */
+function ranked(candidates: Candidate[], groups: ReferenceGroups, limit: number): FuzzyResponse {
+  candidates.sort(compareHits);
+  const hits = candidates.slice(0, limit).map(({ token, match, distance, field, reference }): FuzzyHit => ({
+    mint: token.mint, name: token.name.text, symbol: token.symbol === null ? null : token.symbol.text,
+    match, distance, field, reference: reference ?? nameCheck(token, groups),
+  }));
   // Mints are unique, so at most one hit has this class. It sorts first.
-  return { exactMint: hits[0]?.match === "exact-mint", hits: hits.slice(0, limit), total: hits.length };
+  return { exactMint: hits[0]?.match === "exact-mint", hits, total: candidates.length };
 }
 
 /** Rank `tokens` against `query`. A query that is literally a token's mint
  * always ranks that token first. Every hit carries its reference check, so a
- * copied symbol is flagged wherever it ranks. An empty reference list leaves
- * every hit `unchecked`, never cleared.
+ * copied symbol, or a listed brand in a name, is shown wherever it ranks. An
+ * empty reference list leaves every hit `unchecked`, never cleared.
  *
  * Every call checks and folds both lists again. To run several queries over
  * the same lists, use `prepareFuzzyTokens`.
@@ -399,12 +498,12 @@ export function fuzzyTokenSearch(
   requireTokenList(tokens);
   const groups = referenceGroups(references);
   const keys = queryKeys(query);
-  const hits: FuzzyHit[] = [];
+  const found: Candidate[] = [];
   foldTokens(tokens, token => {
-    const hit = tokenHit(keys, token, groups);
-    if (hit !== null) hits.push(hit);
+    const hit = candidate(keys, token, groups);
+    if (hit !== null) found.push(hit);
   });
-  return ranked(hits, limit);
+  return ranked(found, groups, limit);
 }
 
 /** Check, fold and copy both lists once, then answer any number of queries.
@@ -441,11 +540,11 @@ export function prepareFuzzyTokens(
     requireQuery(query);
     const size = pageLimit(limit);
     const keys = queryKeys(query);
-    const hits: FuzzyHit[] = [];
+    const found: Candidate[] = [];
     for (const token of folded) {
-      const hit = tokenHit(keys, token, groups);
-      if (hit !== null) hits.push(hit);
+      const hit = candidate(keys, token, groups);
+      if (hit !== null) found.push(hit);
     }
-    return ranked(hits, size);
+    return ranked(found, groups, size);
   };
 }

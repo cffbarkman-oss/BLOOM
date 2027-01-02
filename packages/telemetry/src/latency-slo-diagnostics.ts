@@ -32,11 +32,11 @@
  * no-samples, met. An audit without any part is "no-samples".
  *
  * Fail closed. The budget is checked before the parts, so a broken budget fails with no traffic too.
- * These all throw: a budget key other than p50Us, p90Us, p95Us and p99Us, a threshold that is not a
- * nonnegative safe integer, a budget that bounds nothing, and a parts list that is not a dense array
- * of objects. So do the errors of `mergeLatencyHistograms`: a histogram it did not make, and a route
- * whose merged total would pass Number.MAX_SAFE_INTEGER samples. Each route is merged on its own,
- * so that cap applies per route.
+ * These all throw: a budget that is not a plain object, a budget key other than p50Us, p90Us, p95Us
+ * and p99Us, a threshold that is not a nonnegative safe integer, a budget that bounds nothing, and a
+ * parts list that is not a dense array of objects. So do the errors of `mergeLatencyHistograms`: a
+ * histogram it did not make, and a route whose merged total would pass Number.MAX_SAFE_INTEGER
+ * samples. Each route is merged on its own, so that cap applies per route.
  *
  * Pure. Nothing here reads a clock, a file, the network or the process environment. The parts and
  * their histograms are never changed. Equal inputs always give equal summaries.
@@ -139,10 +139,16 @@ function checkBudget(budget: LatencySloBudget): LatencySloBudget {
   if (typeof budget !== "object" || budget === null || Array.isArray(budget)) {
     throw new TypeError("budget must be an object");
   }
-  const keys = Object.keys(budget);
+  // Inherited thresholds and Map entries are not own keys. Refused, not dropped: "met" would hide them.
+  const prototype: unknown = Object.getPrototypeOf(budget);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("budget must be a plain object, not a Map, a class instance or an object inheriting thresholds");
+  }
+  // Reflect.ownKeys, not Object.keys, because a symbol or non-enumerable key would be dropped unseen.
+  const keys = Reflect.ownKeys(budget);
   for (const key of keys) {
-    if (!BUDGET_KEYS.includes(key)) {
-      throw new RangeError(`budget.${key} is never checked here: a budget bounds only p50Us, p90Us, p95Us and p99Us`);
+    if (typeof key !== "string" || !BUDGET_KEYS.includes(key)) {
+      throw new RangeError(`budget.${String(key)} is never checked here: a budget bounds only p50Us, p90Us, p95Us and p99Us`);
     }
   }
   const checked: { -readonly [K in keyof LatencySloBudget]: number } = {};

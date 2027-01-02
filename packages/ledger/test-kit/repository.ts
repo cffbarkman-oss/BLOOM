@@ -14,11 +14,19 @@ export function ledgerRepositoryContract(adapter: LedgerRepositoryAdapter): void
   let store = adapter.open();
   assert.deepEqual(store.records(), []);
   // Deliberately supplied arbitrary facts, not derived amounts. Include
-  // signed and wide bigint values and cross-kind IDs and idempotency keys.
-  const journal = syntheticJournal({ amount: -(10n ** 80n + 1n), recordedAt: "2026-01-02T00:00:00.1Z" });
+  // wide bigint values and cross-kind IDs and idempotency keys.
+  const journal = syntheticJournal({ amount: 10n ** 80n + 1n, recordedAt: "2026-01-02T00:00:00.1Z" });
   const receipt = syntheticReceipt({ id: journal.id, idempotencyKey: journal.idempotencyKey });
-  const records = [journal, syntheticEntitlement({ id: journal.id }), receipt, syntheticPeriod({ id: journal.id })];
+  const entitlement = syntheticEntitlement({ id: journal.id });
+  const records = [journal, entitlement, receipt, syntheticPeriod({ id: journal.id })];
   const expected = structuredClone(records);
+  // A refusal must leave the id and key free for the valid records below.
+  const negatives = [
+    { ...journal, amount: -journal.amount }, { ...entitlement, amount: -1n }, { ...receipt, amount: -1n },
+    { ...entitlement, carriedFraction: { millionthsOfBaseUnit: -1n } },
+  ];
+  for (const record of negatives) assert.throws(() => store.append(record), "a negative quantity was stored");
+  assert.deepEqual(store.records(), []);
   for (const record of records) assert.equal(store.append(record), "appended");
   assert.deepEqual(store.records(), expected);
   Reflect.set(journal.debitAccount, "id", "synthetic-mutated");
@@ -35,6 +43,8 @@ export function ledgerRepositoryContract(adapter: LedgerRepositoryAdapter): void
   assert.throws(() => store.append({ ...receipt, amount: 1n }), { name: "RecordConflictError" });
   assert.throws(() => store.append({ ...expected[1], evidence: { status: "unknown" } }), { name: "RecordConflictError" });
   assert.throws(() => store.append({ ...journal, id: "synthetic-invalid", idempotencyKey: "synthetic-invalid", amount: 1 } as unknown as LedgerRecord));
+  // An unused id and key, so that only the sign can refuse it.
+  assert.throws(() => store.append({ ...journal, id: "synthetic-negative", idempotencyKey: "synthetic-negative", amount: -journal.amount }));
   assert.deepEqual(store.records(), expected);
   const next = syntheticPeriod({ id: "synthetic-later-record" });
   assert.equal(store.append(next), "appended");

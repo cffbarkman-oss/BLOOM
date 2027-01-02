@@ -398,10 +398,39 @@ const SETTING_AUTHORITY: Readonly<Partial<Record<RiskSlotId, { id: RiskSlotId; n
 
 const SEVERITY_RANK: Readonly<Record<Severity, number>> = { high: 0, medium: 1, low: 2 };
 
-/** RS S-6 lexical backstop, as in packages/evidence/src/evidence.ts. */
-const FORBIDDEN_WORDING = /safe|clean|trusted|scam/iu;
-// Control characters (C0 and DEL) never belong in display text.
-const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/u;
+/**
+ * RS S-6 lexical backstop: the wording screen of packages/evidence/src/evidence.ts (`neutralText`).
+ * The three patterns are copied from there, because this package does not depend on that one; a test
+ * reads both files and fails when they differ. One difference is deliberate: that screen admits an
+ * account address that spells a listed term by chance. This one refuses it.
+ */
+const FORBIDDEN_WORDING = /safe|clean|trusted|scam/i;
+/** Draws nothing: zero-width characters, soft hyphen, variation selectors, blank fillers. */
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
+/** Breaks or reorders the text around it: controls, line separators, bidirectional controls. */
+const DISRUPTIVE = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u;
+
+/** The invisible characters that still take up room. NFKC has already folded the Hangul fillers together. */
+const BLANK_CELL = /[\u115f\u1160\u2800]/gu;
+
+/**
+ * Whether the text matches the pattern in any way a reader can see it.
+ *
+ * A zero-width character joins its neighbours: "s\u200bafe" reads "safe". A blank cell parts them:
+ * "is\u2800active" reads "is active", which only a pattern with a word boundary can tell from "isactive".
+ * So the text is matched as written, with every invisible character removed, and with each blank cell as
+ * a space. Only the match sees these readings: what the page shows stays as supplied.
+ */
+export function readsAs(pattern: RegExp, value: string): boolean {
+  const text = value.normalize("NFKC");
+  return [text, text.replace(INVISIBLE, ""), text.replace(BLANK_CELL, " ").replace(INVISIBLE, "")]
+    .some((reading) => pattern.test(reading));
+}
+
+/** Whether text shows something and holds nothing that breaks or reorders the line it stands on. */
+export function isPlainLine(value: string): boolean {
+  return value.normalize("NFKC").replace(INVISIBLE, "").trim().length > 0 && !DISRUPTIVE.test(value);
+}
 
 function fail(id: string, message: string): never {
   throw new TypeError("risk slot " + id + ": " + message);
@@ -417,7 +446,7 @@ function isSlotId(value: string): value is RiskSlotId {
 
 function requireText(record: Record<string, unknown>, field: string, id: string): string {
   const value = record[field];
-  if (typeof value !== "string" || value.trim().length === 0 || CONTROL_CHARACTER.test(value)) {
+  if (typeof value !== "string" || !isPlainLine(value)) {
     fail(id, field + " must be a non-empty single-line string");
   }
   return value;
@@ -426,7 +455,7 @@ function requireText(record: Record<string, unknown>, field: string, id: string)
 /** Text that Bark shows as wording, screened by S-6. */
 function requireWording(record: Record<string, unknown>, field: string, id: string): string {
   const value = requireText(record, field, id);
-  if (FORBIDDEN_WORDING.test(value.normalize("NFKC"))) fail(id, field + " uses wording RS S-6 forbids");
+  if (readsAs(FORBIDDEN_WORDING, value)) fail(id, field + " uses wording RS S-6 forbids");
   return value;
 }
 
@@ -493,8 +522,8 @@ function observedRow(id: RiskSlotId, record: Record<string, unknown>, now: numbe
   if (insufficient !== null) return unknownEvidenceRow(id, insufficient, source, observedAt);
   // RS S-2, S-3: the displayed wording is generated from the validated finding, never taken from the caller.
   if (sentence !== null) {
-    const claimsAbsent = /revoked|absent|not present|renounced|disabled|none/iu.test(sentence);
-    const claimsPresent = /\bpresent\b|\bset\b|\benabled\b|\bheld by\b/iu.test(sentence);
+    const claimsAbsent = readsAs(/revoked|absent|not present|renounced|disabled|none/iu, sentence);
+    const claimsPresent = readsAs(/\bpresent\b|\bset\b|\benabled\b|\bheld by\b/iu, sentence);
     if (finding === "present" && claimsAbsent) fail(id, "sentence contradicts a present finding");
     if (finding === "absent" && claimsPresent) fail(id, "sentence contradicts an absent finding");
   }
@@ -702,8 +731,8 @@ function sourceValues(raw: unknown, id: string): RiskSlotSourceValue[] {
     originals.push(source);
     // Disagreement values are shown in the expanded view, so they pass the same wording rules as the row text.
     for (const shown of [value, source]) {
-      if (FORBIDDEN_WORDING.test(shown.normalize("NFKC"))) fail(id, "a disagreement value uses wording RS S-6 forbids");
-      if (id === "lp-lock" && LP_UNLOCKED_WORDING.test(shown.normalize("NFKC"))) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
+      if (readsAs(FORBIDDEN_WORDING, shown)) fail(id, "a disagreement value uses wording RS S-6 forbids");
+      if (id === "lp-lock" && readsAs(LP_UNLOCKED_WORDING, shown)) fail(id, "an LP disagreement value reads unlocked (RS L-3)");
     }
     // RS L-3: LP disagreement data never carries caller wording, so it cannot read unlocked.
     if (id === "lp-lock") return { source: "source " + String(listedIndex + 1), value: "not known" };

@@ -3,6 +3,7 @@ import { rollingBudget } from "@bark/api";
 import { requireReconCompliance } from "@bark/compliance";
 import { requireRead } from "./moderation.js";
 import { assertId, assertTime } from "./moderation-rules.js";
+import { comparableText, textReadings } from "./policy.js";
 import { validateAllowedHosts } from "./sanitize.js";
 import type { CommunityIdentity, MarkupNode } from "./types.js";
 
@@ -185,9 +186,9 @@ function collect(content: unknown): Content {
   return { text: texts.join(""), links, size };
 }
 function duplicateKey(content: Content): string {
-  return JSON.stringify([content.text.normalize("NFKC").trim().replace(/\s+/gu, " ").toLowerCase(), content.links]);
+  return JSON.stringify([comparableText(content.text), content.links]);
 }
-function candidateHosts(content: Content): Set<string> {
+function candidateHosts(links: readonly string[], readings: readonly string[]): Set<string> {
   const candidates = new Set<string>();
   const add = (value: string) => {
     try {
@@ -196,14 +197,16 @@ function candidateHosts(content: Content): Set<string> {
       if (hostname && hostname.length <= 253) candidates.add(hostname);
     } catch { /* malformed candidates remain subject to existing admission */ }
   };
-  for (const link of content.links) add(link);
-  for (const match of content.text.matchAll(/https?:\/\/[^\s<>"'`]+/giu)) add(match[0]);
-  // Plain hostname-like words can be suspicious even without any clickable URL.
-  for (const match of content.text.matchAll(/(?<![\p{L}\p{N}-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu)) {
-    const token = match[0];
-    if (token.length > 253 || !/^\p{L}/u.test(token.split(".").at(-1)!)) continue;
-    const ascii = domainToASCII(token).toLowerCase();
-    if (ascii && ascii.length <= 253) candidates.add(ascii);
+  for (const link of links) add(link);
+  for (const text of readings) {
+    for (const match of text.matchAll(/https?:\/\/[^\s<>"'`]+/giu)) add(match[0]);
+    // Plain hostname-like words can be suspicious even without any clickable URL.
+    for (const match of text.matchAll(/(?<![\p{L}\p{N}-])[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu)) {
+      const token = match[0];
+      if (token.length > 253 || !/^\p{L}/u.test(token.split(".").at(-1)!)) continue;
+      const ascii = domainToASCII(token).toLowerCase();
+      if (ascii && ascii.length <= 253) candidates.add(ascii);
+    }
   }
   return candidates;
 }
@@ -241,11 +244,15 @@ function looksLikeHost(candidate: string, protectedHost: string): boolean {
     return seen === wanted || nearLabel(seen, wanted);
   });
 }
-function addressTokens(value: string): Set<string> {
+function addressTokens(readings: readonly string[]): Set<string> {
   // Lexical address-like Base58 tokens only. No derivation, decoding,
   // ownership proof, account lookup or funds.
-  return new Set([...value.matchAll(/(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![0-9A-Za-z])/g)]
-    .map(match => match[0]));
+  return new Set(readings.flatMap(text =>
+    [...text.matchAll(/(?<![0-9A-Za-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![0-9A-Za-z])/g)].map(match => match[0])));
+}
+function massMention(text: string, min: number): boolean {
+  const mentions = [...text.matchAll(/(?<![\p{L}\p{N}_@])@([A-Za-z0-9_]{1,32})(?![A-Za-z0-9_])/gu)];
+  return mentions.length >= min || mentions.some(mention => /^(?:everyone|here)$/i.test(mention[1]!));
 }
 function edgeKey(address: string, edge: number): string {
   return address.slice(0, edge) + ":" + address.slice(-edge);
@@ -266,7 +273,7 @@ export function assessAbuse(input: AbuseInput, policy: AbusePolicy): AbuseAssess
   assertId(input.authorId);
   if (typeof input.room !== "boolean") invalid();
   const newAccount = isNew(input.accountCreatedAt, input.now, config);
-  const content = collect(input.content), currentKey = duplicateKey(content);
+  const content = collect(input.content), currentKey = duplicateKey(content), readings = textReadings(content.text);
   const reasons = new Set<AbuseReason>();
   const edges = new Map<string, { first: string; multiple: boolean }>();
   const roomTimes: number[] = [], newTimes: number[] = [], authorTimes: number[] = [];
@@ -288,7 +295,7 @@ export function assessAbuse(input: AbuseInput, policy: AbusePolicy): AbuseAssess
     if (input.now - at < config.duplicateWindowSeconds && duplicateKey(previous) === currentKey)
       reasons.add("repeated-content");
     if (input.now - at < config.windowSeconds) {
-      for (const address of addressTokens(previous.text)) {
+      for (const address of addressTokens(textReadings(previous.text))) {
         const key = edgeKey(address, config.addressEdgeLength), existing = edges.get(key);
         if (existing) {
           if (existing.first !== address) existing.multiple = true;
@@ -296,18 +303,16 @@ export function assessAbuse(input: AbuseInput, policy: AbusePolicy): AbuseAssess
       }
     }
   }
-  for (const host of candidateHosts(content)) {
+  for (const host of candidateHosts(content.links, readings)) {
     if (config.shortenerHosts.some(reference => hostMatches(host, reference))) reasons.add("link-shortener");
     if (config.protectedHosts.some(reference => looksLikeHost(host, reference)) &&
         !config.protectedHosts.some(reference => hostMatches(host, reference))) reasons.add("lookalike-domain");
   }
-  for (const address of addressTokens(content.text)) {
+  for (const address of addressTokens(readings)) {
     const existing = edges.get(edgeKey(address, config.addressEdgeLength));
     if (existing && (existing.first !== address || existing.multiple)) reasons.add("address-poisoning");
   }
-  const mentions = [...content.text.matchAll(/(?<![\p{L}\p{N}_@])@([A-Za-z0-9_]{1,32})(?![A-Za-z0-9_])/gu)];
-  if (mentions.length >= config.massMentionMin ||
-      mentions.some(mention => /^(?:everyone|here)$/i.test(mention[1]!))) reasons.add("mass-mention");
+  if (readings.some(text => massMention(text, config.massMentionMin))) reasons.add("mass-mention");
 
   let retryAfterSeconds = 0;
   if (input.room) {

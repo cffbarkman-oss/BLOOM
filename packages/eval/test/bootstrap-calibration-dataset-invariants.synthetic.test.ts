@@ -259,8 +259,8 @@ test("splitting bins never lowers ECE and reordering rows keeps it", () => {
 
 test("seeded joins account for every label and stored mint exactly once", () => {
   const pool = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"];
-  const totals = { rows: 0, unclear: 0, unmatched: 0, rejected: 0, badStored: 0, backlog: 0 };
-  for (let seed = 0; seed < 200; seed += 1) {
+  const totals = { rows: 0, unclear: 0, unmatched: 0, refused: 0, rejected: 0, badStored: 0, backlog: 0 };
+  for (let seed = 0; seed < 400; seed += 1) {
     const pick = picker(seed);
     const mint = (): string => pool[pick(pool.length)] as string;
 
@@ -295,13 +295,16 @@ test("seeded joins account for every label and stored mint exactly once", () => 
     const units = once(goodLabels);
     const observed = once(goodStored);
     const unmatched = units.filter((unit) => unit.verdict !== "unclear" && !observed.some((one) => one.mint === unit.mint));
-    assert.deepEqual(join.labelsWithoutTrades, unmatched.map((unit) => unit.mint), "seed " + seed);
+    const supplied = (unit: LabelRecord): boolean => mints.some((one) => one.mint === unit.mint);
+    assert.deepEqual(join.labelsWithoutTrades, unmatched.filter((unit) => !supplied(unit)).map((unit) => unit.mint).sort(), "seed " + seed);
+    assert.deepEqual(join.labelsWithRejectedTrades, unmatched.filter(supplied).map((unit) => unit.mint).sort(), "seed " + seed);
     assert.equal(join.unclear, units.filter((unit) => unit.verdict === "unclear").length, "seed " + seed);
     assert.equal(join.rejectedLabelRows, labels.length - units.length + imported, "seed " + seed);
     assert.equal(join.malformedStoreLines, stored.malformed + mints.length - observed.length, "seed " + seed);
     assert.equal(join.labelImportDiagnostics, Array.isArray(input) ? "not-provided" : "provided");
     assert.equal(
-      join.rows.length + join.unclear + join.labelsWithoutTrades.length + join.rejectedLabelRows - imported,
+      join.rows.length + join.unclear + join.labelsWithoutTrades.length + join.labelsWithRejectedTrades.length
+        + join.rejectedLabelRows - imported,
       labels.length,
       "label conservation, seed " + seed,
     );
@@ -325,6 +328,7 @@ test("seeded joins account for every label and stored mint exactly once", () => 
     totals.rows += join.rows.length;
     totals.unclear += join.unclear;
     totals.unmatched += join.labelsWithoutTrades.length;
+    totals.refused += join.labelsWithRejectedTrades.length;
     totals.rejected += join.rejectedLabelRows;
     totals.badStored += join.malformedStoreLines - stored.malformed;
     totals.backlog += join.unlabelledMints.length;
@@ -414,24 +418,23 @@ test("readiness turns at forty rows and ten rows of each class", () => {
   assert.deepEqual(auditDataset(readyRows(31, 9)).blockers, ["only 9 survivor rows: a recall estimate needs at least 10"]);
 });
 
-test("a twice-stored mint is dropped and its label reads as unobserved", () => {
-  // Current behaviour: the label is listed without trades although two observations were supplied.
+test("a twice-stored mint is dropped and its label is listed as rejected data", () => {
   const stored: StoredMints = deepFreeze({ mints: [seen("dup"), seen("dup", 5)], malformed: 0, conflictingTrades: 0 });
-  const join = joinDataset(stored, [label("dup", "rug")]);
+  const join = joinDataset(stored, [label("dup", "rug"), label("absent", "rug")]);
   assert.deepEqual(join.rows, []);
-  assert.deepEqual(join.labelsWithoutTrades, ["dup"]);
+  assert.deepEqual(join.labelsWithRejectedTrades, ["dup"]);
+  assert.deepEqual(join.labelsWithoutTrades, ["absent"]);
   assert.deepEqual(join.unlabelledMints, []);
   assert.equal(join.malformedStoreLines, 2);
 });
 
-test("joined rows use locale order but the backlog uses a code unit sort", () => {
-  // Current behaviour: the two lists of one join order mixed-case mints differently.
+test("joined rows and the backlog share one code unit order", () => {
   const stored: StoredMints = {
-    mints: ["B", "a", "D", "c"].map((mint) => seen(mint)),
+    mints: ["a", "c", "B", "D"].map((mint) => seen(mint)),
     malformed: 0,
     conflictingTrades: 0,
   };
-  const join = joinDataset(stored, deepFreeze([label("B", "rug"), label("a", "rug")]));
-  assert.deepEqual(join.rows.map((row) => row.mint), ["a", "B"]);
+  const join = joinDataset(stored, deepFreeze([label("a", "rug"), label("B", "rug")]));
+  assert.deepEqual(join.rows.map((row) => row.mint), ["B", "a"]);
   assert.deepEqual(join.unlabelledMints, ["D", "c"]);
 });

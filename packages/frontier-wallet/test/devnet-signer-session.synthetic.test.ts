@@ -1,0 +1,279 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { ClusterNotAllowed } from "@bark/frontier-gates/cluster";
+import { encodeBase58 } from "@bark/solana";
+import {
+  createDevnetSignerSession, type DevnetTestKey, type DevnetPreview,
+} from "../src/devnet-signer-session.js";
+import { publicBytes } from "../src/proof.js";
+import { devnetGenesis, fixtureBlockhash, type Version } from "../src/transaction.js";
+import { transferCandidate } from "./scenario.synthetic.js";
+
+// Public, deterministic Ed25519 test vector with a zero-filled synthetic seed.
+// Only this fixture handles the key. Its caller gets a signing capability.
+function fixtureKey(fill = 0) {
+  const fixture = createPrivateKey({
+    format: "der", type: "pkcs8",
+    key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, fill)]),
+  });
+  const verifier = createPublicKey(fixture);
+  const publicKey = encodeBase58(Buffer.from(verifier.export({ format: "jwk" }).x!, "base64url"));
+  const calls: Uint8Array[] = [];
+  const key: DevnetTestKey = {
+    kind: "devnet-test", publicKey,
+    sign(bytes) {
+      calls.push(bytes);
+      return sign(null, bytes, fixture);
+    },
+  };
+  return { key, calls, verifier };
+}
+
+function rehearsal(version: Version = "legacy", amount = 1n) {
+  const signer = fixtureKey();
+  const { message, unsigned } = transferCandidate(version, publicBytes(signer.key.publicKey), fixtureBlockhash, amount);
+  const preview: DevnetPreview = {
+    chain: "solana:devnet", message, recentHashHex: fixtureBlockhash, networkFeeLamports: 5_000n,
+  };
+  const quoted = Buffer.from(message);
+  const cluster = {
+    async getGenesisHash() { return devnetGenesis; },
+    async isBlockhashValid(hex: string) { return hex === fixtureBlockhash; },
+    async observeFee(bytes: Uint8Array) { return quoted.equals(bytes) ? 5_000n : null; },
+  };
+  return { ...signer, message, unsigned, preview, cluster };
+}
+
+test("devnet signs only the previewed legacy or v0 message", async () => {
+  for (const version of ["legacy", 0] as const) {
+    const { message, unsigned, preview, cluster, key, verifier, calls } = rehearsal(version);
+    let sends = 0;
+    const host = { ...cluster, sendTransaction() { sends++; } };
+    const session = createDevnetSignerSession(preview, host);
+    const candidate = new Uint8Array(message);
+    const signature = await session.sign(candidate, key);
+    assert.equal(calls.length, 1);
+    assert.notEqual(calls[0].buffer, candidate.buffer);
+    assert.ok(message.equals(calls[0]));
+    assert.equal(signature.length, 64);
+    assert.ok(verify(null, message, verifier, signature));
+    assert.equal(verify(null, unsigned, verifier, signature), false);
+    assert.deepEqual(Object.keys(session), ["sign"]);
+    assert.equal(sends, 0);
+  }
+});
+
+test("mainnet, testnet and unknown genesis never touch the key", async () => {
+  const { preview, cluster, message, key } = rehearsal();
+  let reads = 0, checks = 0;
+  const guarded = new Proxy(key, { get() { reads++; throw Error("unexpected key access"); } });
+  const mainnet = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+  const testnet = "4uhcVJyU9pJkvQyS88uRDiswHXSCkY3zQawwpjk2NsNY";
+  for (const hash of [mainnet, testnet, encodeBase58(new Uint8Array(32)), "", "devnet", null, undefined]) {
+    const session = createDevnetSignerSession(preview, {
+      ...cluster,
+      async getGenesisHash() {
+        if (hash === undefined) throw Error("provider details");
+        return hash as string;
+      },
+      async isBlockhashValid() { checks++; return true; },
+    });
+    await assert.rejects(session.sign(message, guarded), ClusterNotAllowed);
+  }
+  for (const chain of ["solana:mainnet", "solana:localnet", "devnet", undefined]) {
+    assert.throws(() => createDevnetSignerSession({ ...preview, chain } as DevnetPreview, cluster), /preview/i);
+  }
+  assert.equal(checks, 0);
+  assert.equal(reads, 0);
+});
+
+test("missing blockhash evidence or a cluster switch blocks key access", async () => {
+  const { preview, cluster, message, key } = rehearsal();
+  let reads = 0;
+  const guarded = new Proxy(key, { get() { reads++; throw Error("unexpected key access"); } });
+  for (const answer of [false, null, 1, "true", undefined]) {
+    const session = createDevnetSignerSession(preview, {
+      ...cluster,
+      async isBlockhashValid() {
+        if (answer === undefined) throw Error("provider details");
+        return answer as boolean;
+      },
+    });
+    await assert.rejects(session.sign(message, guarded), { message: "Devnet blockhash unavailable" });
+  }
+  let genesis = devnetGenesis;
+  const switched = createDevnetSignerSession(preview, {
+    ...cluster,
+    async getGenesisHash() { return genesis; },
+    async isBlockhashValid() { genesis = "unknown"; return true; },
+  });
+  await assert.rejects(switched.sign(message, guarded), ClusterNotAllowed);
+  assert.equal(reads, 0);
+});
+
+test("every changed byte, truncation or extension fails before signing", async () => {
+  for (const version of ["legacy", 0] as const) {
+    const { preview, cluster, message, key, calls } = rehearsal(version);
+    const refuse = (bytes: Uint8Array) =>
+      assert.rejects(createDevnetSignerSession(preview, cluster).sign(bytes, key), /message/i);
+    for (let i = 0; i < message.length; i++) {
+      const changed = new Uint8Array(message);
+      changed[i] ^= 1;
+      await refuse(changed);
+    }
+    await refuse(message.subarray(1));
+    await refuse(Buffer.concat([message, Uint8Array.of(0)]));
+    const extended = new Uint8Array([...message, 0]);
+    Object.defineProperty(extended, "length", { value: message.length });
+    await refuse(extended);
+    await refuse([...message] as unknown as Uint8Array);
+    const session = createDevnetSignerSession(preview, cluster);
+    message[36] ^= 1;
+    await assert.rejects(session.sign(message, key), /message/i);
+    assert.equal(calls.length, 0);
+  }
+});
+
+test("the preview requires a qualified transfer from the pinned payer", () => {
+  const { preview, cluster, message } = rehearsal();
+  const foreign = transferCandidate("legacy", publicBytes(fixtureKey(1).key.publicKey), fixtureBlockhash, 1n);
+  const oversized = new Uint8Array(1233);
+  let lengthReads = 0;
+  Object.defineProperty(oversized, "length", { get() { lengthReads++; return message.length; } });
+  for (const invalid of [foreign.message, new Uint8Array(), oversized,
+    rehearsal("legacy", 0n).message, rehearsal(0, 499_995_001n).message,
+    rehearsal("legacy", (1n << 64n) - 1n).message, [...message], null]) {
+    assert.throws(() => createDevnetSignerSession({ ...preview, message: invalid as Uint8Array }, cluster), /preview/i);
+  }
+  assert.equal(lengthReads, 0);
+  const malformed = new Uint8Array(message);
+  malformed[132] = 2;
+  assert.throws(() => createDevnetSignerSession({ ...preview, message: malformed }, cluster), /preview/i);
+  assert.throws(() => createDevnetSignerSession({ ...preview, recentHashHex: "ab".repeat(32) }, cluster), /preview/i);
+});
+
+test("a test label alone cannot authorize a different key", async () => {
+  const { preview, cluster, message, key, calls } = rehearsal();
+  const other = fixtureKey(1);
+  for (const invalid of [other.key, { ...key, kind: "mainnet" }, { ...key, kind: undefined },
+    { ...key, publicKey: undefined }, { ...key, sign: undefined }, new Uint8Array(64), null]) {
+    const session = createDevnetSignerSession(preview, cluster);
+    await assert.rejects(session.sign(message, invalid as DevnetTestKey), /signer/i);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal(other.calls.length, 0);
+});
+
+test("wrong signatures, changed signer inputs and wallet errors stay private", async () => {
+  const { preview, cluster, message, key } = rehearsal();
+  const other = fixtureKey(1);
+  const refused = { message: "Devnet signer refused" };
+  for (const sign of [
+    () => new Uint8Array(63), () => new Uint8Array(65), () => new Uint8Array(64),
+    () => new Array(64).fill(0), () => undefined,
+    (bytes: Uint8Array) => other.key.sign(bytes),
+    (bytes: Uint8Array) => { bytes[36] ^= 1; return key.sign(bytes); },
+    () => { throw Error("wallet details"); },
+    async () => { throw Error("wallet details"); },
+  ]) {
+    const session = createDevnetSignerSession(preview, cluster);
+    await assert.rejects(session.sign(message, { ...key, sign } as DevnetTestKey), refused);
+    await assert.rejects(session.sign(message, key), /consumed/);
+  }
+  const unavailable = new Proxy(key, { get() { throw Error("wallet details"); } });
+  await assert.rejects(createDevnetSignerSession(preview, cluster).sign(message, unavailable), refused);
+});
+
+test("unknown or changed network fees block signing", async () => {
+  const { preview, cluster, message, key, calls } = rehearsal();
+  for (const invalid of [-1n, 5000, "5000", undefined, null]) {
+    assert.throws(() => createDevnetSignerSession({ ...preview, networkFeeLamports: invalid as bigint }, cluster), /preview/i);
+  }
+  for (const observed of [4_999n, 5_001n, 5000, null, undefined]) {
+    const session = createDevnetSignerSession(preview, { ...cluster, async observeFee() {
+      if (observed === undefined) throw Error("provider details");
+      return observed as bigint | null;
+    } });
+    await assert.rejects(session.sign(message, key), { message: "Devnet network fee unconfirmed" });
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("the debit cap includes network fees and approval is single-use", async () => {
+  const { preview, cluster, message, calls, key, verifier } = rehearsal(0, 499_995_000n);
+  const session = createDevnetSignerSession(preview, cluster);
+  let reply: Uint8Array;
+  const first = session.sign(message, { ...key, async sign(bytes) {
+    reply = await key.sign(bytes);
+    return reply;
+  } });
+  await assert.rejects(session.sign(message, key), /consumed/);
+  const signature = await first;
+  reply!.fill(0);
+  assert.ok(verify(null, message, verifier, signature));
+  assert.equal(signature.buffer.byteLength, 64);
+  await assert.rejects(session.sign(message, key), /consumed/);
+  assert.equal(calls.length, 1);
+});
+
+test("a mutation during the cluster read cancels signing", async () => {
+  const { preview, cluster, message, key, calls } = rehearsal();
+  const session = createDevnetSignerSession(preview, cluster);
+  const outcome = session.sign(message, key);
+  message[142] ^= 1;
+  await assert.rejects(outcome, /message/i);
+  assert.equal(calls.length, 0);
+});
+
+test("a change during wallet approval withholds the signature", async () => {
+  const { preview, cluster, message, key, calls } = rehearsal();
+  const session = createDevnetSignerSession(preview, cluster);
+  const outcome = session.sign(message, { ...key, async sign(bytes) {
+    const reply = await key.sign(bytes);
+    message[36] ^= 1;
+    return reply;
+  } });
+  await assert.rejects(outcome, /message/i);
+  assert.equal(calls.length, 1);
+});
+
+test("the devnet profile admits only the CLI pin", () => {
+  // The CLI pin is module-private. Compare against its reviewed public declaration.
+  const source = readFileSync(new URL("../../../frontier-gates/src/keys.ts", import.meta.url), "utf8");
+  const pin = /const APPROVED_DEVNET_ADDRESS = "([^"]+)";/.exec(source)?.[1];
+  assert.ok(pin);
+  const url = new URL("../src/devnet-signer-session.js", import.meta.url).href;
+  const script = `
+    import assert from "node:assert/strict";
+    const [url, pin, fixture] = process.argv.slice(1);
+    const { createDevnetSignerSession } = await import(url);
+    const { publicBytes } = await import(new URL("./proof.js", url));
+    const { devnetGenesis } = await import(new URL("./transaction.js", url));
+    const { transferCandidate } = await import(new URL("../test/scenario.synthetic.js", url));
+    const recentHashHex = "ab".repeat(32);
+    const cluster = {
+      async getGenesisHash() { return devnetGenesis; },
+      async isBlockhashValid(hash) { return hash === recentHashHex; },
+      async observeFee() { return 5_000n; },
+    };
+    const preview = payer => ({
+      chain: "solana:devnet", recentHashHex, networkFeeLamports: 5_000n,
+      message: transferCandidate(0, publicBytes(payer), recentHashHex, 1n).message,
+    });
+    assert.throws(() => createDevnetSignerSession(preview(fixture), cluster), /preview/i);
+    const approved = preview(pin);
+    const start = () => createDevnetSignerSession(approved, cluster);
+    let prompts = 0;
+    const fake = { kind: "devnet-test", publicKey: fixture, sign() { prompts++; return new Uint8Array(64); } };
+    await assert.rejects(start().sign(approved.message, fake), /signer/i);
+    assert.equal(prompts, 0);
+    await assert.rejects(start().sign(approved.message, { ...fake, publicKey: pin }), /signer/i);
+    assert.equal(prompts, 1);
+  `;
+  const child = spawnSync(process.execPath, ["--input-type=module", "-e", script, url, pin, fixtureKey().key.publicKey],
+    { encoding: "utf8", env: { BARK_FRONTIER_PROFILE: "devnet" } });
+  assert.equal(child.status, 0, child.stderr);
+});
