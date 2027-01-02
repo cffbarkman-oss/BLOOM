@@ -1,5 +1,8 @@
 import type { Preview, Quote } from "./entry.js";
 
+/** The longest time from `quotedAt` to `expiresAt` of a buy quote. A Bark engineering default, which the owner may change. */
+export const MAX_BUY_QUOTE_LIFETIME_SECONDS = 30;
+
 /** Host-observed exact-input quote. The venue supplies both expiry limits. */
 export interface MarketBuyQuote extends Readonly<Quote> {
   readonly network: "devnet";
@@ -12,7 +15,7 @@ export interface MarketBuyQuote extends Readonly<Quote> {
   /** Fees and rent only. Excludes the spend even for wrapped SOL. */
   readonly totalLamports: bigint;
   readonly barkFeeBps: bigint;
-  /** First invalid Unix second. */
+  /** First invalid Unix second, at most MAX_BUY_QUOTE_LIFETIME_SECONDS after `quotedAt`. */
   readonly expiresAt: number;
 }
 
@@ -45,7 +48,7 @@ function field<T extends keyof MarketQuote>(input: MarketQuote, key: T): MarketQ
 
 export const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-/** A Solana mint must decode to exactly 32 bytes, including leading zero bytes. */
+/** A Solana mint must decode to exactly 32 bytes, including leading zero bytes. All zeroes is the system program. */
 function isMint(text: string): boolean {
   if (typeof text !== "string" || text.length < 32 || text.length > 44) return false;
   let zeros = 0;
@@ -61,14 +64,18 @@ function isMint(text: string): boolean {
     }
     if (carry) bytes.push(carry);
   }
-  return zeros + bytes.length === 32;
+  return bytes.length > 0 && zeros + bytes.length === 32;
 }
 
 export function readMarketBuyQuote(input: MarketBuyQuote): MarketBuyQuote & { readonly barkFeeBps: 0n } {
   return { ...readMarketQuote(input, "buy"), side: "buy" };
 }
 
-/** Snapshot all caller data once. OrderEntry validates the shared quote fields. */
+/**
+ * Snapshot all caller data once. OrderEntry validates the shared quote fields.
+ * The lifetime limit covers every new buy quote, and every buy ticket when its order reads it. For sells the
+ * host sets the limit, in `previewMarketSell` (@bark/launch).
+ */
 export function readMarketQuote(input: MarketQuote, expected: "buy" | "sell"): MarketQuote & { readonly barkFeeBps: 0n } {
   if (!input || typeof input !== "object") throw new TypeError("missing market buy quote");
   const network = field(input, "network");
@@ -90,6 +97,9 @@ export function readMarketQuote(input: MarketQuote, expected: "buy" | "sell"): M
   const expiresAt = field(input, "expiresAt");
   if (!Number.isSafeInteger(quotedAt) || !Number.isSafeInteger(expiresAt) || expiresAt <= quotedAt) {
     throw new TypeError("invalid " + expected + " quote lifetime");
+  }
+  if (expected === "buy" && expiresAt - quotedAt > MAX_BUY_QUOTE_LIFETIME_SECONDS) {
+    throw new TypeError("buy quote lifetime is longer than " + MAX_BUY_QUOTE_LIFETIME_SECONDS + " seconds");
   }
   return {
     network, side, state, barkFeeBps, quoteMint, tokenMint, requestId, quotedAt, expiresAt,
