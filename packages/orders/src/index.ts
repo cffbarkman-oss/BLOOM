@@ -8,3 +8,4 @@
 export * from "./orders.js";
 export * from "./keeper.js";
 export * from "./order-summary.js";
+export * as hlOrder from "./hl-order-lifecycle.js";
