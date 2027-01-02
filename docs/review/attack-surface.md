@@ -689,6 +689,7 @@ outputs; the script inventory is not a trace of external process internals.
 | [packages/integration/src/scenario.ts](../../packages/integration/src/scenario.ts) | `mkdtempSync(join(tmpdir(), "bark-fail-"))`, `mkdtempSync(join(tmpdir(), "bark-fail-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-labels-"))`, `mkdtempSync(join(tmpdir(), "bark-migration-"))`, `mkdtempSync(join(tmpdir(), "bark-scenario-"))` |
 | [packages/labels/src/store.ts](../../packages/labels/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `appendFileSync(this.path)`, `mkdirSync(dirname(this.path))` |
+| [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `appendFileSync(this.#path)`, `fsyncSync(directory)`, `openSync(dirname(this.#path), flags: "r")` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `appendFileSync(this.#path)`, `mkdirSync(dirname(this.#path))` |
 | [packages/market/src/watchlist.ts](../../packages/market/src/watchlist.ts) | `fsyncSync(entry)`, `openSync(path, flags: "r")`, `openSync(staged, flags: "wx")`, `renameSync(staged, target)`, `rmSync(staged)` |
 | [packages/project/src/repository.ts](../../packages/project/src/repository.ts) | `appendFileSync(file)`, `ftruncateSync(file)`, `mkdirSync(dirname(this.path))`, `openSync(this.path, flags: "a")` |
@@ -1328,6 +1329,7 @@ native Node parsers, injected host code, SQL engines and dependencies are outsid
 | [packages/ledger/src/config.ts](../../packages/ledger/src/config.ts) | `.decode`, `TextDecoder`, `URL`, `parseLedgerConfig` |
 | [packages/ledger/src/integer-json.ts](../../packages/ledger/src/integer-json.ts) | `JSON.parse`, `parseIntegerJson` |
 | [packages/ledger/src/store.ts](../../packages/ledger/src/store.ts) | `.decode`, `JSON.stringify`, `TextDecoder` |
+| [packages/ledger/src/trade-journal.ts](../../packages/ledger/src/trade-journal.ts) | `.decode`, `BigInt`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decode`, `encode` |
 | [packages/lifecycle/src/codec.ts](../../packages/lifecycle/src/codec.ts) | `BigInt`, `JSON.parse`, `JSON.stringify`, `decodeEvent`, `encodeJSON`, `text` |
 | [packages/lifecycle/src/harness.ts](../../packages/lifecycle/src/harness.ts) | `JSON.stringify` |
 | [packages/lifecycle/src/log.ts](../../packages/lifecycle/src/log.ts) | `.decode`, `JSON.parse`, `JSON.stringify`, `TextDecoder`, `decodeLine` |
