@@ -41,7 +41,7 @@ For the optional workspace composed with the same `SocialBackend`:
 
 | Recorded action | Synthetic effect |
 | --- | --- |
-| hide | Suppresses normal profile/post views and associated feeds; hidden profile also suppresses author's posts. |
+| hide | Suppresses normal profile/post views and associated feeds; hidden profile also suppresses author's posts. The author of a hidden post cannot show its text in the same thread again. |
 | label | Adds a neutral `reported-not-verified` label with the existing ground to the normally visible profile/post; does not certify safety, risk or verified misconduct. |
 | restrict-posting | Prevents the affected profile's principal publishing/editing social posts; not a session, payment, room, DM or trading restriction. |
 | remove-from-listing | Suppresses social feed and search listing reads, not the independent direct read or historical records. |
@@ -49,6 +49,9 @@ For the optional workspace composed with the same `SocialBackend`:
 
 An overturned appeal reverses that one workspace action. Other active
 workspace actions and the legacy social moderation journal still apply.
+The text of a hidden post is accepted again only when no hide of it is left in
+either journal. The [social backend](social.md#moderation-and-consent) lists
+what counts as the same text.
 Underlying posts, wallet association privacy, consent and owner-only
 history are not rewritten. Search rechecks current listing visibility
 before ranking, so a stale indexed row cannot bypass a removal. No automatic
