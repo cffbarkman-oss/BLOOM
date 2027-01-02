@@ -12,7 +12,11 @@
  *   listed under `unavailableEvents`. The history of a live token is "partial" in every case.
  *
  * A label can get weaker here, never stronger. The rows say `synthetic: false`, and synthetic input is refused.
- * This module has no network, clock, environment or kept state.
+ *
+ * Every new trade of a token gives a new history, and the other trades in it are the same objects as before. So this
+ * module keeps one thing, for each commitment: what it made of each trade that can no longer change. An entry goes away
+ * with its trade, and no answer depends on it. Two answers can share such a trade, so it is frozen. This module has no
+ * network, clock or environment.
  */
 
 import { MAX_LIMIT } from "@bark/api";
@@ -20,8 +24,10 @@ import { missingSlotCount } from "@bark/stream";
 import type { StreamCoverage } from "./coverage.js";
 import { discoverLive, type DiscoveryRow, type LiveDiscoveryRow } from "./discovery.js";
 import { unknown, type Observation, type Observed } from "./observations.js";
+import { frozen } from "./projection-live-balances.js";
 import {
   liveChain, liveProjectId, type LiveChain, type LiveNetwork, type LiveProjectTrack, type LiveReadModel, type LiveStreamCoverage,
+  type LiveTradeFact,
 } from "./projection-live-trade-pipeline.js";
 import type { TradeFact } from "./projection.js";
 import type { Commitment } from "./source.js";
@@ -70,6 +76,41 @@ function withheld(fact: Observed<unknown>, reason: string): Unavailable {
   return { ...origin, status: "unavailable", coverage: "unknown", reason };
 }
 
+/** Whether `value` is plain data that is frozen all the way down, so that every later read gives the same. A live trade is four
+ * objects deep: the trade, its value, one fact in that and the evidence. A deeper one does not count, so a cycle ends too.
+ * Getters are not looked for. The feed makes none, and the search would take several times as long as this check. */
+function settled(value: unknown, depth = 4): boolean {
+  if (typeof value !== "object" || value === null) return true;
+  if (depth === 0 || !Object.isFrozen(value) || Object.getPrototypeOf(value) !== Object.prototype) return false;
+  const fields = value as Readonly<Record<string, unknown>>;
+  // A plain loop, because the first read of a model asks this for every trade in it.
+  for (const name in fields) if (!settled(fields[name], depth - 1)) return false;
+  return true;
+}
+
+/** A trade as a row states it. Without a known quote amount it has no `value`. */
+type MarketTradeForm = Observed<LiveMarketTrade> | Unavailable;
+
+/** The frozen form of each settled trade. Every other trade is converted at each read. The commitments never mix, because
+ * a finalized trade reads "confirmed" in one and "finalized" in the other. */
+const kept: Readonly<Record<Commitment, WeakMap<Observed<LiveTradeFact>, MarketTradeForm>>> =
+  { confirmed: new WeakMap(), finalized: new WeakMap() };
+
+function marketTrade(item: Observed<LiveTradeFact>, commitment: Commitment): MarketTradeForm {
+  const before = kept[commitment].get(item);
+  if (before !== undefined) return before;
+  // A trade with a form at either commitment was found to be settled, and it stays so.
+  const lasting = kept.confirmed.has(item) || kept.finalized.has(item) || settled(item);
+  const trade = stated(item, commitment);
+  const { quoteSize, price, side, pool, block0Fee, ...rest } = trade.value;
+  const size = stated(quoteSize, commitment);
+  const form: MarketTradeForm = size.status !== "observed" ? withheld(trade, "The quote amount of this trade is unknown")
+    : { ...trade, value: { ...rest, quoteSize: size.value, price: stated(price, commitment), side: stated(side, commitment),
+      pool: stated(pool, commitment), block0Fee: stated(block0Fee, commitment) } };
+  if (lasting) kept[commitment].set(item, frozen(form));
+  return form;
+}
+
 /** The trades with a known quote amount, and one entry for each trade without. */
 function marketHistory(history: LiveProjectTrack["tradeHistory"], commitment: Commitment): {
   readonly tradeHistory: LiveMarketplaceRow["facts"]["tradeHistory"]; readonly omitted: readonly Unavailable[];
@@ -78,14 +119,9 @@ function marketHistory(history: LiveProjectTrack["tradeHistory"], commitment: Co
   if (track.status !== "observed") return { tradeHistory: track, omitted: [] };
   const shown: Observed<LiveMarketTrade>[] = [], omitted: Unavailable[] = [];
   for (const item of track.value) {
-    const trade = stated(item, commitment);
-    const { quoteSize, price, side, pool, block0Fee, ...rest } = trade.value;
-    const size = stated(quoteSize, commitment);
-    if (size.status !== "observed") omitted.push(withheld(trade, "The quote amount of this trade is unknown"));
-    else {
-      shown.push({ ...trade, value: { ...rest, quoteSize: size.value, price: stated(price, commitment),
-        side: stated(side, commitment), pool: stated(pool, commitment), block0Fee: stated(block0Fee, commitment) } });
-    }
+    const trade = marketTrade(item, commitment);
+    if ("value" in trade) shown.push(trade);
+    else omitted.push(trade);
   }
   // The newest shown trade gives the origin and the time. A trade that was left out must not make the list look newer
   // than it is. An empty list would read as "no trades", so a history without a usable trade is not an observed one.
