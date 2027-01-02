@@ -5,14 +5,14 @@
  * All events, signatures and gap rows are synthetic.
  */
 import assert from "node:assert/strict";
-import fs, { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync,
-  symlinkSync, truncateSync, utimesSync, writeFileSync } from "node:fs";
+import fs, { appendFileSync, chmodSync, closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, renameSync,
+  rmSync, statSync, symlinkSync, truncateSync, utimesSync, writeFileSync, writeSync } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test, type TestContext } from "node:test";
 import type { EventEnvelope } from "@bark/stream";
-import { GapJournalReader, foldGaps, mergeIntervals, readGapJournal, readPendingMarker, unknownIntervals,
+import { GapJournalReader, appendGapJournal, foldGaps, mergeIntervals, readGapJournal, readPendingMarker, unknownIntervals,
   type HistoryGap, type HistoryStatus } from "../src/history.js";
 import { FileEventStore } from "../src/store.js";
 
@@ -359,6 +359,252 @@ describe("GapJournalReader", () => {
     writeFileSync(path, content);
     check("one changed byte near the end");
     assert.equal(folded(reader).malformedRows, 2);
+  });
+
+  describe("a quiet file", () => {
+    /** Move only the reader's clock. Every change so far then looks 10 seconds older. */
+    const later = (t: TestContext) => {
+      const now = Date.now.bind(Date);
+      t.mock.method(Date, "now", () => now() + 10_000);
+    };
+    /** Return once the next change must get a new time. In use, the 2-second rule sees to that. But
+     * `later` moves only the reader's clock. The file system's own clock has steps of some ms. */
+    const nextClockStep = (path: string) => {
+      const last = statSync(path, { bigint: true, throwIfNoEntry: false })?.ctimeNs;
+      if (last === undefined) return;
+      do writeFileSync(path + ".probe", "x"); while (statSync(path + ".probe", { bigint: true }).ctimeNs <= last);
+    };
+    type Patch = Partial<Record<"fstatSync" | "openSync" | "readFileSync" | "readSync", (...args: never[]) => unknown>>;
+    const withFs = (patch: Patch, run: () => void) => {
+      const originals = Object.fromEntries(Object.keys(patch).map(name => [name, fs[name as keyof Patch]]));
+      Object.assign(fs, patch);
+      syncBuiltinESMExports();
+      try { run(); } finally { Object.assign(fs, originals); syncBuiltinESMExports(); }
+    };
+    /** Call `after` each time the named function has returned. */
+    const hooked = (name: keyof Patch, after: () => void): Patch => {
+      const original = fs[name] as (...args: unknown[]) => unknown;
+      return { [name]: (...args: unknown[]) => { const result = original(...args); after(); return result; } };
+    };
+    const byteReads = (run: () => void): number => {
+      let count = 0;
+      const add = () => { count++; };
+      withFs({ ...hooked("readSync", add), ...hooked("readFileSync", add) }, run);
+      return count;
+    };
+    const failing = (code: string) => () => { throw Object.assign(new Error(code), { code }); };
+    const rows = (slot: number) => row(gap(slot, "a")) + row(gap(slot + 100, "b", { reason: "decode-error" }));
+    /** A reader that has already answered once without reading a byte of `rows(100)`. */
+    const quietSetup = (t: TestContext) => {
+      const made = setup(t, rows(100));
+      utimesSync(made.path, 1_700_000_000, 1_700_000_000); // whole seconds, so that they can be put back exactly
+      later(t);
+      made.check("first read");
+      assert.equal(byteReads(() => made.reader.read()), 0, "not quiet");
+      nextClockStep(made.path);
+      return made;
+    };
+
+    test("costs no byte reads, also with an unfinished last row", t => {
+      const { path, reader } = setup(t, Array.from({ length: 2_000 }, (_, i) => row(gap(i * 3, "s" + i))).join("") + "{torn");
+      const want = foldGaps([readGapJournal(path)]);
+      later(t);
+      assert.ok(byteReads(() => assert.deepEqual(folded(reader), want)) > 0, "the first read");
+      for (let i = 0; i < 5; i++) assert.equal(byteReads(() => assert.deepEqual(folded(reader), want)), 0, "read " + i);
+      assert.ok(byteReads(() => new GapJournalReader(path).read()) > 0, "a restarted process knows nothing yet");
+    });
+
+    const changes: [string, (path: string) => void][] = [
+      ["an append", path => appendGapJournal(path, [gap(300, "c")])],
+      ["a torn append", path => appendFileSync(path, "{\"source\":\"pump")],
+      ["a same-size rewrite", path => writeFileSync(path, rows(101))],
+      ["one byte written in place", path => {
+        const fd = openSync(path, "r+");
+        writeSync(fd, "9", rows(100).indexOf("100"));
+        closeSync(fd);
+      }],
+      ["a rewrite with the times put back", path => {
+        const before = statSync(path, { bigint: true });
+        writeFileSync(path, rows(101));
+        utimesSync(path, 1_700_000_000, 1_700_000_000);
+        const after = statSync(path, { bigint: true });
+        assert.deepEqual([after.ino, after.size, after.mtimeNs], [before.ino, before.size, before.mtimeNs]);
+      }],
+      ["a replacement by rename", path => {
+        writeFileSync(path + ".new", rows(101));
+        utimesSync(path + ".new", 1_700_000_000, 1_700_000_000);
+        renameSync(path + ".new", path);
+      }],
+      ["a truncation", path => truncateSync(path, row(gap(100, "a")).length)],
+      ["an emptied file", path => truncateSync(path, 0)],
+      ["a removal", path => rmSync(path)],
+      ["a directory in its place", path => { rmSync(path); mkdirSync(path); }],
+      ["lost permission", path => chmodSync(path, 0o000)],
+    ];
+    for (const [label, change] of changes) {
+      test(`after a quiet read, ${label} is seen`, { skip: label === "lost permission" && process.getuid?.() === 0 }, t => {
+        const { path, reader, check } = quietSetup(t);
+        const before = folded(reader);
+        change(path);
+        assert.notDeepEqual(folded(reader), before);
+        check("after the change");
+        check("repeated");
+      });
+    }
+
+    for (const field of ["dev", "ino", "size", "mtimeNs", "ctimeNs"] as const) {
+      test(`is read again when only its ${field} differs`, t => {
+        const { reader } = quietSetup(t);
+        const original = fs.fstatSync;
+        const moved = (fd: number) => {
+          const file = original(fd, { bigint: true });
+          file[field] += 1n;
+          return file;
+        };
+        withFs({ fstatSync: moved }, () => assert.ok(byteReads(() => reader.read()) > 0));
+      });
+    }
+
+    for (const [label, step] of [["the file system's own clock", 1n], ["a clock with steps of 1 second", 1_000n]] as const) {
+      test(`300 rapid same-size rewrites are all seen: ${label}`, t => {
+        const { path, reader } = setup(t, rows(1_000));
+        const original = fs.fstatSync;
+        const stepped = (fd: number) => {
+          const file = original(fd, { bigint: true });
+          for (const name of ["mtime", "ctime"] as const) {
+            if (step === 1n) continue;
+            file[`${name}Ms`] -= file[`${name}Ms`] % step;
+            file[`${name}Ns`] = file[`${name}Ms`] * 1_000_000n;
+          }
+          return file;
+        };
+        withFs({ fstatSync: stepped }, () => {
+          for (let i = 1; i <= 300; i++) {
+            writeFileSync(path, rows(1_000 + i));
+            assert.deepEqual(folded(reader).intervals, unknownIntervals([1_000 + i, 1_100 + i]), "rewrite " + i);
+          }
+        });
+      });
+    }
+
+    test("only a read at least 2 seconds after the last change makes it quiet", t => {
+      const { path } = setup(t, rows(100));
+      utimesSync(path, 1_700_000_000, 1_700_000_000); // an old modification time alone proves nothing
+      let now = 0;
+      t.mock.method(Date, "now", () => now);
+      const secondReadIsQuiet = (firstReadAt: number, firstReadTakes = 0) => {
+        const reader = new GapJournalReader(path);
+        now = firstReadAt;
+        withFs(hooked("readSync", () => { now += firstReadTakes; }), () => reader.read());
+        now += 60_000; // the age at the first read counts, not the age now
+        return byteReads(() => reader.read()) === 0;
+      };
+      const changed = Number(statSync(path, { bigint: true }).ctimeMs); // rounded down to a whole ms
+      for (const age of [-5_000, 0, 1_999]) assert.equal(secondReadIsQuiet(changed + age), false, `${age} ms`);
+      for (const age of [2_001, 60_000]) assert.equal(secondReadIsQuiet(changed + age), true, `${age} ms`);
+      assert.equal(secondReadIsQuiet(changed + 1_000, 30_000), false, "a slow read that began too early");
+      utimesSync(path, changed / 1_000, changed / 1_000 + 3_600);
+      assert.equal(secondReadIsQuiet(changed + 60_000), false, "a modification time in the future");
+    });
+
+    for (const [moment, name] of [["before its bytes are read", "fstatSync"], ["after its bytes are read", "readSync"]] as const) {
+      test(`a change during the read, ${moment}, is not remembered as quiet`, t => {
+        const { path, reader, check } = setup(t, rows(100));
+        later(t);
+        nextClockStep(path);
+        let changed = false;
+        withFs(hooked(name, () => {
+          if (!changed) writeFileSync(path, rows(101));
+          changed = true;
+        }), () => reader.read());
+        const { kept } = reader as unknown as { kept: { quiet: unknown } };
+        assert.ok(changed && "quiet" in kept);
+        assert.equal(kept.quiet, undefined);
+        assert.deepEqual(folded(reader).intervals, unknownIntervals([101, 201]));
+        check("repeated");
+      });
+    }
+
+    test("a file that reports less than it holds is never quiet", t => {
+      const { path, reader } = setup(t, rows(100));
+      later(t);
+      const original = fs.fstatSync;
+      const short = (fd: number) => Object.assign(original(fd, { bigint: true }), { size: 10n });
+      withFs({ fstatSync: short }, () => {
+        for (let i = 0; i < 3; i++) assert.ok(byteReads(() => assert.deepEqual(folded(reader), foldGaps([readGapJournal(path)]))) > 1);
+      });
+    });
+
+    test("one that can no longer be opened is malformed evidence", t => {
+      const { reader, check } = quietSetup(t);
+      withFs({ openSync: failing("EACCES"), readFileSync: failing("EACCES") }, () => assert.equal(folded(reader).malformedRows, 1));
+      assert.ok(byteReads(() => reader.read()) > 0, "nothing was kept");
+      check("readable again");
+    });
+
+    test("a failed read leaves the full answer and nothing stale", t => {
+      const { path, reader, check } = quietSetup(t);
+      for (const [name, calls] of [["fstatSync", 1], ["fstatSync", 2], ["readSync", 1], ["readSync", 2]] as const) {
+        appendGapJournal(path, [gap(1_000 + Math.floor(statSync(path).size), "more")]);
+        let left: number = calls;
+        withFs(hooked(name, () => { if (--left === 0) failing("EIO")(); }), () => check(`${name} call ${calls} fails`));
+        assert.ok(left <= 0, `${name} was called fewer than ${calls} times`);
+        nextClockStep(path);
+        check("after it");
+        assert.equal(byteReads(() => reader.read()), 0, "quiet again");
+      }
+    });
+
+    for (const seed of [3, 808, 65_537]) {
+      test(`equals a full read over random changes, seed ${seed}`, t => {
+        const next = random(seed);
+        const { path, reader } = setup(t, rows(100));
+        later(t);
+        let quiet = 0;
+        for (let round = 0; round < 100; round++) {
+          nextClockStep(path);
+          const stat = statSync(path, { throwIfNoEntry: false });
+          if (stat?.isDirectory()) rmSync(path, { recursive: true });
+          else if (stat !== undefined) chmodSync(path, 0o600);
+          const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+          switch (next(10)) {
+            case 0: case 1: appendGapJournal(path, [gap(next(20) === 0 ? null : next(400), "sig-é-" + next(50),
+              next(3) === 0 ? { reason: "conflicting-occurrence" } : {})]); break;
+            case 2: appendFileSync(path, ["{\"source\":\"pump", "é", "null\n", "\n", row(gap(next(400), "x")).trimEnd()][next(5)]!); break;
+            case 3: writeFileSync(path, text.replace(/"slot":(\d)/g, (_all, digit: string) => `"slot":${Number(digit) % 9 + 1}`)); break;
+            case 4: if (text.length > 0) truncateSync(path, next(Buffer.byteLength(text))); break;
+            case 5: writeFileSync(path + ".new", text + rows(next(400))); renameSync(path + ".new", path); break;
+            case 6: rmSync(path, { force: true }); break;
+            case 7: rmSync(path, { force: true }); mkdirSync(path); break;
+            case 8: if (text.length > 0) chmodSync(path, 0o000); break;
+            default: // nothing but the change time moves
+          }
+          const want = foldGaps([readGapJournal(path)]);
+          const reads = [0, 1, 2].map(repeat => byteReads(() => assert.deepEqual(folded(reader), want, `round ${round}, read ${repeat}`)));
+          if (reads[0]! > 0 && reads[1] === 0 && reads[2] === 0) quiet++;
+        }
+        assert.ok(quiet >= 50, `only ${quiet} rounds became quiet`);
+      });
+    }
+
+    test("with 100,000 rows, 99 of 100 reads take under 5 ms", t => {
+      const { reader, check } = setup(t, Array.from({ length: 100_000 }, (_, i) => row(gap(1_000 + i * 3, "sig-" + i))).join(""));
+      later(t);
+      for (let i = 0; i < 50; i++) reader.read();
+      const rounds: number[] = [];
+      // Other work on the machine can slow one round. Reading the file would slow all three.
+      while (rounds.length < 3 && !(Math.min(...rounds) < 5)) {
+        const costs = Array.from({ length: 300 }, () => {
+          const start = process.hrtime.bigint();
+          reader.read();
+          return Number(process.hrtime.bigint() - start) / 1e6;
+        }).sort((a, b) => a - b);
+        rounds.push(costs[296]!);
+        t.diagnostic(`median ${costs[149]!.toFixed(3)} ms, p99 ${costs[296]!.toFixed(3)} ms`);
+      }
+      assert.ok(Math.min(...rounds) < 5, "p99 of each round in ms: " + rounds.join(", "));
+      check("still the full answer");
+    });
   });
 
   test("mergeIntervals equals one pass over the union of slots", () => {

@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/series",
   "path": "packages/series",
-  "tests": 88,
+  "tests": 269,
   "readmeRow": "| [@bark/series](packages/series) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | none |",
-  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 88 | - | - |",
+  "indexRow": "| [@bark/series](../packages/series/README.md) | Sampled metrics: parse a JSONL series, summarise it, and name the periods nobody watched. | 269 | - | - |",
   "section": [
     "### @bark/series",
     "",
@@ -16,7 +16,10 @@
     "",
     "- `@bark/series` ([src/index.ts](../packages/series/src/index.ts))",
     "  - Declared: `Gap`, `MetricScan`, `ParsedSeries`, `Sample`, `SampleOptions`, `SampleRun`, `SampledPoint`, `Summary`, `detectGaps`, `detectMetric`, `parseSeries`, `sampleFor`, `summarize`.",
-    "  - From [src/coverage-summary.ts](../packages/series/src/coverage-summary.ts): `ResampleCoverageSummary`, `summarizeResampleCoverage`.",
+    "  - From [src/coverage-summary.ts](../packages/series/src/coverage-summary.ts): `ObservedRange`, `ResampleCoverageRefusal`, `ResampleCoverageRefusalReason`, `ResampleCoverageSummary`, `resampleCoverageRefusal`, `summarizeResampleCoverage`.",
+    "  - From [src/hl-funding-trends.ts](../packages/series/src/hl-funding-trends.ts): `HYPERLIQUID_FUNDING_MAX_HOURS`, `HyperliquidCurrentFunding`, `HyperliquidFundingBucket`, `HyperliquidFundingCost`, `HyperliquidFundingError`, `HyperliquidFundingEstimate`, `HyperliquidFundingHour`, `HyperliquidFundingOptions`, `HyperliquidFundingPosition`, `HyperliquidFundingProblem`, `HyperliquidFundingReader`, `HyperliquidFundingReading`, `HyperliquidFundingReply`, `HyperliquidFundingRequest`, `HyperliquidFundingSpan`, `HyperliquidFundingTrends`, `estimateHyperliquidFunding`, `hyperliquidFundingPayer`, `readHyperliquidFundingTrends`.",
+    "  - From [src/hl-live-candle-history.ts](../packages/series/src/hl-live-candle-history.ts): `HYPERLIQUID_CANDLE_INTERVALS`, `HYPERLIQUID_CANDLE_MAX_BARS`, `HyperliquidCandleConnection`, `HyperliquidCandleHistory`, `HyperliquidCandleInterval`, `HyperliquidCandleOptions`, `HyperliquidCandleProblem`, `HyperliquidCandleReader`, `HyperliquidCandleReading`, `HyperliquidCandleRequest`, `HyperliquidCandleSlot`, `HyperliquidCandleStatus`, `HyperliquidCandleSubscription`, `HyperliquidCandleView`, `createHyperliquidCandleHistory`.",
+    "  - From [src/token-volume-windows.ts](../packages/series/src/token-volume-windows.ts): `TOKEN_VOLUME_WINDOWS`, `TokenVolumeEvidence`, `TokenVolumeFigures`, `TokenVolumeInput`, `TokenVolumeRollback`, `TokenVolumeStatus`, `TokenVolumeTrade`, `TokenVolumeUpdate`, `TokenVolumeView`, `TokenVolumeWindow`, `TokenVolumeWindowName`, `tokenVolumeWindows`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""
