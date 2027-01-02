@@ -11,6 +11,10 @@ export interface SearchDocument {
   readonly kind: SearchKind;
   readonly id: string;
   readonly title: string;
+  /** Profiles only: the current lower-case handle from the community service. It
+   * belongs to this profile alone, while anybody can copy a display name or quote
+   * a handle. So it is the only exact name of a row that has one. */
+  readonly handle?: string;
   readonly ticker: string | null;
   readonly text: string;
   readonly address: string | null;
@@ -36,7 +40,8 @@ export interface SearchAudience {
   readonly canView: (doc: Readonly<SearchDocument>) => boolean;
 }
 
-/** 3: exact name/ticker; 2: all exact words; 1: prefix or skeleton; 0: address only. */
+/** 3: exact name/ticker (exact handle only, when the row has one); 2: all exact
+ * words; 1: prefix or skeleton; 0: address only. */
 export type SearchTextMatch = 0 | 1 | 2 | 3;
 
 /** Ordinal match categories, not learned or weighted scores. */
@@ -54,6 +59,9 @@ export interface SearchHit {
   readonly kind: SearchKind;
   readonly subjectId: string;
   readonly title: string;
+  /** The profile's own handle, absent for every other kind. A hit that has one is
+   * an exact handle match when `components.textMatch` is 3, and only then. */
+  readonly handle?: string;
   readonly ticker: string | null;
   readonly address: string | null;
   readonly label: "similar name" | null;
