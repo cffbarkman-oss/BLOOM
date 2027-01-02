@@ -54,7 +54,7 @@ export interface DeBridgeDlnTransport {
   }): Promise<{ readonly status: number; readonly body: unknown }>;
 }
 
-export interface DeBridgeDlnQuote extends DeBridgeDlnRequest {
+interface QuoteTerms extends DeBridgeDlnRequest {
   readonly dstChainTokenOutAmount: string;
   /** Destination taker restriction, or null for open fulfillment. */
   readonly allowedTaker: string | null;
@@ -75,8 +75,19 @@ export interface DeBridgeDlnQuote extends DeBridgeDlnRequest {
   };
 }
 
+interface PinnedQuote extends QuoteTerms {
+  readonly srcChainTokenInDecimals: number;
+  readonly dstChainTokenOutDecimals: number;
+}
+
+/** Older base-unit orders omit both decimals. New quotes always carry both. */
+export type DeBridgeDlnQuote = PinnedQuote | (QuoteTerms & {
+  readonly srcChainTokenInDecimals?: never;
+  readonly dstChainTokenOutDecimals?: never;
+});
+
 export type DeBridgeDlnResult =
-  | { readonly status: "indicative"; readonly quote: DeBridgeDlnQuote }
+  | { readonly status: "indicative"; readonly quote: PinnedQuote }
   | { readonly status: "unavailable"; readonly reason:
     "invalid-request" | "invalid-response" | "http-error" | "transport-error" | "timeout" | "aborted" };
 
@@ -121,9 +132,29 @@ const requestFields = Object.freeze([
   "dstChainId", "dstChainTokenOut", "dstChainTokenOutRecipient",
 ]);
 
-function prepare(request: Record<string, unknown>, cluster: string, lookup: Lookup): {
-  request: DeBridgeDlnRequest; decimals: number;
-} {
+interface ReservePin {
+  readonly denomination: string;
+  readonly decimals: number;
+}
+
+function checkAccounts(route: DeBridgeDlnRequest, lookup: Lookup, prior?: ReservePin): ReservePin {
+  const { srcChainId, dstChainId, srcChainOrderAuthorityAddress, dstChainTokenOutRecipient } = route;
+  check(lookup(srcChainId, srcChainOrderAuthorityAddress) === "user");
+  check(lookup(dstChainId, dstChainTokenOutRecipient) === "user");
+  const reserveKeys = ["kind", "denomination", "decimals"];
+  const src = fields(lookup(srcChainId, route.srcChainTokenIn), reserveKeys);
+  const dst = fields(lookup(dstChainId, route.dstChainTokenOut), reserveKeys);
+  const { denomination, decimals } = src;
+  check(src.kind === "reserve" && dst.kind === "reserve");
+  check(typeof denomination === "string" && denomination.trim() !== "" && denomination === dst.denomination);
+  check(typeof decimals === "number" && Number.isInteger(decimals) && decimals >= 0 && decimals <= 255);
+  check(decimals === dst.decimals);
+  // Both reserves could change together while the GET is pending.
+  if (prior) check(denomination === prior.denomination && decimals === prior.decimals);
+  return { denomination, decimals };
+}
+
+function prepare(request: Record<string, unknown>, cluster: string, lookup: Lookup) {
   const { srcChainId, dstChainId } = request;
   // Local EVM pair or isolated Base Sepolia and BNB testnet fixtures.
   const allowed = cluster === "localnet" ? [31337, 31338] : cluster === "devnet" ? [84532, 97] : [];
@@ -136,23 +167,11 @@ function prepare(request: Record<string, unknown>, cluster: string, lookup: Look
   const dstChainTokenOutRecipient = address(request.dstChainTokenOutRecipient);
   check(srcChainTokenInAmount > 0n && srcChainOrderAuthorityAddress !== srcChainTokenIn);
   check(dstChainTokenOutRecipient !== dstChainTokenOut);
-  check(lookup(srcChainId, srcChainOrderAuthorityAddress) === "user");
-  check(lookup(dstChainId, dstChainTokenOutRecipient) === "user");
-  const reserveKeys = ["kind", "denomination", "decimals"];
-  const src = fields(lookup(srcChainId, srcChainTokenIn), reserveKeys);
-  const dst = fields(lookup(dstChainId, dstChainTokenOut), reserveKeys);
-  const { denomination, decimals } = src;
-  check(src.kind === "reserve" && dst.kind === "reserve");
-  check(typeof denomination === "string" && denomination.trim() !== "" && denomination === dst.denomination);
-  check(typeof decimals === "number" && Number.isInteger(decimals) && decimals >= 0 && decimals <= 255);
-  check(decimals === dst.decimals);
-  return {
-    decimals,
-    request: {
-      srcChainId, srcChainTokenIn, srcChainTokenInAmount: srcChainTokenInAmount.toString(),
-      srcChainOrderAuthorityAddress, dstChainId, dstChainTokenOut, dstChainTokenOutRecipient,
-    },
+  const route = {
+    srcChainId, srcChainTokenIn, srcChainTokenInAmount: srcChainTokenInAmount.toString(),
+    srcChainOrderAuthorityAddress, dstChainId, dstChainTokenOut, dstChainTokenOutRecipient,
   };
+  return { request: route, reserve: checkAccounts(route, lookup) };
 }
 
 function queryFor(request: DeBridgeDlnRequest): Query {
@@ -220,7 +239,7 @@ function checkOrder(
     check(integer(23) === 0n);
     return null;
   }
-  const allowedTaker = "0x" + word(24).slice(0, 40);
+  const allowedTaker = address("0x" + word(24).slice(0, 40));
   dynamicAddress(23, allowedTaker);
   check(lookup(request.dstChainId, allowedTaker) !== "bark");
   return allowedTaker;
@@ -275,11 +294,12 @@ function token(value: unknown, chain: number, expected: string, decimals: number
 function costs(value: unknown, request: DeBridgeDlnRequest, output: bigint, protocolBps: bigint) {
   // DLN's REST response example uses estimation.costsDetails and string chain ids.
   check(Array.isArray(value) && Object.getPrototypeOf(value) === Array.prototype);
-  check(value.length === 3 && Reflect.ownKeys(value).length === 4);
+  const length = Object.getOwnPropertyDescriptor(value, "length");
+  check(length?.value === 3 && Reflect.ownKeys(value).length === 4);
   let balance = units(request.srcChainTokenInAmount);
   function deduct(index: number, type: string, chain: number, asset: string): string {
     const item = Object.getOwnPropertyDescriptor(value, index);
-    check(item?.enumerable && "value" in item);
+    check(item?.enumerable && Object.hasOwn(item, "value"));
     const step = fields(item.value, ["type", "chain", "tokenIn", "tokenOut", "amountIn", "amountOut", "payload"]);
     check(step.type === type && step.chain === String(chain));
     check(address(step.tokenIn) === asset && address(step.tokenOut) === asset);
@@ -312,7 +332,8 @@ function sourcePin(escrow: string, request: DeBridgeDlnRequest, lookup: Lookup) 
   return { protocolFeeBps: units(pin.protocolFeeBps), fixedNativeFee: units(pin.fixedNativeFee) };
 }
 
-function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number, lookup: Lookup): DeBridgeDlnQuote {
+function readQuote(value: unknown, request: DeBridgeDlnRequest, reserve: ReservePin, lookup: Lookup): PinnedQuote {
+  const { decimals } = reserve;
   const display = ["userPoints", "integratorPoints", "actualUserPoints", "actualIntegratorPoints", "usdPriceImpact"];
   const body = fields(value, [
     "estimation", "tx", "order", "orderId", "fixFee", "protocolFee", "protocolFeeApproximateUsdValue",
@@ -339,12 +360,14 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
   const fees = costs(estimate.costsDetails, request, dst.amount, pin.protocolFeeBps);
   if (src.expense !== undefined) check(src.expense === units(fees.operatingExpenses));
   if ("protocolFee" in body) check(body.protocolFee === fees.protocolFee);
+  checkAccounts(request, lookup, reserve);
   const allowedTaker = checkOrder(tx.data, body.order, request, dst.amount, lookup);
 
   // The protocol fee is inside the gross input. Margin and operating costs
   // reduce a fill only. Cancellation restores the gross input plus native fee.
   return Object.freeze({
     ...request, dstChainTokenOutAmount: dst.amount.toString(), allowedTaker, barkFeeBps: 0,
+    srcChainTokenInDecimals: decimals, dstChainTokenOutDecimals: decimals,
     ...fees, fixedNativeFee: fixedNativeFee.toString(),
     recovery: Object.freeze({
       escrow, dstChainOrderAuthorityAddress: request.dstChainTokenOutRecipient,
@@ -355,7 +378,9 @@ function readQuote(value: unknown, request: DeBridgeDlnRequest, decimals: number
 }
 
 // Shared by the DLN clients, bridge selector and escrow reader. Internal to this package.
-export { address, check, fields, prepare, requestFields, sourcePin, TIMEOUT_MS, units, type Lookup };
+export {
+  address, check, checkAccounts, fields, prepare, requestFields, sourcePin, TIMEOUT_MS, units, type Lookup, type ReservePin,
+};
 type Unavailable = Extract<DeBridgeDlnResult, { status: "unavailable" }>;
 
 /** One deadline covers preparation, transport and validation for either read. */
@@ -412,13 +437,13 @@ export async function quoteDeBridgeDln(
   input: DeBridgeDlnRequest, lookup: Lookup, transport: DeBridgeDlnTransport, signal?: AbortSignal,
 ): Promise<DeBridgeDlnResult> {
   return readDln(() => {
-    const { request, decimals } = prepare(fields(input, requestFields), transport.cluster, lookup);
+    const { request, reserve } = prepare(fields(input, requestFields), transport.cluster, lookup);
     const query = queryFor(request);
     return {
       request: signal => transport.request({
         method: "GET", path: "/v1.0/dln/order/create-tx", query, redirect: "error", signal,
       }),
-      parse: body => ({ status: "indicative" as const, quote: readQuote(body, request, decimals, lookup) }),
+      parse: body => ({ status: "indicative" as const, quote: readQuote(body, request, reserve, lookup) }),
     };
   }, signal);
 }
