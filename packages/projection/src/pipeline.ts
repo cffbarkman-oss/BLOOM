@@ -21,9 +21,9 @@ import {
 } from "./multi-market-port.js";
 import {
   addChange, assertLive, compareAge, isSlot, joinCopies, joinTrades, liveChain, liveProjectId, liveTrack,
-  liveTradeView, mergeSlotRanges, readGaps, transactionCopy, type LiveBalanceChange, type LiveChain, type LiveDelivery, type LiveHole,
-  type LiveNetwork, type LiveObservation, type LiveProject, type LiveReadModel, type LiveTradeBatch, type LiveTradeRecord, type LiveTradeView,
-  type LiveTransactionCopy, type LiveTransactionReading,
+  liveTradeLists, liveTradeView, mergeSlotRanges, readGaps, replayPosition, transactionCopy, type LiveBalanceChange, type LiveChain, type LiveDelivery,
+  type LiveHole, type LiveNetwork, type LiveObservation, type LiveProject, type LiveReadModel, type LiveTrackInput, type LiveTradeBatch,
+  type LiveTradeLists, type LiveTradeRecord, type LiveTradeView, type LiveTransactionCopy, type LiveTransactionReading,
 } from "./projection-live-trade-pipeline.js";
 
 export type ProgramDecoder = "pumpfun" | "pumpswap" | "meteora-dbc" | "meteora-damm-v2" | "raydium-launchlab" | "raydium-cpmm";
@@ -928,8 +928,7 @@ export interface LiveProjectionStatus {
 type FirstSeen = Pick<LiveTradeRecord, "id" | "mint" | "observedAt">;
 
 interface LiveToken {
-  /** Finalized trades by id. */
-  readonly trades: Map<string, LiveTradeRecord>;
+  readonly trades: FinalizedTrades;
   /** Finalized balance changes by token account. */
   readonly accounts: Map<string, readonly LiveBalanceChange[]>;
   /** Unfinalized transactions that trade this token. */
@@ -940,6 +939,53 @@ interface LiveToken {
   /** The newest slot of an account that was dropped, or -1. Nothing older may add an account: it could be outdated.
    * So once this is set, an account with a balance can be missing. */
   accountFloor: number;
+}
+
+/** The finalized trades of one token, by id and also in replay order. `compareEvents` never calls two trades equal, so there is
+ * only one such order, whatever came first. A new trade goes to its place in it, and the others stay as they are. */
+class FinalizedTrades {
+  private readonly byId = new Map<string, LiveTradeRecord>();
+  /** Oldest first. */
+  private readonly ordered: LiveTradeRecord[] = [];
+  /** What the tracks show of them, until one changes. */
+  private shown: LiveTradeLists | null = null;
+
+  get size(): number { return this.ordered.length; }
+  get(id: string): LiveTradeRecord | undefined { return this.byId.get(id); }
+
+  /** Add a trade, or replace the one with its id. A block position that became known moves it. */
+  set(trade: LiveTradeRecord): void {
+    this.delete(trade.id);
+    this.byId.set(trade.id, trade);
+    this.ordered.splice(replayPosition(this.ordered, trade), 0, trade);
+    this.shown = null;
+  }
+  delete(id: string): void {
+    const trade = this.byId.get(id);
+    if (!trade) return;
+    this.byId.delete(id);
+    this.ordered.splice(replayPosition(this.ordered, trade), 1);
+    this.shown = null;
+  }
+  /** The first one that a limit drops. It is in the oldest slot, but block positions do not count for it. */
+  oldest(): LiveTradeRecord | undefined {
+    let oldest = this.ordered[0];
+    for (let at = 1; oldest && this.ordered[at]?.slot === oldest.slot; at++) {
+      if (compareAge(this.ordered[at]!, oldest) < 0) oldest = this.ordered[at]!;
+    }
+    return oldest;
+  }
+  /** The trades of one transaction. Most are new, so the search starts at the newest slot and ends below the slot of the
+   * transaction. */
+  of({signature, slot}: LiveTransactionCopy): readonly LiveTradeRecord[] {
+    const found: LiveTradeRecord[] = [];
+    for (let at = this.ordered.length - 1; at >= 0 && this.ordered[at]!.slot >= slot; at--) {
+      const trade = this.ordered[at]!;
+      if (trade.slot === slot && trade.signature === signature) found.push(trade);
+    }
+    return found;
+  }
+  lists(how: Pick<LiveTrackInput, "view" | "isCurve">): LiveTradeLists { return this.shown ??= liveTradeLists(this.ordered, how); }
 }
 
 /** A limit was reached: drop to nine tenths of it, so that the next drop takes a while. */
@@ -1318,7 +1364,7 @@ export class LiveProjectionFeed {
       if (slot <= this.tokenFloor) return null;
       // Once tokens were pushed out, this one may have been here before, with more trades and with newer balances
       // than an old transaction would now bring.
-      token = {trades: new Map(), accounts: new Map(), unfinalized: new Set(), lastSlot: slot, tradesDropped: this.tokenFloor >= 0,
+      token = {trades: new FinalizedTrades(), accounts: new Map(), unfinalized: new Set(), lastSlot: slot, tradesDropped: this.tokenFloor >= 0,
         accountFloor: this.tokenFloor};
       this.tokens.set(mint, token);
     }
@@ -1329,7 +1375,7 @@ export class LiveProjectionFeed {
   /** Keep a confirmed copy. Returns whether it changed anything. */
   private confirm(copy: LiveTransactionCopy): boolean {
     // The trades say it as well, for as long as they are kept, after the signature itself was let go.
-    if (this.finalized.has(copy.signature) || copy.trades.some(trade => this.tokens.get(trade.mint)?.trades.has(trade.id))) {
+    if (this.finalized.has(copy.signature) || copy.trades.some(trade => this.tokens.get(trade.mint)?.trades.get(trade.id))) {
       this.counts.superseded++;
       const before = this.seenBefore(copy);
       this.remember(copy);
@@ -1400,11 +1446,7 @@ export class LiveProjectionFeed {
   /** What is known of when the trades of a finalized transaction were seen, for the tokens of this copy and from any program. */
   private seenBefore(copy: LiveTransactionCopy): readonly FirstSeen[] {
     const seen: FirstSeen[] = [];
-    for (const mint of mintsOf(copy)) {
-      for (const trade of this.tokens.get(mint)?.trades.values() ?? []) {
-        if (trade.signature === copy.signature && trade.slot === copy.slot) seen.push(trade);
-      }
-    }
+    for (const mint of mintsOf(copy)) seen.push(...this.tokens.get(mint)?.trades.of(copy) ?? []);
     for (const first of this.firstSeen.get(copy.signature)?.values() ?? []) seen.push(first);
     return seen;
   }
@@ -1420,7 +1462,7 @@ export class LiveProjectionFeed {
       if (!token || !before.some(seen => seen.mint === mint && seen.observedAt > observedAt)) continue;
       let updated = false;
       if (settled && isLate(settled)) {
-        token.trades.set(id, {...settled, observedAt});
+        token.trades.set({...settled, observedAt});
         updated = true;
       }
       for (const [address, history] of token.accounts) {
@@ -1534,17 +1576,18 @@ export class LiveProjectionFeed {
     const previous = trades.get(trade.id);
     if (previous) {
       const joined = joinTrades(previous, trade);
-      trades.set(trade.id, joined);
-      return joined !== previous;
+      if (joined === previous) return false;
+      trades.set(joined);
+      return true;
     }
-    if (trades.size >= this.limits.maxTradesPerToken) {
-      const oldest = [...trades.values()].reduce((a, b) => compareAge(a, b) <= 0 ? a : b);
+    const oldest = trades.size >= this.limits.maxTradesPerToken ? trades.oldest() : undefined;
+    if (oldest) {
       const first = !token.tradesDropped;
       token.tradesDropped = true;
       if (compareAge(trade, oldest) < 0) return first;
       trades.delete(oldest.id);
     }
-    trades.set(trade.id, trade);
+    trades.set(trade);
     return true;
   }
   /** Empty accounts go first, then small ones. */
@@ -1579,18 +1622,18 @@ export class LiveProjectionFeed {
   }
   private project(mint: string, token: LiveToken): LiveProject | null {
     const overlay = [...token.unfinalized].flatMap(signature => this.unfinalized.get(signature)?.[0] ?? []);
-    const finalizedTrades = [...token.trades.values()];
-    const confirmedTrades = [...finalizedTrades, ...overlay.flatMap(copy => copy.trades).filter(trade => trade.mint === mint)];
-    if (confirmedTrades.length === 0) return null;
+    const confirmedTrades = overlay.flatMap(copy => copy.trades).filter(trade => trade.mint === mint);
+    if (token.trades.size + confirmedTrades.length === 0) return null;
     const accounts = new Map(token.accounts);
     for (const change of overlay.flatMap(copy => copy.changes ?? [])) if (change.mint === mint) addToAccounts(accounts, change, token.accountFloor);
+    const shown = {isCurve: (programId: string) => this.curves.has(programId), view: (record: LiveTradeRecord) => this.view(record)};
+    const ordered = token.trades.lists(shown);
     const track = (commitment: Commitment, trades: readonly LiveTradeRecord[], balances: LiveToken["accounts"]) => liveTrack({
-      chain: this.chain, mint, commitment, trades, maxTrades: this.limits.maxTradesPerToken, tradesDropped: token.tradesDropped,
-      isCurve: programId => this.curves.has(programId), view: record => this.view(record),
+      ...shown, chain: this.chain, mint, commitment, ordered, trades, maxTrades: this.limits.maxTradesPerToken, tradesDropped: token.tradesDropped,
       holders: unreadTrades => liveHolderFact([...balances.values()], {commitment, truncated: token.accountFloor >= 0, unreadTrades}),
     });
     return frozen({synthetic: false, id: liveProjectId(this.chain, mint), network: this.network,
-      confirmed: track("confirmed", confirmedTrades, accounts), finalized: track("finalized", finalizedTrades, token.accounts)});
+      confirmed: track("confirmed", confirmedTrades, accounts), finalized: track("finalized", [], token.accounts)});
   }
 
   /** Nothing may change the feed while it changes already or while a subscriber reads. */
