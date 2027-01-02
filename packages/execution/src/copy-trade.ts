@@ -50,8 +50,14 @@ export function validateCopyTradeConfig(config: CopyTradeConfig): string[] {
 }
 
 /** Offline configuration diagnostics for research. */
-export function analyzeCopyTradeConfig(config: CopyTradeConfig): string[] {
-  return inspectConfig(config).problems;
+function diagnoseCopyTradeConfig(input: CopyTradeConfig): string[] {
+  return analyzeCopyTradeConfig(inspectConfig(input));
+}
+export { diagnoseCopyTradeConfig as analyzeCopyTradeConfig };
+
+function analyzeCopyTradeConfig(config: ReturnType<typeof inspectConfig>): string[] {
+  if (new Set(config.wallets).size !== config.wallets.length) config.problems.push("a wallet is followed twice");
+  return config.problems;
 }
 
 // Missing, inherited and unreadable values cannot authorize a hypothetical match.
@@ -67,14 +73,21 @@ function field(record: unknown, key: string | number): unknown {
 
 // Both chains use SOL units in this research schema.
 // Scale decimal digits directly so even 1e-9 SOL stays exact.
-function lamports(value: unknown): bigint | undefined {
+function lamports(value: unknown, rounding: "exact" | "floor" | "ceil" = "exact"): bigint | undefined {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return undefined;
   const [decimal, exponent = "0"] = value.toString().split("e");
   const [whole, fraction = ""] = decimal.split(".");
   const shift = 9 + Number(exponent) - fraction.length;
-  if (shift < 0) return undefined;
-  const units = BigInt(whole + fraction) * 10n ** BigInt(shift);
-  return units <= BigInt(Number.MAX_SAFE_INTEGER) ? units : undefined;
+  const digits = BigInt(whole + fraction);
+  const limit = BigInt(Number.MAX_SAFE_INTEGER);
+  if (shift < 0) {
+    if (rounding === "exact") return undefined;
+    const divisor = 10n ** BigInt(-shift);
+    if (digits > limit * divisor) return undefined;
+    return rounding === "floor" ? digits / divisor : (digits + divisor - 1n) / divisor;
+  }
+  const units = digits * 10n ** BigInt(shift);
+  return units <= limit ? units : undefined;
 }
 
 function walletIdentity(chain: unknown, wallet: unknown): string | undefined {
@@ -85,24 +98,24 @@ function walletIdentity(chain: unknown, wallet: unknown): string | undefined {
   return undefined;
 }
 
-function checkWallets(wallets: unknown, chain: unknown, limit: number, problems: string[]): void {
+function checkWallets(wallets: unknown, chain: unknown, limit: number, problems: string[]): string[] {
   if (isProxy(wallets) || !Array.isArray(wallets)) {
     problems.push("wallets must be an array");
-    return;
+    return [];
   }
   const count = wallets.length;
   if (count === 0) problems.push("no wallets to follow");
   if (count > limit) {
     problems.push(count + " wallets exceeds the limit of " + limit);
-    return;
+    return [];
   }
-  const seen = new Set<string>();
+  const identities: string[] = [];
   for (let i = 0; i < count; i++) {
     const identity = walletIdentity(chain, field(wallets, i));
     if (identity === undefined) problems.push("invalid wallet address at index " + i);
-    else if (seen.has(identity)) problems.push("a wallet is followed twice");
-    else seen.add(identity);
+    else identities.push(identity);
   }
+  return identities;
 }
 
 type ResearchSizing = { mode: "fixed"; fixedLamports: bigint } | { mode: "proportional"; shareBps: number };
@@ -116,7 +129,7 @@ function inspectConfig(config: CopyTradeConfig) {
   if (typeof premium !== "boolean") problems.push("premium must be a boolean");
   if (typeof frontrun !== "boolean") problems.push("frontrun must be a boolean");
   if (chain === "solana" && frontrun === true) problems.push("Solana has no public mempool: frontrun is not available, the follower lands in a later slot");
-  checkWallets(field(config, "wallets"), chain, premium === true ? PREMIUM_WALLET_LIMIT : FREE_WALLET_LIMIT, problems);
+  const wallets = checkWallets(field(config, "wallets"), chain, premium === true ? PREMIUM_WALLET_LIMIT : FREE_WALLET_LIMIT, problems);
 
   const input = field(config, "sizing");
   const mode = field(input, "mode");
@@ -135,7 +148,7 @@ function inspectConfig(config: CopyTradeConfig) {
 
   const ceiling = lamports(field(config, "maxPriorityFeeSol"));
   if (ceiling === undefined) problems.push("maxPriorityFeeSol must represent a non-negative, safe integer in lamports");
-  return { problems, sizing, ceiling };
+  return { problems, wallets, sizing, ceiling };
 }
 
 export interface CopyDecision {
@@ -164,17 +177,18 @@ export function planCopyTrade(
 export function backtestCopyTrade(config: CopyTradeConfig, observations: readonly {
   leaderAmountSol: number; balanceSol: number; observedPriorityFeeSol: number;
 }[]): number {
-  const { problems, sizing, ceiling } = inspectConfig(config);
-  if (problems.length || !sizing || ceiling === undefined) return 0;
+  const snapshot = inspectConfig(config);
+  const { sizing, ceiling } = snapshot;
+  if (analyzeCopyTradeConfig(snapshot).length || !sizing || ceiling === undefined) return 0;
   if (isProxy(observations) || !Array.isArray(observations)) return 0;
   const count = observations.length;
   let matches = 0;
   for (let i = 0; i < count; i++) {
     if (!Object.hasOwn(observations, i)) return 0;
     const row = field(observations, i);
-    const leader = lamports(field(row, "leaderAmountSol"));
-    const balance = lamports(field(row, "balanceSol"));
-    const fee = lamports(field(row, "observedPriorityFeeSol"));
+    const leader = lamports(field(row, "leaderAmountSol"), "floor");
+    const balance = lamports(field(row, "balanceSol"), "floor");
+    const fee = lamports(field(row, "observedPriorityFeeSol"), "ceil");
     if (!leader || !balance || fee === undefined || fee > ceiling) continue;
     const wanted = sizing.mode === "fixed" ? sizing.fixedLamports : applyBps(leader, sizing.shareBps);
     if (wanted > 0n && wanted <= balance) matches++;

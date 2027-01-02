@@ -146,8 +146,8 @@ for (const chain of ["solana", "evm"] as const) {
     for (const sizing of [{ mode: "fixed", sol: 0.1 }, { mode: "proportional", shareBps: 1000 }] as const) {
       const base = { ...config(chain), sizing };
       for (const field of ["leaderAmountSol", "balanceSol", "observedPriorityFeeSol"] as const) {
-        const bad: unknown[] = [NaN, Infinity, -Infinity, -1, 1e-10, 9_007_200, Number.MAX_VALUE, undefined, null, "0.001"];
-        if (field !== "observedPriorityFeeSol") bad.push(0);
+        const bad: unknown[] = [NaN, Infinity, -Infinity, -1, 9_007_200, Number.MAX_VALUE, undefined, null, "0.001"];
+        if (field !== "observedPriorityFeeSol") bad.push(0, 1e-10);
         for (const value of bad) {
           const row = { ...match, [field]: value };
           assert.equal(backtestCopyTrade(base, [row]), 0, field + " = " + String(value));
@@ -156,6 +156,26 @@ for (const chain of ["solana", "evm"] as const) {
         }
       }
     }
+  });
+
+  test(chain + " rounds fractional observations conservatively in both sizing modes", () => {
+    const gasFee = 21_000 * 12.345678901 * 1e-9;
+    for (const sizing of [{ mode: "fixed", sol: 0.1 }, { mode: "proportional", shareBps: 1000 }] as const) {
+      const base = { ...config(chain), sizing };
+      for (const row of [
+        { ...match, balanceSol: 0.1 + 0.2 },
+        { ...match, balanceSol: 1.1 - 0.2 },
+        { ...match, observedPriorityFeeSol: 0.0001 + 0.0002 },
+        { ...match, observedPriorityFeeSol: gasFee },
+        { ...match, observedPriorityFeeSol: 1e-10 },
+        { ...match, leaderAmountSol: 1.234567890123 },
+      ]) assert.equal(backtestCopyTrade(base, [row]), 1);
+      assert.equal(backtestCopyTrade(base, [{ ...match, observedPriorityFeeSol: 0.0020000001 }]), 0);
+      assert.equal(backtestCopyTrade(base, [{ ...match, balanceSol: 0.0999999999 }]), 0);
+      assert.equal(backtestCopyTrade({ ...base, maxPriorityFeeSol: 0 }, [{ ...match, observedPriorityFeeSol: 1e-10 }]), 0);
+    }
+    const full = { ...config(chain), sizing: { mode: "proportional" as const, shareBps: 10_000 } };
+    assert.equal(backtestCopyTrade(full, [{ ...match, leaderAmountSol: 1.0000000009 }]), 1);
   });
 
   test(chain + " backtests replay deterministically at the fee and balance boundaries", () => {
@@ -210,6 +230,19 @@ for (const chain of ["solana", "evm"] as const) {
     assert.equal(backtestCopyTrade(large, [{ ...exact, balanceSol: 7_999_199.999999999 }]), 0);
   });
 }
+
+test("Repeated wallet identities produce one diagnostic per snapshot", () => {
+  const address = wallet("evm");
+  let reads = 0;
+  const wallets = [address, "0x" + address.slice(2).toUpperCase(), address];
+  Object.defineProperty(wallets, 2, { get: () => ++reads === 1 ? address : wallet("evm", 1) });
+  const candidate = { ...config("evm"), wallets };
+  assert.deepEqual(analyzeCopyTradeConfig(candidate), ["a wallet is followed twice"]);
+  assert.equal(reads, 1);
+  reads = 0;
+  assert.equal(backtestCopyTrade(candidate, [match]), 0);
+  assert.equal(reads, 1);
+});
 
 test("Backtests snapshot configuration and read observation fields once", () => {
   const reads: string[] = [];
