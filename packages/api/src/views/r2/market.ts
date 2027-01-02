@@ -1,7 +1,7 @@
 /** Pure selection of captured marketplace observations; never ranking, pricing or fee computation. */
 import { researchEvidence } from "../../wire-market.js";
 import { array, bool, choices, decimal, literal, nil, nonnegative, nullable, num, obj, query, ref, str, type WireRoute } from "../../wire-schema.js";
-import { pending, pendingSchema, r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, type R2Mode } from "./common.js";
+import { observedSeconds, pending, pendingSchema, r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, type R2Mode } from "./common.js";
 
 type State = "observed" | "unknown" | "unavailable";
 type Kind = "fact" | "interpretation" | "risk" | "prediction";
@@ -44,9 +44,20 @@ const bad = (): never => { throw new TypeError("Invalid captured market observat
 const finite = (n: number): number => Number.isFinite(n) ? n : bad();
 const count = (n: number): number => Number.isSafeInteger(n) && n >= 0 && !Object.is(n, -0) ? n : bad();
 const nonneg = (n: number): number => finite(n) >= 0 ? n : bad();
-const stamp = (n: number | null): number | null => n === null ? null : nonneg(n);
-const text = (s: string): string => typeof s === "string" && s.trim() !== "" &&
-  !/[\u0000-\u001f\u007f]/.test(s) && !/safe|clean|trusted|scam/i.test(s.normalize("NFKC")) ? s : bad();
+/** A duration, such as an age or an age limit. */
+const span = (n: number | null): number | null => n === null ? null : nonneg(n);
+/** An observation time under the shared R2 rule. This wire carries a JSON number, so the fraction stays exact. */
+const at = (n: number): number => observedSeconds(n) ?? bad();
+const stamp = (n: number | null): number | null => n === null ? null : at(n);
+/** The two hidden-character classes of `neutralText` in @bark/evidence. The first draws nothing, so it is
+ * dropped while matching and kept in the served text. The second breaks or reorders the text around it. */
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\u2800]/gu;
+const DISRUPTIVE = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u;
+const text = (s: string): string => {
+  if (typeof s !== "string" || DISRUPTIVE.test(s)) return bad();
+  const seen = s.normalize("NFKC").replace(INVISIBLE, "");
+  return seen.trim() !== "" && !/safe|clean|trusted|scam/i.test(seen) ? s : bad();
+};
 const label = <T extends string>(s: T, valid: readonly T[]): T => valid.includes(s) ? s : bad();
 function coverage(c: Coverage): Coverage {
   const examined = c.examined === null ? null : count(c.examined), total = c.total === null ? null : count(c.total);
@@ -67,12 +78,12 @@ function modelCard(c: Card | null): Card | null {
     heldOutValidated: false, calibrationReference: null, caveats: c.caveats.map(text) };
 }
 function freshness(f: Freshness): Freshness {
-  return { ageSeconds: stamp(f.ageSeconds), limitSeconds: stamp(f.limitSeconds),
+  return { ageSeconds: span(f.ageSeconds), limitSeconds: span(f.limitSeconds),
     state: label(f.state, ["unknown","fresh","stale"]) };
 }
 function age(a: Age): Age {
-  return { observedAt: stamp(a.observedAt), asOf: stamp(a.asOf), ageSeconds: stamp(a.ageSeconds),
-    limitSeconds: stamp(a.limitSeconds), freshness: label(a.freshness,["unknown","fresh","stale"]) };
+  return { observedAt: stamp(a.observedAt), asOf: stamp(a.asOf), ageSeconds: span(a.ageSeconds),
+    limitSeconds: span(a.limitSeconds), freshness: label(a.freshness,["unknown","fresh","stale"]) };
 }
 export function marketObservation<T,U>(input: MarketObservation<T>, select: (value: T) => U): MarketObservation<U> {
   const kind = label(input.kind, ["fact","interpretation","risk"]);
@@ -149,7 +160,7 @@ const bps = (n:number) => count(n)<=10_000 ? n : bad();
 function row(input: MarketRowSource) {
   const r = input.rankingInputs, a = input.fieldAges;
   return { id:ident(input.id),name:marketObservation(input.name,shown),symbol:marketObservation(input.symbol,shown),address:marketObservation(input.address,address),
-    rankingInputs:{ recency:marketObservation(r.recency,nonneg),volume:marketObservation(r.volume,nonneg),holders:marketObservation(r.holders,count),
+    rankingInputs:{ recency:marketObservation(r.recency,at),volume:marketObservation(r.volume,nonneg),holders:marketObservation(r.holders,count),
       graduationProgress:marketObservation(r.graduationProgress,bps) },
     listing:marketObservation(input.listing,selectListing),commitment:label(input.commitment,["confirmed","finalized"]),
     stage:marketObservation(input.stage,text),group:label(input.group,["new","near-graduation","graduated","unknown"]),
@@ -214,12 +225,12 @@ export interface MarketProjectSource extends MarketRowSource {
   readonly fieldAges:FieldAges & {readonly priceUsd:Age;readonly liquidityUsd:Age;readonly chart:Age;readonly history:Age};
 }
 const chart=(c:MarketChartSource)=>({ interval:label(c.interval,intervals),candles:c.candles.map(v=>({
-  time:nonneg(v.time),open:nonneg(v.open),high:nonneg(v.high),low:nonneg(v.low),close:nonneg(v.close),trades:count(v.trades),
+  time:at(v.time),open:nonneg(v.open),high:nonneg(v.high),low:nonneg(v.low),close:nonneg(v.close),trades:count(v.trades),
   quoteMint:v.quoteMint===undefined?null:ident(v.quoteMint),quoteDecimals:v.quoteDecimals==null?null:count(v.quoteDecimals),
-})),markers:c.markers.map(v=>({time:nonneg(v.time),kind:label(v.kind,markers),label:text(v.label)})) });
+})),markers:c.markers.map(v=>({time:at(v.time),kind:label(v.kind,markers),label:text(v.label)})) });
 const chartSchema=obj({interval:choices(...intervals),candles:array(obj({time:num,open:num,high:num,low:num,close:num,trades:nonnegative,
   quoteMint:nullable(str),quoteDecimals:nullable(nonnegative)})),markers:array(obj({time:num,kind:choices(...markers),label:str}))});
-const trade=(t:MarketTradeSource)=>({id:ident(t.id),blockTime:nonneg(t.blockTime),price:marketObservation(t.price,nonneg),
+const trade=(t:MarketTradeSource)=>({id:ident(t.id),blockTime:at(t.blockTime),price:marketObservation(t.price,nonneg),
   side:marketObservation(t.side,s=>label(s,["buy","sell"])),pool:marketObservation(t.pool,ident)});
 const historySchema=e(array(e(obj({id:str,blockTime:num,price:e(num),side:e(choices("buy","sell")),pool:e(str)}))));
 const networks=["simulation","devnet","localnet"] as const;
@@ -437,9 +448,9 @@ function research(source:ResearchSource|null|undefined,project:MarketProjectSour
     const selected=selectEntry(entry,mint);
     if(selected===null) return [];
     const f=b.grade.freshness.find(x=>x.index===index);
-    return [{ observation:selected,ageSeconds:f===undefined||f.observedAt!==entry.observedAt||entry.observedAt===null ? null:stamp(f.ageSeconds) }];
+    return [{ observation:selected,ageSeconds:f===undefined||f.observedAt!==entry.observedAt||entry.observedAt===null ? null:span(f.ageSeconds) }];
   });
-  return {subject:{kind:"token" as const,mint:ident(mint)},asOf:nonneg(b.asOf),projectionAge:age(source.projectionAge),
+  return {subject:{kind:"token" as const,mint:ident(mint)},asOf:at(b.asOf),projectionAge:age(source.projectionAge),
     sourceState:label(source.state,["observed","unknown","unavailable"]),coverage:coverage(source.coverage),
     // Quality counts describe only the selected observation set, not all data or the token.
     quality:entries.length===0?null:{observed:entries.filter(x=>x.observation.state==="observed").length,
