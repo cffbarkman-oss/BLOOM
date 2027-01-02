@@ -1,29 +1,70 @@
+import { types } from "node:util";
 import type { Evidence } from "@bark/evidence";
 
-/** Marketplace DTOs must not publish approval badges or unchecked provider fields.
+const DISALLOWED_NAMES = ["safe", "verified", "trusted", "paidplacement", "sponsoredrank"];
+/** A list answer has about 50 different field names. The bound is for data that uses names as keys. */
+const MAX_ALLOWED_NAMES = 1_000;
+
+/** True for a field name that shows an approval badge or a paid place, in every spelling of it.
  * This is a field-name backstop, not a semantic or legal judgement (TODO Q05).
+ */
+export function disallowedName(name: string): boolean {
+  return DISALLOWED_NAMES.includes(name.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, ""));
+}
+
+/** Marketplace DTOs must not publish approval badges or unchecked provider fields.
  *
- * The input is checked before it is cloned. structuredClone flattens class
- * instances into plain objects and runs accessors; the clone shows neither.
- * A record without a prototype is plain data.
+ * One walk checks the input and copies it. The check reads the input, never a
+ * clone. structuredClone flattens class instances into plain objects and runs
+ * accessors; the clone shows neither. A record without a prototype is plain data.
+ *
+ * The copy is what structuredClone returns, and it shares nothing with the input.
+ * The one difference: an object that the input holds twice becomes two copies.
  */
 export function marketCopy<T>(value: T): T {
-  const visit = (item: unknown, ancestors: Set<object>): void => {
-    if (item === null || typeof item === "string" || typeof item === "boolean" || typeof item === "bigint") return;
-    if (typeof item === "number" && Number.isFinite(item)) return;
-    if (typeof item !== "object" || ancestors.has(item) || !plain(item))
+  // The objects around the current one. Answers are shallow, so a list is faster than a set.
+  const ancestors: object[] = [];
+  /** Returns the copy of `item`. Undefined means that it passed, but that structuredClone must copy it. The
+   * walk still checks everything after that, so the refusals never depend on who makes the copy.
+   * `allowed` holds the names that passed in this answer. The next answer starts without them. */
+  const visit = (item: unknown, allowed: Set<string>): unknown => {
+    if (item === null || typeof item === "string" || typeof item === "boolean" || typeof item === "bigint") return item;
+    if (typeof item === "number" && Number.isFinite(item)) return item;
+    if (typeof item !== "object" || ancestors.includes(item) || !plain(item))
       throw new TypeError("Marketplace response requires plain finite data");
-    ancestors.add(item);
-    for (const key of Object.keys(item)) {
-      if (["safe", "verified", "trusted", "paidplacement", "sponsoredrank"].includes(key.normalize("NFKC").toLowerCase().replace(/[-_ ]/g, "")))
-        throw new TypeError("Marketplace response contains a disallowed field");
+    ancestors.push(item);
+    const names = Object.keys(item);
+    let copied = !needsClone(item, names);
+    const list = copied && Array.isArray(item);
+    const copy = (list ? [] : {}) as Record<string, unknown>;
+    for (const name of names) {
+      // The names of a list without holes are 0, 1, 2 and so on.
+      if (!list && !allowed.has(name)) {
+        if (disallowedName(name)) throw new TypeError("Marketplace response contains a disallowed field");
+        // An assignment to an inherited name, such as `__proto__`, may not add a field.
+        if (name in Object.prototype) copied = false;
+        else if (allowed.size < MAX_ALLOWED_NAMES) allowed.add(name);
+      }
       // An accessor has no `value`, so it is refused as undefined and never run.
-      visit(Object.getOwnPropertyDescriptor(item, key)?.value, ancestors);
+      const child = visit(Object.getOwnPropertyDescriptor(item, name)?.value, allowed);
+      if (child === undefined) copied = false;
+      else if (copied) copy[name] = child;
     }
-    ancestors.delete(item);
+    ancestors.pop();
+    return copied ? copy : undefined;
   };
-  visit(value, new Set());
-  return structuredClone(value);
+  // A null answer is its own copy, and structuredClone agrees.
+  return (visit(value, new Set()) ?? structuredClone(value)) as T;
+}
+
+/** True when a copy made field by field could be wrong. */
+function needsClone(item: object, names: readonly string[]): boolean {
+  // Each of these can have a plain prototype and fields. structuredClone refuses it or keeps its type.
+  if (types.isProxy(item) || types.isArgumentsObject(item) || types.isModuleNamespaceObject(item) || ArrayBuffer.isView(item)) return true;
+  // Index names come first and ascend. So a list with holes or extra names fails one of the two tests.
+  if (Array.isArray(item)) return names.length !== item.length || names.length > 0 && names.at(-1) !== String(names.length - 1);
+  // A Map or Date that lost its prototype shows no field. Real answers hold no empty record.
+  return names.length === 0;
 }
 
 export function plain(item: object): boolean {
