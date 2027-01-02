@@ -78,7 +78,7 @@ if that shows nobody anything new. Any other save throws
 - **No way back:** what the account takes off or hides stays that way until the
   restriction ends.
 - **No profile yet:** the account cannot make one, not even a private one.
-- **Posts:** every edit is refused, also one that only makes a post private.
+- **Posts:** no edit is accepted, not even one that only makes a post private.
 - **End:** posts, edits and the profile open again together. That takes an
   overturned appeal for each posting restriction that the account has. An open
   or upheld appeal lifts nothing.
@@ -86,8 +86,8 @@ if that shows nobody anything new. Any other save throws
   new is not written. A save that shows less is written without asking. The call can
   still fail after that, because its answer includes the moderation labels.
 
-The HTTP service answers 403 and keeps that answer for its `Idempotency-Key`.
-A new attempt after the restriction needs a new key.
+The HTTP service answers 403. The `Idempotency-Key` of that request keeps this
+answer. A new attempt after the restriction needs a new key.
 
 ## Clock, SLA and audit
 
