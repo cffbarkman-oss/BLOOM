@@ -43,7 +43,7 @@ For the optional workspace composed with the same `SocialBackend`:
 | --- | --- |
 | hide | Suppresses normal profile/post views and associated feeds; hidden profile also suppresses author's posts. The author of a hidden post cannot show its text in the same thread again. |
 | label | Adds a neutral `reported-not-verified` label with the existing ground to the normally visible profile/post; does not certify safety, risk or verified misconduct. |
-| restrict-posting | Prevents the affected profile's principal publishing/editing social posts; not a session, payment, room, DM or trading restriction. |
+| restrict-posting | Prevents the affected profile's principal publishing/editing social posts and [showing anything new on the profile](#a-restricted-profile); not a session, payment, room, DM or trading restriction. |
 | remove-from-listing | Suppresses social feed and search listing reads, not the independent direct read or historical records. |
 | escalated: policy-pending (Q04) | No automatic effect; required for any token/launch action. |
 
@@ -58,6 +58,36 @@ before ranking, so a stale indexed row cannot bypass a removal. No automatic
 market delisting/takedown, launch-state change, fund effect or provider call.
 No user-facing verdict is inferred from the conservative ContentPolicy
 structural admission. Rules beyond that local policy remain pending Q04.
+
+### A restricted profile
+
+While a posting restriction is in force, the account can save its profile only
+if that shows nobody anything new. Any other save throws
+`SocialDeniedError`, and nothing is written.
+
+| Part of the profile | Refused | Accepted |
+| --- | --- | --- |
+| Handle, display name | Any change | The stored one |
+| Bio | Any other text, also a part of the stored bio | The stored bio or an empty one |
+| Links, shared wallet references | Adding one | Taking one off |
+| Visibility | An audience that can hold new readers | The same audience, `private`, or any change from `public` |
+| Translation and transcription settings | Nothing | Any change, as only the owner sees them |
+
+- **Followers and friends:** these are two separate groups, and neither contains the
+  other. A change from one to the other is refused.
+- **No way back:** what the account takes off or hides stays that way until the
+  restriction ends.
+- **No profile yet:** the account cannot make one, not even a private one.
+- **Posts:** no edit is accepted, not even one that only makes a post private.
+- **End:** posts, edits and the profile open again together. That takes an
+  overturned appeal for each posting restriction that the account has. An open
+  or upheld appeal lifts nothing.
+- **Unknown state:** if moderation cannot be read, a save that shows something
+  new is not written. A save that shows less is written without asking. The call can
+  still fail after that, because its answer includes the moderation labels.
+
+The HTTP service answers 403. The `Idempotency-Key` of that request keeps this
+answer. A new attempt after the restriction needs a new key.
 
 ## Clock, SLA and audit
 
