@@ -69,7 +69,7 @@ test("synthetic FIFO preserves every unit through partial lots and oversells", (
   }
   assert.deepEqual(portfolio(rows, wallet).positions, [fifo.snapshot()]);
   assert.deepEqual(walletLeaderboard(rows), [{
-    wallet, realizedPnl: size + 5n, volume: 7n * size + 132n, trades: 8, mints: 1, incomplete: true,
+    wallet, realizedPnl: size + 5n, openCost: 0n, volume: 7n * size + 132n, trades: 8, mints: 1, incomplete: true,
   }]);
 });
 
@@ -176,7 +176,7 @@ test("synthetic quote mismatches never match lots or hide missing amounts", () =
     assert.throws(() => realizedPnlByPeriod(mixed, wallet, mint, options), /mixed quote denominations/);
     assert.throws(() => portfolio([buy, { ...sell, ...quote, mint: "synthetic-other-base" }], wallet), PnlError);
     assert.deepEqual(walletLeaderboard(mixed), [
-      { wallet, realizedPnl: 0n, volume: 30n, trades: 2, mints: 1, incomplete: true },
+      { wallet, realizedPnl: 0n, openCost: null, volume: 30n, trades: 2, mints: 1, incomplete: true },
     ]);
     const missing = { ...sell, quoteSize: undefined } as unknown as Fill;
     assert.throws(() => walletLeaderboard([...mixed, missing]), /unknown quote amount/);
@@ -197,7 +197,7 @@ test("synthetic wallet amounts, gross fallback and incomplete fees survive repor
   for (const row of fills) fifo.add(row);
   assert.deepEqual([fifo.snapshot().realizedPnl, fifo.snapshot().costBasis], [5n, 5n]);
   assert.deepEqual(walletLeaderboard(fills), [
-    { wallet, realizedPnl: 5n, volume: 34n, trades: 3, mints: 1, incomplete: false },
+    { wallet, realizedPnl: 5n, openCost: 5n, volume: 34n, trades: 3, mints: 1, incomplete: false },
   ]);
   const periodReport = realizedPnlByPeriod(fills, wallet, mint, options);
   const missing = { status: "unknown", reason: "synthetic-gap" } as const;
