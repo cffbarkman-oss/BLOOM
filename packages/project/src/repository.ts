@@ -254,9 +254,15 @@ function deepFreeze<V>(value: V): V {
   return value;
 }
 
+/** True for an object that the constructor below made. A proxy or a copy of one is not. */
+let constructedHere: (value: object) => boolean;
+
 export class InMemoryRepository<T extends { readonly id: string }> implements Repository<T> {
   private readonly versions = new Map<string, VersionedRecord<T>[]>();
   private revisions = 0;
+  /** Only a mark. Construction alone adds it, and only this class body can look for it. */
+  #constructed(): void {}
+  static { constructedHere = value => #constructed in value; }
 
   constructor(private readonly clock: Clock) {}
 
@@ -406,6 +412,23 @@ export class FileRepository<T extends { readonly id: string }> extends InMemoryR
     }
     this.journalBytes += Buffer.byteLength(lines);
   }
+}
+
+const { get, history, all, stored } = InMemoryRepository.prototype;
+/** The reads that `stored` and `revision` speak for, as this file defines them. */
+const ownReads = { get, history, all, stored };
+
+/** True only for a repository whose `stored` and `revision` promises are Bark's own: made by one of
+ * the two classes here, not a subclass, with no read replaced. Ask again before each use, because a
+ * host can replace a read later. Never throws, and never runs code of the object it is given. */
+export function keepsRevisions(repository: unknown): boolean {
+  if (typeof repository !== "object" || repository === null || !constructedHere(repository)) return false;
+  const prototype = Object.getPrototypeOf(repository) as typeof ownReads;
+  if (prototype !== InMemoryRepository.prototype && prototype !== FileRepository.prototype) return false;
+  return !Object.hasOwn(repository, "revision") && (Object.keys(ownReads) as (keyof typeof ownReads)[]).every(name => {
+    const own = Object.getOwnPropertyDescriptor(repository, name);
+    return (own === undefined ? prototype[name] : own.value) === ownReads[name];
+  });
 }
 
 /** A failed write can have left some of the lines, whole or torn. Cut them off again. */
