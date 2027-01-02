@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PublicKey, SYSTEM_PROGRAM, type RpcTransaction } from "@bark/solana";
+import { PublicKey, SYSTEM_PROGRAM, type RpcInstruction, type RpcTransaction } from "@bark/solana";
 import { accountKeyList, nativeFlows, reconcileTrade } from "../src/settlement.js";
-import { parsePumpLogs } from "../src/parse.js";
+import { parsePumpLogs, parsePumpTransaction } from "../src/parse.js";
 import { PUMP_PROGRAM_ID } from "../src/programs.js";
 import { LAUNCH_CAPTURE, TRADE_CAPTURE } from "./fixtures.js";
 import { syntheticPumpTrace } from "./program-frame.synthetic.js";
@@ -96,6 +96,61 @@ test("reconciles a sell against what the user actually received", () => {
   assert.equal(settlement.networkFee, 5_000n);
   assert.equal(settlement.credits.length, 1);
   assert.equal(settlement.credits[0]?.address, FEE_RECIPIENT);
+});
+
+const WHOLE_SELL = syntheticPumpTrace.frame(...TRADE_CAPTURE.logLines);
+/** The recorded sell with its event line cut short. The balances still show that the sell happened. */
+const CUT_SELL = WHOLE_SELL.map((line) => (line.startsWith("Program data: ") ? line.slice(0, 54) : line));
+
+/** Reconciles the recorded sell and balances against chosen log lines. */
+function reconcileRecorded(logMessages: string[], innerInstructions: RpcInstruction[] = []) {
+  const tx = transaction();
+  tx.meta!.logMessages = logMessages;
+  tx.meta!.innerInstructions = [{ index: 0, instructions: innerInstructions }];
+  const trade = parsePumpLogs(WHOLE_SELL, TRADE_CAPTURE).trades[0]!;
+  const parsed = parsePumpTransaction(tx);
+  const settlement = reconcileTrade(trade, tx, parsed);
+  // A caller that passes no parse gets the same answer.
+  assert.deepEqual(reconcileTrade(trade, tx), settlement);
+  return { parsed, settlement };
+}
+
+/** The recorded sell's settlement when every event frame was read. */
+const RECORDED_SETTLEMENT = {
+  signature: TRADE_CAPTURE.signature,
+  grossQuote: 1_559_679_685n,
+  userDelta: 1_523_511_448n,
+  totalCosts: 36_168_237n,
+  credits: [{ address: FEE_RECIPIENT, delta: 7_408_479n }],
+  networkFee: 5_000n,
+};
+
+test("a recorded sell keeps its exact costs when every event frame was read", () => {
+  const whole = reconcileRecorded(WHOLE_SELL);
+  assert.deepEqual([whole.parsed.trades.length, whole.parsed.unreadable], [1, 0]);
+  assert.deepEqual(whole.settlement, RECORDED_SETTLEMENT);
+
+  // Two sells stay ambiguous, as before.
+  const two = reconcileRecorded([...WHOLE_SELL, ...WHOLE_SELL]);
+  assert.deepEqual([two.parsed.trades.length, two.parsed.unreadable], [2, 0]);
+  assert.deepEqual(two.settlement, { ...RECORDED_SETTLEMENT, totalCosts: null });
+});
+
+test("an unread event frame withholds the sell's costs", () => {
+  const program = PUMP_PROGRAM_ID.toBase58();
+  const cases: [string, string[], RpcInstruction[], number, number][] = [
+    ["a cut sell after the whole one", [...WHOLE_SELL, ...CUT_SELL], [], 1, 1],
+    ["a cut sell before the whole one", [...CUT_SELL, ...WHOLE_SELL], [], 1, 1],
+    ["two cut sells", [...CUT_SELL, ...WHOLE_SELL, ...syntheticPumpTrace.frame("Program data: AAAA")], [], 1, 2],
+    ["an undecodable inner instruction", WHOLE_SELL, [{ programId: program, data: "0" }], 1, 1],
+    ["only the cut sell", CUT_SELL, [], 0, 1],
+  ];
+  for (const [name, logs, inner, trades, unreadable] of cases) {
+    const { parsed, settlement } = reconcileRecorded(logs, inner);
+    assert.deepEqual([parsed.trades.length, parsed.unreadable], [trades, unreadable], name);
+    // The balance facts stay. Only the cost claim is withheld.
+    assert.deepEqual(settlement, { ...RECORDED_SETTLEMENT, totalCosts: null }, name);
+  }
 });
 
 function buyFixture() {
