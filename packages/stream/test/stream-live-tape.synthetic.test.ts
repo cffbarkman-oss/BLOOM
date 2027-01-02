@@ -938,7 +938,7 @@ describe("live tape: random synthetic traffic", () => {
         const rows = rowsOf(tape);
         assert.ok(rows.length <= 12 && tape.counts().transactions <= 12);
         tally.awaited += tape.awaiting().length;
-        const { rolledBack } = tape.freshness(1);
+        const { rolledBack } = tape.freshness(1, []);
         const { awaiting = [] } = tape.snapshot();
         assert.deepEqual(awaiting.map(({ signature: each }) => each).sort(), tape.awaiting().sort());
         for (const each of awaiting) assert.ok(each.slot !== each.oldSlot && each.oldSlot >= 97);

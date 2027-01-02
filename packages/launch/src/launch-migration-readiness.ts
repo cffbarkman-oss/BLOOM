@@ -4,8 +4,8 @@
  * A read-only view over the policy in migration.ts, for the launch page and the M2 cycle.
  * It builds no transaction, signs nothing and permits nothing. Devnet and localnet only.
  *
- * - ready: a current, finalized reading shows a completed curve that still waits for its migration, and
- *   validateMigrationConfig finds no error. Only this status carries a plan.
+ * - ready: a current, finalized reading shows a completed curve awaiting migration with tokens for the pool.
+ *   The config must also be valid. Only this status carries a plan.
  * - not-ready: the curve still takes trades, or the config has errors.
  * - migrated: the migration has already run. This launch is never ready again.
  * - unknown: the evidence is missing, unusable or too old. This status wins over a config error, which stays listed.
@@ -13,8 +13,8 @@
  * A completed curve never reopens, so even an old reading verifies the graduation. It does not
  * show that the migration is still to come, so that launch is unknown and not ready.
  *
- * The view states the policy as the config gives it, valid or not, and adds no fee. The protocol's part of
- * the surplus is the config's own share. The zero-fee profile sets it to 0.
+ * The plan shows gross amounts. The view reports a venue fee separately and never deducts it.
+ * Bark adds no fee. The zero-fee profile sets the protocol's surplus share to 0.
  */
 
 import { isClaimNetwork, type ClaimNetwork } from "./claims.js";
@@ -25,6 +25,13 @@ import {
 
 /** An older curve reading is stale. About a minute, the limit that the token page sets for a curve. */
 export const LAUNCH_GRADUATION_STALE_AFTER_SLOTS = 150;
+
+/** Both amounts must come from the same reading, even when one is zero. */
+export interface LaunchMigrationFeeAmounts {
+  readonly quoteLamports: bigint;
+  /** Smallest units of the launched token. */
+  readonly baseAmount: bigint;
+}
 
 /**
  * One reading of the launch's curve account. Pass the newest one.
@@ -43,6 +50,8 @@ export interface LaunchGraduationEvidence {
   readonly status: "funding" | "awaiting-migration" | "migrated" | "unknown";
   /** Required while the curve awaits its migration, and read only then. */
   readonly amounts?: Readonly<MigrationInput> | null;
+  /** Venue charge for this mint at this slot. Omit when unread. */
+  readonly venueFee?: LaunchMigrationFeeAmounts | null;
 }
 
 export interface LaunchMigrationRequest {
@@ -75,6 +84,8 @@ export type LaunchMigrationDoubt =
   | "malformed-evidence"
   /** The curve calls itself complete and holds less than its threshold. */
   | "reserve-below-threshold"
+  /** The curve reached its threshold but has no tokens reserved for the pool. */
+  | "pool-inventory-empty"
   /** The slot to measure the age against is missing, or is older than the reading. */
   | "age-unknown"
   | "stale-evidence";
@@ -86,6 +97,10 @@ interface LaunchMigrationFacts {
   /** Slot of the finalized reading that was judged. Null when no reading could be judged. */
   readonly evidenceSlot: number | null;
   readonly policy: LaunchMigrationPolicy;
+  /** The venue's surplus destination. This describes the rule and proves no payment. */
+  readonly surplusSettlement: "pool" | "unknown";
+  /** Only a current plan can have an observed charge. Neither leg is inferred. */
+  readonly venueFee: { readonly status: "unknown" } | ({ readonly status: "observed" } & LaunchMigrationFeeAmounts);
   /** Every reason from validateMigrationConfig. An empty list means that the config is valid. */
   readonly configErrors: readonly Readonly<MigrationError>[];
 }
@@ -139,6 +154,16 @@ function rate(value: unknown): number | null {
 
 function isU64(value: unknown): value is bigint {
   return typeof value === "bigint" && value >= 0n && value <= U64_MAX;
+}
+
+const UNKNOWN_FEE = Object.freeze({ status: "unknown" } as const);
+
+function readVenueFee(graduation: unknown): LaunchMigrationFacts["venueFee"] {
+  const { venueFee } = readOwn(graduation, ["venueFee"]);
+  const { quoteLamports, baseAmount } = readOwn(venueFee, ["quoteLamports", "baseAmount"]);
+  return isU64(quoteLamports) && isU64(baseAmount)
+    ? Object.freeze({ status: "observed", quoteLamports, baseAmount })
+    : UNKNOWN_FEE;
 }
 
 function isSlot(value: unknown): value is number {
@@ -200,7 +225,9 @@ function judgeEvidence(evidence: unknown, network: ClaimNetwork, mint: string, a
   const amounts = readAmounts(read.amounts);
   if (amounts === null) return doubt("malformed-evidence", slot);
   if (amounts.quoteReserveLamports < amounts.thresholdLamports) return doubt("reserve-below-threshold", slot);
-  return aged === null ? { stage: "completed", slot, amounts } : doubt(aged, slot, "verified");
+  if (aged !== null) return doubt(aged, slot, "verified");
+  if (amounts.poolBase === 0n) return doubt("pool-inventory-empty", slot, "verified");
+  return { stage: "completed", slot, amounts };
 }
 
 /** Judges one launch. No input makes it throw. A bad request is refused, and bad evidence is unknown. */
@@ -214,7 +241,11 @@ export function viewLaunchMigrationReadiness(request: LaunchMigrationRequest): L
   const checked = policy as MigrationConfig; // Not yet proven. The errors below say whether it is one.
   const configErrors = validateMigrationConfig(checked);
   const verdict = judgeEvidence(graduation, network, mint, asOfSlot);
-  const facts: LaunchMigrationFacts = { ok: true, network, mint, evidenceSlot: verdict.slot, policy, configErrors };
+  const facts: LaunchMigrationFacts = {
+    ok: true, network, mint, evidenceSlot: verdict.slot, policy, configErrors,
+    surplusSettlement: policy.venue === "cpmm" ? "pool" : "unknown",
+    venueFee: UNKNOWN_FEE,
+  };
 
   switch (verdict.stage) {
     case "unknown":
@@ -226,6 +257,9 @@ export function viewLaunchMigrationReadiness(request: LaunchMigrationRequest): L
     case "completed":
       return configErrors.length > 0
         ? Object.freeze({ ...facts, status: "not-ready", graduation: "verified", plan: null })
-        : Object.freeze({ ...facts, status: "ready", graduation: "verified", plan: planMigration(verdict.amounts, checked) });
+        : Object.freeze({
+          ...facts, status: "ready", graduation: "verified",
+          venueFee: readVenueFee(graduation), plan: planMigration(verdict.amounts, checked),
+        });
   }
 }

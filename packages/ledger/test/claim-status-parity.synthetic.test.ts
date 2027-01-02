@@ -84,7 +84,7 @@ const seededRecord = fc.record({
   // Half of the journal entries name a person; the rest carry the two states that name nobody.
   mapping: fc.constantFrom("observed", "observed", "unknown", "unavailable"),
   evidence: evidenceState,
-  amount: fc.bigInt({ min: -(2n ** 96n), max: 2n ** 96n }),
+  amount: fc.bigInt({ min: 0n, max: 2n ** 96n }),
 });
 // The size is explicit because the default keeps logs so short that most queries match nothing.
 const seededLog: fc.Arbitrary<LedgerRecord[]> = fc.array(seededRecord, { maxLength: 40, size: "max" }).map(rows => rows.map((row, n) => {

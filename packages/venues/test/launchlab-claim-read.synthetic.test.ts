@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, test } from "node:test";
-import { PublicKey } from "@bark/solana";
+import { findAssociatedTokenAddress, PublicKey } from "@bark/solana";
 import type { RpcAccountInfo } from "@bark/solana";
 import {
   LAUNCHLAB_FEE_VAULT_SEEDS,
@@ -228,15 +228,17 @@ function bumpFor(address: string, ...seeds: (string | Uint8Array)[]): number | u
   return undefined;
 }
 
-/** A buy on the recorded pool, as the trade builder test makes it; the caller accounts are made up. */
+/** A buy on the recorded pool, as the trade builder test makes it. The payer is made up, and the accounts are its own. */
 function buyOn(pool: RecordedPool) {
+  const payer = new PublicKey(new Uint8Array(32).fill(1));
+  const baseMint = new PublicKey(pool.pool.subarray(205, 237));
   return buildLaunchLabBuyExactIn({
     programId: LAUNCHLAB_DEVNET_PROGRAM_ID,
-    payer: new PublicKey(new Uint8Array(32).fill(1)).toBase58(),
+    payer: payer.toBase58(),
     pool: addressAt(pool.capture, 4),
     poolData: pool.pool,
-    userBaseToken: new PublicKey(new Uint8Array(32).fill(2)).toBase58(),
-    userQuoteToken: new PublicKey(new Uint8Array(32).fill(3)).toBase58(),
+    userBaseToken: findAssociatedTokenAddress(payer, baseMint).address.toBase58(),
+    userQuoteToken: findAssociatedTokenAddress(payer, new PublicKey(pool.quoteMint)).address.toBase58(),
     amountIn: BigInt(pool.capture.amountIn),
     minimumAmountOut: BigInt(pool.capture.minimumAmountOut),
     shareFeeRate: BigInt(pool.capture.shareFeeRate),

@@ -14,6 +14,8 @@ import { readBody } from "../launchpad/body.js";
 import type { LaunchpadResponse } from "../launchpad/http.js";
 import { LaunchpadInputError } from "../launchpad/ports.js";
 import { checkKeys } from "../launchpad/read.js";
+import { asksForLive } from "../../server-live-market-portfolio.js";
+import { createLiveSearch, LIVE_SEARCH_TYPE, liveSearchRequest, type LiveSearchSource } from "../../server-live-search.js";
 
 /** A read key alone is not sufficient. Only the trusted host may bind a current audience. */
 export interface SearchOptions {
@@ -23,6 +25,9 @@ export interface SearchOptions {
    * from these current sources sharing the authoritative listing workflow. */
   readonly sources?: Pick<SearchSources, "listingWorkflow" | "listingAllows">;
   readonly bind: (credentialId: string) => SearchAudience | null;
+  /** Default off. Serves this route as LIVE_SEARCH_TYPE. The plain JSON never reads it. `bind` still says who the
+   * viewer is, and `live.canView` which live tokens that viewer may see. */
+  readonly live?: LiveSearchSource;
 }
 
 function boundAudience(value: SearchAudience | null): value is SearchAudience & { viewerId: string } {
@@ -49,10 +54,30 @@ function wireItem(item: SearchHit): SearchResultItem {
   };
 }
 
+/** Reads and checks the query of the plain form. */
+function plainSearchRequest(url: URL, viewerId: string) {
+  checkKeys(url, ["q", "cursor", "limit"]);
+  const q = url.searchParams.get("q");
+  if (q === null || q.trim().length === 0 || q.length > MAX_QUERY_LENGTH)
+    throw new LaunchpadInputError("bad_request", "invalid query");
+  const limitText = url.searchParams.get("limit");
+  if (limitText !== null && (!/^[1-9][0-9]{0,2}$/.test(limitText) || Number(limitText) > 200))
+    throw new LaunchpadInputError("bad_request", "invalid limit");
+  const scope = cursorScope(viewerId, q);
+  const cursor = url.searchParams.get("cursor") ?? undefined;
+  if (cursor !== undefined && decodeCursor(cursor, scope) === null)
+    throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
+  return { q, limit: limitText === null ? 50 : Number(limitText), scope, cursor };
+}
+
 const noStore = { "cache-control": "no-store", "referrer-policy": "no-referrer" };
 
 export function createSearchHandler(keys: KeyStore | undefined, options: SearchOptions | undefined,
   consumeWindow: ConsumeRouteWindow, clock: () => number) {
+  const live = options?.live === undefined ? null : createLiveSearch(options.live);
+  // A token that the listing workflow removes must leave the live form as well.
+  if (live !== null && options?.live?.listingWorkflow !== options?.sources?.listingWorkflow)
+    throw new Error("The live and the plain search must share a listing workflow");
   return async (req: IncomingMessage, url: URL, match: RouteMatch, now: number, requestId: string): Promise<LaunchpadResponse> => {
     const authorization = req.headersDistinct?.authorization;
     const parsed = authorization?.length === 1 ? parseAuthorization(authorization[0]) : null;
@@ -83,29 +108,26 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
     if (!configured) return error(501, "not_implemented", translate("error.synthetic-search-service-is-not-configured"));
     if (bindingFailed) return reply(500, mapRequestError("internal", requestId).body);
     if (viewerId === null) return forbidden();
+    const liveSearch = asksForLive(req.headers.accept, LIVE_SEARCH_TYPE) ? live : undefined;
+    // A missing live source is never answered from the synthetic index.
+    if (liveSearch === null) return error(501, "not_implemented", translate("error.route-specified-but-not-implemented-by-this-server"));
     try {
       if (match.invalidParams || req.headersDistinct?.["idempotency-key"] !== undefined)
         throw new LaunchpadInputError("bad_request", "invalid search request");
       try { decodeURIComponent(url.search); } catch { throw new LaunchpadInputError("bad_request", "invalid query"); }
       if (url.searchParams.getAll("cursor").length > 1)
         throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
-      checkKeys(url, ["q", "cursor", "limit"]);
-      const q = url.searchParams.get("q");
-      if (q === null || q.trim().length === 0 || q.length > MAX_QUERY_LENGTH)
-        throw new LaunchpadInputError("bad_request", "invalid query");
-      const limitText = url.searchParams.get("limit");
-      if (limitText !== null && (!/^[1-9][0-9]{0,2}$/.test(limitText) || Number(limitText) > 200))
-        throw new LaunchpadInputError("bad_request", "invalid limit");
-      const scope = cursorScope(viewerId, q);
-      const cursor = url.searchParams.get("cursor") ?? undefined;
-      if (cursor !== undefined && decodeCursor(cursor, scope) === null)
-        throw new LaunchpadInputError("invalid_cursor", "invalid cursor");
+      const request = liveSearch === undefined ? { ...plainSearchRequest(url, viewerId), search: undefined }
+        : { filters: liveSearchRequest(url), search: liveSearch };
       if ((await readBody(req)).hasBody) throw new LaunchpadInputError("bad_request", "unexpected body");
 
-      const current = verify(clock());
+      const at = clock();
+      const current = verify(at);
       if (!current?.ok || current.key.id !== verified.key.id) return unauthorized();
       const audience = options.bind(current.key.id);
       if (!boundAudience(audience) || audience.viewerId !== viewerId) return forbidden();
+      if (request.search !== undefined)
+        return { ...reply(200, request.search(request.filters, viewerId, at)), headers: { ...headers, "content-type": LIVE_SEARCH_TYPE } };
 
       // Current listing authority is intersected before ranking, suggestions
       // and counts, even when a host-bound audience has retained stale rows.
@@ -117,10 +139,10 @@ export function createSearchHandler(keys: KeyStore | undefined, options: SearchO
         canView: doc => searchDocumentAllows(doc) &&
           (sources?.listingWorkflow === undefined || sources.listingAllows(doc) === true) && audience.canView(doc) === true,
       };
-      const results = options.backend.search(q, effectiveAudience);
+      const results = options.backend.search(request.q, effectiveAudience);
       const page: SearchPage = {
         synthetic: true, rankingVersion: results.rankingVersion, total: results.total, suggestions: results.suggestions,
-        ...paginate(results.items.map(wireItem), limitText === null ? 50 : Number(limitText), cursor, scope),
+        ...paginate(results.items.map(wireItem), request.limit, request.cursor, request.scope),
       };
       return reply(200, page);
     } catch (cause) {
