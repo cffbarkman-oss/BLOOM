@@ -6,19 +6,22 @@
  * Then `parseConfigurationA` checks the raw Configuration A planning input.
  * Then `compareRationals` judges the exact ordering claims, led by the built-in
  * `opening-below-terminal` claim: price must rise strictly over the sale.
- * Last, `runCurveProperties` runs the scenario engine, or else the fail-closed `StubCurveEngine`.
+ * Last, `auditHarness` checks the scenario engine or the fail-closed `StubCurveEngine`.
  *
  * Verdicts stay distinct. A frontier-pending engine is "pending" and an empty list is "empty";
- * neither ever reads as "passed". A harness error that names no known property is
- * "unclassified", and it still counts as a failure.
+ * neither ever reads as "passed". `auditHarness` in `property-report.ts` decides what is
+ * pending, here and in that report alike. A defect that only names a pending error as
+ * its cause, or that hides behind a pending call, is "failed".
+ * A harness error that names no known property is "unclassified", and it still counts as a failure.
  * The output is a synthetic, same-model test artefact, not an audit, a quote or a provider qualification.
  */
 import { isFrontierPending } from "@bark/frontier";
 import type { FrontierPendingError } from "@bark/frontier";
 import { ConfigurationError, parseConfigurationA } from "./config.js";
 import { StubCurveEngine } from "./engine.js";
-import { compareRationals, runCurveProperties } from "./harness.js";
+import { compareRationals, snapshotCurveParams } from "./harness.js";
 import type { CurveEngineUnderTest } from "./harness.js";
+import { auditHarness } from "./property-report.js";
 import type { CurveParams, ExactRational } from "./types.js";
 
 /** The property identifiers that `runCurveProperties` names in its failure messages, sorted. */
@@ -76,6 +79,11 @@ export interface CurveRationalOrderingVerdict {
 
 export type CurvePropertyAuditStatus = "passed" | "failed" | "pending" | "refused";
 
+interface HarnessFailure {
+  readonly failingProperty: CurvePropertyFailureId;
+  readonly detail: string;
+}
+
 export interface CurvePropertyAuditRow {
   /** Position in the input list. */
   readonly index: number;
@@ -84,12 +92,14 @@ export interface CurvePropertyAuditRow {
   /**
    * refused: not judged, and the engine was never called.
    * failed: a harness property failed, or an ordering claim was violated.
-   * pending: the engine reached a frontier-pending boundary.
+   * pending: an engine call threw the frontier-pending error itself, with no violation found behind it.
    * passed: none of the above.
    */
   readonly status: CurvePropertyAuditStatus;
-  /** The failed harness property. The harness stops at its first failure. */
+  /** First failed harness property in stage order. */
   readonly failingProperty: CurvePropertyFailureId | null;
+  /** Present only when further independent stages failed. */
+  readonly additionalFailures?: readonly HarnessFailure[];
   /** Failure detail, pending boundary or refusal reason; null when passed. */
   readonly detail: string | null;
   /** Empty when the scenario was refused before its claims were compared. */
@@ -147,6 +157,7 @@ interface ShapeRefusal {
 interface HarnessOutcome {
   readonly status: "passed" | "failed" | "pending";
   readonly failingProperty: CurvePropertyFailureId | null;
+  readonly additionalFailures?: readonly HarnessFailure[];
   readonly detail: string | null;
 }
 
@@ -187,7 +198,7 @@ function judgeOrdering(claim: OrderingInput): CurveRationalOrderingVerdict {
 }
 
 /** The claim list, or why the first malformed claim was refused. Each field is read once. */
-function orderingClaims(params: Record<string, unknown>, extra: unknown): readonly OrderingInput[] | string {
+function orderingClaims(params: CurveParams, extra: unknown): readonly OrderingInput[] | string {
   const claims: OrderingInput[] = [{
     id: OPENING_BELOW_TERMINAL, left: params.openingPrice, relation: "lt", right: params.terminalPrice,
   }];
@@ -221,33 +232,39 @@ function namedFailure(value: unknown): { readonly property: CurvePropertyId; rea
 }
 
 /** The harness throws its own message directly, or fast-check wraps it and keeps it as `cause`. */
-function classifyHarnessError(error: unknown): HarnessOutcome {
+function failedOutcome(error: unknown, note: string): HarnessFailure {
   const cause = error instanceof Error ? error.cause : undefined;
   for (const candidate of [error, cause]) {
-    if (isFrontierPending(candidate)) return { status: "pending", failingProperty: null, detail: pendingDetail(candidate) };
     const failure = namedFailure(candidate);
-    if (failure !== null) return { status: "failed", failingProperty: failure.property, detail: failure.detail };
+    if (failure !== null) return { failingProperty: failure.property, detail: failure.detail + note };
   }
-  const innermost = cause ?? error;
+  // A pending cause is only background here. Naming it would make the failed row read as pending.
+  const reported = isFrontierPending(cause) ? error : cause ?? error;
   return {
-    status: "failed",
     failingProperty: "unclassified",
-    detail: innermost instanceof Error ? innermost.name + ": " + innermost.message : "non-Error value thrown",
+    detail: (reported instanceof Error ? reported.name + ": " + reported.message : "non-Error value thrown") + note,
   };
 }
 
 function runHarness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): HarnessOutcome {
-  try {
-    runCurveProperties(engine, params, seed);
-  } catch (error) {
-    try {
-      return classifyHarnessError(error);
-    } catch {
-      // An error object whose own fields throw on read is still a failure, never a pass.
-      return { status: "failed", failingProperty: "unclassified", detail: "unreadable error thrown" };
-    }
+  const { failures, firstPending } = auditHarness(engine, params, seed);
+  const unreadable = { failingProperty: "unclassified", detail: "unreadable error thrown" } as const;
+  if (failures.length) {
+    const [first, ...others] = failures.map(({ error, behindPending }) => {
+      try {
+        return Object.freeze(failedOutcome(error, behindPending ? " (found with frontier-pending runs skipped)" : ""));
+      } catch {
+        return Object.freeze(unreadable);
+      }
+    });
+    return { status: "failed", ...first, ...(others.length ? { additionalFailures: Object.freeze(others) } : {}) };
   }
-  return { status: "passed", failingProperty: null, detail: null };
+  if (!firstPending) return { status: "passed", failingProperty: null, detail: null };
+  try {
+    return { status: "pending", failingProperty: null, detail: pendingDetail(firstPending) };
+  } catch {
+    return { status: "failed", ...unreadable };
+  }
 }
 
 /** The shape stage. Each scenario, params and claim field is read once, here. */
@@ -258,8 +275,7 @@ function scenarioShape(value: unknown, seenIds: string[]): AcceptedScenario | Sh
   if (seenIds.includes(id)) return { id, reason: "scenario: duplicate id" };
   seenIds.push(id);
   if (!isRecord(params)) return { id, reason: "scenario: params must be an object" };
-  // One top-level read of params, shared by the built-in claim and the harness.
-  const resolved = Object.freeze({ ...params });
+  const resolved = snapshotCurveParams(params as unknown as CurveParams);
   let underTest: CurveEngineUnderTest;
   if (engine === undefined) {
     underTest = new StubCurveEngine();
@@ -271,7 +287,7 @@ function scenarioShape(value: unknown, seenIds: string[]): AcceptedScenario | Sh
   }
   const claims = orderingClaims(resolved, orderings);
   if (typeof claims === "string") return { id, reason: claims };
-  return { id, configuration, params: resolved as unknown as CurveParams, seed, engine: underTest, claims };
+  return { id, configuration, params: resolved, seed, engine: underTest, claims };
 }
 
 function auditScenario(value: unknown, index: number, seenIds: string[]): CurvePropertyAuditRow {
@@ -333,6 +349,9 @@ export function summarizeCurvePropertyAudit(scenarios: readonly CurvePropertyAud
       refusals.push(Object.freeze({ index: row.index, id: row.id, reason: row.detail ?? "" }));
     }
     if (row.failingProperty !== null && !found.includes(row.failingProperty)) found.push(row.failingProperty);
+    for (const { failingProperty } of row.additionalFailures ?? []) {
+      if (!found.includes(failingProperty)) found.push(failingProperty);
+    }
     for (const ordering of row.orderings) {
       if (ordering.verdict === "holds") holds++;
       else if (ordering.verdict === "violated") violated++;

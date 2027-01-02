@@ -95,8 +95,11 @@ implementations from importing either reporting package.
 
 ## What it does not do
 
-- **No fee attribution.** Fees are already inside quoteSize for a buy and outside it for a sell; how
-  a venue reports them is the decoder's problem, and double-counting here would be silent.
+- **No separate venue fee deduction.** FIFO uses each fill's quote amount once.
+  The fee audit reconciles fee totals separately. The portfolio snapshot's
+  `venueFeeTreatment` value of `"inside-realized-pnl"` describes this calculation policy.
+  It cannot confirm fee coverage from a period report alone. The snapshot handles
+  network and priority fees separately. Bark charges 0 bps.
 - **No transfers.** A wallet that received tokens without a trade has no fills, so its position is
   incomplete by construction. The oversold flag catches the common case; a full solution needs
   transfer events, which the event contract supports but the indexer does not yet emit.
@@ -106,7 +109,7 @@ implementations from importing either reporting package.
 
 ## Tests
 
-Ten tests cover a single buy, a full sell, a losing sell, a partial sell across two lots, oversell
+Tests cover a single buy, a full sell, a losing sell, a partial sell across two lots, oversell
 flagging, ordering by time rather than array position, wallet and mint filtering, refusal of
 impossible fills, rational valuation, and portfolio aggregation with an unvalued mint.
 
@@ -114,17 +117,31 @@ impossible fills, rational valuation, and portfolio aggregation with an unvalued
 
 ## Where the fills come from
 
-fillsFromEvents() bridges the event contract into this module. It reads trades, requires a trader
-and a side, and **counts what it cannot use** rather than dropping it:
+`fillsFromEvents(events, wallet?)` extracts indexed trades and reports coverage.
 
 ~~~ts
-{ fills, missingTrader, missingSide, malformed }
+{ fills, missingTrader, missingSide, malformed, unknownCost, grossQuote }
 ~~~
 
-That counter is the coverage metric. A decoder that cannot say who traded is a real gap, and every
-skipped trade is a position that will look complete and be wrong - which is the one failure mode in
-PnL that costs money rather than trust.
+The event's `quoteSize` remains the gross trade amount. When present,
+`walletQuoteSize` must be a canonical unsigned decimal string matching `^(0|[1-9]\d*)$`.
+Extraction converts it directly to `bigint` for the fill's `quoteSize`.
+Buys use the amount paid including venue fees. Sells use the proceeds after venue fees.
+Quote mint and precision carry through unchanged. FIFO refuses mixed quote denominations.
 
-The tests cover the whole path: index a trade event, extract the fill, compute the position, and
-assert the realized profit.
+- **Absent wallet amount** — the fill keeps the gross `quoteSize`.
+  `grossQuote` counts these fills after validation and wallet filtering.
+  A positive count means venue fees are missing from some or all fills.
+  Older rows stay gross until replay supplies wallet amounts.
+- **Malformed wallet amount** — extraction skips the trade even with a valid gross amount.
+  It increments both `malformed` and its subset `unknownCost`.
+  Missing traders and sides have separate counters. Check skipped trades alongside `grossQuote`
+  when assessing completeness.
 
+This synthetic round trip incurs 95 + 30 bps per leg.
+The gross gain becomes a wallet loss.
+
+| Quote units | Buy cost | Sell proceeds | Realized PnL |
+| --- | ---: | ---: | ---: |
+| Gross | 1,000,000,000 | 1,010,000,000 | +10,000,000 |
+| Wallet | 1,012,500,000 | 997,375,000 | −15,125,000 |

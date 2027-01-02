@@ -1,6 +1,11 @@
 import type { Commitment, DiscoveryRow, PipelineResult, Projection, discover } from "@bark/projection";
 import type { Evidence } from "@bark/evidence";
 
+export type { LiveMarketplace } from "./live-marketplace.js";
+
+/** A synthetic or a live row. `synthetic` says which. One service never holds both kinds. */
+export type MarketRow = Omit<DiscoveryRow, "synthetic"> & { readonly synthetic: boolean };
+
 /** Inject the existing projection reader; the marketplace has no event or provider client.
  * All pages are read before listing filters and market-specific ordering are applied.
  */
@@ -36,7 +41,7 @@ export function pipelineRows(result: PipelineResult, commitment: Commitment): re
   const seen = new Set<string>();
   const rows = result.discovery[commitment];
   for (const row of rows) {
-    if (row.commitment !== commitment || seen.has(row.id)) throw new Error("Inconsistent discovery snapshot");
+    if (row.synthetic !== true || row.commitment !== commitment || seen.has(row.id)) throw new Error("Inconsistent discovery snapshot");
     seen.add(row.id);
   }
   return structuredClone(rows);
@@ -67,7 +72,7 @@ export function marketAge(observedAt: number | null, asOf: number | null, limitS
 /** Latest projected envelope in this commitment, not freshness of every
  * projected field. Per-field ages are reported independently.
  */
-export function projectionAge(row: DiscoveryRow, asOf: number | null, limitSeconds: number | null): MarketAge {
+export function projectionAge(row: Pick<MarketRow, "facts">, asOf: number | null, limitSeconds: number | null): MarketAge {
   let latest: number | null = null;
   for (const reference of row.facts.evidenceReferences) {
     const time = Date.parse(reference.observedAt) / 1000;
@@ -79,4 +84,13 @@ export function projectionAge(row: DiscoveryRow, asOf: number | null, limitSecon
 
 export function evidenceAge(entry: Evidence<unknown>, asOf: number | null, limitSeconds: number | null): MarketAge {
   return marketAge(entry.state === "observed" ? entry.observedAt : null, asOf, limitSeconds);
+}
+
+/** Put what is for sale into each marketplace result. Their order and count stay as they are. A sale is
+ * no ranking input. A project cannot move up by being listed for sale.
+ */
+export function withSales<Hit extends object, Found extends { readonly results: readonly Hit[] }, Sale>(
+  found: Found & { readonly results: readonly Hit[] }, saleOf: (hit: Hit) => Sale,
+): Omit<Found, "results"> & { results: (Hit & { readonly sale: Sale })[] } {
+  return { ...found, results: found.results.map(hit => ({ ...hit, sale: saleOf(hit) })) };
 }

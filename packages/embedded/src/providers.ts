@@ -64,14 +64,17 @@ export interface Assessment {
  * and a provider that holds keys breaks that premise regardless of its security posture.
  * Export is required for the same reason - "non-custodial" without an exit is a nicer word for
  * custody.
+ *
+ * Frozen, because every verdict reads these flags live: one stray write would otherwise let a
+ * custodial provider pass for the rest of the process.
  */
-export const REQUIREMENTS = {
+export const REQUIREMENTS = Object.freeze({
   allowCustodial: false,
   requireExport: true,
   requireSolana: true,
   requireRecovery: true,
   preferPolicyEngine: true,
-} as const;
+} as const);
 
 const CUSTODY_SCORE: Record<Custody, number> = {
   self: 3,
@@ -132,6 +135,9 @@ export function assess(provider: ProviderProfile, chain: string): Assessment {
   return { ok: failures.length === 0, failures, warnings, score };
 }
 
+/** A name with nothing a reader can see: empty, spaces, control or zero-width characters, blank braille. */
+const BLANK_NAME = /^[\s\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]*$/u;
+
 /**
  * Chooses a provider for one Solana chain, which the caller names.
  *
@@ -139,16 +145,21 @@ export function assess(provider: ProviderProfile, chain: string): Assessment {
  * The name tiebreak is arbitrary but stable, for the same reason as the wallet picker: a selection
  * that changes between builds is a bug someone has to debug. Only providers that pass every
  * requirement are ranked, so a provider of unknown custody is never chosen.
+ *
+ * A record without a visible string name is skipped, however well it scores. The decision could not
+ * say who was chosen. The tiebreak would have no text to compare. assess() judges fit alone, so a
+ * missing name is not one of its failures.
  */
 export function chooseProvider(providers: ProviderProfile[], chain: string): ProviderProfile | null {
-  const compatible = providers
-    .map((provider) => ({ provider, assessment: assess(provider, chain) }))
-    .filter((candidate) => candidate.assessment.ok);
-  if (compatible.length === 0) return null;
-  compatible.sort((a, b) => {
-    if (b.assessment.score !== a.assessment.score) return b.assessment.score - a.assessment.score;
-    return a.provider.name.localeCompare(b.provider.name);
+  const compatible = providers.flatMap((provider) => {
+    // read once: the checked name is the one the tiebreak compares
+    const name: unknown = provider?.name;
+    if (typeof name !== "string" || BLANK_NAME.test(name)) return [];
+    const { ok, score } = assess(provider, chain);
+    return ok ? [{ provider, name, score }] : [];
   });
+  if (compatible.length === 0) return null;
+  compatible.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name)));
   return compatible[0]!.provider;
 }
 

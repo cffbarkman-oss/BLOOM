@@ -78,7 +78,7 @@ test("an empty feed with nothing supplied is empty, never fresh", () => {
     addresses: { supplied: 0, malformed: 0, distinct: 0, tracked: 0 },
     feed: {
       coverage: "unknown", window: null, gaps: [], gapsTruncated: false, attributionCoverage: "unknown",
-      trades: 0, fresh: 0, stale: 0, future: 0, truncated: false, newestTradeAt: null, oldestTradeAt: null,
+      conflicts: [], conflictsTruncated: false, trades: 0, fresh: 0, stale: 0, future: 0, truncated: false, newestTradeAt: null, oldestTradeAt: null,
       order: "unknown", blockTimeContradictions: 0, unknownSides: 0, unboundTrades: 0,
     },
     wallets: [], unaudited: [], unmatchedFills: 0,
@@ -92,7 +92,7 @@ test("a complete feed of two wallets is fresh, with exact figures for each", () 
   assert.deepEqual(report.addresses, { supplied: 2, malformed: 0, distinct: 2, tracked: 2 });
   assert.deepEqual(report.feed, {
     coverage: "partial", window: { from: 1, to: 4 }, gaps: [], gapsTruncated: false, attributionCoverage: "unknown",
-    trades: 4, fresh: 4, stale: 0, future: 0, truncated: false, newestTradeAt: epoch + 4, oldestTradeAt: epoch + 1,
+    conflicts: [], conflictsTruncated: false, trades: 4, fresh: 4, stale: 0, future: 0, truncated: false, newestTradeAt: epoch + 4, oldestTradeAt: epoch + 1,
     order: "chronological", blockTimeContradictions: 0, unknownSides: 0, unboundTrades: 0,
   });
   const [a, b] = report.wallets;
@@ -357,18 +357,33 @@ test("bad requests are refused before the source is read", () => {
   assert.throws(() => audit({ tracking: loose({ enabled: true, chain: "solana-localnet" }), source }), TypeError);
   assert.equal(reads, 0);
   assert.throws(() => audit({ tracking, source: loose({ synthetic: true, read: () => null }) }), /synthetic projection events/);
-  const conflicting = [...events, { ...events[0]!, payload: { ...events[0]!.payload, side: "sell" } }];
-  assert.throws(() => audit({ tracking, source: loose({ synthetic: true, read: () => conflicting }) }), /Conflicting finalized/);
+});
+
+test("a withheld trade is a finding about its wallet", () => {
+  const [sold] = events;
+  const conflicting = [...events, { ...sold!, payload: { ...sold!.payload, side: "sell" } }] as FixtureEvent[];
+  const tracking = storeOf([A, B], conflicting);
+  const report = audit({ tracking, source: new FixtureReplaySource(conflicting) });
+  assert.equal(report.status, "flagged");
+  assert.ok(report.flags.includes("conflicting-activity"));
+  assert.deepEqual(report.wallets.map(row => row.problems.includes("conflicting-activity")), [true, false]);
+  assert.deepEqual(report.feed.conflicts.map(conflict => [conflict.eventId, conflict.address]), [[sold!.id, A]]);
+  assert.equal(report.feed.trades, 3);
+  // The trade counts as withheld even when no supplied address names its wallet.
+  const unnamed = audit({ tracking, source: new FixtureReplaySource(conflicting), addresses: [B], fills: [] });
+  assert.ok(unnamed.flags.includes("conflicting-activity") && unnamed.flags.includes("unaudited-wallet"));
+  assert.equal(unnamed.status, "flagged");
 });
 
 test("findings keep one kind each and one fixed order", () => {
   assert.deepEqual(Object.entries(WALLET_FEED_FLAG_KINDS), [
-    ["invalid-address", "contradiction"], ["duplicate-address", "contradiction"], ["not-tracked", "gap"], ["no-observed-trade", "gap"],
+    ["invalid-address", "contradiction"], ["duplicate-address", "contradiction"], ["not-tracked", "gap"],
+    ["conflicting-activity", "contradiction"], ["no-observed-trade", "gap"],
     ["future-trade", "contradiction"], ["stale-feed", "stale"], ["fills-refused", "contradiction"], ["future-fill", "contradiction"],
     ["feed-behind-fills", "gap"], ["stats-behind-feed", "gap"], ["unaudited-wallet", "gap"], ["unmatched-fill", "contradiction"],
     ["block-time-contradiction", "contradiction"], ["unbound-trade", "gap"], ["feed-truncated", "gap"], ["coverage-unknown", "gap"],
     ["slot-gaps", "gap"], ["release-unavailable", "release"],
   ]);
-  assert.deepEqual(Object.keys(WALLET_FEED_PROBLEM_KINDS), Object.keys(WALLET_FEED_FLAG_KINDS).slice(0, 10));
+  assert.deepEqual(Object.keys(WALLET_FEED_PROBLEM_KINDS), Object.keys(WALLET_FEED_FLAG_KINDS).slice(0, 11));
   assert.ok(Object.isFrozen(WALLET_FEED_FLAG_KINDS) && Object.isFrozen(WALLET_FEED_PROBLEM_KINDS));
 });

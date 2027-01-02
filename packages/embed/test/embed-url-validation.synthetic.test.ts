@@ -16,6 +16,20 @@ const embedAny = embedUrl as unknown as (base: unknown, request: unknown, secret
 
 type Signable = Parameters<typeof embedUrl>[1];
 
+const BASE58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+/** The largest 32-byte address: every byte is 0xff. */
+const MAX_MINT = "JEKNVnkbo3jma5nREBBJCDoXFVeKkD56V3xKrvRmWxFG";
+
+/** Reference encoder by exact integer division, independent of the byte loop under test. */
+function base58(bytes: Uint8Array): string {
+  let value = 0n;
+  for (const byte of bytes) value = value * 256n + BigInt(byte);
+  let text = "";
+  for (; value > 0n; value /= 58n) text = BASE58[Number(value % 58n)] + text;
+  const firstNonzero = bytes.findIndex((byte) => byte !== 0);
+  return "1".repeat(firstNonzero === -1 ? bytes.length : firstNonzero) + text;
+}
+
 /** The composition on origin/main before this change, kept to prove accepted bases are byte-identical. */
 function legacyUrl(base: string, request: Signable = REQUEST): string {
   const params = new URLSearchParams({
@@ -28,7 +42,7 @@ function legacyUrl(base: string, request: Signable = REQUEST): string {
   return base.replace(/\/$/, "") + "/embed?" + params.toString();
 }
 
-function verifyUrl(url: string): EmbedResult {
+function verifyUrl(url: string, policy: EmbedPolicy = POLICY): EmbedResult {
   const params = new URL(url).searchParams;
   return verifyEmbed(
     {
@@ -38,7 +52,7 @@ function verifyUrl(url: string): EmbedResult {
       expiresAt: Number(params.get("exp")),
       signature: params.get("sig"),
     },
-    POLICY,
+    policy,
     NOW,
   );
 }
@@ -146,6 +160,11 @@ test("a request the verifier refuses on shape is never signed", () => {
     ["mint with a zero", { ...REQUEST, mint: MINT.slice(0, -1) + "0" }, RangeError],
     ["31-character mint", { ...REQUEST, mint: "1".repeat(31) }, RangeError],
     ["45-character mint", { ...REQUEST, mint: "1".repeat(45) }, RangeError],
+    ["44 characters that overflow 32 bytes", { ...REQUEST, mint: "z".repeat(44) }, RangeError],
+    ["32 characters that hold 24 bytes", { ...REQUEST, mint: "z".repeat(32) }, RangeError],
+    ["33 zero bytes", { ...REQUEST, mint: "1".repeat(33) }, RangeError],
+    ["a zero byte before a full address", { ...REQUEST, mint: "1" + MINT.slice(1) }, RangeError],
+    ["one above the largest address", { ...REQUEST, mint: MAX_MINT.slice(0, -1) + "H" }, RangeError],
     ["missing theme", without("theme"), TypeError],
     ["unknown theme", { ...REQUEST, theme: "blue" }, RangeError],
     ["upper-case theme", { ...REQUEST, theme: "Dark" }, RangeError],
@@ -184,7 +203,8 @@ test("boundary request values still sign and serialize exactly", () => {
     { ...REQUEST, expiresAt: 0 },
     { ...REQUEST, expiresAt: Number.MAX_SAFE_INTEGER },
     { ...REQUEST, mint: "1".repeat(32) },
-    { ...REQUEST, mint: "z".repeat(44) },
+    { ...REQUEST, mint: MAX_MINT },
+    { ...REQUEST, mint: "1".repeat(31) + "z" },
     { ...REQUEST, theme: "light" },
     { ...REQUEST, partnerId: "a&b=c d/\u00e9" },
   ];
@@ -202,4 +222,84 @@ test("boundary request values still sign and serialize exactly", () => {
 test("runtime signature and origin fields are ignored, never forwarded", () => {
   const extra = { ...REQUEST, signature: "forged", origin: "https://other.example" };
   assert.equal(embedAny(BASE, extra, SECRET), embedUrl(BASE, REQUEST, SECRET));
+});
+
+test("the reference encoder matches published addresses", () => {
+  assert.equal(base58(new Uint8Array(32)), "1".repeat(32));
+  assert.equal(base58(new Uint8Array(32).fill(0xff)), MAX_MINT);
+  // Wrapped SOL, the address whose last byte is 1.
+  const wrapped = "069b8857feab8184fb687f634618c035dac439dc1aeb3b5598a0f00000000001";
+  assert.equal(base58(Buffer.from(wrapped, "hex")), "So11111111111111111111111111111111111111112");
+});
+
+test("a mint is accepted exactly when it decodes to 32 bytes", () => {
+  // For every size and run of leading zero bytes: the smallest, a middle and the largest value.
+  const fills: Array<(at: number) => number> = [(at) => (at === 0 ? 1 : 0), (at) => 0x80 + at, () => 0xff];
+  const verdicts = new Map<string, boolean>();
+  for (let size = 22; size <= 34; size++) {
+    for (let zeros = 0; zeros <= size; zeros++) {
+      for (const fill of fills) {
+        const bytes = Uint8Array.from({ length: size }, (_, at) => (at < zeros ? 0 : fill(at - zeros)));
+        verdicts.set(base58(bytes), size === 32);
+      }
+    }
+  }
+  let accepted = 0;
+  let refusedAtMintLength = 0;
+  for (const [mint, valid] of verdicts) {
+    const request = { ...REQUEST, mint };
+    if (valid) {
+      accepted += 1;
+      assert.deepEqual(verifyUrl(embedUrl(BASE, request, SECRET)), { ok: true }, mint);
+      continue;
+    }
+    if (mint.length >= 32 && mint.length <= 44) refusedAtMintLength += 1;
+    assert.throws(() => embedUrl(BASE, request, SECRET), {
+      name: "RangeError",
+      message: "embed mint must be base58 for exactly 32 bytes",
+    }, mint);
+    const signed = { ...request, signature: signEmbed(request, SECRET) };
+    assert.deepEqual(verifyEmbed(signed, POLICY, NOW), { ok: false, reason: "invalid-mint" }, mint);
+  }
+  // 32 zero runs with three values each, plus the all-zero address.
+  assert.equal(accepted, 97);
+  // The character count alone would have let these through.
+  assert.ok(refusedAtMintLength > 200, String(refusedAtMintLength));
+});
+
+test("no partner ID with a lone surrogate is signed", () => {
+  const refusal = { name: "RangeError", message: "embed partnerId must be well-formed Unicode" };
+  // The weak secret shows the order: the partner ID is refused before the secret is looked at.
+  const weak = SECRET.slice(0, 31);
+  for (let unit = 0xd800; unit <= 0xdfff; unit++) {
+    const partnerId = "a" + String.fromCharCode(unit) + "b";
+    assert.throws(() => embedUrl(BASE, { ...REQUEST, partnerId }, weak), refusal, unit.toString(16));
+  }
+  for (const partnerId of [
+    "\ud83d", "\udc36", "\udc36\ud83d", "\ud83d\ud83d\udc36", "\ud83d\udc36\udc36", "token-page\ud83d", "\udc36token-page",
+  ]) {
+    assert.throws(() => embedUrl(BASE, { ...REQUEST, partnerId }, SECRET), refusal, JSON.stringify(partnerId));
+  }
+});
+
+test("every other partner ID survives the URL and verifies", () => {
+  const roundTrip = (partnerId: string, label: string) => {
+    const url = embedUrl(BASE, { ...REQUEST, partnerId }, SECRET);
+    assert.equal(new URL(url).searchParams.get("partner"), partnerId, label);
+    const policy = { secret: SECRET, partners: { [partnerId]: { enabled: true, origins: [] } } };
+    assert.deepEqual(verifyUrl(url, policy), { ok: true }, label);
+  };
+  // All 63,488 characters below U+10000 that are not surrogates, 256 to an ID.
+  let blocks = 0;
+  for (let first = 0; first <= 0xffff; first += 256) {
+    if (first >= 0xd800 && first <= 0xdfff) continue;
+    blocks += 1;
+    const block = Array.from({ length: 256 }, (_, at) => String.fromCharCode(first + at)).join("");
+    roundTrip("p" + block + "p", first.toString(16));
+  }
+  assert.equal(blocks, 248);
+  // Valid pairs, including the first and last and two that touch.
+  for (const partnerId of ["\u{10000}", "\u{10ffff}", "\u{1f436}\u{1f436}", "\ufffd", "\ufeffa"]) {
+    roundTrip(partnerId, JSON.stringify(partnerId));
+  }
 });

@@ -1,5 +1,5 @@
 import { array, choices, decimal, literal, nullable, num, obj, ref, str, union, nil, type WireRoute, type WireSchema } from "../../wire-schema.js";
-import { r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, pending, pendingSchema,
+import { r2Envelope, r2EnvelopeSchema, r2ModeQuery, unavailable, unavailableSchema, pending, pendingSchema, wholeSeconds,
   type R2Mode, type R2State } from "./common.js";
 
 /** TODO(Q14): host flags cover only the synthetic read capability, never delivery or public distribution. */
@@ -24,8 +24,9 @@ export interface ConditionalEvidence<T> {
 }
 export function conditionalEvidence<T, U>(source: (Omit<ConditionalEvidence<T>, "kind" | "modelCard" | "observedAt" | "coverage"> & { readonly kind: string; readonly observedAt: number | null; readonly coverage: { readonly examined: number | null; readonly total: number | null } }) | undefined, method: string,
   select: (value: T) => U): ConditionalEvidence<U> {
+  const observedAt = wholeSeconds(source?.observedAt);
   if (source?.state !== "observed" || source.kind !== "fact" || source.value === null || typeof source.source !== "string" || !source.source.trim() ||
-      source.observedAt === null || !Number.isSafeInteger(source.observedAt) || source.observedAt < 0) {
+      observedAt === null) {
     return { state: source === undefined || source.state === "unknown" ? "unknown" : "unavailable", value: null,
       source: null, observedAt: null, confidence: null, coverage: { examined: null, total: null }, method, kind: "fact", modelCard: null };
   }
@@ -40,7 +41,7 @@ export function conditionalEvidence<T, U>(source: (Omit<ConditionalEvidence<T>, 
     throw new TypeError("invalid observation confidence");
   if (confidence?.basis === "heuristic" && !["low", "medium", "high"].includes(confidence.level))
     throw new TypeError("invalid observation confidence");
-  return { state: "observed", value: select(source.value), source: source.source, observedAt: BigInt(source.observedAt).toString(),
+  return { state: "observed", value: select(source.value), source: source.source, observedAt: BigInt(observedAt).toString(),
     confidence, coverage: { examined: examined === null ? null : BigInt(examined).toString(), total: total === null ? null : BigInt(total).toString() }, method: source.method, kind: "fact", modelCard: null };
 }
 

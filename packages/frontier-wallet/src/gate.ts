@@ -94,6 +94,8 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
   if (candidate.length > 1232) throw Error("Invalid candidate length");
   const unsigned = Buffer.from(candidate);
   const c = Object.freeze({ ...store.read() });
+  if (typeof c.consentId !== "string" || !c.consentId.trim() || typeof c.attempt !== "string" || !c.attempt.trim())
+    throw Error("Consent does not cover candidate");
   const fingerprint = binding(c);
   const { wallet, account } = host.selected();
   const local = host.local;
@@ -106,7 +108,7 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
   const plan = inspect(unsigned, c.address, c.recentHashHex);
   const feature = wallet.features["solana:signTransaction"];
   const hex = /^[0-9a-f]{64}$/;
-  if (c.synthetic !== true || !c.consentId || !c.attempt || (!receiptTransfer && c.operation !== "transfer") || !hex.test(c.quoteHash)
+  if (c.synthetic !== true || (!receiptTransfer && c.operation !== "transfer") || !hex.test(c.quoteHash)
       || !hex.test(c.reviewHash) || c.messageDigest !== digest(plan.message)
       || (receiptTransfer && (c.reviewHash !== digest(JSON.stringify(receiptReview(c, plan.amount)))
         || c.minReceipt !== plan.amount || c.maxDebit !== plan.amount + c.fee))
@@ -115,6 +117,8 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
       || c.maxDebit > (1n << 64n) - 1n || c.fee < 0n || c.minReceipt <= 0n || plan.amount < c.minReceipt || plan.amount + c.fee > c.maxDebit)
     throw Error("Consent does not cover candidate");
 
+  // Compare across every check, including those after a marker commits.
+  let previous: { now: number; height: bigint } | undefined;
   function current(stage: Stage): void {
     requireHook(`wallet-${stage}`, c, host.matrix);
     if (profile !== "test" || !host.eligibility) throw Error("matrix-unapproved");
@@ -127,12 +131,14 @@ export async function rehearse(host: FixtureHost, store: Reservation, candidate:
     if (!host.session.selected(wallet, account) || !host.session.current(c) || !Number.isSafeInteger(c.issuedAt) || !Number.isSafeInteger(c.expiresAt)
         || !Number.isSafeInteger(now) || now < c.issuedAt || now >= c.expiresAt
         || typeof height !== "bigint" || typeof c.lastValidHeight !== "bigint" || height < 0n || height > c.lastValidHeight
+        || (previous !== undefined && (now < previous.now || height < previous.height))
         || selected.wallet !== wallet || selected.account !== account || !wallet.accounts.includes(account)
         || account.address !== c.address || !publicBytes(c.address).equals(account.publicKey)
         || !account.chains.includes(chain) || !wallet.chains.includes(chain)
         || !account.features.includes("solana:signTransaction") || wallet.features["solana:signTransaction"] !== feature
         || feature?.version !== "1.0.0" || typeof feature.signTransaction !== "function"
         || !feature.supportedTransactionVersions.includes(plan.version)) throw Error("Signing scope unavailable");
+    previous = { now, height };
   }
   // The cap is a promise about what leaves the wallet, so it is held against the fee the
   // identified cluster reports for this message. A missing port, a failed or null reading

@@ -99,6 +99,38 @@ function signature(nodes: readonly Node[]): Map<string, Set<string>> {
   return fields;
 }
 
+interface CompiledMessage {
+  readonly nodes: readonly Node[];
+  readonly fields: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+/** Room for every message of both shipped catalogues (about 400). */
+const COMPILED_LIMIT = 512;
+/** A longer template still renders, but is parsed on each call. Both limits
+ * together allow 262,144 characters of kept text. */
+const COMPILED_TEMPLATE_LIMIT = 512;
+/** Parsed templates by exact text, least recently used first. It holds message
+ * contracts only, never parameter values or rendered text. */
+const compiledMessages = new Map<string, CompiledMessage>();
+
+/** Parses a template once while it stays in use. The result is shared between
+ * calls, so nothing may change it. A refused template throws on every call and
+ * is never kept. */
+function compile(template: string): CompiledMessage {
+  const known = compiledMessages.get(template);
+  if (known !== undefined) {
+    compiledMessages.delete(template);
+    compiledMessages.set(template, known);
+    return known;
+  }
+  const nodes = parse(template);
+  const compiled = { nodes, fields: signature(nodes) };
+  if (template.length > COMPILED_TEMPLATE_LIMIT) return compiled;
+  if (compiledMessages.size >= COMPILED_LIMIT) compiledMessages.delete(compiledMessages.keys().next().value!);
+  compiledMessages.set(template, compiled);
+  return compiled;
+}
+
 export function placeholderSignature(template: string): string {
   // Keep branch-local placeholder contracts too. Reordering natural-language
   // phrases is fine; dropping a count or a value in one branch is not.
@@ -122,20 +154,28 @@ function numeric(value: MessageParameter, name: string): number | bigint {
   throw new TypeError("expected numeric parameter: " + name + " (number or bigint)");
 }
 
+function pluralRules(locale: Locale): Intl.PluralRules {
+  return new Intl.PluralRules(locale, { maximumFractionDigits: 20 });
+}
+
+/** One fixed instance per supported locale, so this table cannot grow. */
+const PLURAL_RULES: Readonly<Record<Locale, Intl.PluralRules>> = { en: pluralRules("en"), sv: pluralRules("sv") };
+
 function pluralCategory(value: number | bigint, locale: Locale): string {
   // The only cardinal categories for en and sv are one and other. Intl
   // accepts numbers, not bigint. Map large integers to a representative of
   // the same category, without lossy conversion of the input.
   const representative = typeof value === "bigint" ? (value === 1n || value === -1n ? 1 : value === 0n ? 0 : 2) : value;
-  return new Intl.PluralRules(locale, { maximumFractionDigits: 20 }).select(representative);
+  // A value cast to Locale keeps its uncached path, and leaves nothing behind.
+  const rules = Object.hasOwn(PLURAL_RULES, locale) ? PLURAL_RULES[locale] : pluralRules(locale);
+  return rules.select(representative);
 }
 
 /** Small, deliberately strict ICU subset: plain placeholders, number,
  * cardinal plural (one/other and exact integers), nested branches and #.
  * Insertion occurs after parsing, so user data never becomes template syntax. */
 export function renderMessage(template: string, params: MessageParameters = {}, locale: Locale = currentLocale()): string {
-  const nodes = parse(template);
-  const fields = signature(nodes);
+  const { nodes, fields } = compile(template);
   for (const name of fields.keys()) {
     if (!Object.hasOwn(params, name)) throw new Error("missing message parameter: " + name);
     const value = params[name];

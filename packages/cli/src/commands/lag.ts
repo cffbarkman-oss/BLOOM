@@ -28,7 +28,7 @@ async function runLag(server: string, watchSeconds: number, outPath: string, sum
     durationMs: watchSeconds * 1000,
     read: async () => {
       current = null;
-      current = await fetchHealth({ server, fetchImpl: (url) => fetch(url) });
+      current = await fetchHealth({ server, fetchImpl: (url, init) => fetch(url, init) });
       return current.lagSeconds;
     },
     onPoint: (point) => {

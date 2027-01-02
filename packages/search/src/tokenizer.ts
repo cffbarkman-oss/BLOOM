@@ -119,7 +119,9 @@ function requireText(value: string): void {
   if (typeof value !== "string" || !wellFormed(value) || value.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");
 }
 
-export function foldText(value: string): string {
+/** Compatibility and case folding of text within the raw limit. The result can
+ * be longer than the input, so every caller has to apply its own bound. */
+function fold(value: string): string {
   requireText(value);
   if (/^[\x00-\x7F]*$/.test(value)) return value.toLowerCase();
   let folded = "";
@@ -132,16 +134,49 @@ export function foldText(value: string): string {
       folded += FULL_FOLDS.get(char) ?? char.toLowerCase();
     }
   }
-  return bounded(folded.normalize("NFKC"));
+  return folded.normalize("NFKC");
 }
 
+export function foldText(value: string): string {
+  return bounded(fold(value));
+}
+
+/** The whole folded form of a title or ticker, to tell displayed titles apart.
+ * It accepts a title that `foldText` refuses. Nothing is left out, so a cut
+ * cannot make two titles compare as equal. The raw title limit bounds the
+ * result: one unit folds to at most 18 (U+FDFA), so 512 units to 9,216.
+ */
+export function foldTitle(value: string): string {
+  if (typeof value !== "string" || value.length > MAX_TITLE_LENGTH) throw new RangeError("invalid search text");
+  return fold(value);
+}
+
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
+
 function words(value: string): string[] {
-  return value.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu) ?? [];
+  return value.match(WORD) ?? [];
 }
 
 /** Unicode words. Preserve combining marks instead of erasing distinctions. */
 export function tokenize(value: string): string[] {
   return words(foldText(value));
+}
+
+/** Unicode words of text that is not a name: a body, or the title of a post or
+ * help article. Folding can lengthen text that passed the raw limit: "\u2026"
+ * becomes "...". Such text is not refused. Keep the whole words that end within
+ * MAX_TEXT_LENGTH folded units, and never a part of a word. Never use this for a
+ * name: leaving words out could make two names compare as equal.
+ */
+export function tokenizeBody(value: string): string[] {
+  const folded = fold(value);
+  if (folded.length <= MAX_TEXT_LENGTH) return words(folded);
+  const kept: string[] = [];
+  for (const match of folded.matchAll(WORD)) {
+    if (match.index + match[0].length > MAX_TEXT_LENGTH) break;
+    kept.push(match[0]);
+  }
+  return kept;
 }
 
 const GROUPS: Readonly<Record<string, string>> = {
@@ -181,7 +216,7 @@ export function confusableSkeleton(value: string): string {
 /** The input bound alone does not bound the output: NFKC can turn one code unit
  * into 18 (U+FDFA). A skeleton can also turn one unit into two (U+1F50). Refuse the
  * text rather than truncate it, since truncation could make two distinct names
- * compare as equal.
+ * compare as equal. Only tokenizeBody may leave words out.
  */
 function bounded(result: string): string {
   if (result.length > MAX_TEXT_LENGTH) throw new RangeError("invalid search text");

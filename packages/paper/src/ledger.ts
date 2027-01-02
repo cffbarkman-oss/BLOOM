@@ -7,6 +7,7 @@ import {
   type PaperAccount, type PaperAccountId, type PaperFill, type PaperOrder,
   type PaperOrderId, type PaperReceiptId, type PaperResult, type SimulatedResultsDisclosure,
 } from "./types.js";
+import { identifier, validId, validTime } from "./validation.js";
 
 interface ReceiptBase extends PaperResult {
   readonly id: PaperReceiptId;
@@ -73,18 +74,6 @@ interface AccountView {
   readonly orderFilled: boolean;
 }
 
-function nonempty(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
-}
-
-function namespaced(value: unknown, prefix: string): boolean {
-  return typeof value === "string" && value.startsWith(prefix) && nonempty(value.slice(prefix.length));
-}
-
-function timestamp(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
 /**
  * In-memory append-only ledger for a toy account. Every balance is derived from this ledger's
  * founding allocation and explicitly supplied paper fills; no external balance is observed.
@@ -130,7 +119,7 @@ export class PaperLedger {
   }
 
   createAccount(creatorId: string, openedAtMs: number): PaperAccount {
-    if (!nonempty(creatorId) || !timestamp(openedAtMs)) {
+    if (!identifier(creatorId) || !validTime(openedAtMs)) {
       this.#fail("invalid-input", "Creator id and opening time are required");
     }
     // A creator with any prior history must use reset rather than creating a parallel refill.
@@ -143,7 +132,7 @@ export class PaperLedger {
   }
 
   #events(accountId: PaperAccountId): PaperReceipt[] {
-    if (!namespaced(accountId, "paper:account:")) {
+    if (!validId(accountId, "paper:account:")) {
       this.#fail("invalid-input", "Expected a paper account id");
     }
     const receipts = this.#log.filter((receipt) => receipt.accountId === accountId);
@@ -189,7 +178,7 @@ export class PaperLedger {
    * history. It refuses the same ids as snapshot() and derives status and units by the same rules.
    */
   #view(accountId: PaperAccountId, orderId?: PaperOrderId, baseAssetId?: string): AccountView {
-    if (!namespaced(accountId, "paper:account:")) {
+    if (!validId(accountId, "paper:account:")) {
       this.#fail("invalid-input", "Expected a paper account id");
     }
     let creatorId: string | undefined;
@@ -230,7 +219,7 @@ export class PaperLedger {
   #activeAt(accountId: PaperAccountId, atMs: number, orderId?: PaperOrderId, baseAssetId?: string): AccountView {
     const view = this.#view(accountId, orderId, baseAssetId);
     if (view.status !== "active") this.#fail("retired-account", "Paper account was retired by reset");
-    if (!timestamp(atMs) || atMs < view.lastAtMs) {
+    if (!validTime(atMs) || atMs < view.lastAtMs) {
       this.#fail("invalid-input", "Paper event time must not precede existing account history");
     }
     return view;
@@ -260,22 +249,24 @@ export class PaperLedger {
 
   registerOrder(input: PaperOrder): PaperReceipt {
     this.#validateResult(input);
-    if (!namespaced(input.id, "paper:order:") ||
-        !nonempty(input.baseAssetId) || input.baseAssetId === PAPER_QUOTE_ASSET ||
-        !nonempty(input.quoteRequestId) || (input.side !== "buy" && input.side !== "sell") ||
-        typeof input.baseUnits !== "bigint" || input.baseUnits <= 0n || !timestamp(input.createdAtMs)) {
-      this.#fail("invalid-input", "Invalid paper order");
-    }
-    this.#activeAt(input.accountId, input.createdAtMs);
-    if (this.#log.some((receipt) => receipt.kind === "order-recorded" && receipt.order.id === input.id)) {
-      this.#fail("duplicate-id", "Duplicate paper order id");
-    }
+    // Read each field once, before any check or ledger read. Only this copy is used from here on,
+    // so an accessor or a later change cannot make the recorded order differ from the checked one.
     // Explicit field selection keeps unrelated or live metadata out of the ledger.
     const order: PaperOrder = {
       ...this.#result(), id: input.id, accountId: input.accountId,
       baseAssetId: input.baseAssetId, side: input.side, baseUnits: input.baseUnits,
       quoteRequestId: input.quoteRequestId, createdAtMs: input.createdAtMs,
     };
+    if (!validId(order.id, "paper:order:") ||
+        !identifier(order.baseAssetId) || order.baseAssetId === PAPER_QUOTE_ASSET ||
+        !identifier(order.quoteRequestId) || (order.side !== "buy" && order.side !== "sell") ||
+        typeof order.baseUnits !== "bigint" || order.baseUnits <= 0n || !validTime(order.createdAtMs)) {
+      this.#fail("invalid-input", "Invalid paper order");
+    }
+    this.#activeAt(order.accountId, order.createdAtMs);
+    if (this.#log.some((receipt) => receipt.kind === "order-recorded" && receipt.order.id === order.id)) {
+      this.#fail("duplicate-id", "Duplicate paper order id");
+    }
     const receipt: PaperReceipt = {
       ...this.#receiptBase(order.accountId, order.createdAtMs), kind: "order-recorded", order,
     };
@@ -285,37 +276,40 @@ export class PaperLedger {
 
   /** Record one full reference fill per order. The caller already supplied the all-in amounts.
    * Enforce the minimum disclosed delay, not price attestation or an exact quote arrival time.
+   * There is no upper bound here: a trigger order may fill long after it was created. The
+   * simulator refuses a quote dated implausibly far ahead, before any fill exists.
    */
   recordFill(input: PaperFill): PaperReceipt {
     this.#validateResult(input);
-    if (!namespaced(input.id, "paper:fill:") || !namespaced(input.orderId, "paper:order:") ||
-        !nonempty(input.baseAssetId) || input.baseAssetId === PAPER_QUOTE_ASSET ||
-        !nonempty(input.quoteRequestId) || (input.side !== "buy" && input.side !== "sell") ||
-        typeof input.baseUnits !== "bigint" || input.baseUnits <= 0n ||
-        typeof input.quoteUnits !== "bigint" || input.quoteUnits <= 0n || !timestamp(input.filledAtMs)) {
-      this.#fail("invalid-input", "Invalid paper fill");
-    }
-    const { order, orderFilled, quoteUnits, heldUnits } =
-      this.#activeAt(input.accountId, input.filledAtMs, input.orderId, input.baseAssetId);
-    if (this.#log.some((receipt) => receipt.kind === "fill-recorded" && receipt.fill.id === input.id)) {
-      this.#fail("duplicate-id", "Duplicate paper fill id");
-    }
-    if (order === undefined) this.#fail("unknown-order", "No paper order with that id in this account");
-    if (orderFilled) this.#fail("fill-already-recorded", "Paper order already has a fill");
-    if (input.quoteRequestId !== order.quoteRequestId || input.side !== order.side ||
-        input.baseAssetId !== order.baseAssetId || input.baseUnits !== order.baseUnits ||
-        input.filledAtMs < order.createdAtMs + this.#disclosure.latencyModel.delayMs) {
-      this.#fail("fill-order-mismatch", "Paper fill does not match the registered full order");
-    }
-    if ((input.side === "buy" && quoteUnits < input.quoteUnits) ||
-        (input.side === "sell" && heldUnits < input.baseUnits)) {
-      this.#fail("insufficient-paper-balance", "Insufficient fictional paper balance");
-    }
+    // One read per field, as in registerOrder: only this copy is checked and recorded.
     const fill: PaperFill = {
       ...this.#result(), id: input.id, orderId: input.orderId, accountId: input.accountId,
       baseAssetId: input.baseAssetId, side: input.side, baseUnits: input.baseUnits,
       quoteUnits: input.quoteUnits, quoteRequestId: input.quoteRequestId, filledAtMs: input.filledAtMs,
     };
+    if (!validId(fill.id, "paper:fill:") || !validId(fill.orderId, "paper:order:") ||
+        !identifier(fill.baseAssetId) || fill.baseAssetId === PAPER_QUOTE_ASSET ||
+        !identifier(fill.quoteRequestId) || (fill.side !== "buy" && fill.side !== "sell") ||
+        typeof fill.baseUnits !== "bigint" || fill.baseUnits <= 0n ||
+        typeof fill.quoteUnits !== "bigint" || fill.quoteUnits <= 0n || !validTime(fill.filledAtMs)) {
+      this.#fail("invalid-input", "Invalid paper fill");
+    }
+    const { order, orderFilled, quoteUnits, heldUnits } =
+      this.#activeAt(fill.accountId, fill.filledAtMs, fill.orderId, fill.baseAssetId);
+    if (this.#log.some((receipt) => receipt.kind === "fill-recorded" && receipt.fill.id === fill.id)) {
+      this.#fail("duplicate-id", "Duplicate paper fill id");
+    }
+    if (order === undefined) this.#fail("unknown-order", "No paper order with that id in this account");
+    if (orderFilled) this.#fail("fill-already-recorded", "Paper order already has a fill");
+    if (fill.quoteRequestId !== order.quoteRequestId || fill.side !== order.side ||
+        fill.baseAssetId !== order.baseAssetId || fill.baseUnits !== order.baseUnits ||
+        fill.filledAtMs < order.createdAtMs + this.#disclosure.latencyModel.delayMs) {
+      this.#fail("fill-order-mismatch", "Paper fill does not match the registered full order");
+    }
+    if ((fill.side === "buy" && quoteUnits < fill.quoteUnits) ||
+        (fill.side === "sell" && heldUnits < fill.baseUnits)) {
+      this.#fail("insufficient-paper-balance", "Insufficient fictional paper balance");
+    }
     const receipt: PaperReceipt = {
       ...this.#receiptBase(fill.accountId, fill.filledAtMs), kind: "fill-recorded", fill,
     };

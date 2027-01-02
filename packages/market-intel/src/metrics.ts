@@ -9,6 +9,7 @@
  * pretending otherwise would turn a coverage gap into a made-up number of holders.
  */
 
+import { sortedConcentration } from "./concentration-report.js";
 import { analyseConcentration, type ConcentrationReport } from "./holders.js";
 import { compareEvents, type EventOrderKey } from "@bark/stream";
 import { denominationKey, quoteDenomination, UNKNOWN_QUOTE_MINT, type Denomination, type Denominated } from "@bark/solana";
@@ -259,8 +260,9 @@ function compareTime(a: MetricEvent, b: MetricEvent): number {
   return a.blockTime - b.blockTime || compareReplay(a, b);
 }
 
-/** `first` is the trader's earliest attributed row, `arrival` its place among all rows added. */
-interface TraderNet { owner: string; amount: bigint; first: MetricEvent; arrival: number }
+/** `first` is the trader's earliest attributed row, `arrival` its place among all rows added.
+ * `named` is false for a blank address, which cannot be listed as a holder. */
+interface TraderNet { owner: string; amount: bigint; first: MetricEvent; arrival: number; named: boolean }
 interface QuoteFold {
   denomination: Denomination; trades: number; volume: bigint | null;
   high: number; low: number; first: MetricEvent; last: MetricEvent;
@@ -349,7 +351,8 @@ export class TokenMetricsFold {
     if (payload.trader !== undefined && payload.side !== undefined) {
       let trader = this.traders.get(payload.trader);
       if (trader === undefined) {
-        trader = { owner: payload.trader, amount: 0n, first: trade, arrival: this.trades };
+        trader = { owner: payload.trader, amount: 0n, first: trade, arrival: this.trades,
+          named: payload.trader.trim() !== "" };
         this.traders.set(payload.trader, trader);
         this.holders.push(trader);
       } else if (compareTime(trade, trader.first) < 0) {
@@ -392,8 +395,14 @@ export class TokenMetricsFold {
       ? compareTime(a.first, b.first) || a.arrival - b.arrival : a.amount > b.amount ? -1 : 1);
     const holders = this.holders.filter(({ amount }) => amount > 0n);
     if (holders.length === 0) return null;
-    const observed = holders.reduce((sum, holder) => sum + holder.amount, 0n);
-    return analyseConcentration(holders, observed, { topCuts: [1, 5, 10] });
+    let observed = 0n;
+    for (const { amount, named } of holders) {
+      // As in deriveTokenMetrics, where analyseConcentration refuses the same balance.
+      if (!named) throw new TypeError("missing holder identity");
+      observed += amount;
+    }
+    // One record per trader, all positive and sorted above, so the report can read them directly.
+    return sortedConcentration(holders, observed, { topCuts: [1, 5, 10] });
   }
 
   private report(): TokenMetrics {

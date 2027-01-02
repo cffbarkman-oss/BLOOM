@@ -222,16 +222,22 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     }
     history.record("migration", transfers);
   }
-  function claim() {
+  function claimContext() {
     const r = receipt();
     const earning = r.movements.find(m => m.to === "creator" && m.asset === quote)!;
     const source = ledger.occurrence(r.tx, earning.index).effectId;
-    const claimKey = "claim-" + source;
+    const lot = book.snapshot().lots.find(l => l.source === source);
+    assert.ok(lot, "matched ledger earning required");
+    const instruction = policy.instructions.find(item => item.id === lot.instruction);
+    assert.ok(instruction, "unknown claim instruction");
+    const expectedClaim = { asset: quote, source: policy.vault, recipient: instruction.destination };
+    return { r, earning, lot, claimKey: "claim-" + source, sink: { ...scope, expectedClaim } };
+  }
+  function claim() {
+    const { r, earning, lot, claimKey, sink } = claimContext();
     assert.ok(successor.journal.deliver(marker => {
       assert.equal(marker.project, r.project);
       assert.equal(marker.mint, policy.holderMint);
-      const lot = book.snapshot().lots.find(l => l.source === source);
-      assert.ok(lot, "matched ledger earning required");
       const amount = earning.amount;
       const request = {
         ...ledger.claim(amount, lot.instruction), ...label, projectId: marker.project,
@@ -249,8 +255,11 @@ function simulation(path: Path, column: Column, options: Options = {}) {
     const settled = book.snapshot().receipts.find(item => item.claimKey === claimKey);
     assert.ok(settled?.synthetic && settled.project === project && settled.spendableCredit === earning.amount);
     assert.equal(settled.sourceDebit, settled.spendableCredit);
+    assert.deepEqual(settled.asset, policy.asset);
+    assert.equal(settled.source, sink.expectedClaim.source);
+    assert.equal(settled.destination, sink.expectedClaim.recipient);
     history.record("claim", [{ from: settled.source, to: settled.destination, asset: quote, amount: settled.sourceDebit }]);
-    return projectClaim(genesis, history.snapshot(), scope);
+    return projectClaim(genesis, history.snapshot(), sink);
   }
   async function consentStage() {
     if (journal.state(project) !== "draft") return;
@@ -299,6 +308,7 @@ function simulation(path: Path, column: Column, options: Options = {}) {
   }
   return {
     history, genesis, scope, run, consentStage, observe, account, graduate, claim, req, other, store, book, review,
+    claimScope: () => claimContext().sink,
     restart() { journal = journal.restart(journal.checkpoint().entries); successor.restart(); },
     migrationEntries: () => successor.journal.checkpoint()
   };
@@ -456,17 +466,18 @@ describe("Detached composition boundaries", () => {
     for (const path of paths) for (const column of columns) {
       const s = simulation(path, column);
       const status = await s.run();
+      const sink = s.claimScope();
       const frames = s.history.snapshot();
       for (let length = 1; length <= frames.length; length++) {
         const prefix = frames.slice(0, length);
         const wire = serializeHistory(s.genesis, prefix, s.scope);
         const restored = importHistory(s.genesis, wire, s.scope);
         assert.deepEqual(restored, prefix);
-        if (length === frames.length) assert.deepEqual(projectClaim(s.genesis, restored, s.scope), status);
-        else assert.throws(() => projectClaim(s.genesis, restored, s.scope), /unknown stage/);
+        if (length === frames.length) assert.deepEqual(projectClaim(s.genesis, restored, sink), status);
+        else assert.throws(() => projectClaim(s.genesis, restored, sink), /unknown stage/);
         for (const patch of [{ synthetic: false }, { profile: "localnet" }, { profile: "devnet" },
           { profile: "mainnet" }, { lane: "recorded" }, { lane: "rpc" }, { lane: undefined }]) {
-          const destination = Object.assign({}, s.scope, patch) as typeof s.scope;
+          const destination = Object.assign({}, sink, patch) as typeof sink;
           assert.throws(() => serializeHistory(s.genesis, prefix, destination), /synthetic sink required/);
           assert.throws(() => importHistory(s.genesis, wire, destination), /synthetic sink required/);
           assert.throws(() => projectClaim(s.genesis, restored, destination), /synthetic sink required/);
@@ -505,7 +516,7 @@ it("R3-G4-004 composed balance and F5 histories survive snapshot and tail writer
     const split = commands.length;
     s.graduate();
     const status = s.claim();
-    await harness.exercise({ policy: policy!, genesis: s.genesis, scope: s.scope, commands, split,
+    await harness.exercise({ policy: policy!, genesis: s.genesis, scope: s.claimScope(), commands, split,
       before, prefix, complete: s.history.snapshot(), ledger: s.book.snapshot(), status });
   }
 });

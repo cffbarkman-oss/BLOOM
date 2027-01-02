@@ -630,11 +630,13 @@ test("a provider lookup is exact, detached and never invents a policy", () => {
     assert.deepEqual(stated, providerPolicies);
     assert.notEqual(stated, providerPolicies);
   }
-  // Current behaviour: the lookup does not validate. Without parseLifecyclePolicy a bad duration
-  // simply comes back unchanged.
-  const invalid: LifecyclePolicyConfig = withNode(syntheticPolicy(), WINDOW, observed(-5));
-  assert.deepEqual(at(providerTimingPolicy(invalid, "synthetic-provider"), ["value", "migrationWindowMs"]), observed(-5));
-  assert.throws(() => parseLifecyclePolicy(invalid), LifecyclePolicyError);
+  // A configuration that skipped parseLifecyclePolicy meets the same duration rule in the lookup.
+  for (const field of [WINDOW, FIRST_DURATION]) {
+    const invalid: LifecyclePolicyConfig = withNode(syntheticPolicy(), field, observed(-5));
+    for (const read of [() => parseLifecyclePolicy(invalid), () => providerTimingPolicy(invalid, "synthetic-provider")]) {
+      assert.throws(read, { name: "LifecyclePolicyError", message: "invalid lifecycle policy configuration" }, field.join("."));
+    }
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------

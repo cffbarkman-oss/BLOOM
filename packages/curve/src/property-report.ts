@@ -10,19 +10,21 @@
  * 3. `price-order`, `antisymmetry` and `transitivity`: the comparator (`compareRationals` unless
  *    another is under test) puts a positive opening price, the exact mean price and the terminal price
  *    in strict order, and every answer it gives on them agrees with the exact cross-products.
- * 4. `harness`: `runCurveProperties` passes for the engine.
+ * 4. `harness`: every independent engine property stage passes.
  *
  * A refused record or unreadable params leave every later check `not-run`, and only an all-pass case
- * passes, so missing, refused or pending evidence never reads as a pass. A pending harness result is
- * searched for a violation behind it first; see `hiddenViolation`. Nothing here solves a curve, rounds,
- * converts a quote asset or composes a fee. A pass is evidence about one synthetic engine and one case list only;
- * it is not an economic, provider or real-funds approval.
+ * passes, so missing, refused or pending evidence never reads as a pass. Both reports use
+ * `auditHarness` to retain every failing stage, including violations behind pending calls.
+ * Nothing here solves a curve, rounds, converts a quote asset or
+ * composes a fee. A pass is evidence about one synthetic engine and one case list only; it is not an
+ * economic, provider or real-funds approval.
  */
 import fc from "fast-check";
 import { isFrontierPending } from "@bark/frontier";
+import type { FrontierPendingError } from "@bark/frontier";
 import { parseConfigurationA } from "./config.js";
 import type { ConfigurationA } from "./config.js";
-import { compareRationals, runCurveProperties } from "./harness.js";
+import { compareRationals, runCurveProperties, runCurvePropertyStages, snapshotCurveParams } from "./harness.js";
 import type { CurveEngineUnderTest } from "./harness.js";
 import type { CurveParams, ExactRational } from "./types.js";
 
@@ -132,26 +134,6 @@ function describe(error: unknown): string {
 
 function notRun(names: readonly CurveCheckName[], detail: string): readonly CurveCheck[] {
   return names.map(name => result(name, "not-run", detail));
-}
-
-/**
- * Read a rational's fields once, so that the comparator, the harness and the witnesses all see the
- * same values, even behind getters. A non-object stays as it is, for `compareRationals` to refuse.
- */
-function rationalSnapshot(value: unknown): unknown {
-  if (value === null || typeof value !== "object") return value;
-  const { numerator, denominator } = value as Record<"numerator" | "denominator", unknown>;
-  return Object.freeze({ numerator, denominator });
-}
-
-/** Spreading reads each own field once; null and primitives give an empty, failing snapshot. */
-function paramsSnapshot(source: unknown): CurveParams {
-  const fields = { ...(source as Record<string, unknown>) };
-  return Object.freeze({
-    ...fields,
-    openingPrice: rationalSnapshot(fields.openingPrice),
-    terminalPrice: rationalSnapshot(fields.terminalPrice),
-  }) as unknown as CurveParams;
 }
 
 function binds(witness: AllocationWitness): boolean {
@@ -284,12 +266,6 @@ function isCounterexample(error: unknown): error is Error {
   return error instanceof Error && error.message.startsWith("Property failed after ");
 }
 
-/** The root cause comes first. For a counterexample, the second part carries its seed and path. */
-function violation(error: unknown, note = ""): CurveCheck {
-  const origin: unknown = error instanceof Error && error.cause !== undefined ? error.cause : error;
-  return result("harness", "fail", describe(origin) + (origin === error ? "" : "\n" + (error as Error).message) + note);
-}
-
 /** The same engine, but fast-check skips every run in which a call throws frontier-pending. */
 function skippingPending(engine: CurveEngineUnderTest): CurveEngineUnderTest {
   return new Proxy({} as CurveEngineUnderTest, {
@@ -308,46 +284,93 @@ function skippingPending(engine: CurveEngineUnderTest): CurveEngineUnderTest {
   });
 }
 
-/**
- * While shrinking, fast-check moves to any smaller input that throws. In a partly implemented engine,
- * a pending call can therefore replace the violation that was found first. Repeat the same seed with
- * pending runs skipped: a counterexample that is left is a real failure. Any other outcome, too many
- * skipped runs included, has found no violation and leaves the check pending.
- */
-function hiddenViolation(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck | undefined {
-  try {
-    runCurveProperties(skippingPending(engine), params, seed);
-  } catch (error) {
-    if (isCounterexample(error)) return violation(error, "\nFound with frontier-pending runs skipped.");
-  }
-  return undefined;
+interface HarnessFailure {
+  readonly kind: "failure";
+  readonly error: unknown;
+  readonly behindPending: boolean;
+}
+
+export type HarnessErrorClass =
+  | { readonly kind: "pending"; readonly error: FrontierPendingError }
+  | HarnessFailure;
+
+interface HarnessFindings {
+  readonly failures: readonly HarnessFailure[];
+  readonly firstPending?: FrontierPendingError;
 }
 
 /**
- * Pending only when an engine call threw the shared pending error itself, directly or inside a
- * counterexample. An engine error that only names a pending error as its cause is a plain failure.
+ * Pending calls can stop generation or replace failures during shrinking.
+ * Replay only the failed stage with its original seed and inputs.
+ * Direct harness callers can still classify a complete run.
  */
-function harnessFailure(engine: CurveEngineUnderTest, params: CurveParams, seed: number, error: unknown): CurveCheck {
-  const counterexample = isCounterexample(error);
-  const origin: unknown = counterexample ? error.cause : error;
-  if (!isFrontierPending(origin)) return violation(error);
-  return (counterexample ? hiddenViolation(engine, params, seed) : undefined) ??
-    result("harness", "frontier-pending", (origin.item ?? "owner decision") + " pending at " + origin.site +
-      (origin.question === undefined ? "" : " (" + origin.question + ")"));
+export function classifyHarnessError(
+  engine: CurveEngineUnderTest, params: CurveParams, seed: number, error: unknown,
+  stage: (candidate: CurveEngineUnderTest) => unknown = candidate => runCurveProperties(candidate, params, seed),
+): HarnessErrorClass {
+  try {
+    const counterexample = isCounterexample(error);
+    const origin = counterexample ? error.cause : error;
+    if (isFrontierPending(origin)) {
+      if (counterexample) {
+        try {
+          stage(skippingPending(engine));
+        } catch (hidden) {
+          // Exhausting the skip budget leaves the original pending evidence intact.
+          if (isCounterexample(hidden)) return { kind: "failure", error: hidden, behindPending: true };
+        }
+      }
+      return { kind: "pending", error: origin };
+    }
+  } catch {
+    // Unreadable errors fail this stage. Other stages still run.
+  }
+  return { kind: "failure", error, behindPending: false };
+}
+
+/** Collect failures in harness order. Failures outrank any pending result. */
+export function auditHarness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): HarnessFindings {
+  const failures: HarnessFailure[] = [];
+  let firstPending: FrontierPendingError | undefined;
+  try {
+    runCurvePropertyStages(params, seed, stage => {
+      try {
+        return stage(engine);
+      } catch (error) {
+        const issue = classifyHarnessError(engine, params, seed, error, stage);
+        if (issue.kind === "failure") failures.push(issue);
+        else firstPending ??= issue.error;
+        return undefined;
+      }
+    });
+  } catch (error) {
+    // Invalid parameters or seed prevent every stage from running.
+    failures.push({ kind: "failure", error, behindPending: false });
+  }
+  return { failures, firstPending };
+}
+
+function violation({ error, behindPending }: HarnessFailure): string {
+  try {
+    const origin: unknown = error instanceof Error && error.cause !== undefined ? error.cause : error;
+    return describe(origin) + (origin === error ? "" : "\n" + (error as Error).message) +
+      (behindPending ? "\nFound with frontier-pending runs skipped." : "");
+  } catch {
+    return unreadableError;
+  }
 }
 
 function harness(engine: CurveEngineUnderTest, params: CurveParams, seed: number): CurveCheck {
+  const { failures, firstPending } = auditHarness(engine, params, seed);
+  if (failures.length) return result("harness", "fail", failures.map(violation).join("\n"));
+  if (!firstPending) return result("harness", "pass", "");
   try {
-    runCurveProperties(engine, params, seed);
-  } catch (error) {
-    try {
-      return harnessFailure(engine, params, seed, error);
-    } catch {
-      // The fields of a thrown value can themselves throw; that is still a failure of this check.
-      return result("harness", "fail", unreadableError);
-    }
+    const { item, site, question } = firstPending;
+    return result("harness", "frontier-pending", (item ?? "owner decision") + " pending at " + site +
+      (question === undefined ? "" : " (" + question + ")"));
+  } catch {
+    return result("harness", "fail", unreadableError);
   }
-  return result("harness", "pass", "");
 }
 
 function caseChecks(
@@ -362,7 +385,7 @@ function caseChecks(
   const accepted = result("configuration", "pass", "");
   let params: CurveParams;
   try {
-    params = paramsSnapshot(input.params);
+    params = snapshotCurveParams(input.params);
   } catch (error) {
     return [accepted, result("allocation", "fail", "unreadable params: " + describe(error)),
       ...notRun(afterConfiguration.slice(1), "params refused")];

@@ -14,12 +14,28 @@ const unknown = Object.freeze({ status: "unknown" } as const);
 /** Shown identity must be the stored string. The blank Braille cell (U+2800) is not default-ignorable. */
 const invisibleText = /[\p{Default_Ignorable_Code_Point}\p{Cc}\u2800]/u;
 
+/**
+ * Copies the own fields as descriptors onto the same prototype, so no accessor runs and
+ * validation refuses the copy wherever it would refuse the original.
+ * `nested` names a data field whose value is copied too.
+ */
+function copyOwnFields<T>(value: T, nested?: string): T {
+  // Never a valid section, whatever it holds: validation must still see it as it is.
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+  const fields: Record<string, PropertyDescriptor> = Object.getOwnPropertyDescriptors(value);
+  const inner = nested === undefined ? undefined : fields[nested];
+  // Before the copy exists, because a frozen input gives fields that cannot be redefined.
+  if (inner && "value" in inner) inner.value = copyOwnFields<unknown>(inner.value);
+  return Object.create(Object.getPrototypeOf(value) as object | null, fields) as T;
+}
+
+/** Holds copies of its inputs: a later edit by the caller never reaches the configuration. */
 export function quickPreset(input: {
   identity: IdentityDisclosure;
   fixedSupply: Amount;
 }): ProjectConfiguration {
   return {
-    identity: input.identity,
+    identity: copyOwnFields(input.identity),
     warnings: unknown,
     authority: {
       creatorMintAuthority: "none", creatorFreezeAuthority: "none",
@@ -29,7 +45,7 @@ export function quickPreset(input: {
     requiredDisclosures: { identity: true, warnings: true, authority: true, fees: true },
     layout: { sectionOrder: [...SECTIONS], hiddenSections: [] },
     content: [],
-    supply: { fixedSupply: input.fixedSupply, team: { kind: "none", allocationBps: 0 }, ecosystemBps: 0 },
+    supply: { fixedSupply: copyOwnFields(input.fixedSupply, "asset"), team: { kind: "none", allocationBps: 0 }, ecosystemBps: 0 },
     creatorBuy: false,
     path: {
       kind: "curve", quoteReference: unknown, poolId: unknown, lpControl: unknown,
@@ -38,25 +54,97 @@ export function quickPreset(input: {
   };
 }
 
-/** Never infer a public association from missing visibility. */
+/**
+ * Public only from an own data field equal to "public". An accessor never runs and counts as
+ * private, like a missing or inherited field. A null association throws, because nothing was checked.
+ */
 export function walletVisibility(association: WalletAssociation): "private" | "public" {
-  return association.visibility === "public" ? "public" : "private";
+  const field = Object.getOwnPropertyDescriptor(association, "visibility");
+  return typeof association === "object" && field !== undefined && "value" in field && field.value === "public"
+    ? "public" : "private";
 }
 
 type Dict = Record<string, unknown>;
 type Check = (value: unknown, path: string) => void;
 
-/** Match the repository's dense plain-data array contract. */
-function plainArray(value: unknown): value is readonly unknown[] {
-  if (!Array.isArray(value) || Object.getOwnPropertySymbols(value).length !== 0 ||
-      Object.getOwnPropertyNames(value).length !== value.length + 1) return false;
-  for (let i = 0; i < value.length; i++) {
-    const property = Object.getOwnPropertyDescriptor(value, String(i));
-    if (!property?.enumerable || !("value" in property)) return false;
-  }
-  return true;
+/** The deepest valid object is an observed value or its evidence: configuration, path, poolId, value. */
+const MAX_DEPTH = 4;
+/** Stands for a field whose value was not taken: an accessor, a hidden field or a missing element. */
+const notData = Symbol("not a data field");
+
+/** One object of a snapshot. It holds no caller object, so checks run no caller code. */
+class Captured {
+  /** Refused wherever it stands while "other". Only a complete read of plain data changes that. */
+  shape: "record" | "list" | "other" = "other";
+  /** Own string-named fields. For "other" they may be incomplete and only choose the message. */
+  readonly fields = Object.create(null) as Dict;
+  /** Elements of a dense array that has no other fields. */
+  readonly items: unknown[] = [];
+  symbols = false;
+  constructor(readonly depth: number) {}
 }
 
+function capture(source: object, copy: Captured, take: (value: unknown) => unknown): void {
+  const read = (key: string): unknown => {
+    const field = Object.getOwnPropertyDescriptor(source, key);
+    // Not `in`, which would also find a "value" planted on Object.prototype.
+    return field?.enumerable && Object.hasOwn(field, "value") ? take(field.value) : notData;
+  };
+  if (Array.isArray(source)) {
+    // "length" is an own field too. With every element present, this count leaves no room for any other field.
+    const length: unknown = Object.getOwnPropertyDescriptor(source, "length")?.value;
+    if (typeof length === "number" && Reflect.ownKeys(source).length === length + 1) {
+      for (let i = 0; i < length; i++) copy.items.push(read(String(i)));
+      if (!copy.items.includes(notData)) copy.shape = "list";
+    }
+  } else if (typeof source === "object") {
+    const prototype: unknown = Object.getPrototypeOf(source);
+    if (prototype === Object.prototype || prototype === null) {
+      for (const key of Reflect.ownKeys(source)) {
+        if (typeof key === "symbol") copy.symbols = true;
+        else copy.fields[key] = read(key);
+      }
+      copy.shape = "record";
+    }
+  }
+  if (copy.shape !== "other") return;
+  for (const tag of ["kind", "status"]) {
+    if (Object.hasOwn(source, tag)) copy.fields[tag] = read(tag);
+  }
+}
+
+/**
+ * Copies a value as plain data before any check runs. Each field and element is read
+ * once and no accessor runs, so an input that answers differently later cannot change the decision.
+ * Shared and cyclic objects are copied once. Objects below MAX_DEPTH stay unread: none is valid there.
+ */
+function snapshot(input: unknown): unknown {
+  const copies = new Map<object, Captured>();
+  const take = (value: unknown, depth: number): unknown => {
+    if (value === null || (typeof value !== "object" && typeof value !== "function")) return value;
+    let copy = copies.get(value);
+    if (!copy) copies.set(value, copy = new Captured(depth));
+    return copy;
+  };
+  const root = take(input, 1);
+  // The loop also visits the objects that it adds, always those nearest to the root first.
+  for (const [source, copy] of copies) {
+    if (copy.depth > MAX_DEPTH) break;
+    try {
+      capture(source, copy, value => take(value, copy.depth + 1));
+    } catch {
+      // A proxy may throw on any read. The copy is incomplete, so it stays "other" and is refused.
+    }
+  }
+  return root;
+}
+
+const recordOf = (value: unknown): Captured | undefined =>
+  value instanceof Captured && value.shape === "record" ? value : undefined;
+const itemsOf = (value: unknown): readonly unknown[] | undefined =>
+  value instanceof Captured && value.shape === "list" ? value.items : undefined;
+
+/** Reads snapshots only, never a value from the caller. */
 class StructuralChecks {
   readonly issues: ValidationIssue[] = [];
 
@@ -65,27 +153,33 @@ class StructuralChecks {
   }
 
   object(value: unknown, path: string, keys: readonly string[]): Dict | undefined {
-    if (value === null || typeof value !== "object" || Array.isArray(value) ||
-        (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
+    const record = recordOf(value);
+    if (!record) {
       this.reject(path, "expected a plain object");
       return;
     }
-    const object = value as Dict;
-    let plain = Object.getOwnPropertySymbols(object).length === 0;
+    const { fields } = record;
+    let plain = !record.symbols;
     if (!plain) this.reject(path, "symbol fields are not supported");
-    for (const key of Object.getOwnPropertyNames(object)) {
+    for (const key of Object.keys(fields)) {
       const fieldPath = path ? path + "." + key : key;
       if (!keys.includes(key)) this.reject(fieldPath, "unexpected field");
-      const property = Object.getOwnPropertyDescriptor(object, key);
-      if (!property?.enumerable || !("value" in property)) {
+      if (fields[key] === notData) {
         this.reject(fieldPath, "expected an enumerable data field");
         plain = false;
       }
     }
     for (const key of keys) {
-      if (!Object.hasOwn(object, key)) this.reject(path ? path + "." + key : key, "required field");
+      if (!Object.hasOwn(fields, key)) this.reject(path ? path + "." + key : key, "required field");
     }
-    return plain ? object : undefined;
+    return plain ? fields : undefined;
+  }
+
+  /** The field that chooses which form a value must have. One that is not data chooses no form and is the only issue. */
+  tag(value: unknown, path: string, name: "kind" | "status"): unknown {
+    const tag = value instanceof Captured ? value.fields[name] : undefined;
+    if (tag === notData) this.reject(path + "." + name, "expected an enumerable data field");
+    return tag;
   }
 
   plainText(value: unknown, path: string, allowEmpty = false): void {
@@ -126,7 +220,7 @@ class StructuralChecks {
   }
 
   evidence(value: unknown, path: string, check: Check): void {
-    const status = (value as Dict | null)?.status;
+    const status = this.tag(value, path, "status");
     if (status === "unknown") {
       this.object(value, path, ["status"]);
     } else if (status === "unavailable") {
@@ -143,14 +237,15 @@ class StructuralChecks {
           this.timestamp(ref.observedAt, path + ".evidence.observedAt");
         }
       }
-    } else {
+    } else if (status !== notData) {
       this.reject(path, "expected unknown, unavailable or observed evidence");
     }
   }
 
   strings(value: unknown, path: string): void {
-    if (!plainArray(value)) this.reject(path, "expected a dense plain text array without additional properties");
-    else for (let i = 0; i < value.length; i++) this.plainText(value[i], path + "." + i);
+    const items = itemsOf(value);
+    if (!items) this.reject(path, "expected a dense plain text array without additional properties");
+    else for (let i = 0; i < items.length; i++) this.plainText(items[i], path + "." + i);
   }
 
   positiveSupply(value: unknown, path: string): void {
@@ -159,9 +254,9 @@ class StructuralChecks {
     if (typeof amount.units !== "bigint" || amount.units <= 0n) {
       this.reject(path + ".units", "fixed supply must be a positive bigint in base units");
     }
-    const kind = (amount.asset as Dict | null)?.kind;
+    const kind = this.tag(amount.asset, path + ".asset", "kind");
     if (kind !== "projectToken" && kind !== "chainAsset") {
-      this.reject(path + ".asset", "expected an identified asset");
+      if (kind !== notData) this.reject(path + ".asset", "expected an identified asset");
       return;
     }
     const identityKey = kind === "projectToken" ? "projectId" : "assetId";
@@ -178,7 +273,7 @@ class StructuralChecks {
     if (!supply) return;
     this.positiveSupply(supply.fixedSupply, "supply.fixedSupply");
     const ecosystemValid = this.integer(supply.ecosystemBps, "supply.ecosystemBps", 0, 10000);
-    const kind = (supply.team as Dict | null)?.kind;
+    const kind = this.tag(supply.team, "supply.team", "kind");
     let teamBps: number | undefined;
     if (kind === "none") {
       const team = this.object(supply.team, "supply.team", ["kind", "allocationBps"]);
@@ -193,18 +288,22 @@ class StructuralChecks {
         const allocation = teamBps;
         if (allocation !== undefined) {
           // Explicit policy input: this is pilot validation, not a production policy decision.
-          if (!teamPolicy || teamPolicy.status !== "preferred" || teamPolicy.inventorySource !== "fixedSupply" ||
-              !Array.isArray(teamPolicy.pilots) || !teamPolicy.pilots.some(pilot =>
-                pilot != null &&
-                ((pilot.maxAllocationBps === 500 && pilot.cliffMonths === 3 && pilot.linearMonths === 12) ||
-                 (pilot.maxAllocationBps === 1000 && pilot.cliffMonths === 6 && pilot.linearMonths === 24)) &&
-                team.cliffMonths === pilot.cliffMonths && team.linearMonths === pilot.linearMonths &&
-                allocation <= pilot.maxAllocationBps)) {
+          // It gets its own snapshot, so the cap that is compared is the cap that was recognised.
+          const policy = recordOf(snapshot(teamPolicy))?.fields;
+          if (policy?.status !== "preferred" || policy.inventorySource !== "fixedSupply" ||
+              !itemsOf(policy.pilots)?.some(item => {
+                const pilot = recordOf(item)?.fields;
+                return pilot !== undefined &&
+                  ((pilot.maxAllocationBps === 500 && pilot.cliffMonths === 3 && pilot.linearMonths === 12) ||
+                   (pilot.maxAllocationBps === 1000 && pilot.cliffMonths === 6 && pilot.linearMonths === 24)) &&
+                  team.cliffMonths === pilot.cliffMonths && team.linearMonths === pilot.linearMonths &&
+                  allocation <= pilot.maxAllocationBps;
+              })) {
             this.reject("supply.team", "positive team allocation must match an explicitly supplied preferred pilot and its percentage cap");
           }
         }
       }
-    } else {
+    } else if (kind !== notData) {
       this.reject("supply.team", "expected none or linear team schedule");
     }
     if (teamBps !== undefined && ecosystemValid && teamBps + (supply.ecosystemBps as number) > 10000) {
@@ -215,21 +314,21 @@ class StructuralChecks {
   layout(value: unknown): void {
     const layout = this.object(value, "layout", ["sectionOrder", "hiddenSections"]);
     if (!layout) return;
-    const order = layout.sectionOrder;
-    if (!plainArray(order) || order.some(s => !SECTIONS.some(section => section === s)) ||
+    const order = itemsOf(layout.sectionOrder);
+    if (!order || order.some(s => !SECTIONS.some(section => section === s)) ||
         new Set(order).size !== order.length || REQUIRED.some(s => !order.includes(s))) {
       this.reject("layout.sectionOrder", "must contain each required disclosure, with no duplicates or unknown sections");
     }
-    const hidden = layout.hiddenSections;
-    if (!plainArray(hidden) || hidden.some(s => !OPTIONAL.some(section => section === s)) || new Set(hidden).size !== hidden.length) {
+    const hidden = itemsOf(layout.hiddenSections);
+    if (!hidden || hidden.some(s => !OPTIONAL.some(section => section === s)) || new Set(hidden).size !== hidden.length) {
       this.reject("layout.hiddenSections", "only optional sections can be hidden");
     }
   }
 
   path(value: unknown): void {
-    const kind = (value as Dict | null)?.kind;
+    const kind = this.tag(value, "path", "kind");
     if (kind !== "curve" && kind !== "directPool") {
-      this.reject("path.kind", "expected curve or directPool");
+      if (kind !== notData) this.reject("path.kind", "expected curve or directPool");
       return;
     }
     const keys = ["kind", "quoteReference", "poolId", "lpControl"];
@@ -245,9 +344,9 @@ class StructuralChecks {
       }
     });
     this.evidence(path.lpControl, "path.lpControl", (v, p) => {
-      const controlKind = (v as Dict | null)?.kind;
+      const controlKind = this.tag(v, p, "kind");
       if (controlKind !== "controlled" && controlKind !== "locked" && controlKind !== "burned") {
-        this.reject(p, "expected a control, lock or burn reference");
+        if (controlKind !== notData) this.reject(p, "expected a control, lock or burn reference");
         return;
       }
       const key = controlKind === "controlled" ? "controller" : "reference";
@@ -261,10 +360,13 @@ class StructuralChecks {
   }
 }
 
-/** Checks only stored/requested structure. Passing this check is not permission to launch. */
+/**
+ * Checks only stored/requested structure. Passing this check is not permission to launch.
+ * The result is about one snapshot, taken before the first check. A later edit is not covered by it.
+ */
 export function validateProjectConfig(input: unknown, teamPolicy?: TeamVestingPolicy): readonly ValidationIssue[] {
   const checks = new StructuralChecks();
-  const config = checks.object(input, "", [
+  const config = checks.object(snapshot(input), "", [
     "identity", "warnings", "authority", "fees", "requiredDisclosures", "layout", "content",
     "supply", "creatorBuy", "path",
   ]);

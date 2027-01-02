@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { binding, type ConsumedConsent, type Reservation } from "./gate.js";
 
@@ -38,14 +38,31 @@ export class FixtureReservation implements Reservation {
     return this.#consent;
   }
 
+  #prefixLength(): number {
+    const entries = readdirSync(this.#slot, { withFileTypes: true });
+    let count = 0;
+    for (const [index, stage] of stages.entries()) {
+      const marker = entries.find(entry => entry.name === stage);
+      if (!marker) continue;
+      if (index !== count || !marker.isDirectory()) throw Error("Reconciliation required");
+      count++;
+    }
+    return count;
+  }
+
+  // A marker records consumption. The corresponding host action may never have run.
+  reached(): typeof stages[number] | null {
+    this.read();
+    const count = this.#prefixLength();
+    return count === 0 ? null : stages[count - 1];
+  }
+
   advance(attempt: string, fingerprint: string, stage: typeof stages[number]): void {
     const consent = this.read();
     const index = stages.indexOf(stage);
     if (index < 0 || attempt !== consent.attempt || fingerprint !== binding(consent))
       throw Error("Reservation mismatch");
-    for (const [i, name] of stages.entries()) {
-      if (existsSync(join(this.#slot, name)) !== (i < index)) throw Error("Reconciliation required");
-    }
+    if (this.#prefixLength() !== index) throw Error("Reconciliation required");
     // Exclusive create is the inter-worker CAS. A failed fsync leaves the
     // consumed marker in place and never grants permission to call the host.
     mkdirSync(join(this.#slot, stage), { mode: 0o700 });

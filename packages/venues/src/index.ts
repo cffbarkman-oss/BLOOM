@@ -53,11 +53,11 @@ export * from "./price-consensus.js";
 // modules later stays internal until it is listed here.
 export {
   LAUNCHLAB_DEVNET_PROGRAM_ID, LAUNCHLAB_DOCS_COMMIT, LAUNCHLAB_TRADE_ACCOUNT_ROLES, LAUNCHLAB_TRADE_SEEDS,
-  LaunchLabTradeIxError, buildLaunchLabBuyExactIn, buildLaunchLabSellExactIn,
+  LaunchLabTradeIxError, buildLaunchLabBuyExactIn, buildLaunchLabSellExactIn, isConfirmedLaunchLabTrade,
 } from "./launchlab-trade-ix.js";
 export type {
-  LaunchLabAccountMeta, LaunchLabSeedAddress, LaunchLabTradeInstruction, LaunchLabTradeIxErrorCode, LaunchLabTradeIxRequest,
-  LaunchLabTradeRole, LaunchLabTradeRoleName, LaunchLabTradeSeed,
+  LaunchLabAccountMeta, LaunchLabConfirmedTradeTerms, LaunchLabSeedAddress, LaunchLabTradeInstruction,
+  LaunchLabTradeIxErrorCode, LaunchLabTradeIxRequest, LaunchLabTradeRole, LaunchLabTradeRoleName, LaunchLabTradeSeed,
 } from "./launchlab-trade-ix.js";
 export {
   LAUNCHLAB_BASE_MINT_DECIMALS, LAUNCHLAB_FULL_BURN_SCALE, LAUNCHLAB_GLOBAL_CONFIG_SEED, LAUNCHLAB_LAUNCH_ACCOUNT_ROLES,

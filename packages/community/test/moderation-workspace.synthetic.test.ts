@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +9,7 @@ import {
   MODERATION_WORKSPACE_POLICY_VERSION, POLICY_PENDING, ModerationWorkspace, verifyModerationAudit,
   type ModerationAuditEntry, type ModerationWorkspaceOptions, type ReportInput,
 } from "../src/moderation-workspace.js";
+import { conservativeContentDecision } from "../src/policy.js";
 import type { CommunityIdentity } from "../src/types.js";
 import { fixture as f } from "./fixtures/community.synthetic.js";
 
@@ -290,6 +292,189 @@ test("clock rollback and unknown scope fail closed", () => {
   assert.throws(() => service.queue(moderator), unavailable);
   assert.throws(() => new ModerationWorkspace(repo, { ...options, synthetic: false } as unknown as ModerationWorkspaceOptions), unavailable);
   assert.equal(repo.all().length, 1);
+});
+
+// The link check has become stricter over time. An earlier build accepted each of these names in a
+// reason and wrote the chain that ends in this head: report, decision, appeal, appeal review.
+const OUTGROWN = [
+  ["evil.xn--p1ai", "be015db949fc18a7acb84a05fd9fcf0cbf3154f38164e22ec09b355ef65d9346"],
+  ["डेटा.com", "182a14ab121fb16667ba9ac3ff28c4a9b3be819750aa6c7d0d9f8d1225a61cb7"],
+] as const;
+type Fields = Record<string, unknown>;
+const reasonsWith = (name: string): Fields =>
+  ({ decision: "decided over " + name, appeal: "disputed: " + name, "appeal-review": name });
+
+function ordered(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(ordered);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : 1).map(([key, item]) => [key, ordered(item)]));
+}
+/** The chain over changed events, with a digest written here and not taken from the source. */
+function sealed(entries: readonly ModerationAuditEntry[], change: (event: Fields, entry: Fields) => void = () => {}): ModerationAuditEntry[] {
+  let previousHash = "0".repeat(64);
+  return entries.map(original => {
+    const { hash: _replaced, ...fields } = structuredClone(original);
+    const entry: Fields = { ...fields, previousHash };
+    change(entry.event as Fields, entry);
+    previousHash = createHash("sha256").update("bark-moderation-workspace-v1\n" + JSON.stringify(ordered(entry))).digest("hex");
+    return { ...entry, hash: previousHash } as unknown as ModerationAuditEntry;
+  });
+}
+/** One closed case. `ordinary` is what this build wrote, and `entries` holds the given reasons instead. */
+function history(reasons: Fields = {}) {
+  const world = setup();
+  world.service.report(reporter, input());
+  world.service.decide(moderator, decision());
+  world.service.appeal(owner, { reportId: "report-a", id: "appeal-a", reason });
+  world.service.reviewAppeal(independent, { reportId: "report-a", id: "review-a", reason, outcome: "upheld" });
+  const ordinary = world.repo.all();
+  const entries = sealed(ordinary, event => { if (Object.hasOwn(reasons, event.kind as string)) event.reason = reasons[event.kind as string]; });
+  return { ...world, ordinary, entries };
+}
+/** A host store that returns exactly these entries, even damaged ones. */
+const holding = (entries: readonly ModerationAuditEntry[]): CommunityRepository<ModerationAuditEntry> =>
+  ({ all: () => entries, get: id => entries.find(entry => entry.id === id), append: () => assert.fail("nothing to append") });
+const anyReviewer = { reviewers: { isAssigned: () => true } };
+
+test("a journal older than the stricter link check verifies and reopens", () => {
+  const control = history();
+  assert.deepEqual(control.entries, control.ordinary, "the chain built here is the one that the service writes");
+  for (const [name, head] of OUTGROWN) {
+    const reasons = reasonsWith(name), checkpoint = { count: 4, head };
+    for (const text of Object.values(reasons)) {
+      assert.equal(conservativeContentDecision([{ kind: "text", text: text as string }]).decision, "hold", "today's policy holds it");
+    }
+    const { entries, service, options, iso } = history(reasons);
+    assert.deepEqual(verifyModerationAudit(entries), checkpoint, "the head that the earlier build wrote");
+    assert.deepEqual(verifyModerationAudit(entries, checkpoint), checkpoint);
+    const dir = mkdtempSync(join(tmpdir(), "moderation-synthetic-"));
+    try {
+      const path = join(dir, "audit.synthetic.jsonl");
+      const written = new FileCommunityRepository<ModerationAuditEntry>(path, iso);
+      for (const entry of entries) written.append(entry);
+      const reopened = new ModerationWorkspace(new FileCommunityRepository(path, iso), options);
+      assert.deepEqual(reopened.auditCheckpoint(), checkpoint);
+      // Everything but the reasons is the same as in the case with ordinary ones.
+      const plain = service.cases(owner)[0]!, appeal = plain.appeal!;
+      const expected = { ...plain, decision: { ...plain.decision, reason: reasons.decision },
+        appeal: { ...appeal, reason: reasons.appeal, review: { ...appeal.review, reason: reasons["appeal-review"] } } };
+      assert.equal(plain.status, "appeal-upheld");
+      assert.deepEqual(reopened.cases(owner), [expected]);
+      assert.deepEqual(reopened.queue(moderator), [expected]);
+      assert.equal(reopened.isHidden(post), true);
+      assert.equal(reopened.view().isHidden(post), true);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+    // Each reason alone, and each state in which the case may have been left.
+    for (const kind of Object.keys(reasons)) {
+      const alone = history({ [kind]: name }).entries;
+      assert.equal(alone.filter(entry => "reason" in entry.event && entry.event.reason === name).length, 1);
+      assert.equal(new ModerationWorkspace(holding(alone), options).cases(owner)[0]!.status, "appeal-upheld", kind);
+    }
+    assert.deepEqual([2, 3, 4].map(count => new ModerationWorkspace(holding(entries.slice(0, count)), options).cases(owner)[0]!.status),
+      ["decided", "appeal-pending", "appeal-upheld"]);
+  }
+});
+
+test("a stored reason does not admit the same reason again", () => {
+  for (const [name] of OUTGROWN) {
+    const { entries, options, iso } = history(reasonsWith(name));
+    const repo = new InMemoryCommunityRepository<ModerationAuditEntry>(iso);
+    for (const entry of entries) repo.append(entry);
+    const service = new ModerationWorkspace(repo, { ...options, ...anyReviewer });
+    service.report(reporter, input("report-b", profile));
+    const submissions: readonly ((text: string) => unknown)[] = [
+      text => service.decide(moderator, { ...decision("report-b", "decision-b"), reason: text }),
+      text => service.appeal(owner, { reportId: "report-b", id: "appeal-b", reason: text }),
+      text => service.reviewAppeal(independent, { reportId: "report-b", id: "review-b", reason: text, outcome: "overturned" }),
+    ];
+    for (const [step, submit] of submissions.entries()) {
+      for (const text of [name, ...Object.values(reasonsWith(name)) as string[]]) assert.throws(() => submit(text), invalid, text);
+      assert.equal(repo.all().length, 5 + step, "nothing was recorded");
+      submit(reason);
+      assert.equal(repo.all().length, 6 + step, "an ordinary reason was");
+    }
+    assert.deepEqual(repo.all().slice(0, 4), entries, "the old part is untouched");
+    assert.equal(verifyModerationAudit(repo.all()).count, 8);
+    assert.deepEqual([service.isHidden(post), service.isHidden(profile)], [true, false]);
+  }
+});
+
+test("a new reason meets the link check again when recorded", () => {
+  for (const [name] of OUTGROWN) {
+    const { repo, options } = setup();
+    let whileOwnerIsRead = () => {};
+    const service = new ModerationWorkspace(repo, { ...options, ...anyReviewer,
+      ownerOf: target => { whileOwnerIsRead(); return options.ownerOf(target); } });
+    service.report(reporter, input());
+    const decided = { ...decision() }, appealed = { reportId: "report-a", id: "appeal-a", reason };
+    const reviewed = { reportId: "report-a", id: "review-a", reason, outcome: "upheld" as const };
+    const submissions: readonly [{ reason: string }, () => unknown][] = [
+      [decided, () => service.decide(moderator, decided)], [appealed, () => service.appeal(owner, appealed)],
+      [reviewed, () => service.reviewAppeal(independent, reviewed)],
+    ];
+    for (const [step, [request, submit]] of submissions.entries()) {
+      // The first check has passed by the time that the host is asked for the owner.
+      whileOwnerIsRead = () => { request.reason = name; };
+      assert.throws(submit, invalid);
+      assert.equal(request.reason, name);
+      assert.equal(repo.all().length, 1 + step);
+      whileOwnerIsRead = () => {};
+      request.reason = reason;
+      submit();
+    }
+    assert.equal(repo.all().length, 4);
+  }
+});
+
+test("a damaged journal is rejected whatever its reasons are", () => {
+  for (const [name, head] of OUTGROWN) {
+    const { entries, options } = history(reasonsWith(name)), checkpoint = { count: 4, head };
+    const rejected = (damaged: readonly ModerationAuditEntry[], label: string) => {
+      assert.throws(() => verifyModerationAudit(damaged), invalid, label);
+      assert.throws(() => new ModerationWorkspace(holding(damaged), options), unavailable, label);
+    };
+    const changed = (kind: string, change: (event: Fields, entry: Fields) => void) =>
+      sealed(entries, (event, entry) => { if (event.kind === kind) change(event, entry); });
+
+    // A changed reason breaks the chain. Sealed anew, it misses the trusted checkpoint.
+    for (const [index, kind] of ["decision", "appeal", "appeal-review"].entries()) {
+      for (const text of ["other words", "other words on " + name]) {
+        const edited = structuredClone(entries) as unknown as { event: Fields }[];
+        edited[index + 1]!.event.reason = text;
+        rejected(edited as unknown as ModerationAuditEntry[], kind + " edited in place");
+        const resealed = changed(kind, event => { event.reason = text; });
+        assert.equal(verifyModerationAudit(resealed).count, 4);
+        assert.throws(() => verifyModerationAudit(resealed, checkpoint), invalid);
+        if (index < 2) rejected(entries.map((entry, i) => i === index + 1 ? resealed[i]! : entry), kind + " sealed without its successors");
+      }
+      // Only the content policy is left out: the rest still applies, even in a sound chain.
+      assert.equal(verifyModerationAudit(changed(kind, event => { event.reason = (name + " ").padEnd(2000, "-"); })).count, 4);
+      for (const text of ["", "   ", "\u3000", (name + " ").padEnd(2001, "-"), name + "<b>", name + " > all", name + "\n", name + "\t", name + "\u0000",
+        name + "\u007f", name + "\u0085", name + "\u200b", name + "\u202e", "[" + name + "](https://docs.example/start)", 7, null, true, [name], { name }]) {
+        rejected(changed(kind, event => { event.reason = text; }), kind + " " + JSON.stringify(text));
+      }
+      rejected(changed(kind, event => { delete event.reason; }), kind + " without a reason");
+    }
+    const [first, second, third, fourth] = entries as [ModerationAuditEntry, ModerationAuditEntry, ModerationAuditEntry, ModerationAuditEntry];
+    for (const order of [[second, third, fourth], [first, third, fourth], [first, third, second, fourth], [first, second, second, third, fourth]]) {
+      rejected(order, "broken links");
+      rejected(sealed(order).map((entry, i) => ({ ...entry, sequence: i + 1 })), "stale sequence");
+      rejected(sealed(order, (_event, entry) => { entry.sequence = order.findIndex(item => item.id === entry.id) + 1; }), "impossible history");
+    }
+    const damages: readonly [string, (event: Fields, entry: Fields) => void][] = [
+      ["decision", event => { event.policyVersion = "synthetic-other-version"; }], ["decision", event => { event.authority = "admin"; }],
+      ["decision", event => { event.action = "label"; }], ["decision", event => { event.requestedAction = "other"; }],
+      ["decision", event => { event.admission = "other"; }], ["decision", event => { event.reviewerId = owner.principalId; }],
+      ["decision", event => { event.reviewerId = reporter.principalId; }], ["decision", event => { event.note = "other"; }],
+      ["decision", event => { event.createdAt = f.now - 1; }], ["decision", (event, entry) => { event.id = entry.id = "sla:other"; }],
+      ["decision", (_event, entry) => { entry.id = "other"; }], ["decision", (_event, entry) => { entry.sequence = 3; }],
+      ["decision", (_event, entry) => { entry.synthetic = false; }], ["decision", (_event, entry) => { entry.previousHash = "0".repeat(64); }],
+      ["appeal", event => { event.appellantId = outsider.principalId; }], ["appeal", event => { event.reportId = "other"; }],
+      ["appeal-review", event => { event.reviewerId = moderator.principalId; }], ["appeal-review", event => { event.reviewerId = owner.principalId; }],
+      ["appeal-review", event => { event.authority = "bark-moderator"; }], ["appeal-review", event => { event.outcome = "other"; }],
+    ];
+    for (const [kind, change] of damages) rejected(changed(kind, change), kind + " " + String(change));
+  }
 });
 
 test.todo("TODO(frontier: F14) Q04/Q05 review of token and launch policy before any takedown effect");

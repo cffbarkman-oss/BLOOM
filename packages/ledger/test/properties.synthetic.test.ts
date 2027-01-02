@@ -25,6 +25,8 @@ import {
 const runs = { numRuns: 200, seed: 20261249 };
 const text = fc.array(fc.constantFrom("a", "Z", "0", "_", "-", " ", "é", "e\u0301", "α", "а", "🌱", '"', "\\"),
   { minLength: 1, maxLength: 20 }).map(chars => "synthetic-" + chars.join(""));
+const quantity = fc.bigInt({ min: 0n, max: 2n ** 96n });
+// Shapes that no store holds reach only the closed operations, which refuse either sign.
 const units = fc.bigInt({ min: -(2n ** 96n), max: 2n ** 96n });
 const at = fc.integer({ min: -100000, max: 100000 }).map(days => new Date(Date.UTC(2026, 0, 1) + days * 86400000).toISOString());
 const reference: fc.Arbitrary<EvidenceReference> = fc.record({ id: text, source: text, observedAt: at }, { noNullPrototype: true });
@@ -44,24 +46,24 @@ const asset: fc.Arbitrary<AssetIdentity> = fc.tuple(fc.boolean(), text, fc.nat({
 const fundClass = fc.constantFrom<FundClass>("user-funds", "restricted-programme-funds", "beneficiary-liabilities", "bark-operating-money");
 const account = fc.record({ id: text, fundClass }, { noNullPrototype: true });
 const common = fc.record({ projectId: text, id: text, recordedAt: at, evidence: recordEvidence }, { noNullPrototype: true });
-const journal = fc.tuple(common, asset, units, account, account, beneficiary, text).map(
+const journal = fc.tuple(common, asset, quantity, account, account, beneficiary, text).map(
   ([base, asset, amount, debitAccount, creditAccount, beneficiary, idempotencyKey]) =>
     syntheticJournal({ ...base, asset, amount, debitAccount, creditAccount, beneficiary, idempotencyKey }),
 );
-const entitlement = fc.tuple(common, asset, units, units, text, text).map(
+const entitlement = fc.tuple(common, asset, quantity, quantity, text, text).map(
   ([base, asset, amount, fraction, beneficiaryId, accrualPeriodId]) => syntheticEntitlement({
     ...base, asset, amount, carriedFraction: { millionthsOfBaseUnit: fraction }, beneficiaryId, accrualPeriodId,
   }),
 );
 const period = fc.tuple(common, at, at).map(([base, startsAt, endsAt]) => syntheticPeriod({ ...base, startsAt, endsAt }));
-const receipt = fc.tuple(common, asset, units, text, text, text).map(
+const receipt = fc.tuple(common, asset, quantity, text, text, text).map(
   ([base, asset, amount, beneficiaryId, claimRequestId, idempotencyKey]) =>
     syntheticReceipt({ ...base, asset, amount, beneficiaryId, claimRequestId, idempotencyKey }),
 );
 const recordSet = fc.tuple(journal, entitlement, period, receipt);
 
-// The four table shapes must all round-trip on each run, including signed raw facts,
-// distinct evidence states, Unicode IDs and timestamps. Signed facts are not policy.
+// The four table shapes must all round-trip on each run, including wide quantities,
+// distinct evidence states, Unicode IDs and timestamps.
 test("ledger codecs preserve all four generated record shapes and own their decoded objects", () => {
   fc.assert(fc.property(recordSet, records => {
     for (const input of records) {
@@ -96,7 +98,7 @@ test("ledger validators reject generated missing, mistyped and invalid closed-sh
       ]) assert.throws(() => parseRecord(input, false));
       if (record.kind !== "accrualPeriod") {
         for (const input of [
-          { ...record, amount: 1 },
+          { ...record, amount: 1 }, { ...record, amount: -record.amount - 1n },
           { ...record, asset: { ...record.asset, kind: invalidText } },
           { ...record, asset: { ...record.asset, decimals: -1 } },
         ]) assert.throws(() => parseRecord(input, false));
@@ -107,6 +109,8 @@ test("ledger validators reject generated missing, mistyped and invalid closed-sh
     assert.throws(() => parseRecord({ ...entry, beneficiary: { status: invalidText } }, false));
     assert.throws(() => parseRecord({ ...entry, debitAccount: { ...entry.debitAccount, fundClass: invalidText } }, false));
     assert.throws(() => parseRecord({ ...accrual, carriedFraction: { millionthsOfBaseUnit: "invalid" } }, false));
+    const belowZero = -accrual.carriedFraction.millionthsOfBaseUnit - 1n;
+    assert.throws(() => parseRecord({ ...accrual, carriedFraction: { millionthsOfBaseUnit: belowZero } }, false));
     assert.throws(() => parseRecord({ ...accrual, carriedFraction: [] }, false));
   }), { ...runs, seed: runs.seed + 1 });
 });

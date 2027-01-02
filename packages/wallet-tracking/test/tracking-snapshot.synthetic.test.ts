@@ -27,6 +27,9 @@ const iso = (seconds: number) => new Date(seconds * 1000).toISOString();
 const EMPTY: WalletTrackingSnapshot = {
   synthetic: true, chain: "solana-localnet", order: "slot-descending", blockTimes: "non-increasing",
   coverage: "unknown", window: null, gaps: [], gapsTruncated: false, attributionCoverage: "unknown",
+  freshness: { level: "unknown", reasons: ["coverage-unknown", "no-observed-trade", "clock-missing"],
+    asOf: null, maxAgeSeconds: null, newestTradeAt: null, ageSeconds: null },
+  conflicts: [], conflictsTruncated: false,
   items: [], sides: { buy: 0, sell: 0, unknown: 0 }, notices: { allowed: [], withheld: 0 },
 };
 
@@ -124,7 +127,8 @@ test("a tracked wallet with no own trade is partial, not inactive", () => {
   store.refresh(refreshed(...events));
   // The unobserved slots between the two source events stay an explicit unknown gap.
   assert.deepEqual(snapshot(store, "alice", events), { ...EMPTY, coverage: "partial", window: { from: 2, to: 5 },
-    gaps: [{ from: 3, to: 4, status: "unknown" }] });
+    gaps: [{ from: 3, to: 4, status: "unknown" }],
+    freshness: { ...EMPTY.freshness, level: "partial", reasons: ["slot-gaps", "no-observed-trade", "clock-missing"] } });
 });
 
 test("items follow the feed's slot order whatever the source order", () => {

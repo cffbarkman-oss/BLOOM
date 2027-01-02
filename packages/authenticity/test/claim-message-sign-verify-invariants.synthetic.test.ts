@@ -186,11 +186,11 @@ test("the bytes depend on the seven fields and on nothing else about the object"
   const { website: _website, ...bare } = UNSIGNED;
   assert.equal(hex(claimMessage({ ...bare, website: undefined })), hex(claimMessage(bare)), "undefined is absent");
 
-  // Current behaviour: an unknown property is neither signed nor refused. A page must not
-  // show one as something the creator attested.
+  // The bytes do not show an unknown property, so the signature is as good as before. The verifier
+  // has to refuse it by name, or a page could show it as something the creator attested.
   const extra = { ...SIGNED, telegram: "https://example.invalid/not-signed" };
   assert.equal(hex(claimMessage(extra)), expected, "extra property");
-  accepts(extra, "extra property");
+  refuses(extra, "unsigned-field", "extra property");
 });
 
 test("a value that only writes the same bytes as the signed one is refused by its type", () => {
@@ -266,15 +266,25 @@ test("signClaim repeats itself and leaves its inputs alone", () => {
 });
 
 test("a claim verifies for the key that signed it and for no other", () => {
-  const keys = SEEDS.map((seed) => ({ seed, creator: base58(keypairFromSeed(seed).publicKey) }));
+  // `signClaim` refuses every mismatched pair, so the bare keypair signs here.
+  const keys = SEEDS.map((seed) => {
+    const keypair = keypairFromSeed(seed);
+    return { seed, keypair, creator: base58(keypair.publicKey) };
+  });
   assert.equal(new Set(keys.map(({ creator }) => creator)).size, SEEDS.length);
-  for (const [signerIndex, { seed }] of keys.entries()) {
+  for (const [signerIndex, { seed, keypair }] of keys.entries()) {
     for (const [creatorIndex, { creator }] of keys.entries()) {
       const label = "seed " + signerIndex + ", creator " + creatorIndex;
-      const claim = signClaim({ ...UNSIGNED, creator }, seed);
+      const unsigned = { ...UNSIGNED, creator };
+      const claim = { ...unsigned, signature: Buffer.from(keypair.sign(claimMessage(unsigned))).toString("base64") };
       const pin = { now: NOW, expectedCreator: creator };
-      if (signerIndex === creatorIndex) accepts(claim, label, pin);
-      else refuses(claim, "bad-signature", label, pin);
+      if (signerIndex === creatorIndex) {
+        accepts(claim, label, pin);
+        assert.deepEqual(signClaim(unsigned, seed), claim, label);
+      } else {
+        refuses(claim, "bad-signature", label, pin);
+        assert.throws(() => signClaim(unsigned, seed), /claim\.creator is not the public key of this seed/, label);
+      }
     }
   }
 });
@@ -416,9 +426,9 @@ test("faults are reported in one fixed order until none is left", () => {
   // The claim starts with every fault at once. Each step names the reason given, then repairs
   // that one fault. An early success, or a skipped check, breaks the chain.
   const sibling = signClaim({ ...UNSIGNED, name: "Another Hound" }, SEED);
-  let claim: Record<string, unknown> = { ...SIGNED, version: 2, mint: "", signature: "short" };
+  let claim: Record<string, unknown> = { ...SIGNED, version: 2, mint: "", signature: "short", telegram: "not signed" };
   let options: Record<string, unknown> = { now: NaN, expectedCreator: OTHER_CREATOR };
-  const REPAIRS: { [Reason in ClaimFailure]: { claim?: object; options?: object } } = {
+  const REPAIRS: { [Reason in ClaimFailure]: { claim?: object; options?: object; drop?: string } } = {
     "missing-field": { claim: { mint: MINT } },
     "unsupported-version": { claim: { version: 1 } },
     "malformed-signature": { claim: { signature: sibling.signature } },
@@ -428,11 +438,13 @@ test("faults are reported in one fixed order until none is left", () => {
     "future-dated": { options: { now: SIGNED_AT + YEAR + 1 } },
     "expired": { options: { now: NOW } },
     "creator-unpinned": { options: { expectedCreator: CREATOR } },
+    "unsigned-field": { drop: "telegram" },
   };
   for (const [reason, repair] of Object.entries(REPAIRS)) {
     refuses(claim, reason as ClaimFailure, "before the repair of " + reason, options);
     claim = { ...claim, ...repair.claim };
     options = { ...options, ...repair.options };
+    if (repair.drop !== undefined) delete claim[repair.drop];
   }
   accepts(claim, "every fault repaired", options);
 

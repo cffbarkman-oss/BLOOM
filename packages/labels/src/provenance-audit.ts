@@ -8,8 +8,10 @@
  * claims that the merge accepted, entry by entry.
  *
  * What it refuses, with every reason and never by throwing:
- * - a launch that is not an object with base58 `mint` and `creator`, a usable `symbol` and time
+ * - a launch that is not an object with base58 `mint` and `creator` and a usable time
  *   (`labelsFromLaunches` itself skips an empty creator or mint without saying so);
+ * - a launch whose `symbol` is padded or is not text. A null or blank symbol is no symbol, as in
+ *   `labelsFromLaunches`, and refuses nothing;
  * - a claim the merge refuses (bad address, missing source, high confidence without evidence);
  * - a claim with the `launch-index` source that no given launch derives, field for field;
  * - every creator claim for a mint once two sources name different creators for it, or two of its
@@ -47,7 +49,7 @@ export type ProvenanceAuditCode =
   | "invalid-launch"
   | "invalid-mint"
   | "invalid-creator"
-  /** A symbol that is blank or has leading or trailing whitespace. */
+  /** A symbol with leading or trailing whitespace around its text. A blank one counts as absent. */
   | "invalid-symbol"
   /** A claim the merge refuses, with the merge's own code. */
   | EntityMergeErrorCode
@@ -344,6 +346,8 @@ function checkLaunch(launches: readonly unknown[], index: number): LaunchCandida
   } catch {
     return [{ code: "invalid-launch", message: "a field of the launch could not be read" }];
   }
+  // The rule of `labelsFromLaunches`: a JSON null or blank text names nothing, so there is no symbol.
+  if (symbol === null || (typeof symbol === "string" && symbol.trim() === "")) symbol = undefined;
   const errors: ProvenanceAuditError[] = [];
   if (typeof mint !== "string") errors.push({ code: "invalid-launch", message: "mint must be a string" });
   else if (!BASE58_ADDRESS.test(mint)) errors.push({ code: "invalid-mint", message: "mint is not a base58 public key" });
@@ -353,8 +357,8 @@ function checkLaunch(launches: readonly unknown[], index: number): LaunchCandida
   }
   if (symbol !== undefined && typeof symbol !== "string") {
     errors.push({ code: "invalid-launch", message: "symbol must be a string when present" });
-  } else if (typeof symbol === "string" && (symbol.trim() === "" || symbol.trim() !== symbol)) {
-    errors.push({ code: "invalid-symbol", message: "symbol must have text and no leading or trailing whitespace" });
+  } else if (typeof symbol === "string" && symbol.trim() !== symbol) {
+    errors.push({ code: "invalid-symbol", message: "symbol must not have leading or trailing whitespace" });
   }
   if (typeof observedAt !== "number") errors.push({ code: "invalid-launch", message: "observedAt must be a number" });
   if (errors.length > 0) return errors;

@@ -7,7 +7,7 @@
  * dropping rows.
  */
 
-import type { Fill } from "./pnl.js";
+import { validQuoteMint, validQuoteDecimals, type Fill } from "./pnl.js";
 
 /** The subset of an event this module reads; structurally compatible with @bark/stream. */
 export interface TradeEventLike {
@@ -34,6 +34,9 @@ export interface ExtractionResult {
   /** Trades excluded from totals because their cost/amount evidence was unknown or invalid.
    * This is a subset of malformed, not an additional trade count. */
   unknownCost: number;
+  /** Returned fills using gross quoteSize without wallet evidence.
+   * Always reported by fillsFromEvents. Older batch accumulators may omit it. */
+  grossQuote?: number;
 }
 
 /**
@@ -43,12 +46,13 @@ export interface ExtractionResult {
  * position that looks complete and is not - and PnL is the one place where a plausible wrong number
  * costs money.
  */
-export function fillsFromEvents(events: TradeEventLike[], wallet?: string): ExtractionResult {
+export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Required<ExtractionResult> {
   const fills: Fill[] = [];
   let missingTrader = 0;
   let missingSide = 0;
   let malformed = 0;
   let unknownCost = 0;
+  let grossQuote = 0;
 
   for (const event of events) {
     if (typeof event !== "object" || event === null || typeof event.kind !== "string") {
@@ -64,12 +68,23 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
     const payload = event.payload as Record<string, unknown>;
     // Classify missing/invalid amount evidence before other malformed fields: absence is not zero.
     // An explicitly unknown quote identity likewise cannot enter the legacy single-unit report.
-    if (typeof payload.baseSize !== "bigint" || payload.baseSize <= 0n
-      || typeof payload.quoteSize !== "bigint" || payload.quoteSize < 0n
-      || payload.quoteMint === "unknown") {
+    const { baseSize, quoteSize, quoteMint } = payload;
+    if (typeof baseSize !== "bigint" || baseSize <= 0n
+      || typeof quoteSize !== "bigint" || quoteSize < 0n || quoteMint === "unknown") {
       malformed += 1;
       unknownCost += 1;
       continue;
+    }
+    // Only absence permits the gross fallback. Even an explicit undefined is malformed.
+    let walletQuoteSize: string | undefined;
+    if (Object.hasOwn(payload, "walletQuoteSize")) {
+      const amount = payload.walletQuoteSize;
+      if (typeof amount !== "string" || !/^(0|[1-9]\d*)$/.test(amount)) {
+        malformed += 1;
+        unknownCost += 1;
+        continue;
+      }
+      walletQuoteSize = amount;
     }
     if (typeof event.mint !== "string" || event.mint.trim().length === 0
       || !Number.isFinite(event.blockTime) || event.blockTime <= 0) {
@@ -90,25 +105,21 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
     }
     // Preserve the supplied evidence, never promote an unlabelled quote to SOL.
     // Denomination-aware report grouping remains a separate F16 boundary.
-    const quoteMint = payload.quoteMint;
     const quoteDecimals = payload.quoteDecimals;
-    if ((quoteMint !== undefined && (typeof quoteMint !== "string" ||
-          quoteMint.trim() !== quoteMint || quoteMint.length === 0))
-      || (quoteDecimals !== undefined && quoteDecimals !== null &&
-          (typeof quoteDecimals !== "number" || !Number.isInteger(quoteDecimals)
-            || quoteDecimals < 0 || quoteDecimals > 255))) {
+    if (!validQuoteMint(quoteMint) || !validQuoteDecimals(quoteDecimals)) {
       malformed += 1;
       continue;
     }
     if (wallet !== undefined && payload.trader !== wallet) continue;
 
+    if (walletQuoteSize === undefined) grossQuote += 1;
     fills.push({
       id: event.id,
       wallet: payload.trader,
       mint: event.mint,
       side: payload.side,
-      baseSize: payload.baseSize,
-      quoteSize: payload.quoteSize,
+      baseSize,
+      quoteSize: walletQuoteSize === undefined ? quoteSize : BigInt(walletQuoteSize),
       ...(quoteMint === undefined ? {} : { quoteMint }),
       ...(quoteDecimals === undefined ? {} : { quoteDecimals }),
       at: event.blockTime,
@@ -120,5 +131,5 @@ export function fillsFromEvents(events: TradeEventLike[], wallet?: string): Extr
     });
   }
 
-  return { fills, missingTrader, missingSide, malformed, unknownCost };
+  return { fills, missingTrader, missingSide, malformed, unknownCost, grossQuote };
 }

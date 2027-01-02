@@ -51,13 +51,19 @@ function pool(realQuote: bigint): Buffer {
   return bytes;
 }
 
+/** The percentage a line must print, read from the digits of the ppm value. 994117 gives 99.411%: the last 7 is cut. */
+function cutPercent(ppm: number): string {
+  const digits = String(ppm).padStart(5, "0");
+  return `${digits.slice(0, -4)}.${digits.slice(-4, -1)}%`;
+}
+
 /** What each poll must print, written without the command's loop. */
 function launchlabLines(pools: Buffer[]): string[] {
   const states = pools.map((bytes) => graduationState(launchProgress(decodeRaydiumLaunchPool(bytes))));
   return pools.map((bytes, poll) => {
     const progress = launchProgress(decodeRaydiumLaunchPool(bytes));
     const signal = graduationSignal(states[poll - 1] ?? null, states[poll]!, progress);
-    return `poll ${poll + 1}: ${states[poll]}, ${(progress.progressPpm / 10_000).toFixed(3)}%` +
+    return `poll ${poll + 1}: ${states[poll]}, ${cutPercent(progress.progressPpm)}` +
       (signal.fire ? ` SIGNAL ${signal.text}\n` : ` (no new signal: ${signal.reason})\n`);
   });
 }
@@ -104,6 +110,32 @@ test("launchlab --watch reads at once, then waits between readings, with every r
   });
   const lines = runs.flatMap((result) => result.lines);
   assert.ok(lines.some((line) => line.includes("SIGNAL")) && lines.some((line) => line.includes("no new signal")));
+});
+
+test("launchlab prints the alert's percentage, and 100.000% only once the target is met", () => {
+  // The synthetic target is 1,000,000 units, so the amount raised is also the uncapped ppm value.
+  const cases = [
+    { raised: 994_117n, percent: "99.411%", ppm: 994_117, bps: 9_941, state: "imminent" },
+    { raised: 999_999n, percent: "99.999%", ppm: 999_999, bps: 9_999, state: "imminent" },
+    { raised: 1_000_000n, percent: "100.000%", ppm: 1_000_000, bps: 10_000, state: "eligible" },
+    { raised: 1_000_001n, percent: "100.000%", ppm: 1_000_000, bps: 10_000, state: "eligible" },
+  ];
+  const once = ["launchlab", POOL, "--rpc", "https://synthetic.invalid"];
+  const runs = runAll(cases.flatMap(({ raised }) => [launchlab("--iterations", "1"), once, [...once, "--json"]]
+    .map((argv) => ({ argv, answers: [account(pool(raised))] }))));
+  cases.forEach(({ raised, percent, ppm, bps, state }, index) => {
+    const [watched, single, json] = runs.slice(index * 3, index * 3 + 3).map((result) => {
+      assert.equal(result.code, 0, result.stderr);
+      return result.lines;
+    });
+    const alert = `funding ${percent} (${ppm} ppm) - ${raised} of 1000000 lamports`;
+    assert.deepEqual(watched, [`poll 1: ${state}, ${percent} SIGNAL ${alert}\n`]);
+    assert.equal(single![1], `progress   ${percent} (${ppm} ppm, ${bps} bps)\n`);
+    assert.equal(single!.at(-1), `signal     ${alert}\n`);
+    const view = JSON.parse(json!.join("")) as Record<string, unknown> & { signal: { text: string } };
+    assert.deepEqual([view["progressPpm"], view["progressBps"], view["state"], view["eligible"], view.signal.text],
+      [ppm, bps, state, state === "eligible", alert]);
+  });
 });
 
 test("prices --watch reads at once, then waits between readings, with every reading and signal kept", () => {

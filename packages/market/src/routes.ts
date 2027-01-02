@@ -1,7 +1,7 @@
 import type { Context, Evidence, EvidenceState } from "@bark/evidence";
 import type { ProjectId } from "@bark/project";
 import type { JupiterQuote, JupiterRouteStep, QuoteRequest } from "@bark/venues";
-import { assertEvidence, marketCopy } from "./data.js";
+import { assertEvidence, marketCopy, plain } from "./data.js";
 import type { EvidenceTools } from "./views.js";
 
 export type PreviewNetwork = "simulation" | "devnet" | "localnet";
@@ -83,6 +83,18 @@ const basisPoints = (value: number): boolean => count(value) && value <= 10_000;
  * identifiers fit. Padding and zero-width characters therefore cannot make one
  * asset pass as two different ones. */
 const address = (value: string): boolean => typeof value === "string" && /^[\x21-\x7e]{1,128}$/.test(value);
+/** A venue label is wording, so emoji and joined scripts may keep invisible
+ * marks. Controls, line separators and bidirectional marks break or reorder the
+ * text around them. Evidence refuses the same set, but would blank only the plan. */
+const wording = (value: string): boolean => text(value) && !/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u.test(value);
+/** Blank text, a non-finite number or anything but plain data reports no value. That
+ * leaves one field empty. It does not discredit the report like a wrong value. */
+function valueless(value: {}): boolean {
+  if (typeof value === "string") return !text(value);
+  if (typeof value === "number") return !number(value);
+  if (typeof value === "object") return !plain(value);
+  return typeof value === "function" || typeof value === "symbol";
+}
 
 const PREVIEW_NETWORKS: readonly string[] = ["simulation", "devnet", "localnet"];
 const REQUEST_FIELDS: readonly PropertyKey[] = ["inputMint", "outputMint", "amount", "network"];
@@ -124,7 +136,7 @@ function routeSteps(steps: readonly RouteQuoteStep[]): readonly RouteQuoteStep[]
   // Array.from visits holes, so a sparse plan fails.
   return Array.from(steps, (step: RouteQuoteStep) => {
     const { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot } = step;
-    if (![ammKey, inputMint, outputMint].every(address) || !text(label) || !units(inAmount) || !units(outAmount) ||
+    if (![ammKey, inputMint, outputMint].every(address) || !wording(label) || !units(inAmount) || !units(outAmount) ||
         !percentage(percent) || (updateContextSlot !== null && !count(updateContextSlot)))
       throw new TypeError("Invalid route step");
     return { ammKey, label, inputMint, outputMint, inAmount, outAmount, percent, updateContextSlot };
@@ -187,14 +199,19 @@ export class RouteQuoteService {
     const context = observation.context;
     const report = observation.state === "observed" ? observation.value : undefined;
     const missing = observation.state === "unavailable" ? "unavailable" : "unknown";
+    // The raw value is checked before evidence is built. Evidence screens wording, so a wrong
+    // value that hides a character would blank only its own field. It discredits the report:
+    // withdraw it all, whichever field it is in.
     const field = <T>(name: string, value: T | null | undefined, valid: (value: T) => boolean): Evidence<T> => {
+      if (value != null && !valueless(value) && !valid(value)) throw new TypeError("Invalid venue field");
       const entry = this.tools.evidence("fact", "venue.route-quote." + name,
         value == null ? { state: missing } : { state: "observed", value }, context);
       assertEvidence(entry, valid);
       return entry;
     };
     const quote = {
-      inAmount: field("inAmount", report?.quote.inAmount, units),
+      // Exactly the asked amount, also if the report answers differently on a second read.
+      inAmount: field("inAmount", report?.quote.inAmount, amount => amount === request.amount),
       outAmount: field("outAmount", report?.quote.outAmount, units),
       otherAmountThreshold: field("otherAmountThreshold", report?.quote.otherAmountThreshold, units),
       slippageBps: field("slippageBps", report?.quote.slippageBps, basisPoints),
