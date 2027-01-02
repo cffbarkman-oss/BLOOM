@@ -21,11 +21,16 @@ import type {
   RiskFactor,
   PageIdentity,
 } from "@bark/tokenpage";
-import type { DecodeFailure, FileEventStore, HistoryGap } from "./store.js";
+import type { DecodeFailure, FetchGap, FileEventStore, HistoryGap } from "./store.js";
+
+/** One row names at most this many transactions, which bounds the files that it is kept in. */
+const MAX_NAMED_ROWS = 100;
 
 /** A fetcher can attach evidence even when no transactions were available for delivery. */
 export interface FetchHistoryGap {
   signature?: string;
+  /** Instead of `signature`: all rows of this slot that the gap stands for. Without either, the store gives no positions to this slot. */
+  signatures?: readonly string[];
   slot: number | null;
   reason: "fetch-unavailable" | "fetch-expired";
   attempts?: number;
@@ -50,7 +55,7 @@ export function unknownFetchGap(source: EventSource): HistoryGap {
 }
 
 /** Only identity and stable reason codes may be persisted, never provider exception text. */
-export function fetchEvidence(value: unknown, source: EventSource, field: "historyGaps" | "waitingGaps" = "historyGaps"): HistoryGap[] {
+export function fetchEvidence(value: unknown, source: EventSource, field: "historyGaps" | "waitingGaps" = "historyGaps"): FetchGap[] {
   if (typeof value !== "object" || value === null) return [];
   const record = value as Record<string, unknown>;
   let evidence = record[field];
@@ -62,7 +67,7 @@ export function fetchEvidence(value: unknown, source: EventSource, field: "histo
   }
   if (evidence === undefined) return [];
   if (!Array.isArray(evidence)) return [unknownFetchGap(source)];
-  return evidence.map((row: unknown): HistoryGap => {
+  return evidence.map((row: unknown): FetchGap => {
     if (typeof row !== "object" || row === null) return unknownFetchGap(source);
     const gap = row as Partial<FetchHistoryGap>;
     if ((gap.reason !== "fetch-unavailable" && gap.reason !== "fetch-expired") ||
@@ -71,9 +76,13 @@ export function fetchEvidence(value: unknown, source: EventSource, field: "histo
       (gap.attempts !== undefined && (!Number.isSafeInteger(gap.attempts) || gap.attempts < 0))) {
       return unknownFetchGap(source);
     }
+    // Unusable names are no reason to drop the gap itself. It then counts as one that cannot name its rows.
+    const names = gap.slot !== null && Array.isArray(gap.signatures) && gap.signatures.length <= MAX_NAMED_ROWS
+      && gap.signatures.every((name: unknown) => typeof name === "string" && name.length > 0) ? [...gap.signatures] : undefined;
     return {
       source,
       ...(gap.signature === undefined ? {} : { signature: gap.signature }),
+      ...(names === undefined || gap.signature !== undefined ? {} : { signatures: names }),
       slot: gap.slot,
       reason: gap.reason,
       ...(gap.attempts === undefined ? {} : { attempts: gap.attempts }),

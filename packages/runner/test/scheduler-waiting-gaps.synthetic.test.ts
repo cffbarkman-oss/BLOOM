@@ -1,6 +1,6 @@
 // Synthetic and offline: transactions that a fetcher listed but has not read yet stay on record between polls.
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -8,7 +8,7 @@ import type { RpcTransaction } from "@bark/indexer";
 import { readGapJournal, readPendingMarker } from "../src/history.js";
 import { runOnce } from "../src/runner.js";
 import { startScheduler, type SchedulerBatch } from "../src/scheduler.js";
-import { FileEventStore } from "../src/store.js";
+import { FileEventStore, type FetchGap } from "../src/store.js";
 
 const row = (slot: number) => ({ slot, reason: "fetch-unavailable" as const });
 const tx = (slot: number): RpcTransaction => ({
@@ -354,4 +354,60 @@ test("rejected polls share the same thousand rows, and a failed write does not c
   }));
   await run([...polls, batch([])], () => {}, ["recordHistoryGaps"]);
   assert.deepEqual(journal(), [...Array.from({ length: 999 }, (_, at) => at), null]);
+});
+
+const buy = ({ signature }: RpcTransaction) =>
+  [{ mint: "A", price: Number(signature.slice(1)), baseSize: 1n, quoteSize: 1n, trader: "T", side: "buy" as const }];
+/** Two trades of slot 9 and the list that their positions come from. */
+const placed = (list = ["b1", "b3"]) => Object.assign(["b1", "b3"].map((signature) => ({ ...tx(9), signature, transactionIndex: list.indexOf(signature) })), {
+  positionLists: new Map([[9, new Map(list.map((signature, at) => [signature, at] as const))]]),
+});
+const quiet = { logger: { log() {} } };
+const positionsIn = (file: string) => new FileEventStore(file).all().map((event) => event.transactionIndex);
+
+test("a slot with rows that an earlier process left behind gets positions only if its list has all of them", async (t) => {
+  const many = Array.from({ length: 101 }, (_, at) => "b" + at);
+  for (const [name, left, list, known] of [
+    ["one is missing", { signatures: ["b1", "b2", "b3"] }, undefined, false],
+    ["all are there", { signatures: ["b1", "b2", "b3"] }, ["b1", "b2", "b3"], true],
+    ["none has a name", { signatures: [] }, undefined, true],
+    ["the record does not say which", {}, undefined, false],
+    ["the record has something else there", { signatures: [7] }, undefined, false],
+    ["there are more than a record names", { signatures: many }, many, false],
+    ["they are of another slot", { slot: 8, signatures: ["b2"] }, undefined, true],
+  ] as Array<[string, Partial<ReturnType<typeof row>> & { signatures?: string[] }, string[] | undefined, boolean]>) {
+    for (const where of ["waiting", "lost"]) {
+      const { file, run, marker, journal } = setup(t);
+      const gap = { ...row(9), ...left };
+      await run([Object.assign([], where === "waiting" ? { waitingGaps: [gap] } : { historyGaps: [{ ...gap, reason: "fetch-expired" as const }] })]);
+      assert.deepEqual([marker(), journal()], where === "waiting" ? [[gap.slot], []] : [[], [gap.slot]], name);
+      assert.equal(readFileSync(file + (where === "waiting" ? ".pending.json" : ".history-gaps.jsonl"), "utf8").includes("b100"), false, name);
+      runOnce(new FileEventStore(file), placed(list), "pumpfun", buy, quiet);
+      const expected = known ? placed(list).map(({ transactionIndex }) => transactionIndex) : [undefined, undefined];
+      assert.deepEqual(positionsIn(file), expected, name + ", " + where);
+    }
+  }
+});
+
+test("a full journal does not hide which rows the last process left behind", async (t) => {
+  const { file, run, journal } = setup(t);
+  new FileEventStore(file).recordHistoryGaps(Array.from({ length: 1_000 }, (_, at) => ({ source: "pumpfun" as const, slot: 100 + at, reason: "fetch-expired" as const })), true);
+  await run([Object.assign([], { waitingGaps: [{ ...row(9), signatures: ["b2"] }] })]);
+  const store = new FileEventStore(file);
+  // As the scheduler does: the marker of this process takes the place of the last one, for which the journal has no room.
+  store.recordPendingBatch([{ source: "pumpfun", signature: "b1", slot: 9, reason: "unpersisted-batch" }]);
+  store.recordPendingBatch([{ source: "pumpfun", signature: "b1", slot: 9, reason: "unpersisted-batch" }], true);
+  assert.equal(journal().includes(9), false);
+  runOnce(store, placed(), "pumpfun", buy, quiet);
+  assert.deepEqual(positionsIn(file), [undefined, undefined]);
+});
+
+test("waiting rows that change within the same slots are written again", async (t) => {
+  const { file, run } = setup(t);
+  const named = (...signatures: string[]) => Object.assign([], { waitingGaps: [{ ...row(9), signatures }] });
+  const seen: unknown[] = [];
+  await run([named("b1"), named("b1", "b2"), named("b2")], () => {
+    seen.push((readPendingMarker(file + ".pending.json").gaps as FetchGap[]).map(({ signatures }) => signatures));
+  });
+  assert.deepEqual(seen, [[["b1"]], [["b1", "b2"]], [["b2"]]]);
 });

@@ -418,12 +418,15 @@ describe("transactions taken out of a whole block", () => {
     assert.deepEqual([[...block.transactions], [...block.positions]], [[], [["memo", 0]]]);
   });
 
-  test("a block is refused if a transaction has no name, or if one that matters comes twice", async () => {
+  test("a block is refused if a transaction has no name, or comes twice, whoever it is for", async () => {
     const wanted = (signature: string) => signature === "listed";
     const nameless = [{ ...row("a", [other]), transaction: { message: { accountKeys: [other] } } }, row("", [other]), { meta: null }, {}];
-    for (const list of [...nameless.map((entry) => [rows[1], entry]), [rows[1], rows[1]], [rows[4], rows[4]], [row("static", [other]), rows[1]], [rows[1], row("static", [other])]]) {
-      await assert.rejects(taken(list, wanted), { message: /^block has (an unnamed|a contradictory) transaction$/u }, JSON.stringify(list));
-    }
-    assert.deepEqual([...(await taken([rows[0], rows[1], rows[0]], wanted)).transactions.keys()], ["static"], "the same stranger twice says nothing about the others");
+    const refused = (list: unknown[], message: string) => assert.rejects(taken(list, wanted), { message }, JSON.stringify(list));
+    for (const entry of nameless) await refused([rows[1], entry], "block has an unnamed transaction");
+    for (const list of [
+      [rows[1], rows[1]], [rows[4], rows[4]], [row("static", [other]), rows[1]], [rows[1], row("static", [other])],
+      // A stranger counts as well. Twice before the others, it moves each of them by one.
+      [rows[0], rows[0], rows[1]], [rows[0], rows[1], rows[0]], [rows[0], rows[1], row("vote", [other, other])],
+    ]) await refused(list, "block has a transaction twice");
   });
 });

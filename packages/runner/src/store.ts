@@ -37,6 +37,11 @@ export interface AppendResult {
   duplicates: number;
 }
 
+/** A gap about fetched work. Without a `signature` it can name all rows of its slot that it stands for, also none. */
+export interface FetchGap extends HistoryGap {
+  signatures?: readonly string[];
+}
+
 /** Non-monetary facts for the legacy discovery routes, derived from the accepted view. */
 export interface TradeObservationSummary {
   mint: string;
@@ -193,6 +198,13 @@ const MAX_FETCH_GAP_ROWS = 1_000;
 /** Work that was lost, incomplete or interrupted. The other reasons are about what the store itself has. */
 const isFetchGap = ({ reason }: HistoryGap): boolean => reason !== "conflicting-occurrence" && reason !== "decode-error";
 
+/** The transactions that a gap stands for. Undefined if it does not say, or if a file has something else in that place. */
+function namesOf({ signature, signatures }: FetchGap): readonly string[] | undefined {
+  if (signature !== undefined) return [signature];
+  const names: unknown = signatures;
+  return Array.isArray(names) && names.every((name) => typeof name === "string") ? names : undefined;
+}
+
 const isPrimitive = (value: unknown): boolean => value === null || typeof value !== "object";
 
 /** True when copying the row and its payload one level each leaves nothing shared with the original. */
@@ -268,7 +280,9 @@ export class FileEventStore {
   private readonly decodeFailures: GapJournalReader;
   private readonly historyGaps: GapJournalReader;
   /** What the gap journal says about fetched work, as long as the file still has this stamp. */
-  private fetchGaps: { stamp: FileStamp; rows: number; named: Set<string>; unknownExtent: boolean } | undefined;
+  private fetchGaps: { stamp: FileStamp; rows: FetchGap[]; named: Set<string>; unknownExtent: boolean } | undefined;
+  /** What the marker of an earlier process said. Undefined until it was looked for. The journal can be too full to take it over. */
+  private interrupted: readonly FetchGap[] | undefined;
 
   constructor(path: string, telemetry: EventStoreTelemetry = {}) {
     this.path = path;
@@ -877,12 +891,17 @@ export class FileEventStore {
    * A replay puts the events of a slot that have a position first, and no stored position ever changes. So a fetched
    * slot gets positions only if each event that the store then has of it stands where this batch, or the list that the batch
    * took its positions from, says. Each event counts by itself: the batch can lack one of several trades of a transaction,
-   * or contradict it, and that one then stays without a position. Otherwise the new ones stay unknown. A fetcher cannot
-   * tell: it does not know what an earlier process stored. Nothing changes for an event that has its position, so that a contradiction is still recorded.
+   * or contradict it, and that one then stays without a position. The same holds for each transaction that a gap names in that slot,
+   * because an earlier process was shown it: a list without it is not whole. Otherwise the new ones stay unknown. A fetcher cannot
+   * tell: it knows neither what an earlier process stored nor what it left behind. Nothing changes for an event that has its position, so that
+   * a contradiction is still recorded.
    */
   private comparablePositions(incoming: EventEnvelope[], lists: ReadonlyMap<number, ReadonlyMap<string, number>>): EventEnvelope[] {
     const placed = (event: EventEnvelope | undefined) => event !== undefined && transactionPosition(event) !== "unknown-position";
-    const gains = incoming.filter((event) => event.slot <= this.view.newestSlot && placed(event) && !placed(this.view.eventsById.get(canonicalEventId(event))));
+    const fresh = incoming.filter((event) => placed(event) && !placed(this.view.eventsById.get(canonicalEventId(event))));
+    if (fresh.length === 0) return incoming;
+    const missed = this.namedByGaps();
+    const gains = fresh.filter(({ slot }) => slot <= this.view.newestSlot || missed.has(slot));
     if (gains.length === 0) return incoming;
     const slots = new Map(gains.map(({ slot }) => [slot, new Map<string, number | "unknown-position">()]));
     const doubtful = new Set<number>();
@@ -897,6 +916,11 @@ export class FileEventStore {
       const previous = after.get(id) ?? this.view.eventsById.get(id);
       // A contradiction leaves the previous one as it is.
       after.set(id, previous === undefined ? event : mergeReplayOccurrence(previous, event).event);
+    }
+    for (const [slot, batch] of slots) {
+      const names = missed.get(slot);
+      const counted = (name: string) => typeof batch.get(name) === "number" || lists.get(slot)?.has(name) === true;
+      if (names === null || names?.every(counted) === false) doubtful.add(slot);
     }
     // All events, because a late one can stand anywhere. Most batches are newer than the store, and do not get this far.
     for (const event of this.view.events) {
@@ -913,6 +937,19 @@ export class FileEventStore {
       delete copy.transactionIndex;
       return copy;
     });
+  }
+
+  /** By slot, the transactions that gaps about fetched work name. Null: some gap of that slot does not say which ones it stands for. */
+  private namedByGaps(): Map<number, readonly string[] | null> {
+    this.interrupted ??= readPendingMarker(this.path + ".pending.json").gaps;
+    const bySlot = new Map<number, readonly string[] | null>();
+    for (const gap of [...this.journaledFetchGaps(this.path + ".history-gaps.jsonl").rows, ...this.interrupted]) {
+      if (gap.slot === null) continue;
+      const before = bySlot.get(gap.slot);
+      const names = before === null ? undefined : namesOf(gap);
+      bySlot.set(gap.slot, names === undefined ? null : [...before ?? [], ...names]);
+    }
+    return bySlot;
   }
 
   /** Appends new occurrences and compatible enrichments. Duplicates count attempts, not rows.
@@ -1012,21 +1049,27 @@ export class FileEventStore {
     }
   }
 
+  /** The name of a fetch gap in the journal. */
+  private nameOf(gap: FetchGap): string {
+    return JSON.stringify([gap.source, gap.signature ?? null, gap.slot, gap.signature === undefined ? namesOf(gap) ?? null : null]);
+  }
+
+  private journaledFetchGaps(path: string): NonNullable<FileEventStore["fetchGaps"]> {
+    const stamp = fileStamp(path);
+    if (this.fetchGaps !== undefined && sameStamp(this.fetchGaps.stamp, stamp)) return this.fetchGaps;
+    const rows: FetchGap[] = readGapJournal(path).gaps.filter(isFetchGap);
+    return this.fetchGaps = { stamp, rows, named: new Set(rows.map((gap) => this.nameOf(gap))), unknownExtent: rows.some((gap) => gap.slot === null) };
+  }
+
   /**
-   * Name a transaction once per slot, and a slot without a transaction once. A row that names neither stands for
-   * one more failure, so it is written each time. The last row that fits is such a row: more is missing than the
-   * journal names. What counts is read from the file, so neither a restart nor another store starts from zero.
+   * Name a transaction once per slot, and a slot without a transaction once for each list of rows that it stands for. A row that
+   * names neither stands for one more failure, so it is written each time. The last row that fits is such a row: more is missing
+   * than the journal names. What counts is read from the file, so neither a restart nor another store starts from zero.
    */
   private appendFetchGaps(path: string, gaps: readonly HistoryGap[]): void {
-    const nameOf = ({ source, signature, slot }: HistoryGap) => JSON.stringify([source, signature ?? null, slot]);
-    const stamp = fileStamp(path);
-    let known = this.fetchGaps;
+    const known = this.journaledFetchGaps(path);
     // Set again only by a complete write. After a failed one, the file says how much arrived.
     this.fetchGaps = undefined;
-    if (known === undefined || !sameStamp(known.stamp, stamp)) {
-      const rows = readGapJournal(path).gaps.filter(isFetchGap);
-      known = { stamp, rows: rows.length, named: new Set(rows.map(nameOf)), unknownExtent: rows.some((gap) => gap.slot === null) };
-    }
     const fresh: HistoryGap[] = [];
     for (const gap of gaps) {
       // A hole in a sparse list says nothing.
@@ -1035,18 +1078,19 @@ export class FileEventStore {
         fresh.push(gap);
         continue;
       }
-      const name = nameOf(gap);
+      const name = this.nameOf(gap);
       if (known.named.has(name) && (gap.signature !== undefined || gap.slot !== null)) continue;
-      const last = known.rows >= MAX_FETCH_GAP_ROWS - 1;
+      const last = known.rows.length >= MAX_FETCH_GAP_ROWS - 1;
       // A journal from before this limit can be longer, and say nowhere that its extent is unknown.
-      if (last && known.rows >= MAX_FETCH_GAP_ROWS && known.unknownExtent) continue;
-      fresh.push(last ? { source: gap.source, slot: null, reason: "fetch-expired" } : gap);
+      if (last && known.rows.length >= MAX_FETCH_GAP_ROWS && known.unknownExtent) continue;
+      const row: FetchGap = last ? { source: gap.source, slot: null, reason: "fetch-expired" } : gap;
+      fresh.push(row);
       if (!last) known.named.add(name);
-      known.rows += 1;
+      known.rows.push(row);
       known.unknownExtent ||= last || gap.slot === null;
     }
     appendGapJournal(path, fresh);
-    this.fetchGaps = { ...known, stamp: fresh.length === 0 ? stamp : fileStamp(path) };
+    this.fetchGaps = { ...known, stamp: fresh.length === 0 ? known.stamp : fileStamp(path) };
   }
 
   /** Mark fetched work before attempting decode/write. On restart, any prior marker is unknown
@@ -1056,6 +1100,8 @@ export class FileEventStore {
     if (gaps.length === 0) return;
     const path = this.path + ".pending.json";
     const prior = own ? { gaps: [], malformedRows: 0 } : readPendingMarker(path);
+    // What this process writes from here on is no news to its own fetcher. What it found is, for as long as it runs.
+    this.interrupted = prior.gaps.length > 0 ? prior.gaps : this.interrupted ?? [];
     const preserved = [...prior.gaps];
     if (prior.malformedRows > 0) preserved.push({
       source: gaps[0]!.source, slot: null, reason: "unpersisted-batch",

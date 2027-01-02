@@ -92,6 +92,13 @@ Otherwise the new ones are stored without one, and what is stored stays as it is
 the trades of a slot without positions can get them later only all at once. A batch without `positionLists` can confirm a slot only by itself.
 Events that are passed to `append()` directly are not checked.
 
+**Rows that an earlier process left behind count as well.** A list without one of them is not whole, and its positions would be too low.
+So loss rows and `waitingGaps` carry `signatures`: the rows of that slot which they stand for. The scheduler keeps them in
+the marker and the gap journal. Such a slot gets positions only if the batch or its list
+has every named row. An empty list of names is fine: the gap only bounds a stretch. Without such a list, or with one of more than
+100 names, nobody can tell what is missing, and the slot gets none. The marker of the last process counts for as long as the
+store is open, even if the journal has no more room for it. Trades are stored in any case. Neither `/health` nor a log line has the names.
+
 The indexer uses these positions to order events, independently of the delivery order; absent or invalid position
 evidence is `unknown-position` and any fallback order is provisional.
 Optional block and version-sample work shares one `metadataTimeoutMs` deadline per poll (default
@@ -161,8 +168,8 @@ WebSocket receive/open paths still require F16 review.
 From the second poll on, the fetcher asks for `limit + 1` rows and reads the newest `limit`. The extra row only
 shows whether the page starts right after the last one, so exactly `limit` new rows are not a loss. When none
 of the rows shown is known, rows in between were not read, or that cannot be ruled out (a short page, or
-`limit` 1000, which has no room for the extra row). By default they stay unread. The batch then carries gaps without a
-signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
+`limit` 1000, which has no room for the extra row). By default they stay unread. The batch then carries loss rows, which do
+not stand for a single signature: once per process one with a `null` slot, which `/health` shows as `unknownExtent: true`, and for
 each such poll the known skipped slot(s) of the stretch. A first poll, a failed listing, an empty answer and a node
 that is behind the last listing leave no such gap. Listings are put in newest-slot order before continuity is checked.
 A node that is behind can still show more unread rows than the page reads. The slot of such a row is a loss row, unless it
@@ -177,12 +184,14 @@ as long as it remembers the delivery or its last listing has the row, however sm
 call such a row reverted, the row is read after all: at once when the page has room for it, otherwise in its turn with the
 rows of the extra list. A whole block counts as such a list for
 every row of its slot that it shows with another outcome, also for rows that were listed as reverted in the same poll. If it
-shows the success with its logs and time, that is delivered without another read. It counts as soon as the block has arrived,
+shows the success with its logs and time, that is delivered without another read. The same holds for a row that still waits for its turn or
+for another try. It counts as soon as the block has arrived,
 also when another block of that poll fails or the poll is cancelled. A success is then delivered as a second
 transaction of the same signature, with its logs. A confirmed revert is not delivered again. A failed read is retried and ends
 in a gap like any other. At most 1,000 such rows wait. The slot of one more gets a loss row. A row that waits
-is in `waitingGaps`, which every later batch then carries with any options. A transaction that was read is not read again,
-whatever a later list says.
+is in `waitingGaps`, which every later batch then carries with any options. What a list said stays on record until the row is read,
+also if the extra list ends while a poll is under way that has the row in hand as reverted, or that is then cancelled.
+A transaction that was read is not read again, whatever a later list says.
 
 **A listing longer than asked for is refused**, with catch-up on or off. No transaction is read from it, the poll
 fails with a loss row, and the next poll starts from the same place. The two extra lists follow the same rule: such
@@ -195,7 +204,8 @@ be decoded, and for a trade that moved nothing and so has no price.
 **The gap journal has one limit.** Every health check reads all of it. So it holds at most 1,000 rows about lost,
 incomplete, undecodable and interrupted transactions, all together and whoever reports them. That includes the marker of an earlier
 process. The rows are counted in the file, so a restart brings no new room. A signature is written once per slot: if a
-retry says another slot than the listing did, both are on record. A slot without a signature is written once. The
+retry says another slot than the listing did, both are on record. A slot without a signature is written once for each
+different list of `signatures`. The
 last row has a null slot, which says that more is missing than the journal names. A journal that was already longer before this
 limit keeps all its rows, and gets one such row if it has none. The limit does not cover conflicting events.
 
@@ -216,21 +226,24 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   loaded ones included, and those that were listed, however the block may write the address. A block is megabytes, so three
   are in flight at most, and reading stops at 16 MiB.
 - Only the objects directly in `result.transactions` count as transactions. Anything else in that list refuses
-  the block, and so do the same objects under another name.
+  the block, and so do the same objects under another name. A block that has any transaction twice is refused as well, because
+  all positions behind it would be wrong.
 - The first block of a poll has 2 seconds, the others 5 together. If the first one fails or is not in order,
   or if the time runs out with fewer than `3 * limit` rows read, blocks are left alone for 5 minutes (10
-  seconds if they worked before), doubling up to an hour. After a failure no more blocks are asked for, but those
-  under way are still used. The poll goes on with single reads, and lists older rows only if it can read some.
+  seconds if they worked before), doubling up to an hour. From the moment that a block fails, no more are asked for, even if
+  an earlier one is still on its way. Those under way are still used. The poll goes on with single reads, and lists older rows only if it can read some.
 - **A block is believed as far as it goes.** A listed success that it shows without metadata, logs or block time,
   without the address among its accounts, or with an error, is read alone. If that answer has no logs or time either,
   the read counts as failed: it is retried, and leaves a gap after `maxReadAttempts`. It is never taken as seen.
   Only cut logs are final.
+  Once a block or a read has shown a success, no later answer that says "reverted" takes it back, and the next one must also have the
+  address among its accounts. Both are failed reads like the others.
   A block can also show a success for the address that no list has, or that the fetcher has forgotten. It is
   taken as if it were listed.
 - **Positions of a slot come from one list**, with catch-up on or off. If that list lacks a signature that the
   fetcher knows to be in the slot, or has one at another position than it was delivered with or says itself, all its
   positions are dropped. A complete signature list replaces those of a whole block if a row of the slot is read alone in
-  the same poll. Otherwise they stay unknown.
+  the same poll. It must have everything that the block had, in the same order, and it may have more. Otherwise they stay unknown.
 - **The second list may be out of order.** It is judged as a whole, so new rows behind a known row stay. That holds back
   to the oldest slot of any page, so even behind the end of the last listing: an unknown row there was listed late, and is
   read. A row from before that slot is not read, and its own slot becomes a gap. If the list goes on past the last
@@ -239,13 +252,13 @@ event in memory, so it fills up to 25 times sooner. It does not raise the number
   (5 minutes). `status().unresolved` counts it. After a failed poll the rows that were already in hand wait too,
   under the same limit.
 - **Waiting is on record.** Each poll puts the slots of all waiting rows on the batch, or on the error of a
-  failed poll, as `waitingGaps` (`{ slot, reason: "fetch-unavailable" }`). The scheduler keeps them in
+  failed poll, as `waitingGaps` (`{ slot, reason: "fetch-unavailable", signatures }`). The scheduler keeps them in
   `<events>.pending.json` between polls, so `/health` says `degraded` from the end of the poll that leaves rows
   waiting until they are stored. Rows that the extra list after a spare found are included, even without `catchUp`.
   A stop or a crash leaves the file. The next process cannot read those rows any
   more and records them as gaps for good. What a poll had listed when a stop cut it off is in the file as well.
-- Rows that are given up, or that the listing did not reach, leave gaps without a signature: the slots at both ends
-  of the stretch. If the second list fails, the page is read as before and the loss is recorded.
+- Rows that are given up, or that the listing did not reach, leave loss rows: the slots at both ends
+  of the stretch, each with its own given up rows in `signatures`. If the second list fails, the page is read as before and the loss is recorded.
 
 Transactions that the listing marks as reverted are not fetched. They are delivered with their `err` and
 no logs or accounts, and the indexer counts them as `failed`.

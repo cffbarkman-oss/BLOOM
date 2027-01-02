@@ -176,12 +176,10 @@ export async function readBlock(options: {
       const signatures = isReadRecord(record.transaction) ? record.transaction.signatures : undefined;
       const signature: unknown = Array.isArray(signatures) ? signatures[0] : undefined;
       if (typeof signature !== "string" || signature.length === 0) throw new Error("block has an unnamed transaction");
-      const kept = wanted?.(signature) === true || concerns(record, address);
-      if (transactions.has(signature) || (kept && positions.has(signature))) {
-        throw new Error("block has a contradictory transaction");
-      }
+      // No block has a transaction twice, whoever it is for. One that does counts all others behind it wrong.
+      if (positions.has(signature)) throw new Error("block has a transaction twice");
       positions.set(signature, index);
-      if (kept) transactions.set(signature, { index, record });
+      if (wanted?.(signature) === true || concerns(record, address)) transactions.set(signature, { index, record });
     });
     let bytes = 0;
     let turn = BYTES_PER_TURN;

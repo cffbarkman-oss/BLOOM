@@ -19,6 +19,7 @@ import { decodeAttemptLimit, fetchEvidence, prepareRun, unknownFetchGap, type Hi
 import type { FileEventStore, HistoryGap, HistoryStatus } from "./store.js";
 import type { DecodedTrade, RpcTransaction } from "@bark/indexer";
 import type { EventSource } from "@bark/stream";
+import { isDeepStrictEqual } from "node:util";
 import { isProxy } from "node:util/types";
 import { createLogger, newRequestId, observabilityMetrics, withRequestId } from "@bark/telemetry";
 
@@ -291,7 +292,7 @@ export function startScheduler(options: SchedulerOptions): SchedulerHandle {
     if (evidence === undefined) return false;
     pendingRejectedFetchGaps = pendingRejectedFetchGaps.concat(fetchEvidence(evidence, options.source));
     const now = evidence.waitingGaps === undefined ? waitingGaps : fetchEvidence(evidence, options.source, "waitingGaps");
-    if (now.length !== waitingGaps.length || now.some(({ slot }, at) => slot !== waitingGaps[at]!.slot)) {
+    if (!isDeepStrictEqual(now, waitingGaps)) {
       waitingGaps = now;
       waitingRecorded = false;
       // The marker of a batch that could not be written has to name these rows too.

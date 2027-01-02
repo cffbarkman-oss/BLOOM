@@ -732,13 +732,17 @@ const buyOf = (tx: { signature: string }) => [{ mint: "A", price: Number(tx.sign
 const quiet = { logger: { log() {} } };
 const listedRow = (signature: string, slot: number, err: unknown = null) => ({ signature, slot, blockTime: 1, err });
 
-/** A fetcher over a listing and the signature list of each slot, which both may change between two polls. */
-function slotFetcher(world: { rows: Array<ReturnType<typeof listedRow>>; lists: Record<number, readonly string[] | null>; states?: Record<string, number> }, catchUp: boolean, limit = 10) {
+/** A fetcher over a listing and the signature list of each slot, which both may change between two polls. With `hold`, no read ends but by a stop. */
+function slotFetcher(world: { rows: Array<ReturnType<typeof listedRow>>; lists: Record<number, readonly string[] | null>; states?: Record<string, number>; hold?: () => void }, catchUp: boolean, limit = 10) {
   return createRpcFetcher({
     url: "https://rpc.invalid", address: "fixture-address", limit, catchUp,
     fetchImpl: async (_url, init) => {
       const { method, params } = JSON.parse(init.body) as { method: string; params: [string, { limit: number; before?: string; transactionDetails?: string }] };
       if (params[1].transactionDetails === "full" || params[1].before !== undefined) return { ok: false, status: 400, text: async () => "synthetic: none" };
+      if (method === "getTransaction" && world.hold !== undefined) {
+        world.hold();
+        return new Promise((_resolve, reject) => { init.signal!.addEventListener("abort", () => reject(init.signal!.reason), { once: true }); });
+      }
       const at = world.states?.[params[0]];
       const result = method === "getSignaturesForAddress" ? world.rows.slice(0, params[1].limit)
         : method === "getBlock" ? { signatures: world.lists[Number(params[0])] ?? null }
@@ -1136,6 +1140,44 @@ for (const catchUp of [false, true]) {
       assert.equal(store.orderingUncertainFor("A"), positions.includes(undefined), name);
       assert.equal(store.historyStatus().conflicts, 0, name);
     }
+  });
+
+  test("after a stop and a restart, a slot with rows that the stop left behind takes positions only from a list that has them, catchUp " + catchUp, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "bark-fetch-stopped-synthetic-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "events.jsonl");
+    const logged: unknown[] = [];
+    /** A new store, fetcher and scheduler for one poll. It ends by itself, or only by the stop. */
+    const serve = async (rows: readonly string[], list: readonly string[], stopped = false) => {
+      let ready!: () => void;
+      const once = new Promise<void>((resolve) => { ready = resolve; });
+      const world = { rows: rows.map((signature) => listedRow(signature, 9)).reverse(), lists: { 9: list }, ...stopped ? { hold: ready } : {} };
+      const scheduler = startScheduler({
+        store: new FileEventStore(file), source: "pumpfun", intervalMs: 10, decode: buyOf, logger: { log: (...line: unknown[]) => { logged.push(line); } },
+        fetchBatch: slotFetcher(world, catchUp).fetchBatch, sleep: () => { ready(); return new Promise<void>(() => {}); },
+      });
+      await once;
+      await scheduler.stop();
+      logged.push(scheduler.status());
+      const store = new FileEventStore(file);
+      logged.push(store.historyStatus());
+      const stored = new Map(store.all().map((event) => [event.signature, event.transactionIndex]));
+      return {
+        prices: store.tradesFor("A").map(({ price }) => price), positions: ["t1", "t2", "t3"].map((signature) => stored.get(signature)),
+        uncertain: store.orderingUncertainFor("A"),
+      };
+    };
+    const unknown = [undefined, undefined, undefined];
+    assert.deepEqual(await serve(["t1", "t2", "t3"], [], true), { prices: [], positions: unknown, uncertain: false });
+    assert.deepEqual(new FileEventStore(file).historyStatus().unknownIntervals, [{ from: 9, to: 9, status: "unknown" }]);
+    // The next nodes do not know the second one yet. First the marker of the stopped process says so, and after that the journal.
+    for (let count = 0; count < 2; count += 1) {
+      assert.deepEqual(await serve(["t1", "t3"], ["t1", "t3"]), { prices: [1, 3], positions: unknown, uncertain: true });
+    }
+    // It comes alone. Its list is whole, but the other two have no position beside it. So nothing claims that it is the last one.
+    assert.deepEqual(await serve(["t2"], ["t1", "t2", "t3"]), { prices: [1, 2, 3], positions: unknown, uncertain: true });
+    assert.deepEqual(await serve(["t1", "t2", "t3"], ["t1", "t2", "t3"]), { prices: [1, 2, 3], positions: [0, 1, 2], uncertain: false });
+    assert.doesNotMatch(JSON.stringify(logged), /"t[123]"|fixture-address/, "neither a status nor a log line names a transaction");
   });
 
   test("after a restart, a transaction with several trades gives a position to all of them or to none in its slot, catchUp " + catchUp, async (t) => {
