@@ -142,14 +142,14 @@ export function createDevnetSignerSession(preview: DevnetPreview, cluster: Devne
         throw Error("Devnet signer refused");
       }
       // Stored before the key is used. Any later failure leaves the reservation open and stops the wallet.
-      await wallet?.reserve(expected, { amount, networkFee: networkFeeLamports, priorityFee: 0n, tip: 0n, rent: 0n });
+      const reservation = await wallet?.reserve(expected, { amount, networkFee: networkFeeLamports, priorityFee: 0n, tip: 0n, rent: 0n });
       requireUnchanged();
       try {
         const reply = await key.sign(expected.slice());
         if (!isUint8Array(reply) || reply.length !== 64) throw Error();
         signature = new Uint8Array(reply);
         if (!verifies(payer, expected, signature)) throw Error();
-        wallet?.signed(expected, signature);
+        wallet?.signed(reservation!, expected, signature);
       } catch {
         // Wallet errors can contain private details. Never attach the cause.
         throw Error("Devnet signer refused");

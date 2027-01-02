@@ -481,15 +481,15 @@ const WALLET_CHECKS = Object.freeze([
   ["W1", "cluster", "getGenesisHash from the fixed endpoint is the devnet hash, through requireCluster; mainnet and testnet are refused"],
   ["W2", "address", "the key file's address, read through BARK_DEVNET_KEYPAIR, equals the approved v2 plan's wallet, or for a v1 plan the full pinned address " + APPROVED_ADDRESS],
   ["W3", "balance cap", "balance <= " + sol(LIMITS.balanceCap) + ", or for a v2 plan its one funding of 4 SOL"],
-  ["W4", "room for the plan", "balance - plan total >= floor (floor >= " + sol(LIMITS.floorMin) + "); for a v2 plan all planned debits still fit the wallet's budget and its own floor"],
+  ["W4", "room for the plan", "balance - plan total >= floor (floor >= " + sol(LIMITS.floorMin) + "); for a v2 plan the verified balance - (plan total - spent) >= its own floor, and all planned debits still fit the wallet's budget"],
   ["W5", "no airdrop", "this script has no airdrop or faucet call; its RPC client refuses every method outside a read-only list"],
   ["W6", "no mainnet", "BARK_MAINNET_READ unset or 0; BARK_RPC_URL and BARK_DEVNET_RPC unset; endpoint fixed to " + ENDPOINT],
 ]);
-const HARD_STOPS = Object.freeze([
+const hardStops = (priorityPlusTip, source) => Object.freeze([
   ["S1", "boundary", "wrong cluster or RPC host"], ["S2", "boundary", "unknown program ID in a message or a landed transaction"],
   ["S3", "evidence", "detected program change (slot, hash or IDL)"], ["S4", "boundary", "unexpected signer"],
   ["S5", "evidence", "outcome unknown without both proofs; expiry alone is not proof"],
-  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(PRIORITY_PLUS_TIP.max) + " in one transaction (Money 15 A)"],
+  ["S6", "process", "spend above the step budget, the per-transaction limit or the plan total, or a priority fee plus tip above " + sol(priorityPlusTip) + " in one transaction (" + source + ")"],
   ["S7", "process", "balance below the floor, or above 10 SOL (4 SOL for a v2 plan)"], ["S8", "boundary", "any airdrop or replenish attempt"],
   ["S9", "boundary", "any mainnet endpoint, genesis or BARK_MAINNET_READ"], ["S10", "process", "evidence cannot be written"],
   ["S11", "evidence", "a non-zero Bark fee leg, or a fee configuration other than 0%"],
@@ -505,7 +505,8 @@ function describe(options, plan) {
     "Approved plan digest: " + (APPROVED_PLAN_SHA256 ?? "none recorded, so --send is refused")];
   lines.push(...planLines(plan), "", "Pre-send checks (D0, and again immediately before every send):");
   for (const [id, name, rule] of WALLET_CHECKS) lines.push("  " + id + " " + name + ": " + rule);
-  lines.push("  Before each send: worst case = amount + network fee + priority fee + rent; stop if it exceeds the step budget, "
+  // Only a v2 plan states tips. Its own limits replace the older ceiling of Money 15 A.
+  lines.push("  Before each send: worst case = amount + network fee + priority fee + " + (plan?.wallet ? "tip + " : "") + "rent; stop if it exceeds the step budget, "
     + "the per-transaction limit or the plan total (S6), or leaves the balance below the floor (S7).",
     "  Before each send: only admitted programs in the message (S2), exactly the expected signers (S4), programs unchanged since D0 (S3).",
     "", "Planned steps:");
@@ -515,7 +516,8 @@ function describe(options, plan) {
       "      " + step.what, "      evidence: " + step.file + "." + step.target + ".json; stops: " + step.stops);
   }
   lines.push("", "Hard stops (no retry, STOP record, close-out, exit 3):");
-  for (const [id, stopClass, text] of HARD_STOPS) lines.push("  " + id + " [" + stopClass + "] " + text);
+  const stops = plan?.wallet ? hardStops(plan.wallet.limits.priorityPlusTip, "the plan's own limit") : hardStops(PRIORITY_PLUS_TIP.max, "Money 15 A");
+  for (const [id, stopClass, text] of stops) lines.push("  " + id + " [" + stopClass + "] " + text);
   lines.push("", "Send path today: blocked.");
   for (const reason of sendBlockers({ plan, send: true, keypairSet: false, phaseLPassed: false })) lines.push("  - " + reason);
   lines.push("", "Dry run only. Devnet only, capped wallet, no key material read or printed; same-model review is not an audit.");
@@ -524,7 +526,8 @@ function describe(options, plan) {
 
 // ---- Network modes ----
 
-const READ_METHODS = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo", "getSignaturesForAddress", "getTransaction"];
+const READ_METHODS = ["getGenesisHash", "getSlot", "getBalance", "getAccountInfo", "getSignaturesForAddress", "getTransaction",
+  "getEpochInfo", "isBlockhashValid", "getSignatureStatuses"];
 /** Read-only JSON-RPC against the fixed endpoint. Any other method is refused (S8 covers airdrops). */
 async function rpc(method, params = []) {
   if (!READ_METHODS.includes(method)) throw new Stop("S8", "boundary", "RPC method outside the read-only list: " + method);
@@ -570,30 +573,59 @@ async function verifyCluster(context) {
   return hash;
 }
 
-async function readBalance(address = APPROVED_ADDRESS) {
-  const result = await rpc("getBalance", [address, { commitment: "finalized" }]);
-  if (!Number.isSafeInteger(result?.value) || result.value < 0 || !Number.isSafeInteger(result?.context?.slot))
+async function readBalance(address = APPROVED_ADDRESS, minContextSlot = 0) {
+  const result = await rpc("getBalance", [address, { commitment: "finalized", minContextSlot }]);
+  if (!Number.isSafeInteger(result?.value) || result.value < 0 || !Number.isSafeInteger(result?.context?.slot) || result.context.slot < minContextSlot)
     throw new Stop("READ", "evidence", "The balance is unreadable; it stays unknown, never 0");
   return { lamports: BigInt(result.value), slot: result.context.slot };
 }
 
-/** Finalized balance, and the wallet's exact change in every finalized transaction that names it. Anything unreadable stops. */
-async function readWallet(address) {
-  const { lamports: balance, slot } = await readBalance(address);
+/**
+ * One finalized snapshot: the balance, and the wallet's lamports before and after every transaction that names it, the
+ * oldest first. Anything unreadable stops. checkChain (packages/frontier-gates) then follows the balances from zero.
+ */
+async function readWallet(address, minContextSlot) {
+  const { lamports: balance, slot } = await readBalance(address, minContextSlot);
   const listed = await rpc("getSignaturesForAddress", [address, { commitment: "finalized", limit: 1000, minContextSlot: slot }]);
   const unreadable = () => new Stop("READ", "evidence", "The wallet history is unreadable or too long; it stays unknown, never empty");
   if (!Array.isArray(listed) || listed.length >= 1000) throw unreadable();
   const history = [];
-  for (const { signature } of listed) {
+  for (const { signature, slot: landed, err, confirmationStatus } of listed.reverse()) { // The RPC lists the newest first.
+    if (confirmationStatus !== "finalized" || err === undefined) throw unreadable();
     const found = await rpc("getTransaction", [signature, { commitment: "finalized", encoding: "json", maxSupportedTransactionVersion: 0 }]);
-    const loaded = found?.meta?.loadedAddresses;
+    if (found?.transaction?.signatures?.[0] !== signature || found.slot !== landed || found.meta?.err === undefined
+        || (found.meta.err === null) !== (err === null)) throw unreadable();
+    const loaded = found.meta.loadedAddresses;
     const at = [...found?.transaction?.message?.accountKeys ?? [], ...loaded?.writable ?? [], ...loaded?.readonly ?? []].indexOf(address);
-    const [before, after] = [found?.meta?.preBalances?.[at], found?.meta?.postBalances?.[at]];
+    const [before, after] = [found.meta.preBalances?.[at], found.meta.postBalances?.[at]];
     if (!Number.isSafeInteger(before) || !Number.isSafeInteger(after)) throw unreadable();
-    history.push({ signature, change: BigInt(after) - BigInt(before) });
+    history.push({ signature, slot: landed, failed: err !== null, paid: at === 0, before: BigInt(before), after: BigInt(after) });
   }
-  return { balance, history };
+  return { slot, balance, history };
 }
+
+/** A finalized block height and its slot, no older than `minContextSlot`. When that is unknown, this refuses too. */
+async function readHeight(minContextSlot) {
+  const { blockHeight, absoluteSlot: slot } = await rpc("getEpochInfo", [{ commitment: "finalized", minContextSlot }]) ?? {};
+  if (!Number.isSafeInteger(blockHeight) || !Number.isSafeInteger(slot) || !(slot >= minContextSlot))
+    throw new Stop("READ", "evidence", "The finalized block height is unreadable; it stays unknown");
+  return { blockHeight, slot };
+}
+/** The height comes second. The blockhash was valid in a finalized block. So its own block is no later than this height. */
+async function readBlockhash(blockhash) {
+  const found = await rpc("isBlockhashValid", [blockhash, { commitment: "finalized" }]);
+  const { blockHeight } = await readHeight(found?.context?.slot);
+  return { valid: found?.value, blockHeight };
+}
+/** The height comes first. A transaction that is past its limit by then, and absent from the later reads, can no longer land. */
+async function readOutcome({ reservation, wallet, message, signature }) {
+  const { blockHeight, slot } = await readHeight(0);
+  const found = signature === null ? undefined : await rpc("getSignatureStatuses", [[signature], { searchTransactionHistory: true }]);
+  return { reservation, wallet, message, signature, blockHeight, slot, status: found?.value?.[0], statusSlot: found?.context?.slot,
+    chain: await readWallet(wallet, slot) };
+}
+/** The reader that a disposable wallet trusts (DevnetWalletReader): reads at the fixed endpoint only. */
+export const walletReader = Object.freeze({ getGenesisHash: () => rpc("getGenesisHash"), readWallet, readBlockhash, readOutcome });
 
 async function readAccount(address) {
   const result = await rpc("getAccountInfo", [address, { encoding: "base64", commitment: "finalized" }]);
@@ -699,7 +731,7 @@ async function preflight(context, step) {
     pass("W1", { genesis: await verifyCluster(context) });
     const { wallet } = context.plan;
     if (wallet?.address === null) throw new Blocked("decision", "W2 not checked: the plan is an unbound draft and names no wallet");
-    const balance = await readBalance(wallet?.address);
+    let balance = await readBalance(wallet?.address);
     if (balance.lamports > (wallet?.limits.funding ?? LIMITS.balanceCap))
       throw new Stop("S7", "process", "The balance is above the " + (wallet ? "one funding of 4 SOL" : "10 SOL cap") + "; ask Charlie");
     pass("W3", { balanceLamports: balance.lamports, balanceSlot: balance.slot });
@@ -715,8 +747,10 @@ async function preflight(context, step) {
     if (!existsSync(SIGNER_CLI)) throw new Blocked("toolchain", "W2 not checked: the signer's Solana CLI is not installed (docs/frontier/devnet-signer.md)");
     const { loadDevnetSigner, openDevnetWallet } = await import("@bark/frontier-gates/keys");
     let address;
-    if (wallet) address = await preflightWallet(context, balance.lamports, openDevnetWallet, pass);
-    else {
+    if (wallet) {
+      balance = await preflightWallet(context, balance.lamports, openDevnetWallet, pass);
+      address = wallet.address;
+    } else {
       try {
         const signer = loadDevnetSigner(context.keypair);
         address = signer.publicKey;
@@ -735,22 +769,31 @@ async function preflight(context, step) {
   }
 }
 
-/** W2 and W4 for a v2 plan. Opening the wallet proves that it is fresh and funded once, and that its budget is intact. */
-async function preflightWallet(context, balance, openDevnetWallet, pass) {
-  const { wallet, bytes, runTotal, floor, admit } = context.plan;
+/**
+ * W2 and W4 for a v2 plan. Opening the wallet proves that it is fresh and funded once, and that its budget is intact. The
+ * snapshot checked there decides everything here. Returns its balance. `first` is D0's own earlier read and must agree.
+ */
+async function preflightWallet(context, first, openDevnetWallet, pass) {
+  const { bytes, runTotal, floor, admit } = context.plan;
+  let bound;
   try {
-    const bound = await openDevnetWallet(bytes, context.keypair, { getGenesisHash: () => rpc("getGenesisHash"), readWallet });
+    bound = await openDevnetWallet(bytes, context.keypair, walletReader);
     context.budget = bound.budget();
   } catch (error) {
     throw new Stop("W2", "boundary", "W2 failed: " + (["DevnetWalletRefused", "ClusterNotAllowed"].includes(error?.name) ? error.message
       : "the key file was refused or is not the plan's wallet"));
   }
   const { funded, spent, transactions, pending } = context.budget;
+  const { balance, slot } = bound.opened;
+  if (balance !== first) throw new Stop("READ", "evidence", "W4 failed: two finalized reads of the balance disagree, so nothing was projected");
   if (!funded) throw new Blocked("decision", "the wallet is recorded as fresh and not funded: send exactly 4 SOL once, then start a new run id");
   if (pending) throw new Stop("S5", "evidence", "Outcome unknown. Don't retry. The wallet's last reservation has no proven outcome");
+  // The plan total is the cumulative cap, so what is left of it is all that can still be debited.
+  if (balance - (runTotal - spent) < floor)
+    throw new Stop("S7", "process", "W4 failed: the balance less what is left of the plan total is below the floor");
   admit({ balance, spent, transactions: BigInt(transactions) });
-  pass("W4", { planTotalLamports: runTotal, spentLamports: spent, floorLamports: floor });
-  return wallet.address;
+  pass("W4", { balanceLamports: balance, balanceSlot: slot, planTotalLamports: runTotal, spentLamports: spent, floorLamports: floor });
+  return { lamports: balance, slot };
 }
 
 async function existing(context, step) {

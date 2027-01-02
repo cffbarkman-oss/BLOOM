@@ -90,9 +90,10 @@ Keep this order. A wallet funded before step 5 is refused for good.
    and not funded". This step writes the first budget record, in dry-run mode too.
 6. Charlie sends exactly 4 devnet SOL in one transaction and waits for its finalization. The script has no
    airdrop call.
-7. Run D0 again with a new run id. It passes only if the history shows that one funding.
-8. Each transaction is reserved, signed and then settled with the verdict of `recoveryVerdict`. While a verdict is
-   missing, the wallet stops with "Outcome unknown. Don't retry."
+7. Run D0 again with a new run id. It passes only if the history shows that one funding, from 0 to 4 SOL, as the
+   wallet's first transaction. What is left of the plan total must fit above the plan's floor too (check W4).
+8. Each transaction is reserved, signed and then settled. Nobody can tell the wallet an outcome: it reads the
+   [evidence](#how-an-outcome-is-proven) itself. Until that proves an outcome, it stops with "Outcome unknown. Don't retry."
 9. Retire the wallet after the run. A second funding is refused, and so is another plan for the same wallet.
 
 ### Plan format `bark.devnet-e2e-plan.v2`
@@ -125,9 +126,52 @@ one numbered file: `opened`, `funded`, then `reserved`, `signed` and `settled` f
 is created exclusively and synced to disk before the key is used, so of two processes only one can win. Each
 file ends with a digest that also covers all files before it. They hold public facts only, and no key or path.
 
-The wallet is refused when a record is missing, changed, out of order or writable by others. The finalized
-history must fit as well: it has to add up to the balance, hold one funding of 4 SOL, and explain every other change
-by a recorded reservation. Even a top-up of one lamport by somebody else therefore ends the wallet.
+A second record lies outside that directory: `.bark-devnet-wallets-latest/ADDRESS.json`, in the same home directory. It
+states how many records there are and the digest of the last one. Each step is written and synced in both places
+before anything can be signed. On every use the two must agree exactly. So a lost last record, a shorter copy, a deleted
+budget and a missing or changed second record all refuse the wallet, and a budget of the earlier format without
+a second record is refused too. Nothing is repaired or started again.
+
+A budget starts only when neither place knows the wallet and its finalized history is empty. If the process dies
+between the two writes, the wallet stays refused for good. That reservation then counts as unknown, and the rehearsal needs a fresh
+wallet and a new approval. Another process that looks between the two writes is refused for that moment.
+
+The wallet is also refused when a record is changed, out of order or writable by others.
+
+### Finalized history
+
+D0 and every reservation read one finalized snapshot: the balance, and the wallet's lamports before and after each
+transaction that names it. The transactions must form one unbroken line:
+
+- the first one is the funding, from exactly 0 to exactly 4 SOL;
+- each later one starts from the balance that the one before it left;
+- no balance on the way is below 0 or above 4 SOL, and the last one is the finalized balance;
+- every payment by the wallet and every change of its balance belongs to a recorded reservation.
+
+Net changes are not enough, because a funding from 5 to 9 SOL also adds 4. A list of 1,000 transactions may be cut off, so it is
+refused. So are duplicates, rows that are not finalized, unreadable balances and any snapshot that is older than the last proof.
+D0 also refuses when its own first balance read differs from this snapshot. Even a top-up of one lamport by a stranger
+ends the wallet for good.
+
+### How an outcome is proven
+
+`reserve` returns the identifier of the reservation, and `settle` takes only that identifier. The wallet then asks its own
+reader. The answer must repeat the identifier, wallet, message and signature. Evidence about anything else is refused.
+
+| Outcome | What the finalized evidence must show |
+| --- | --- |
+| `executed` | the status of the signature is finalized with `err: null`, and the history holds the same transaction |
+| `landed-failed` | the same with an error, and the transaction took its network and priority fee at most |
+| `not-executed` | the block height is above the message's limit, the signature has no status, and the history lacks the transaction |
+
+The limit is fixed at the reservation: the finalized block height at that time plus 150 blocks. The message's blockhash
+must be valid and finalized then, so the limit is never too low. The block height is read before the status and the
+balances. Otherwise a transaction could land between the two reads. At the limit itself it can still land.
+
+A reservation without a stored signature may still have been signed. It settles as `not-executed` only above the same
+limit, and only if every payment in the history is recorded. Missing, stale, contradictory or unavailable
+evidence leaves a reservation open. The proof is stored with the outcome and checked again on every use. An
+outcome never gives budget back.
 
 ### Key file
 
@@ -138,9 +182,11 @@ addresses in [denied-public-keys.json](denied-public-keys.json) are refused befo
 ### What this does not do
 
 - Nothing here sends a transaction. The rehearsal still lacks its transaction signer and its message builder.
-- The budget is made of ordinary files. Someone with this account could remove the newest records of a
-  transaction that never landed, and that stays unnoticed. Never edit, copy back or delete these files.
+- Both places of the budget are ordinary files of this account. Losing or rolling back either one is refused, and a
+  wallet that is open also refuses old copies of both. Matching old copies of both that are put back between two runs, for
+  example with the whole home directory, are not noticed until the transaction shows in the finalized history. Never
+  restore, edit or delete these files.
 - Use one host and one account. A second host has no budget for the wallet, so it refuses a wallet with history.
-- The checks trust the answers of the one fixed devnet endpoint. Missing or unreadable answers are refused.
+- The checks trust the answers of the one fixed devnet endpoint. Missing, unreadable or contradictory answers are refused.
 - v1 plans stay readable for offline replay and the read-only steps. They never lead to a send.
 - An outside audit has not seen this. It is for devnet only and not cleared for real funds.

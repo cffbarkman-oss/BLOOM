@@ -255,7 +255,7 @@ test("the devnet profile opens no session without a wallet that the approved pla
     for (const payer of payers) {
       const preview = { chain: "solana:devnet", recentHashHex, networkFeeLamports: 5_000n,
         message: transferCandidate(0, publicBytes(payer), recentHashHex, 1n).message };
-      const like = { address: payer, budget() {}, async reserve() {}, signed() {}, settle() {} };
+      const like = { address: payer, opened: {}, budget() {}, async reserve() {}, signed() {}, async settle() {} };
       for (const wallet of [undefined, null, like, Object.freeze({ ...like }), payer])
         assert.throws(() => createDevnetSignerSession(preview, unused, wallet), { message: "Devnet wallet binding required" });
     }
@@ -281,6 +281,7 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
   const script = `
     import assert from "node:assert/strict";
     import { createHash, createPrivateKey, sign } from "node:crypto";
+    import { readdirSync, rmSync } from "node:fs";
     import { join } from "node:path";
     const [url, gates, root, path, address, fixture] = process.argv.slice(1);
     const { openDevnetWalletForTest } = await import(new URL("./keys.js", gates));
@@ -292,18 +293,29 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     const { encodeBase58 } = await import("@bark/solana");
     const secret = createPrivateKey({ format: "der", type: "pkcs8",
       key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, 5)]) });
-    const history = [];
+    const history = [], height = { now: 1_000 };
+    const land = (signature, change, paid) => {
+      const before = history.at(-1)?.after ?? 0n;
+      history.push({ signature, slot: 100 + history.length, failed: false, paid, before, after: before + change });
+    };
     const cluster = {
       async getGenesisHash() { return devnetGenesis; },
       async isBlockhashValid() { return true; },
       async observeFee() { return 5_000n; },
-      async readWallet() { return { balance: history.reduce((sum, row) => sum + row.change, 0n), history: [...history] }; },
+      async readWallet() { return { slot: 9_000, balance: history.at(-1)?.after ?? 0n, history: [...history] }; },
+      async readBlockhash() { return { valid: true, blockHeight: height.now }; },
+      async readOutcome(query) {
+        const row = history.find(one => one.signature === query.signature);
+        return { ...query, blockHeight: height.now, slot: 9_000, statusSlot: 9_000, chain: await cluster.readWallet(),
+          status: query.signature === null ? undefined : row ? { slot: row.slot, confirmationStatus: "finalized", err: null } : null };
+      },
     };
+    const settle = () => wallet.settle(wallet.budget().reservation);
     const plan = Buffer.from(JSON.stringify({ schema: WALLET_PLAN_SCHEMA, wallet: { ...WALLET_TERMS, address } }, null, 2) + "\\n");
     const open = () => openDevnetWalletForTest(plan, path, cluster, join(root, "bin"),
       createHash("sha256").update(plan).digest("hex"), join(root, "budgets"));
     await open();
-    history.push({ signature: encodeBase58(new Uint8Array(64).fill(1)), change: 4_000_000_000n });
+    land(encodeBase58(new Uint8Array(64).fill(1)), 4_000_000_000n, false);
     const wallet = await open();
     const transfer = (amount, payer = address) => {
       const { message, unsigned } = transferCandidate(0, publicBytes(payer), fixtureBlockhash, amount);
@@ -325,17 +337,28 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     assert.equal((await bindDevnetSignerTransport(half.unsigned, first, cluster)).payer, address);
     const signature = await first.sign(half.message, key);
     assert.ok(verifies(address, half.message, signature));
-    assert.deepEqual(seen, { funded: true, spent: 500_000_000n, transactions: 1, pending: true });
-    await assert.rejects(start(half).sign(half.message, key), /^DevnetWalletRefused: Outcome unknown\\. Don't retry\\./);
+    const { reservation } = wallet.budget();
+    assert.deepEqual(seen, { funded: true, spent: 500_000_000n, transactions: 1, pending: true, reservation });
+    const stopped = () => assert.rejects(start(half).sign(half.message, key), /^DevnetWalletRefused: Outcome unknown\\. Don't retry\\./);
+    await stopped();
+    // A verdict without proof settles nothing, so the key is not asked again.
+    for (const word of ["not-executed", "executed", "landed-failed", undefined]) await assert.rejects(wallet.settle(word), { name: "DevnetWalletRefused" });
+    await assert.rejects(settle(), /The transaction can still land/);
+    await stopped();
     assert.equal(prompts, 1);
 
     // A wallet error after the reservation keeps it, and the next session stays blocked.
-    history.push({ signature: encodeBase58(signature), change: -500_000_000n });
-    wallet.settle("executed");
+    land(encodeBase58(signature), -500_000_000n, true);
+    assert.equal(await settle(), "executed");
     await assert.rejects(start(half).sign(half.message, { ...key, sign() { throw Error("wallet details"); } }), { message: "Devnet signer refused" });
-    assert.deepEqual(wallet.budget(), { funded: true, spent: 1_000_000_000n, transactions: 2, pending: true });
-    await assert.rejects(start(half).sign(half.message, key), /Outcome unknown/);
-    wallet.settle("not-executed");
+    const second = wallet.budget();
+    assert.deepEqual(second, { funded: true, spent: 1_000_000_000n, transactions: 2, pending: true, reservation: second.reservation });
+    assert.notEqual(second.reservation, reservation, "the same message again is another reservation");
+    await stopped();
+    // The failed signer may have kept a signature. Only the end of the message's life settles this.
+    await assert.rejects(settle(), /The transaction can still land/);
+    height.now = 1_151;
+    assert.equal(await settle(), "not-executed");
 
     // 0.2 SOL is left of 1.2 SOL. One lamport more never reaches the key; exactly the rest does.
     const over = transfer(199_995_001n), rest = transfer(199_995_000n);
@@ -343,6 +366,14 @@ test("a bound wallet is the only payer, and its budget is stored before its key 
     assert.equal(prompts, 1);
     await start(rest).sign(rest.message, key);
     assert.deepEqual([prompts, seen.spent], [2, 1_200_000_000n]);
+
+    // Without its last record the budget looks unused. The key is not asked, and no signature leaves.
+    height.now = 2_000;
+    assert.equal(await settle(), "not-executed");
+    const records = join(root, "budgets", address);
+    rmSync(join(records, readdirSync(records).sort().at(-1)));
+    await assert.rejects(start(rest).sign(rest.message, key), { name: "DevnetWalletRefused", message: /latest state disagree/ });
+    assert.equal(prompts, 2);
     console.log("checked");
   `;
   const child = spawnSync(process.execPath, ["--input-type=module", "-e", script,
