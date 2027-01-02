@@ -576,11 +576,11 @@ describe("request validation", () => {
 });
 
 describe("module surface", () => {
-  test("exports only the builder, the signer check and their constants", () => {
+  test("exports only the builder, its two checks and their constants", () => {
     assert.deepEqual(Object.keys(launchModule).sort(), [
       "LAUNCHLAB_BASE_MINT_DECIMALS", "LAUNCHLAB_FULL_BURN_SCALE", "LAUNCHLAB_GLOBAL_CONFIG_SEED",
       "LAUNCHLAB_LAUNCH_ACCOUNT_ROLES", "LAUNCHLAB_LAUNCH_IDL_RELEASE", "LaunchLabLaunchIxError",
-      "buildLaunchLabInitializeV2", "checkLaunchLabLaunchSigners",
+      "buildLaunchLabInitializeV2", "checkConfirmedLaunchLabLaunch", "checkLaunchLabLaunchSigners",
     ]);
     assert.ok(Object.isFrozen(LAUNCHLAB_LAUNCH_ACCOUNT_ROLES) && LAUNCHLAB_LAUNCH_ACCOUNT_ROLES.every(row => Object.isFrozen(row)));
     assert.ok(Object.isFrozen(LAUNCHLAB_GLOBAL_CONFIG_SEED) && Object.isFrozen(LAUNCHLAB_GLOBAL_CONFIG_SEED.sources));
