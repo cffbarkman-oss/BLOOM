@@ -16,6 +16,8 @@ export interface SearchResultItem {
   readonly kind: "token" | "project" | "profile" | "post" | "room";
   readonly subjectId: string;
   readonly title: string;
+  /** Profiles only. See the schema for when it is an exact match. */
+  readonly handle?: string;
   readonly ticker: string | null;
   readonly address: string | null;
   readonly label: "similar name" | null;
@@ -34,15 +36,17 @@ export interface SearchPage {
 export const searchSchemas = {
   SearchRankingComponents: obj({
     verifiedMatch: bool, exactAddress: bool,
-    textMatch: { ...nonnegative, maximum: 3, description: "3 exact name or ticker; 2 all exact words; 1 prefix or skeleton; 0 address only." },
+    textMatch: { ...nonnegative, maximum: 3, description: "3 exact name or ticker (for an item with a handle: only that handle); 2 all exact words; 1 prefix or skeleton; 0 address only." },
     recency: nullable(nonnegative),
     barkLaunched: nullable(bool),
   }),
   SearchResultItem: obj({
     id: str, kind: choices("token", "project", "profile", "post", "room"), subjectId: str, title: str,
+    handle: { ...str, pattern: "^[a-z0-9_]{1,32}$",
+      description: "The own handle of a profile, absent for every other kind. The item is an exact handle match only when components.textMatch is 3." },
     ticker: nullable(str), address: nullable(str), label: nullable(literal("similar name")),
     components: ref("SearchRankingComponents"),
-  }),
+  }, ["handle"]),
   SearchPage: obj({
     synthetic: literal(true), rankingVersion: str, items: array(ref("SearchResultItem")),
     total: nonnegative, suggestions: array(str), nextCursor: str,

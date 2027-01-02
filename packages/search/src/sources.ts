@@ -251,7 +251,7 @@ export class SearchSources {
     const grant = this.grant(subject, profile.privacy.visibility);
     if (!grant) return null;
     return { subject, doc: { synthetic: true, kind: "profile", id: profile.id, ownerId: profile.id, ...grant,
-      title: snippet(profile.displayName, 512), ticker: null, text: snippet(profile.handle + " " + plain(profile.bio), 4096),
+      title: snippet(profile.displayName, 512), handle: profile.handle, ticker: null, text: snippet(plain(profile.bio), 4096),
       address: null, observedAt: null, barkLaunched: null, verifiedProject: null } };
   }
 
