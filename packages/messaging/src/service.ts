@@ -113,10 +113,15 @@ function roomInput(input: RoomInput, enforceContentPolicy = true): RoomInput {
   return structuredClone(input);
 }
 
+type Relation = ReturnType<MessagingOptions["relationship"]>;
+/** Whether one person may invite or write to the other. A block by either side, an
+ * unknown person and any answer that is not a plain yes all say no. */
+function contactAllowed(relation: Relation): boolean { return relation === "friends" || relation === "others"; }
+
 interface ContentRevision { readonly original: string; readonly content: readonly MarkupNode[] }
 type GuardedWrite = Extract<MessagingRecord, { readonly abuse?: unknown }>;
 type Charge = {
-  readonly at: number; readonly actorId: string; readonly roomId?: string; readonly request?: boolean;
+  readonly at: number; readonly actorId: string; readonly roomId?: string; readonly request?: boolean; readonly invite?: boolean;
   readonly messageId?: string; readonly revision?: number; readonly accountCreatedAt?: number | null;
 };
 
@@ -127,6 +132,8 @@ interface State {
   readonly pairConversations: Map<string, Conversation>;
   readonly requests: Map<string, MessageRequest>;
   readonly pairRequests: Map<string, MessageRequest>;
+  /** Request id to the person who blocked it. Only that person is told. */
+  readonly requestBlocks: Map<string, string>;
   readonly messages: Map<string, Message>;
   readonly content: Map<string, ContentRevision>;
   readonly contentHistory: Map<string, Map<number, ContentRevision>>;
@@ -229,7 +236,7 @@ function requestDecision(prior: MessageRequest, by: string, decision: Exclude<Re
 function emptyState(): State {
   return {
     rooms: new Map(), memberships: new Map(), conversations: new Map(), pairConversations: new Map(),
-    requests: new Map(), pairRequests: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
+    requests: new Map(), pairRequests: new Map(), requestBlocks: new Map(), messages: new Map(), content: new Map(), contentHistory: new Map(), events: [], charges: [],
     abuseEvidence: new Map(), abuseHolds: new Map(), abuseAppeals: new Map(), throttleUntil: new Map(), recordIds: new Set(), abuseConfigured: false, lastAt: 0,
   };
 }
@@ -239,7 +246,8 @@ function emptyState(): State {
 function copyState(s: State): State {
   return {
     rooms: new Map(s.rooms), memberships: new Map(s.memberships), conversations: new Map(s.conversations), pairConversations: new Map(s.pairConversations),
-    requests: new Map(s.requests), pairRequests: new Map(s.pairRequests), messages: new Map(s.messages), content: new Map(s.content),
+    requests: new Map(s.requests), pairRequests: new Map(s.pairRequests), requestBlocks: new Map(s.requestBlocks),
+    messages: new Map(s.messages), content: new Map(s.content),
     contentHistory: new Map(s.contentHistory), events: [...s.events], charges: [...s.charges],
     abuseEvidence: new Map(s.abuseEvidence), abuseHolds: new Map(s.abuseHolds), abuseAppeals: new Map(s.abuseAppeals),
     throttleUntil: new Map(s.throttleUntil), recordIds: new Set(s.recordIds), abuseConfigured: s.abuseConfigured, lastAt: s.lastAt,
@@ -295,6 +303,8 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
               m.state === "active" ? (r.actorId !== m.principalId || (prior !== "invited" && r.actorId !== room.ownerId)) :
               m.state === "left" ? (!prior || (r.actorId !== m.principalId && r.actorId !== room.ownerId)) : true)) invalid();
         s.memberships.set(membershipKey(m.roomId, m.principalId), m);
+        // Each invite counts, also a new one after the person left. Accepting or leaving costs nothing.
+        if (m.state === "invited") s.charges.push({ at: r.at, actorId: r.actorId, invite: true });
         break;
       }
       case "conversation": {
@@ -333,6 +343,7 @@ function replay(records: readonly MessagingRecord[], s: State = emptyState()): S
           } else if (r.conversation !== null) invalid();
         } else if (r.conversation !== null) invalid();
         s.requests.set(req.id, req); s.pairRequests.set(k, req);
+        if (req.state === "blocked") s.requestBlocks.set(req.id, r.actorId);
         break;
       }
       case "sent":
@@ -476,7 +487,7 @@ export class MessagingService {
 
   constructor(private readonly repository: CommunityRepository<MessagingRecord>, private readonly clock: () => number,
     options: MessagingOptions) {
-    for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax"] as const) positive(options[k]);
+    for (const k of ["retentionSeconds", "windowSeconds", "accountMax", "roomMax", "requestMax", "inviteMax"] as const) positive(options[k]);
     // A deadline that can overflow is a fault of this setting, never of a sender.
     if (options.retentionSeconds > MAX_RETENTION_SECONDS) invalid();
     if (options.requestMax >= options.accountMax || typeof options.relationship !== "function" ||
@@ -659,6 +670,17 @@ export class MessagingService {
     if (!room || (room.ownerId !== principalId && (!membership || membership.state === "left"))) return denied();
     return room;
   }
+  /** Whether this person sees the room in their lists. Owners and active members
+   * always do. An invited person does while the invite is allowed. */
+  private roomListed(s: State, identity: CommunityIdentity, room: Room, relation = this.relations(identity)): boolean {
+    const principal = identity.principalId, state = getMember(s, room.id, principal)?.state;
+    return room.ownerId === principal || state === "active" || (state === "invited" && contactAllowed(relation(room.ownerId)));
+  }
+  /** The room for a read. A hidden invite is refused exactly like a room that does not exist. */
+  private listedRoom(s: State, identity: CommunityIdentity, roomId: string): Room {
+    const room = this.roomMetadata(s, roomId, identity.principalId);
+    return this.roomListed(s, identity, room) ? room : denied();
+  }
   private gate(room: Room, identity: CommunityIdentity, at: number): Eligibility {
     requireRoomCompliance(room);
     const eligibility = this.options.eligibility(structuredClone(room), identity, at);
@@ -668,6 +690,15 @@ export class MessagingService {
   private relationship(identity: CommunityIdentity, peerId: string) {
     if (identity.principalId === peerId) return denied();
     return this.options.relationship(identity, peerId);
+  }
+  /** One read asks the host once per person, so one list cannot contradict itself. */
+  private relations(identity: CommunityIdentity): (peerId: string) => Relation {
+    const asked = new Map<string, Relation>();
+    return peerId => {
+      const known = asked.get(peerId) ?? this.relationship(identity, peerId);
+      asked.set(peerId, known);
+      return known;
+    };
   }
   private conversationAllowed(s: State, identity: CommunityIdentity, conversation: Conversation): boolean {
     if (!conversation.participants.includes(identity.principalId)) return false;
@@ -706,12 +737,8 @@ export class MessagingService {
   /** Whether a message counts in the summary and the digest: active, and shown
    * to this reader by `messages`. One read asks the host once per author. */
   private counted(s: State, identity: CommunityIdentity): (m: Message) => boolean {
-    const hidden = this.listModeration(), asked = new Map<string, boolean>();
-    const blocked = (authorId: string): boolean => {
-      const known = asked.get(authorId) ?? this.relationship(identity, authorId) === "blocked";
-      asked.set(authorId, known);
-      return known;
-    };
+    const hidden = this.listModeration(), relation = this.relations(identity);
+    const blocked = (authorId: string): boolean => relation(authorId) === "blocked";
     return m => m.state === "active" && this.messageVisible(s, identity, m, hidden, blocked);
   }
   private abuse(s: Snapshot, identity: CommunityIdentity, at: number, message: Message & { state: "active" }): NonNullable<GuardedWrite["abuse"]> | undefined {
@@ -760,7 +787,7 @@ export class MessagingService {
     // Replay the accepted-event budgets, not HTTP attempts. Account charges
     // span scopes and request charges are a subset of account charges.
     for (const charge of s.charges) {
-      if (at - charge.at >= windowSeconds) continue;
+      if (charge.invite || at - charge.at >= windowSeconds) continue;
       if (charge.actorId === principalId) {
         accountTimes.push(charge.at);
         if (isRequest && charge.request) requestTimes.push(charge.at);
@@ -774,6 +801,14 @@ export class MessagingService {
     if (denied.length > 0) {
       throw new MessagingRateLimited(Math.max(...denied.map(budget => budget.retryAfterSeconds)), at);
     }
+  }
+  /** Invites have only this budget, over all rooms of the inviter. They do not
+   * count as written messages, and written messages do not count here. */
+  private inviteBudget(s: State, principalId: string, at: number): void {
+    const { windowSeconds, inviteMax } = this.options;
+    const times = s.charges.filter(charge => charge.invite && charge.actorId === principalId).map(charge => charge.at);
+    const budget = rollingBudget({ max: inviteMax, windowSeconds }, times, at);
+    if (!budget.allowed) throw new MessagingRateLimited(budget.retryAfterSeconds, at);
   }
   /** Host adapter preflight before reserving an idempotency fingerprint;
    * send/edit/create still revalidate before storing any content. */
@@ -800,11 +835,15 @@ export class MessagingService {
     if (active) {
       requireRoomCompliance(room);
       if (by === principalId) {
-        if (by !== room.ownerId && prior?.state !== "invited" && prior?.state !== "active") denied();
-        if (this.gate(room, identity, at).eligible !== true) denied();
+        if (!this.roomListed(s, identity, room) || this.gate(room, identity, at).eligible !== true) denied();
         state = "active";
+      } else if (prior?.state === "active" || prior?.state === "invited") {
+        // Nothing is sent, so the answer is the same before and after a block.
+        state = prior.state;
       } else {
-        state = prior?.state === "active" ? "active" : "invited";
+        if (!contactAllowed(this.relationship(identity, principalId))) denied();
+        this.inviteBudget(s, by, at);
+        state = "invited";
       }
     } else {
       if (!prior) denied();
@@ -816,21 +855,20 @@ export class MessagingService {
     return structuredClone(membership);
   }
   room(identity: CommunityIdentity, roomId: string): Room {
-    const principal = actor(identity), s = this.state();
-    return structuredClone(this.roomMetadata(s, roomId, principal));
+    actor(identity); const s = this.state();
+    return structuredClone(this.listedRoom(s, identity, roomId));
   }
   rooms(identity: CommunityIdentity): readonly Room[] {
-    const principal = actor(identity), s = this.state();
-    return structuredClone([...s.rooms.values()].filter(room => room.ownerId === principal ||
-      ["active", "invited"].includes(getMember(s, room.id, principal)?.state ?? "")));
+    actor(identity); const s = this.state(), relation = this.relations(identity);
+    return structuredClone([...s.rooms.values()].filter(room => this.roomListed(s, identity, room, relation)));
   }
   memberships(identity: CommunityIdentity, roomId: string): readonly Membership[] {
-    const principal = actor(identity), s = this.state(), room = this.roomMetadata(s, roomId, principal);
+    const principal = actor(identity), s = this.state(), room = this.listedRoom(s, identity, roomId);
     return structuredClone([...s.memberships.values()].filter(m => m.roomId === roomId &&
       (room.ownerId === principal || m.principalId === principal)));
   }
   eligibility(identity: CommunityIdentity, roomId: string): Eligibility {
-    const principal = actor(identity), s = this.state(), room = this.roomMetadata(s, roomId, principal);
+    actor(identity); const s = this.state(), room = this.listedRoom(s, identity, roomId);
     return structuredClone(this.gate(room, identity, s.at));
   }
   openConversation(identity: CommunityIdentity, peerId: string, conversationId = "dm-" + randomUUID()): Conversation {
@@ -848,17 +886,26 @@ export class MessagingService {
   }
   request(identity: CommunityIdentity, peerId: string, requestId = "request-" + randomUUID()): MessageRequest {
     const principal = actor(identity); id(peerId); id(requestId);
-    const s = this.state(), at = s.at, k = pairKey(principal, peerId);
-    if (this.relationship(identity, peerId) !== "others" || s.pairRequests.get(k)?.state === "blocked") denied();
-    if (s.pairRequests.has(k) || s.requests.has(requestId)) conflict();
+    const s = this.state(), at = s.at, earlier = s.pairRequests.get(pairKey(principal, peerId));
+    const relation = this.relationship(identity, peerId);
+    // A repeat of the sender's own request conflicts before and after a social
+    // block alike. Another answer would tell the sender about the block.
+    const repeated = earlier?.senderId === principal && relation !== "friends";
+    if ((relation !== "others" && !repeated) || earlier?.state === "blocked") denied();
+    if (earlier || s.requests.has(requestId)) conflict();
     this.budget(s, principal, at, undefined, true);
     const request: MessageRequest = { id: requestId, senderId: principal, recipientId: peerId, createdAt: at, updatedAt: at, state: "pending" };
     this.append(s, { ...this.base(at, principal), kind: "request", request });
     return structuredClone(request);
   }
   requests(identity: CommunityIdentity): readonly MessageRequest[] {
-    const principal = actor(identity), s = this.state();
-    return structuredClone([...s.requests.values()].filter(request => request.senderId === principal || request.recipientId === principal));
+    const principal = actor(identity), s = this.state(), relation = this.relations(identity);
+    return structuredClone([...s.requests.values()].filter(request => {
+      if (request.senderId !== principal && request.recipientId !== principal) return false;
+      if (request.state === "blocked") return s.requestBlocks.get(request.id) === principal;
+      // The sender's own row stays as it is: it never says that the recipient blocked them.
+      return request.state !== "pending" || request.senderId === principal || contactAllowed(relation(request.senderId));
+    }));
   }
   decideRequest(identity: CommunityIdentity, requestId: string, decision: Exclude<RequestState, "pending">,
     conversationId = "dm-" + randomUUID()): MessageRequest {

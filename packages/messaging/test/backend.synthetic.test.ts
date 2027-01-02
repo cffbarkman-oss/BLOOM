@@ -23,7 +23,7 @@ const alice = user("alice", true);
 const bob = user("bob");
 const moderator: CommunityIdentity = { ...user("moderator"), roles: [{ role: "bark-moderator" }] };
 const config: MessagingBackendOptions = {
-  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2,
+  retentionSeconds: 120, windowSeconds: 60, accountMax: 20, roomMax: 20, requestMax: 2, inviteMax: 20,
   holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 20,
 };
 

@@ -180,7 +180,7 @@ function socialSetup(t: TestContext) {
   const reviewers = { isAssigned: (id: string) => id === principal("reviewer") };
   const backend = SocialBackend.memory(clock, { reviewers });
   const messaging = MessagingBackend.memory(backend, clock, {
-    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3,
+    retentionSeconds: 300, windowSeconds: 60, accountMax: 15, roomMax: 10, requestMax: 3, inviteMax: 15,
     holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10, reviewers,
   });
   const store = countedStore();

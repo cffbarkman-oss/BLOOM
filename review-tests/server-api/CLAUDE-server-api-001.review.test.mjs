@@ -16,7 +16,7 @@ test("listing a room does not re-validate every report once per message", () => 
   const iso = () => new Date(now * 1000).toISOString();
   let port, moderation, lookups = 0;
   const service = new MessagingService(new InMemoryCommunityRepository(iso), clock, {
-    retentionSeconds: 100_000, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100_000, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "others",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
     moderation: (id) => moderation.isHidden(id),
@@ -54,7 +54,7 @@ test("a wired moderation snapshot is read once per page and still hides moderate
   const iso = () => new Date(clock() * 1000).toISOString();
   let port, moderation, single = 0, snapshots = 0, lookups = 0;
   const service = new MessagingService(new InMemoryCommunityRepository(iso), clock, {
-    retentionSeconds: 100_000, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100_000, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "others",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
     moderation: (id) => { single++; return moderation.isHidden(id); },
@@ -84,7 +84,7 @@ test("a wired moderation snapshot is read once per page and still hides moderate
   assert.equal(service.events(bob, scope, { limit: 100 }).items.some(e => e.messageId === sent[1]), false);
   assert.equal(snapshots, 1);
   assert.throws(() => new MessagingService(new InMemoryCommunityRepository(iso), clock, {
-    retentionSeconds: 100, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 60, accountMax: 10, roomMax: 10, requestMax: 2, inviteMax: 1000,
     relationship: () => "others", eligibility: () => ({ eligible: true, reason: "eligible" }),
     moderationSnapshot: () => () => false,
   }), /Invalid messaging input/, "a snapshot alone would leave single-message checks unmoderated");
@@ -100,7 +100,7 @@ test("a report filed before an edit is reviewed and decided on its filed revisio
   const iso = () => new Date(now * 1000).toISOString();
   let port, moderation;
   const service = new MessagingService(new InMemoryCommunityRepository(iso), clock, {
-    retentionSeconds: 100, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2,
+    retentionSeconds: 100, windowSeconds: 60, accountMax: 1000, roomMax: 1000, requestMax: 2, inviteMax: 1000,
     relationship: () => "others",
     eligibility: () => ({ eligible: true, reason: "eligible" }),
     moderation: (id) => moderation.isHidden(id),

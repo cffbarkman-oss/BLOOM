@@ -15,6 +15,8 @@ export interface MessagingBackendOptions extends GateConfig {
   readonly accountMax: number;
   readonly roomMax: number;
   readonly requestMax: number;
+  /** Most room invites per person and window, over all rooms of that person. */
+  readonly inviteMax: number;
   readonly allowedHosts?: readonly string[];
   readonly abuse?: AbusePolicy;
   /** Trusted host age evidence, never a room/client DTO. */
@@ -52,7 +54,7 @@ export class MessagingBackend {
     let moderationPort: MessageModerationPort | undefined;
     this.service = new MessagingService(repositories.domain, clock, {
       retentionSeconds: options.retentionSeconds, windowSeconds: options.windowSeconds,
-      accountMax: options.accountMax, roomMax: options.roomMax, requestMax: options.requestMax,
+      accountMax: options.accountMax, roomMax: options.roomMax, requestMax: options.requestMax, inviteMax: options.inviteMax,
       allowedHosts: options.allowedHosts,
       abuse: options.abuse,
       accountCreatedAt: options.accountCreatedAt,

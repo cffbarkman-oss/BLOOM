@@ -47,7 +47,7 @@ function world(overrides: Partial<MessagingOptions> = {}, fallback = false) {
   const hidden = new Set<string>(), blocked = new Set<string>();
   const pair = (a: string, b: string) => [a, b].sort().join(" ");
   const options: MessagingOptions = {
-    retentionSeconds: RETENTION, windowSeconds: 1, accountMax: 500, roomMax: 500, requestMax: 5,
+    retentionSeconds: RETENTION, windowSeconds: 1, accountMax: 500, roomMax: 500, requestMax: 5, inviteMax: 500,
     relationship: (identity, peerId) => blocked.has(pair(identity.principalId, peerId)) ? "blocked" :
       pair(identity.principalId, peerId) === pair(ann.principalId, ben.principalId) ? "friends" : "others",
     eligibility: () => allowed, moderation: id => hidden.has(id), ...overrides,
@@ -393,7 +393,7 @@ test("in the composed backend a project grant, a block and an owner hide decide 
   for (const [i, who] of [owner, reader, writer].entries())
     social.service.upsertProfile(who, { handle: "synthetic" + i, displayName: "Synthetic", bio: "Synthetic profile" });
   const { service: s, moderation } = MessagingBackend.memory(social, () => at, {
-    retentionSeconds: RETENTION, windowSeconds: 60, accountMax: 20, roomMax: 40, requestMax: 2, holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10 });
+    retentionSeconds: RETENTION, windowSeconds: 60, accountMax: 20, roomMax: 40, requestMax: 2, inviteMax: 20, holderFreshnessSeconds: 10, subscriptionFreshnessSeconds: 10 });
   s.createRoom(owner, { kind: "project", projectId: project, title: "Synthetic" }, room.id);
   for (const guest of [reader, writer]) { s.setMembership(owner, room.id, guest.principalId, true); s.setMembership(guest, room.id, guest.principalId, true); }
   for (const [who, id] of [[owner, "m1"], [writer, "m2"], [owner, "m3"], [writer, "m4"]] as const) { at += 1; s.send(who, room, "Synthetic " + id, id); }
