@@ -17547,6 +17547,7 @@ Required fields: `synthetic`, `acknowledged`, `id`, `acknowledgedAt`.
 | Field | Required | Schema |
 | --- | --- | --- |
 | `acknowledgedAt` | required | [Inline schema 48](#inline-schema-48) |
+| `alert` | optional | `string`; Only on a lifecycle notice to a launch's creator. It says what was recorded when the notice was made. It is not the launch's status now. A lifecycle notice without it only says that a status changed.; `enum` `["launch-stage-recorded","launch-graduated","launch-needs-review"]` |
 | `body` | required | `string` |
 | `category` | required | `string`; `enum` `["launch","lifecycle","claims","social","support","moderation","wallet-activity","market-alert"]` |
 | `createdAt` | required | `integer`; `minimum` `0` |
