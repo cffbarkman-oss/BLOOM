@@ -20,6 +20,10 @@
 
 import type { MigrationVenue } from "./config.js";
 
+// The readiness view reads this policy, so the package exports it from here. The two modules import each
+// other, which is safe: neither calls the other while it loads.
+export * from "./launch-migration-readiness.js";
+
 const BPS = 10_000;
 
 export type LeftoverReceiver = "creator" | "treasury" | "burn";

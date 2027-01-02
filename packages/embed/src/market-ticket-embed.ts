@@ -110,7 +110,7 @@ function unavailable(reason: MarketTicketUnavailableReason): MarketTicketEmbedVi
   return Object.freeze({ state: "unavailable", reason, message: "Ticket unavailable" });
 }
 
-// The next three checks are shared with the bridge status view. The package index does not export them.
+// The bridge views share the next three checks and `isMint`. The package index does not export them.
 
 export function isObject(value: unknown): value is object {
   return value !== null && typeof value === "object";
@@ -144,7 +144,7 @@ function isUnits(value: unknown): value is string {
  * the mint before the policy, so an address is what gets as far as the missing policy. No
  * signature is computed on the way.
  */
-function isMint(value: unknown): value is string {
+export function isMint(value: unknown): value is string {
   const probe = verifyEmbed({ partnerId: "market-ticket-probe", mint: value, theme: "dark", expiresAt: 0 }, null, 0);
   return probe.ok === false && probe.reason === "invalid-policy";
 }

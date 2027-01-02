@@ -25,14 +25,15 @@ test("synthetic ledger record parser distinguishes wire strings from typed value
   for (const input of [null, [], synthetic.huge, synthetic.unsafe, "-1",
     { ...wire, ...synthetic.reserved }, { ...wire, kind: synthetic.huge },
     { ...wire, amount: synthetic.unsafe }, { ...wire, amount: "-01" },
-    { ...wire, amount: "-0" }, { ...wire, amount: "-1\n" },
+    { ...wire, amount: "-0" }, { ...wire, amount: "-1\n" }, { ...wire, amount: "-1" },
     { ...wire, asset: { ...wire.asset, decimals: synthetic.unsafe } },
     { ...wire, asset: { ...wire.asset, ...synthetic.reserved } },
   ]) assert.throws(() => parseRecord(input, true));
   assert.throws(() => parseRecord({ ...record, amount: "-1" }, false));
-  // Codec records signed supplied facts without policy or settlement calculations.
-  const signed = syntheticJournal({ amount: -9007199254740993n });
-  assert.deepEqual(decodeRecord(encodeRecord(signed)), signed);
+  // The sign alone decides here: the same wide magnitude is kept to the last unit.
+  const wide = syntheticJournal({ amount: 9007199254740993n });
+  assert.deepEqual(decodeRecord(encodeRecord(wide)), wide);
+  assert.throws(() => parseRecord({ ...wide, amount: -wide.amount }, false), /nonnegative ledger quantity: amount/);
   assert.deepEqual(parseRecord(wire, true), record);
 });
 

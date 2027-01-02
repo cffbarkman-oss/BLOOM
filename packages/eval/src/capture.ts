@@ -75,8 +75,8 @@ export function structuredLabel(observation: LaunchObservation, verifier: string
 
 export interface LaunchReplay {
   capture: CaptureReplay;
-  /** One label per observation, by mint and then by capture time. Empty for a truncated or corrupt
-   * capture. For an unframed one the labels are there, but nothing shows that they are all of them. */
+  /** One label per observation, by mint and then by capture time. Empty for a partial, truncated or
+   * corrupt capture. For an unframed one the labels are there, but nothing shows that they are all of them. */
   labels: StructuredLabel[];
 }
 

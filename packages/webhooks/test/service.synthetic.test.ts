@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
 import { test, type TestContext } from "node:test";
-import { WebhookService, WebhookInputError } from "../src/service.js";
+import { WebhookService, WebhookInputError, type WebhookServiceOptions } from "../src/service.js";
 import { signWebhook, verifyWebhookSignature } from "../src/signatures.js";
 import type { WebhookEvent } from "../src/types.js";
 import type { WebhookRequest } from "../src/transport.js";
@@ -120,7 +120,7 @@ test("updates invalidate pending envelopes and the worker disallows parallel or 
   } });
   const { subscription } = service.create("alice", input);
   service.enqueue(event, 10);
-  service.update("alice", subscription.id, { ...input });
+  service.update("alice", subscription.id, { ...input, url: "https://receiver.example/moved" });
   await service.runDue(10);
   assert.equal(calls, 0);
   service.enqueue({ ...event, id: "next-event" }, 10);
@@ -243,8 +243,8 @@ test("a throwing or reentrant permission port cannot authorize a stale subscript
   service.enqueue(event, 10);
   reenter = true;
   assert.equal(await service.runDue(10), 0);
-  assert.equal(calls, 0);
-  assert.equal(service.logs("alice", subscriptionId)?.[0].outcome, "cancelled");
+  assert.equal(calls, 0); // The refused update makes the port throw: no answer, so the delivery waits unsent.
+  assert.deepEqual(service.logs("alice", subscriptionId)?.map(row => [row.outcome, row.attempt]), [["retry", 0]]);
 });
 
 test.todo("TODO(frontier: F14) Q05/Q08 approved outbound disclosure, durable retry and replay, retention and revocation");
@@ -370,3 +370,217 @@ async function attemptTimeChecks(t: TestContext): Promise<void> {
     assert.deepEqual(service.logs("alice", subscription.id)!.map(row => row.outcome), ["delivered"]);
   });
 }
+
+// Permission checks without an answer (b69-l4-d04). "Could not check" is no refusal: the delivery stays pending.
+// These two imports sit here and not at the top, so that the registered line numbers above stay unchanged.
+import { MarketAlertService } from "@bark/alerts";
+import { NotificationEngine } from "@bark/notify";
+type Answer = "allow" | "refuse" | "throw" | { readonly value: unknown };
+/** A service with a scripted permission port and endpoint. `port.answer` and `port.status` script them, and `port.asked`
+ * lists every check.
+ * With base delay 2 and no jitter, the waits after unanswered checks one to four are 1, 2, 4 and 8 seconds. */
+function checked(options: Partial<WebhookServiceOptions> = {}) {
+  const port: { answer: Answer | ((ownerId: string) => Answer); asked: string[]; status: number } = { answer: "allow", asked: [], status: 204 };
+  const requests: WebhookRequest[] = [];
+  const service = new WebhookService({ synthetic: true, baseDelaySeconds: 2, random: () => 0,
+    allows: ownerId => {
+      port.asked.push(ownerId);
+      const answer = typeof port.answer === "function" ? port.answer(ownerId) : port.answer;
+      if (answer === "throw") throw new Error("private check diagnostic");
+      return typeof answer === "object" ? answer.value as boolean : answer === "allow";
+    },
+    transport: async request => { requests.push(request); return port.status; }, ...options });
+  const lines = (ownerId: string, id: string) => service.logs(ownerId, id)!.map(row => [row.at, row.attempt, row.outcome, row.status]);
+  return { service, port, requests, lines };
+}
+
+test("a check that throws once keeps the delivery pending, then it is sent once under the same delivery ID", async () => {
+  const { service, port, requests, lines } = checked({ maxDeliveries: 1 });
+  const { subscription } = service.create("alice", input);
+  assert.equal(service.enqueue(event, 10), 1);
+  port.answer = "throw";
+  assert.equal(await service.runDue(10), 0);
+  assert.equal(requests.length, 0);
+  assert.deepEqual(lines("alice", subscription.id), [[10, 0, "retry", undefined]]);
+  const [waiting] = service.logs("alice", subscription.id)!;
+  assert.equal(Object.hasOwn(waiting!, "status"), false);
+  assert.equal(JSON.stringify(waiting).includes("private check diagnostic"), false);
+  // Still pending: it is a duplicate for the same event, and it holds the only place in the queue.
+  port.answer = "allow";
+  assert.equal(service.enqueue(event, 10), 0);
+  assert.throws(() => service.enqueue({ ...event, id: "observation-two" }, 10), WebhookInputError);
+  // Before its new due time it is neither checked nor sent.
+  port.asked.length = 0;
+  assert.equal(await service.runDue(10), 0);
+  assert.deepEqual(port.asked, []);
+  assert.equal(await service.runDue(11), 1);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0]!.headers["idempotency-key"], waiting!.deliveryId);
+  assert.equal(JSON.parse(requests[0]!.body).deliveryId, waiting!.deliveryId);
+  assert.deepEqual(lines("alice", subscription.id), [[10, 0, "retry", undefined], [11, 1, "delivered", 204]]);
+  assert.deepEqual(new Set(service.logs("alice", subscription.id)!.map(row => row.deliveryId)), new Set([waiting!.deliveryId]));
+  // Delivered is final and frees the place in the queue.
+  assert.equal(await service.runDue(1000), 0);
+  assert.equal(service.enqueue({ ...event, id: "observation-two" }, 1000), 1);
+});
+
+test("a delivery is cancelled unsent after five checks in a row without an answer", async () => {
+  // A throw and an answer other than true or false are the same: nobody said yes, and nobody said no.
+  const unanswered: Answer[] = ["throw", ...[undefined, null, 0, 1, "true", {}, Promise.resolve(true)].map(value => ({ value }))];
+  for (const answer of unanswered) {
+    // The limit is separate from maxAttempts, which counts sends.
+    const { service, port, requests, lines } = checked({ maxAttempts: 1 });
+    const { subscription } = service.create("alice", input);
+    assert.equal(service.enqueue(event, 10), 1);
+    Object.assign(port, { answer, asked: [] });
+    for (let now = 10; now <= 60; now++) assert.equal(await service.runDue(now), 0);
+    assert.deepEqual(lines("alice", subscription.id), [[10, 0, "retry", undefined], [11, 0, "retry", undefined],
+      [13, 0, "retry", undefined], [17, 0, "retry", undefined], [25, 0, "cancelled", undefined]]);
+    assert.equal(port.asked.length, 5);
+    // Cancelled is final, so a later positive answer neither sends it nor queues the event again.
+    port.answer = "allow";
+    assert.equal(service.enqueue(event, 61), 0);
+    assert.equal(await service.runDue(61), 0);
+    assert.equal(requests.length, 0);
+  }
+});
+
+test("a positive answer restarts the count of unanswered checks, not the count of sends", async () => {
+  const { service, port, requests, lines } = checked({ maxAttempts: 2 });
+  const { subscription } = service.create("alice", input);
+  service.enqueue(event, 10);
+  port.answer = "throw";
+  for (const now of [10, 11, 13, 17]) assert.equal(await service.runDue(now), 0);
+  Object.assign(port, { answer: "allow", status: 503 });
+  assert.equal(await service.runDue(25), 1);
+  port.answer = "throw";
+  for (const now of [26, 27, 29, 33]) assert.equal(await service.runDue(now), 0);
+  port.answer = "allow";
+  assert.equal(await service.runDue(41), 1);
+  assert.equal(requests.length, 2);
+  // Each unanswered check repeats the number of sends so far. Only the second failed send is the dead-letter.
+  assert.deepEqual(lines("alice", subscription.id).map(([, attempt, outcome, status]) => [attempt, outcome, status]), [
+    ...Array(4).fill([0, "retry", undefined]), [1, "retry", 503], ...Array(4).fill([1, "retry", undefined]), [2, "dead-letter", 503]]);
+});
+
+test("a refusal cancels at once, even after an unanswered check", async () => {
+  for (const first of ["refuse", "throw"] as const) {
+    const { service, port, requests, lines } = checked();
+    const { subscription } = service.create("alice", input);
+    service.enqueue(event, 10);
+    Object.assign(port, { answer: first, asked: [] });
+    assert.equal(await service.runDue(10), 0);
+    port.answer = "refuse";
+    assert.equal(await service.runDue(11), 0);
+    const refusedAt = first === "refuse" ? 10 : 11;
+    assert.deepEqual(lines("alice", subscription.id), [
+      ...(first === "throw" ? [[10, 0, "retry", undefined]] : []), [refusedAt, 0, "cancelled", undefined]]);
+    assert.equal(port.asked.length, first === "refuse" ? 1 : 2);
+    port.answer = "allow";
+    assert.equal(await service.runDue(1000), 0);
+    assert.equal(requests.length, 0);
+  }
+});
+
+test("with 100 failing checks of one owner, another owner's delivery still goes out in that tick", async () => {
+  const { service, port, requests, lines } = checked();
+  const alice = service.create("alice", input).subscription;
+  const bob = service.create("bob", input).subscription;
+  for (let index = 0; index < 100; index++) assert.equal(service.enqueue({ ...event, id: `alice-${index}` }, 10), 1);
+  assert.equal(service.enqueue({ ...event, id: "bob-one", recipientIds: ["bob"] }, 10), 1);
+  Object.assign(port, { answer: (ownerId: string): Answer => ownerId === "alice" ? "throw" : "allow", asked: [] });
+  assert.equal(await service.runDue(10), 1);
+  assert.deepEqual(requests.map(request => JSON.parse(request.body).eventId), ["bob-one"]);
+  assert.deepEqual(lines("bob", bob.id), [[10, 1, "delivered", 204]]);
+  // Alice used her ten places on failing checks. The other 90 were not asked about, so nothing is recorded for them.
+  assert.deepEqual(port.asked, [...Array(10).fill("alice"), "bob"]);
+  assert.deepEqual(lines("alice", alice.id), Array(10).fill([10, 0, "retry", undefined]));
+  // Nothing was lost. Each of the 100 is sent exactly once after the check answers again.
+  port.answer = "allow";
+  for (let now = 11; now <= 20; now++) assert.equal(await service.runDue(now), 10);
+  assert.equal(await service.runDue(1000), 0);
+  assert.equal(new Set(requests.map(request => request.headers["idempotency-key"])).size, 101);
+  assert.equal(requests.length, 101);
+});
+
+test("a check that throws while queueing queues nothing, and the same event can be queued later", async () => {
+  const { service, port, requests, lines } = checked();
+  const alice = service.create("alice", input).subscription;
+  service.create("bob", { ...input, url: "https://receiver.example/bob" });
+  const shared = { ...event, recipientIds: ["alice", "bob"] };
+  port.answer = "throw";
+  assert.equal(service.enqueue(shared, 10), 0);
+  // Only bob's check answers now, so only bob's copy is queued.
+  port.answer = ownerId => ownerId === "alice" ? "throw" : "allow";
+  assert.equal(service.enqueue(shared, 10), 1);
+  port.answer = "allow";
+  assert.equal(await service.runDue(10), 1);
+  assert.deepEqual(requests.map(request => request.url), ["https://receiver.example/bob"]);
+  assert.deepEqual(service.logs("alice", alice.id), []);
+  // Nothing was recorded for alice, so the same event is no duplicate for her. Bob has his copy already.
+  assert.equal(service.enqueue(shared, 11), 1);
+  port.answer = "throw";
+  assert.equal(await service.runDue(11), 0);
+  port.answer = "allow";
+  assert.equal(await service.runDue(12), 1);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1]!.url, input.url);
+  assert.deepEqual(lines("alice", alice.id), [[11, 0, "retry", undefined], [12, 1, "delivered", 204]]);
+});
+
+test("an update or deletion while a delivery waits for another check still withdraws it", async () => {
+  for (const change of ["update", "delete"] as const) {
+    const { service, port, requests, lines } = checked();
+    const { subscription } = service.create("alice", input);
+    service.enqueue(event, 10);
+    port.answer = "throw";
+    assert.equal(await service.runDue(10), 0);
+    port.answer = "allow";
+    if (change === "update") service.update("alice", subscription.id, { ...input, url: "https://receiver.example/new" });
+    else assert.equal(service.delete("alice", subscription.id), true);
+    assert.equal(await service.runDue(11), 0);
+    assert.equal(requests.length, 0);
+    if (change === "update") assert.deepEqual(lines("alice", subscription.id), [[10, 0, "retry", undefined], [11, 0, "cancelled", undefined]]);
+    else assert.equal(service.logs("alice", subscription.id), null);
+  }
+});
+
+test("a market alert waits when its own check fails, and a definite refusal of that check stands", async t => {
+  const asset = { chain: "synthetic-chain", address: "synthetic-token" };
+  const rule = { asset, metric: "price", intervalSeconds: 60, unit: "quote:synthetic-quote-per-base-unit",
+    sourceId: "market-candles-finalized", cooldownSeconds: 0, condition: { kind: "above", threshold: "10" } } as const;
+  const source = new MarketAlertService({ synthetic: true });
+  source.create("alice", { assets: [asset], rules: [rule] });
+  const notifications = new NotificationEngine({ synthetic: true, retentionSeconds: 600, dedupeWindowSeconds: 0, maxEntries: 100 },
+    undefined, source);
+  // Quiet hours cover 180 to 239 seconds.
+  notifications.setPreference("alice", { category: "market-alert", enabled: true, channel: "webhook",
+    quietHours: { timeZone: "UTC", start: "00:03", end: "00:04" } });
+  const fires = ([[60, "9"], [120, "11"]] as const).flatMap(([closedAt, numerator]) => source.ingest({ synthetic: true, asset,
+    metric: "price", intervalSeconds: 60, closedAt, sourceId: rule.sourceId, unit: rule.unit, value: { numerator, denominator: "1" },
+    sourceHref: `/v1/market/synthetic-token/candles?chain=synthetic-chain&interval=1m&commitment=finalized&from=${closedAt - 60}&to=${closedAt}`,
+  }, closedAt));
+  assert.equal(fires.length, 1);
+  notifications.ingestMarketAlert(fires[0]!, 120);
+  const build = () => {
+    const parts = checked({ marketAlerts: notifications });
+    const { subscription } = parts.service.create("alice", { ...input, scopes: ["alert.fired"] });
+    assert.equal(parts.service.enqueueMarketAlert(fires[0]!, 120), 1);
+    return { ...parts, id: subscription.id };
+  };
+  const failing = build(), quiet = build();
+  // The host allows it, but the notification engine cannot answer.
+  const engine = t.mock.method(notifications, "marketWebhookOccurrence", () => { throw new Error("synthetic"); });
+  assert.equal(await failing.service.runDue(120), 0);
+  assert.equal(engine.mock.callCount(), 1);
+  engine.mock.restore();
+  assert.equal(await failing.service.runDue(121), 1);
+  assert.deepEqual(failing.lines("alice", failing.id), [[120, 0, "retry", undefined], [121, 1, "delivered", 204]]);
+  // In quiet hours the engine refuses. The failing host check must not turn that refusal into a later send.
+  quiet.port.answer = "throw";
+  assert.equal(await quiet.service.runDue(180), 0);
+  quiet.port.answer = "allow";
+  assert.equal(await quiet.service.runDue(240), 0);
+  assert.equal(quiet.requests.length, 0);
+  assert.deepEqual(quiet.lines("alice", quiet.id), [[180, 0, "cancelled", undefined]]);
+});

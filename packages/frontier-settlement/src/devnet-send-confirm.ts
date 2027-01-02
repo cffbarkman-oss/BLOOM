@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { ClusterNotAllowed, requireCluster } from "@bark/frontier-gates/cluster";
 import { decodeBase58, isBase58, isReadRecord, SolanaRpc, type FetchLike } from "@bark/solana";
 
-const UNKNOWN = Object.freeze({ outcome: "unknown", retry: false, message: "Outcome unknown. Don't retry." } as const);
+export const UNKNOWN = Object.freeze({ outcome: "unknown", retry: false, message: "Outcome unknown. Don't retry." } as const);
 
 export type DevnetConfirmation =
   | typeof UNKNOWN
@@ -14,11 +14,15 @@ export interface DevnetConfirmationTransport {
   readonly fetch: FetchLike;
 }
 
-function isTransactionId(value: unknown): value is string {
-  if (typeof value !== "string" || value.length < 64 || value.length > 88 || !isBase58(value)) return false;
-  const bytes = decodeBase58(value);
-  // An empty signature slot is not a submitted transaction.
-  return bytes.length === 64 && bytes.some(byte => byte !== 0);
+/** Base58 of exactly 32 or 64 bytes. Each byte value has only one such text. */
+export function isBase58Bytes(value: unknown, size: 32 | 64): value is string {
+  return typeof value === "string" && value.length >= size && value.length <= (size === 64 ? 88 : 44) &&
+    isBase58(value) && decodeBase58(value).length === size;
+}
+
+/** A usable signature or address. All zeros is an empty signature slot, or the system program. */
+export function isPublicId(value: unknown, size: 32 | 64): value is string {
+  return isBase58Bytes(value, size) && /[^1]/.test(value);
 }
 
 // A JSON field must be an own data property. Never infer success from a prototype.
@@ -59,37 +63,54 @@ function classify(receipt: Record<string, unknown> | null, signature: string): D
   return Object.freeze({ outcome: err === null ? "confirmed" : "failed", slot, retry: false });
 }
 
+/** One answer and the finalized receipt it came from. While the outcome is unknown, the receipt proves nothing. */
+export interface DevnetSendReading {
+  readonly confirmation: DevnetConfirmation;
+  readonly receipt: Readonly<Record<string, unknown>> | null;
+}
+
+const UNREAD: DevnetSendReading = Object.freeze({ confirmation: UNKNOWN, receipt: null });
+
 /**
  * Check an already submitted transaction once. A cluster refusal rejects before lookup.
  * A finalized getTransaction receipt carries the signature as well as the execution status.
- * Missing evidence leaves the send unresolved. Balance reconciliation remains separate.
+ * Missing evidence leaves the send unresolved. "confirmed" says nothing about amounts:
+ * reconcileDevnetSettlement compares the balances of that receipt with an approved intent.
  */
 export async function confirmDevnetSend(
   cluster: string, signature: string, transport: DevnetConfirmationTransport,
 ): Promise<DevnetConfirmation> {
+  return (await readDevnetSend(cluster, signature, transport)).confirmation;
+}
+
+/** The lookup of confirmDevnetSend, for callers in this package that need the receipt too. */
+export async function readDevnetSend(
+  cluster: string, signature: string, transport: DevnetConfirmationTransport,
+): Promise<DevnetSendReading> {
   if (cluster !== "devnet") throw new ClusterNotAllowed("Devnet confirmation requires devnet");
-  if (!isTransactionId(signature)) return UNKNOWN;
+  if (!isPublicId(signature, 64)) return UNREAD;
 
   // Pin both reads to one transport. A redirect could bypass the genesis check.
   let rpc: SolanaRpc;
   let genesis: string;
   try {
     const { endpoint, fetch } = transport;
-    if (typeof endpoint !== "string" || !endpoint || typeof fetch !== "function") return UNKNOWN;
+    if (typeof endpoint !== "string" || !endpoint || typeof fetch !== "function") return UNREAD;
     rpc = new SolanaRpc({
       endpoint, maxRetries: 0,
       fetch: (url, init) => fetch(url, { ...init, redirect: "error" }),
     });
     genesis = await rpc.getGenesisHash();
   } catch {
-    return UNKNOWN;
+    return UNREAD;
   }
 
   await requireCluster({ getGenesisHash: async () => genesis }, "devnet");
   try {
-    return classify(await rpc.getFinalizedReceipt(signature), signature);
+    const receipt = await rpc.getFinalizedReceipt(signature);
+    return { confirmation: classify(receipt, signature), receipt };
   } catch {
     // Transport failures and unreadable replies prove nothing about execution.
-    return UNKNOWN;
+    return UNREAD;
   }
 }

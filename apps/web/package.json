@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "Fixture-only Night Orchard read workspace and accessible presentation components.",
+  "description": "Night Orchard workspace with a synthetic fixture preview, a separate live devnet mode, and accessible presentation components.",
   "type": "module",
   "exports": {
     ".": {

@@ -24,9 +24,10 @@ test("R2 community distinguishes missing from observed empty", () => {
   assert.equal(buildR2Community("demo", projectId, observed, observed).action, "blocked");
 });
 
-test("R2 social times require lossless integer inputs", () => {
+test("R2 social times floor a fraction and refuse an unusable time", () => {
   assert.equal(socialTimestamp(Number.MAX_SAFE_INTEGER), "9007199254740991");
-  for (const value of [NaN, Infinity, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])
+  assert.equal(socialTimestamp(1.5), "1");
+  for (const value of [NaN, Infinity, -1, -0.5, Number.MAX_SAFE_INTEGER + 1])
     assert.throws(() => socialTimestamp(value));
 });
 

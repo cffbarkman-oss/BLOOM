@@ -7,3 +7,4 @@
 
 export * from "./providers.js";
 export * from "./cost.js";
+export * from "./hyperliquid-testnet-status.js";

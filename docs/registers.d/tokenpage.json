@@ -2,9 +2,9 @@
   "generatedBy": "node scripts/index.mjs from the package source; do not edit by hand",
   "package": "@bark/tokenpage",
   "path": "packages/tokenpage",
-  "tests": 127,
+  "tests": 231,
   "readmeRow": "| [@bark/tokenpage](packages/tokenpage) | The token page view-model: one typed object every surface renders. | @bark/chart |",
-  "indexRow": "| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 127 | @bark/chart | - |",
+  "indexRow": "| [@bark/tokenpage](../packages/tokenpage/README.md) | The token page view-model: one typed object every surface renders. | 231 | @bark/chart | - |",
   "section": [
     "### @bark/tokenpage",
     "",
@@ -24,6 +24,10 @@
     "  - From [src/risk-section.ts](../packages/tokenpage/src/risk-section.ts): `ObservedAbsentRiskFact`, `ObservedPresentRiskFact`, `RiskFact`, `RiskFactStatus`, `RiskSection`, `RiskSectionCoverage`, `RiskSectionRow`, `UnavailableRiskFact`, `UnknownRiskFact`, `buildRiskSection`.",
     "  - From [src/holders-section.ts](../packages/tokenpage/src/holders-section.ts): `HOLDER_CONCENTRATION_THRESHOLDS`, `HoldersClusterFact`, `HoldersConcentrationLevel`, `HoldersDataAge`, `HoldersFact`, `HoldersFacts`, `HoldersSection`, `HoldersSectionClusterRow`, `HoldersSectionClusters`, `HoldersSectionConcentration`, `HoldersSectionCoverage`, `HoldersSectionIdentity`, `HoldersSectionInput`, `HoldersSectionRow`, `HoldersShareBound`, `composeHoldersSection`.",
     "  - From [src/venues-section.ts](../packages/tokenpage/src/venues-section.ts): `BARK_POOL_FEE_BPS`, `PoolFact`, `PoolLiquidity`, `VenuePoolLine`, `VenueRouteFact`, `VenuesCoverage`, `VenuesSection`, `VenuesSectionInput`, `buildVenuesSection`.",
+    "  - From [src/tokenpage-trade-panel.ts](../packages/tokenpage/src/tokenpage-trade-panel.ts): `TradePanel`, `TradePanelFact`, `TradePanelInput`, `TradePanelNetwork`, `TradePanelPage`, `TradePanelPrice`, `TradePanelPriceText`, `TradePanelReading`, `TradePanelSide`, `TradePanelStatus`, `TradePanelTrade`, `TradePanelTradeLine`, `TradePanelTrades`, `buildTradePanel`.",
+    "  - From [src/tokenpage-graduation-progress.ts](../packages/tokenpage/src/tokenpage-graduation-progress.ts): `GRADUATION_STALE_AFTER_SECONDS`, `buildGraduationSection`, `graduationFacts`.",
+    "  - Types only from [src/tokenpage-graduation-progress.ts](../packages/tokenpage/src/tokenpage-graduation-progress.ts): `GraduationCurveAmounts`, `GraduationCurveReading`, `GraduationEvidence`, `GraduationMarket`, `GraduationMigration`, `GraduationProgressInput`, `GraduationRaise`, `GraduationReadings`, `GraduationSection`.",
+    "  - From [src/jupiter-zero-fee-preview.ts](../packages/tokenpage/src/jupiter-zero-fee-preview.ts): `JUPITER_PREVIEW_STALE_AFTER_SECONDS`, `JupiterPreview`, `JupiterPreviewAmount`, `JupiterPreviewBuild`, `JupiterPreviewInput`, `JupiterPreviewPage`, `JupiterPreviewReading`, `JupiterPreviewRouteStep`, `JupiterPreviewSection`, `JupiterPreviewStep`, `buildJupiterPreviewSection`, `jupiterPreviewFacts`.",
     "",
     "**Frontier stubs / TODOs:** No direct registered markers.",
     ""

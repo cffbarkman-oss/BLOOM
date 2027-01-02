@@ -85,8 +85,9 @@ test("clean unsigned build returns a frozen snapshot bound to the payer", async 
     routePlan: [{ swapInfo: { label: "synthetic", feeAmount: "7", feeMint: request.inputMint } }],
   });
   const result = checkJupiterRouterBuild(request, build, policy);
-  assert.deepEqual(result, { ok: true, payer: user, build });
+  assert.deepEqual(result, { ok: true, payer: user, enforcedMinimum: "9950", build });
   assert.ok(result.ok);
+  assert.ok(Object.isFrozen(result));
   assert.equal(result.build.barkFeeBps, 0);
   assert.equal(result.build.inAmount, "9007199254740993");
   assert.ok(Object.isFrozen(result.build.swapInstruction.accounts[0]));

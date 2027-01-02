@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PublicKey, decodeBase58, encodeBase58, findProgramAddress, isBase58 } from "@bark/solana";
+import { NATIVE_SOL_MINT, PublicKey, decodeBase58, encodeBase58, findProgramAddress, isBase58 } from "@bark/solana";
 
 import { requireAssumption, requireDecision } from "@bark/frontier-gates/decisions";
 import { flagEnabled } from "@bark/frontier-gates/flags";
@@ -117,12 +117,14 @@ export function verifyPrefixes(b: Binding, expected: readonly Checkpoint[], pref
     const position = positionBalance - b.principal;
     const feeReserve = reserveBalance - (b.initialFeeBalance-step.claimed);
     const intake = intakeBalance - step.claimed;
-    check(position >= 0n && feeReserve >= 0n && intake >= 0n);
+    check(feeReserve >= 0n && intake >= 0n);
     // Replacement moves the whole balance, so units in a retired vault arrived afterwards.
     let stranded = 0n;
     for (const old of retired) stranded += balance(old,b.principalMint,owner);
     // Quarantined units still count against their mint's supply.
     check(positionBalance + stranded <= principalSupply && reserveBalance + intakeBalance <= feeSupply);
+    // Last, so that a typed shortfall means the rest of this bank read verified.
+    if (position < 0n) throw new PrincipalShortfall(i, positionBalance + stranded);
     quarantinedSurplus.push({ position, feeReserve, intake, retired: stranded });
     refs.push(hash(JSON.stringify([bindingDigest,i,prefix.slot,...prefix.accounts.map(a=>[a.address,a.owner,a.executable,hash(a.data)])])));
     previousClaim = step.claimed;
@@ -143,4 +145,21 @@ export function timerBuckets(units: bigint, secondsFromMigration: bigint) {
   check(typeof secondsFromMigration === "bigint" && secondsFromMigration >= 0n);
   const timed = secondsFromMigration < 90_000n ? units * 11n / 100n : 0n;
   return { synthetic: true as const, profile, timed, controllerOnly: units-timed, restricted: units };
+}
+
+// The refusal of verifyPrefixes when the position holds less than the sealed principal. `index` is the
+// checkpoint. `units` is what custody still holds of the principal mint, retired vaults included.
+export class PrincipalShortfall extends Error {
+  constructor(readonly index: number, readonly units: bigint) {
+    super("Incomplete synthetic principal evidence");
+  }
+}
+
+// Units in a pool's payout vault, from the same bank read as custody. The caller pins mint and owner.
+// Only a wrapped SOL vault is a native account.
+export function payoutUnits(prefix: Prefix, address: string, mint: string, owner: string) {
+  const a = accountData(prefix.accounts, address, token);
+  check(a.length === 165 && keyAt(a,0) === mint && keyAt(a,32) === owner && a[108] === 1 &&
+    a.readUInt32LE(72) === 0 && a.readUInt32LE(109) === (mint === NATIVE_SOL_MINT ? 1 : 0) && a.readUInt32LE(129) === 0);
+  return a.readBigUInt64LE(64);
 }

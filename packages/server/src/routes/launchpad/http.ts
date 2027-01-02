@@ -1,13 +1,14 @@
 import { translate } from "@bark/i18n";
 import { localizeStoredError } from "../../localized-error.js";
 import type { IncomingMessage } from "node:http";
+import type { AccountReference } from "@bark/project";
 import { apiError, isExhausted, mapRequestError, rateLimitHeaders, LAUNCHPAD_MODES, IDEMPOTENCY_KEY_HEADER,
   type ErrorCode, type RouteMatch, type LaunchpadMode } from "@bark/api";
-import type { IdentityProvider } from "./identity.js";
+import type { IdentityProvider, LaunchpadIdentity } from "./identity.js";
 import { principalSubject, type ConsumeRouteWindow } from "../../rate-limit.js";
 import { createDraft, parseDraftInput } from "./draft.js";
 import { readLaunchpad } from "./read.js";
-import type { AccountContext, LaunchpadPorts, LaunchpadResult } from "./ports.js";
+import type { AccountContext, LaunchpadPorts } from "./ports.js";
 import { fingerprint, namespace, type IdempotencyStore } from "./idempotency.js";
 import { readBody } from "./body.js";
 import { safeView } from "./view.js";
@@ -26,8 +27,10 @@ export interface LaunchpadResponse {
   readonly headers: Record<string, string>;
 }
 
-/** Separate adapter; the legacy auth/dispatch remains untouched. */
-export function createLaunchpadHandler(options: LaunchpadOptions | undefined, consumeWindow: ConsumeRouteWindow) {
+/** Separate adapter; the legacy auth/dispatch remains untouched.
+ * `clock` is the host clock in Unix seconds. A write reads it once its body has arrived. */
+export function createLaunchpadHandler(options: LaunchpadOptions | undefined, consumeWindow: ConsumeRouteWindow,
+  clock: () => number) {
   // Even if an injected store throws before persisting a reservation, this process will
   // not attempt the same uncertain key again. Durable cross-process storage is TODO(Q08).
   const uncertainKeys = new Set<string>();
@@ -54,7 +57,8 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
 
       if (!options || !identity || !account || mode === undefined)
         return error(401, "unauthorized", translate("error.launchpad-credential-or-account-binding-is-missing-or-invalid"));
-      if (!match.route.launchpadScope || !identity.scopes.includes(match.route.launchpadScope))
+      const scope = match.route.launchpadScope;
+      if (!scope || !identity.scopes.includes(scope))
         return error(403, "unauthorized", translate("error.required-launchpad-scope-is-missing"));
       if (typeof account.id !== "string" || account.id.trim() === "" ||
           typeof identity.beneficiaryId !== "string" || identity.beneficiaryId.trim() === "" ||
@@ -69,12 +73,25 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
           : { mode: account.mode, id: account.id },
         beneficiaryId: identity.beneficiaryId,
       };
+      const principalId = identity.principalId;
 
       const { body, hasBody } = await readBody(req);
       if (match.route.method === "GET" && hasBody)
         throw new LaunchpadInputError("bad_request", "read routes do not accept bodies");
 
       if (match.route.method === "POST") {
+        // While the body arrives, the key can expire or be revoked, and its account binding or scope can change.
+        // Check all of it again before the body is judged and before any receipt, reservation or port is touched.
+        // No await may come between this check and the port call. An unreadable clock refuses the key.
+        const at = Math.max(now, clock());
+        const current = Number.isSafeInteger(at) ? options.identity.authenticate(req.headers.authorization, at) : null;
+        if (!sameBinding(principalId, context, current)) {
+          // The key no longer speaks for the account whose mode was checked above.
+          mode = undefined;
+          return error(401, "unauthorized", translate("error.launchpad-credential-or-account-binding-is-missing-or-invalid"));
+        }
+        if (!current.scopes.includes(scope))
+          return error(403, "unauthorized", translate("error.required-launchpad-scope-is-missing"));
         if ([...url.searchParams.keys()].some(key => key !== "mode"))
           throw new LaunchpadInputError("bad_request", "unexpected query field");
         if (match.route.idempotencyRequired !== true) return failure();
@@ -107,7 +124,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
           let response: LaunchpadResponse;
           if (draft !== undefined) {
             const result = await createDraft(options.ports, context, draft);
-            if (!result.record || !sameAccount(identity, result) || result.record.value.status !== "observed") {
+            if (!result.record || !sameAccount(context, result.record.account) || result.record.value.status !== "observed") {
               uncertainKeys.add(namespacedKey);
               return uncertain();
             }
@@ -126,7 +143,7 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
         }
       }
       const result = await readLaunchpad(options.ports, context, match.route.path, match.params, url);
-      if (!result.record || !sameAccount(identity, result)) return error(404, "not_found", translate("error.record-not-found"));
+      if (!result.record || !sameAccount(context, result.record.account)) return error(404, "not_found", translate("error.record-not-found"));
       return reply(200, { mode, ...safeView(result, context, match.params.projectId) });
     } catch (cause) {
       if (cause instanceof LaunchpadInputError)
@@ -137,8 +154,14 @@ export function createLaunchpadHandler(options: LaunchpadOptions | undefined, co
   };
 }
 
-function sameAccount(identity: AccountContext, result: LaunchpadResult): boolean {
-  const received = result.record?.account;
-  return received !== undefined && identity.account.id === received.id && identity.account.mode === received.mode &&
-    (received.mode !== "event" || (identity.account.mode === "event" && identity.account.eventId === received.eventId));
+function sameAccount({ account }: AccountContext, received: AccountReference | undefined): boolean {
+  return received !== undefined && account.id === received.id && account.mode === received.mode &&
+    (received.mode !== "event" || (account.mode === "event" && account.eventId === received.eventId));
+}
+
+/** `context` is the copy taken before the body, so a provider that edits its own record cannot match itself. */
+function sameBinding(principalId: string, context: AccountContext,
+  current: LaunchpadIdentity | null | undefined): current is LaunchpadIdentity {
+  return !!current && current.principalId === principalId && current.beneficiaryId === context.beneficiaryId &&
+    sameAccount(context, current.account);
 }

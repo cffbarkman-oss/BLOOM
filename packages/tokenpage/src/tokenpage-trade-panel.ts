@@ -8,10 +8,15 @@
  *
  * - The reading and each trade must name the page's own mint and network. Nothing else is ever shown.
  * - A link works only while every fact is current. A single stale or unknown one turns both off.
+ * - With the launch's graduation readings, the figures and links are those of the market that the token
+ *   trades in now: its curve, or after a verified graduation its pool. Until that is known the links are off.
  * - Bark's fee is the constant 0 of the zero-fee policy. No input can change it.
  * - Amounts are bigint base units. Only a price can be rounded, and then it says "about".
  */
-import { isPlainLine } from "./risk-slots.js";
+import {
+  buildGraduationSection, decimalText, isDecimals, isId, isLine, isSecond, isSignature, isTestNetwork, isUnits, MAX_TEXT, own, readFact, readQuote,
+  shortSignature, type GraduationProgressInput, type GraduationReadings, type GraduationSection, type QuoteAsset,
+} from "./tokenpage-graduation-progress.js";
 import { BARK_POOL_FEE_BPS, type PoolFact, type PoolLiquidity } from "./venues-section.js";
 
 /** Test networks only. Any other network is refused. */
@@ -40,6 +45,8 @@ export interface TradePanelTrade {
 export interface TradePanelReading {
   network: TradePanelNetwork;
   mint: string;
+  /** The account that was read: the curve or the pool. Required once the panel gets graduation readings. */
+  market?: string;
   tokenDecimals: number;
   /** The asset that pays for a buy and comes back from a sell. */
   quote: { mint: string; symbol: string; decimals: number };
@@ -63,6 +70,11 @@ export interface TradePanelInput {
    * Absent while the host has no preview, and the links then show as disabled.
    */
   previewPath?: string;
+  /**
+   * What the host knows about the launch's graduation on the panel's own network. A link then also names the
+   * market and its address. Absent when the token was not launched on a curve that the host reads.
+   */
+  graduation?: GraduationReadings;
 }
 
 /** What the page itself knows. It comes from the renderer, never from the reading. */
@@ -123,6 +135,8 @@ export interface TradePanel {
   buying: TradePanelFact<boolean>;
   selling: TradePanelFact<boolean>;
   trades: TradePanelFact<TradePanelTrades>;
+  /** Built from the graduation readings, or null when there were none. */
+  graduation: GraduationSection | null;
   barkFeeBps: typeof BARK_POOL_FEE_BPS;
   /** A path on this site. Null while the link is disabled. */
   buyHref: string | null;
@@ -134,15 +148,6 @@ export interface TradePanel {
 const MAX_TRADES_SHOWN = 10;
 /** A longer list is refused as a whole: a silently shortened one would pass for complete. */
 const MAX_TRADES_SUPPLIED = 1_000;
-const U64_MAX = 18_446_744_073_709_551_615n;
-/** The bound that @bark/stream sets for a trade. No real token exceeds it. */
-const MAX_DECIMALS = 18;
-const LAST_SECOND = 253_402_300_799; // 9999-12-31T23:59:59Z
-const MAX_TEXT = 200;
-const MAX_SYMBOL = 32;
-
-const PRINTABLE_ID = /^[\x21-\x7e]{1,128}$/;
-const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 /**
  * A path on this site and nothing else. Browsers read "//host" and "/\host" as another site and step up
  * on ".." and "%2e%2e", so a segment starts with a letter, a digit, "_", "~" or "-" and has no "%".
@@ -155,6 +160,8 @@ const WITHHELD = {
   none: "There is no marketplace reading for this token.",
   otherNetwork: "The marketplace reading is for another network.",
   otherToken: "The marketplace reading is for another token.",
+  notCurve: "The marketplace reading is not of the bonding curve that this token trades on.",
+  notPool: "This token has graduated, and the marketplace reading is not of the pool it trades in now.",
   assets: "The marketplace reading does not name its assets and decimals.",
 } as const;
 /** Stands for every fact of a withheld reading. Its own facts are never looked at. */
@@ -164,46 +171,6 @@ const LINKS_OFF = {
   badPath: "The trade preview address is not a path on this site.",
   withheld: "No marketplace data is shown.",
 } as const;
-
-/** An own field of an untrusted record. An inherited field is not part of the reading. */
-function own(record: unknown, key: string): unknown {
-  return typeof record === "object" && record !== null && Object.hasOwn(record, key)
-    ? (record as Record<string, unknown>)[key]
-    : undefined;
-}
-
-function isTestNetwork(value: unknown): value is TradePanelNetwork {
-  return value === "devnet" || value === "localnet";
-}
-
-function isId(value: unknown): value is string {
-  return typeof value === "string" && PRINTABLE_ID.test(value);
-}
-
-function isDecimals(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_DECIMALS;
-}
-
-function isSecond(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= LAST_SECOND;
-}
-
-function isUnits(value: unknown, least: bigint): value is bigint {
-  return typeof value === "bigint" && value >= least && value <= U64_MAX;
-}
-
-/** One line that a page can print. Half a surrogate pair is refused here, because the renderer would refuse the page for it. */
-function isLine(value: unknown, max: number): value is string {
-  return typeof value === "string" && value.length <= max && isPlainLine(value) && !/\p{Cs}/u.test(value);
-}
-
-/** `units` × 10^-decimals in full, with thousands separators. Only the point moves, so no digit is lost. */
-function decimalText(units: bigint, decimals: number): string {
-  const digits = (String(units) + "0".repeat(Math.max(0, -decimals))).padStart(decimals + 1, "0");
-  const point = digits.length - Math.max(0, decimals);
-  const fraction = digits.slice(point).replace(/0+$/, "");
-  return digits.slice(0, point).replace(/\B(?=(?:\d{3})+$)/g, ",") + (fraction === "" ? "" : "." + fraction);
-}
 
 /**
  * The price of one whole token: exact when the division ends within six digits, else rounded to the nearest
@@ -223,22 +190,15 @@ function priceText({ quoteUnits, tokenUnits }: TradePanelPrice, tokenDecimals: n
   return (rest > 0n ? "about " : "") + decimalText(nearest, places + quoteDecimals - tokenDecimals);
 }
 
-interface Assets {
+interface Assets extends QuoteAsset {
   readonly tokenDecimals: number;
-  readonly mint: string;
-  readonly symbol: string;
-  readonly decimals: number;
 }
 
-/** The token's decimals and the payment asset, or null. A symbol that breaks the line gives way to the mint. */
+/** The token's decimals and the payment asset, or null. */
 function readAssets(reading: unknown, tokenMint: string): Assets | null {
   const tokenDecimals = own(reading, "tokenDecimals");
-  const quote = own(reading, "quote");
-  const mint = own(quote, "mint");
-  const symbol = own(quote, "symbol");
-  const decimals = own(quote, "decimals");
-  if (!isDecimals(tokenDecimals) || !isDecimals(decimals) || !isId(mint) || mint === tokenMint) return null;
-  return { tokenDecimals, mint, symbol: isLine(symbol, MAX_SYMBOL) ? symbol : mint, decimals };
+  const quote = readQuote(own(reading, "quote"), tokenMint);
+  return quote === null || !isDecimals(tokenDecimals) ? null : { tokenDecimals, ...quote };
 }
 
 function exchangeText(tokenUnits: bigint, quoteUnits: bigint, assets: Assets): string {
@@ -275,12 +235,12 @@ function readTrade(trade: unknown, network: unknown, mint: string, assets: Asset
   const signature = own(trade, "signature");
   if (own(trade, "network") !== network || own(trade, "mint") !== mint ||
       (side !== undefined && side !== "buy" && side !== "sell") || !isUnits(tokenUnits, 1n) || !isUnits(quoteUnits, 0n) ||
-      !isSecond(at) || typeof signature !== "string" || !SIGNATURE.test(signature)) return null;
+      !isSecond(at) || !isSignature(signature)) return null;
   return { at, line: {
     time: new Date(at * 1000).toISOString().slice(0, 19).replace("T", " "),
     side: side ?? null,
     amounts: exchangeText(tokenUnits, quoteUnits, assets),
-    signature: signature.slice(0, 8) + "\u2026" + signature.slice(-8),
+    signature: shortSignature(signature),
   } };
 }
 
@@ -295,29 +255,6 @@ function readTrades(value: unknown, network: unknown, mint: string, assets: Asse
 }
 
 /**
- * One fact with its age. An observed one needs three things: a readable value, a source and a time. Without
- * any of them it is unknown, and no part of it is shown. A time after the page's own gives an unknown age, never a fresh one.
- */
-function readFact<T>(fact: unknown, read: (value: unknown) => T | null, page: TradePanelPage): TradePanelFact<T> {
-  const missing = (status: "unknown" | "unavailable", reason: string): TradePanelFact<T> =>
-    ({ status, value: null, reason, source: null, ageSeconds: null });
-  const status = own(fact, "status");
-  if (status === "unavailable") {
-    const reason = own(fact, "reason");
-    return missing("unavailable", isLine(reason, MAX_TEXT) ? reason : "The source gave no reason.");
-  }
-  if (status !== "observed") return missing("unknown", "The source did not say.");
-  const source = own(fact, "source");
-  const observedAt = own(fact, "observedAt");
-  const value = read(own(fact, "value"));
-  if (value === null || !isLine(source, MAX_TEXT) || !isSecond(observedAt)) return missing("unknown", "The reading is malformed and is not used.");
-  // A reading less than a second ahead gives -0; adding 0 drops the sign. An unknown page time gives NaN.
-  const age = page.atMs === null ? Number.NaN : Math.ceil((page.atMs - observedAt * 1000) / 1000) + 0;
-  if (!(age >= 0)) return { status: "age-unknown", value, reason: null, source, ageSeconds: null };
-  return { status: age > page.staleAfterSeconds ? "stale" : "current", value, reason: null, source, ageSeconds: age };
-}
-
-/**
  * Builds the panel for one page.
  *
  * The page's mint and time come from the renderer. A reading of anything else is withheld as a whole, and
@@ -328,11 +265,17 @@ export function buildTradePanel(input: TradePanelInput, page: TradePanelPage): T
   const network = isTestNetwork(named) ? named : null;
   const reading = own(input, "reading");
   const assets = readAssets(reading, page.mint);
+  const launch = own(input, "graduation");
+  // The panel's own network goes in, so a reading of any other network is refused there.
+  const graduation = launch === undefined || launch === null ? null
+    : buildGraduationSection({ network: named, curve: own(launch, "curve"), evidence: own(launch, "evidence") } as GraduationProgressInput, page);
+  const market = graduation?.market ?? null;
   const withheld = network === null ? WITHHELD.network
     : !isId(page.mint) ? WITHHELD.page
     : reading === null || reading === undefined ? WITHHELD.none
     : own(reading, "network") !== network ? WITHHELD.otherNetwork
     : own(reading, "mint") !== page.mint ? WITHHELD.otherToken
+    : market !== null && own(reading, "market") !== market.address ? (market.kind === "pool" ? WITHHELD.notPool : WITHHELD.notCurve)
     : assets === null ? WITHHELD.assets : null;
 
   const usable = withheld === null ? assets : null;
@@ -350,16 +293,19 @@ export function buildTradePanel(input: TradePanelInput, page: TradePanelPage): T
   const linksOff = path === undefined || path === null ? LINKS_OFF.noPath
     : typeof path !== "string" || path.length > MAX_TEXT || !SITE_PATH.test(path) ? LINKS_OFF.badPath
     : withheld !== null ? LINKS_OFF.withheld
+    : graduation !== null && market === null ? "Where this token trades now is not known. " + String(graduation.reason)
     : outdated.length > 0 ? "Stale or unknown: " + outdated.join(", ") + "." : null;
   const href = (side: TradePanelSide, offered: TradePanelFact<boolean>): string | null =>
     linksOff !== null || offered.value !== true ? null
-      : String(path) + "?network=" + String(network) + "&mint=" + encodeURIComponent(page.mint) + "&side=" + side;
+      : String(path) + "?network=" + String(network) + "&mint=" + encodeURIComponent(page.mint) + "&side=" + side +
+        (market === null ? "" : "&market=" + market.kind + "&marketAddress=" + encodeURIComponent(market.address));
 
   return {
     network,
     withheld,
     quote: usable === null ? null : { symbol: usable.symbol, mint: usable.mint },
     price, liquidity, buying, selling, trades,
+    graduation,
     barkFeeBps: BARK_POOL_FEE_BPS,
     buyHref: href("buy", buying),
     sellHref: href("sell", selling),

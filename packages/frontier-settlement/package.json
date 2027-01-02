@@ -14,6 +14,10 @@
     "./localnet": {
       "types": "./dist/src/destination.localnet.d.ts",
       "default": "./dist/src/destination.localnet.js"
+    },
+    "./devnet-settlement": {
+      "types": "./dist/src/gate-settlement-user-return.d.ts",
+      "default": "./dist/src/gate-settlement-user-return.js"
     }
   },
   "files": [

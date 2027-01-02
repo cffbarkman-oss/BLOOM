@@ -246,19 +246,24 @@ function reviewFields(event: ReviewEvent): WorkspaceAppealReview {
   };
 }
 interface CaseState {
-  report: ReportEvent;
-  escalation?: EscalationEvent;
-  decision?: DecisionEvent;
-  appeal?: AppealEvent;
-  review?: ReviewEvent;
+  readonly report: ReportEvent;
+  readonly escalation?: EscalationEvent;
+  readonly decision?: DecisionEvent;
+  readonly appeal?: AppealEvent;
+  readonly review?: ReviewEvent;
 }
 /** The decided cases that no appeal overturned, by target key, in report order. */
 type InForce = ReadonlyMap<string, readonly CaseState[]>;
-interface Snapshot {
-  readonly checkpoint: AuditCheckpoint;
+/** Everything that the entries read so far amount to. Only `advance` changes it. Each case,
+ * event and checkpoint in it is replaced and never changed, so one taken earlier stays as it was. */
+interface Replayed {
   readonly events: Map<string, ModerationAuditEvent>;
   readonly cases: Map<string, CaseState>;
-  readonly lastAt: number;
+  checkpoint: AuditCheckpoint;
+  lastId: string;
+  lastAt: number;
+  /** Grouped from the cases when first asked for, and dropped by the next entry. */
+  inForce: InForce | undefined;
 }
 /** Each reported ground once, in report order. */
 function grounds(items: readonly CaseState[]): readonly ModerationGround[] {
@@ -314,55 +319,63 @@ function validateEvent(event: ModerationAuditEvent, enforceContentPolicy = true)
   if (event.kind !== "sla-escalation" && event.id.startsWith("sla:")) invalid();
 }
 
-function project(cases: Map<string, CaseState>, event: ModerationAuditEvent): void {
-  if (event.kind === "report") {
-    cases.set(event.id, { report: event });
-    return;
-  }
+/** The case as `event` leaves it, or a refusal. The case before it stays as it was. */
+function nextCase(cases: ReadonlyMap<string, CaseState>, event: ModerationAuditEvent): CaseState {
+  if (event.kind === "report") return { report: event };
   const item = cases.get(event.reportId);
-  if (!item) invalid();
+  if (!item) return invalid();
   switch (event.kind) {
     case "decision":
       if (item.decision || hasConflict(item, event.reviewerId) ||
           effectiveAction(item.report.target, event.requestedAction) !== event.action ||
           (financial(item.report.target) && event.admission !== "unavailable")) invalid();
-      item.decision = event;
-      break;
+      return { ...item, decision: event };
     case "appeal":
       if (!item.decision || item.appeal || event.appellantId !== item.report.affectedId) invalid();
-      item.appeal = event;
-      break;
+      return { ...item, appeal: event };
     case "appeal-review":
       if (!item.appeal || !item.decision || item.review || hasConflict(item, event.reviewerId) ||
           event.reviewerId === item.decision.reviewerId || event.reviewerId === item.appeal.appellantId) invalid();
-      item.review = event;
-      break;
+      return { ...item, review: event };
     case "sla-escalation":
       if (item.escalation || item.decision || event.createdAt < item.report.dueAt || hasConflict(item, event.actorId)) invalid();
-      item.escalation = event;
-      break;
+      return { ...item, escalation: event };
   }
 }
 
-function replay(entries: readonly ModerationAuditEntry[]): Snapshot {
+/** A frozen copy of a validated event. Only a report holds objects of its own. The event may
+ * still belong to the journal's host, and the host is asked about the target in the copy. */
+function detached(event: ModerationAuditEvent): ModerationAuditEvent {
+  return Object.freeze(event.kind !== "report" ? { ...event } :
+    { ...event, target: Object.freeze({ ...event.target }), evidenceRefs: Object.freeze([...event.evidenceRefs]) });
+}
+
+/** Takes in the next entries, in order. An entry has passed every check before it changes
+ * anything. So a refused entry leaves the replay exactly as it was. */
+function advance(state: Replayed, entries: readonly ModerationAuditEntry[]): Replayed {
   if (!Array.isArray(entries)) invalid();
-  const events = new Map<string, ModerationAuditEvent>();
-  const cases = new Map<string, CaseState>();
-  let head = GENESIS, lastAt = 0, count = 0;
   for (const entry of entries as readonly ModerationAuditEntry[]) {
     shape(entry, ["synthetic", "id", "sequence", "previousHash", "hash", "event"]);
-    if (entry.synthetic !== true || entry.sequence !== count + 1 || entry.previousHash !== head) invalid();
-    validateHash(entry.hash);
+    const { synthetic, id, sequence, previousHash, hash } = entry, { count, head } = state.checkpoint;
+    if (synthetic !== true || sequence !== count + 1 || previousHash !== head) invalid();
+    validateHash(hash);
     validateEvent(entry.event, false);
-    if (entry.id !== entry.event.id || events.has(entry.id) || entry.event.createdAt < lastAt) invalid();
-    if (digest({ synthetic: true, id: entry.id, sequence: entry.sequence, previousHash: entry.previousHash, event: entry.event }) !== entry.hash) invalid();
-    project(cases, entry.event);
-    events.set(entry.id, entry.event);
-    head = entry.hash;
-    lastAt = entry.event.createdAt;
-    count++;
+    const event = detached(entry.event);
+    if (id !== event.id || state.events.has(id) || event.createdAt < state.lastAt) invalid();
+    if (digest({ synthetic, id, sequence, previousHash, event }) !== hash) invalid();
+    const item = nextCase(state.cases, event);
+    state.events.set(id, event);
+    state.cases.set(item.report.id, item);
+    state.checkpoint = { count: sequence, head: hash };
+    state.lastId = id;
+    state.lastAt = event.createdAt;
+    state.inForce = undefined;
   }
-  return { checkpoint: { count, head }, events, cases, lastAt };
+  return state;
+}
+function replay(entries: readonly ModerationAuditEntry[]): Replayed {
+  return advance({ events: new Map(), cases: new Map(), checkpoint: { count: 0, head: GENESIS }, lastId: "", lastAt: 0,
+    inForce: undefined }, entries);
 }
 
 /** Validates chain and every transition. A valid prefix alone is not proof of
@@ -419,6 +432,11 @@ function publicCase(item: CaseState, now: number): ModerationCase {
 export class ModerationWorkspace {
   private readonly slaSeconds: Readonly<Record<Severity, number>>;
   private uncertain = false;
+  /** The replay that the journal last vouched for. It names reporters and evidence: a # field
+   * stays out of a logged or serialized service. */
+  #kept?: Replayed;
+  /** How far this service has read, also in a journal that vouches for nothing. */
+  #seen: AuditCheckpoint = { count: 0, head: GENESIS };
   constructor(
     private readonly repository: CommunityRepository<ModerationAuditEntry>,
     private readonly options: ModerationWorkspaceOptions,
@@ -432,33 +450,62 @@ export class ModerationWorkspace {
       if (seconds === 0) invalid();
     }
     this.slaSeconds = Object.freeze({ ...options.slaSeconds });
-    this.snapshot();
+    this.state();
   }
-  private snapshot(): Snapshot {
+  private state(): Replayed {
     if (this.uncertain) unavailable();
-    try { return replay(this.repository.all()); } catch { return unavailable(); }
+    try { return this.load(); } catch { return unavailable(); }
   }
-  private now(snapshot: Snapshot): number {
+  /** The replay of the whole journal as it is now. The kept one is only a start: on every call
+   * the journal must confirm that it ends where that replay ended, and name what came after.
+   * Without that, nothing is kept and every entry is read again. */
+  private load(): Replayed {
+    const reader = this.repository.all; // the one used is the one vouched for
+    const added = (from: Replayed) => this.repository.since?.(from.checkpoint.count, from.lastId, reader);
+    let state = this.#kept, news = state && added(state);
+    if (!state || !news) {
+      this.#kept = undefined;
+      const entries = reader.call(this.repository), { count, head } = this.#seen;
+      state = replay(entries);
+      // An entry can only be added. A journal that lost or replaced one may have lost a hide with it.
+      if (count > 0 && entries[count - 1]?.hash !== head) invalid();
+      news = added(state);
+      if (news) this.#kept = state;
+    }
+    if (news) advance(state, news);
+    this.#seen = state.checkpoint;
+    return state;
+  }
+  private now(state: Replayed): number {
     const now = this.options.clock();
     clockTime(now);
-    if (now < snapshot.lastAt) unavailable();
+    if (now < state.lastAt) unavailable();
     return now;
   }
-  private append(snapshot: Snapshot, event: ModerationAuditEvent): void {
+  /** Records one event and returns its case as the journal then has it. Host code has run since
+   * the caller looked, so the event must fit the journal as it is now. An entry behind one that
+   * it does not know would make the whole journal invalid for good. */
+  private append(event: ModerationAuditEvent): CaseState {
     validateEvent(event);
-    if (snapshot.events.has(event.id)) conflict();
-    if (event.createdAt < snapshot.lastAt) unavailable();
-    project(snapshot.cases, event);
+    const { events, cases, checkpoint, lastAt } = this.state();
+    if (events.has(event.id)) conflict();
+    if (event.createdAt < lastAt) unavailable();
+    // The caller has checked this step itself. So a refusal here means that the case has moved on.
+    try { nextCase(cases, event); } catch { conflict(); }
     const fields = {
-      synthetic: true as const, id: event.id, sequence: snapshot.checkpoint.count + 1,
-      previousHash: snapshot.checkpoint.head, event: structuredClone(event),
+      synthetic: true as const, id: event.id, sequence: checkpoint.count + 1,
+      previousHash: checkpoint.head, event: structuredClone(event),
     };
     const entry: ModerationAuditEntry = { ...fields, hash: digest(fields) };
     try { this.repository.append(entry); }
     catch { this.uncertain = true; unavailable(); }
+    const stored = this.state(), item = stored.cases.get(event.kind === "report" ? event.id : event.reportId);
+    // Accepted, yet not in the journal: as unknown an outcome as a failed write.
+    if (!item || !stored.events.has(event.id)) { this.uncertain = true; return unavailable(); }
+    return item;
   }
-  private lookup(snapshot: Snapshot, reportId: string): CaseState {
-    const item = snapshot.cases.get(reportId);
+  private lookup(state: Replayed, reportId: string): CaseState {
+    const item = state.cases.get(reportId);
     if (!item) return denied();
     return item;
   }
@@ -482,17 +529,17 @@ export class ModerationWorkspace {
     const affectedId = this.options.ownerOf(input.target);
     if (affectedId === null) denied();
     identifier(affectedId);
-    const snapshot = this.snapshot();
-    const prior = snapshot.events.get(input.id);
+    const state = this.state();
+    const prior = state.events.get(input.id);
     if (prior) {
       if (prior.kind !== "report" || prior.reporterId !== actor || prior.affectedId !== affectedId ||
           canonical(reportFields(prior)) !== canonical(input)) conflict();
       return { id: input.id };
     }
-    const createdAt = this.now(snapshot);
+    const createdAt = this.now(state);
     const dueAt = createdAt + this.slaSeconds[input.severity];
     clockTime(dueAt);
-    this.append(snapshot, { ...structuredClone(input), kind: "report", reporterId: actor, affectedId, createdAt, dueAt });
+    this.append({ ...structuredClone(input), kind: "report", reporterId: actor, affectedId, createdAt, dueAt });
     return { id: input.id };
   }
   queue(identity: CommunityIdentity, filter: QueueFilter = {}): readonly ModerationCase[] {
@@ -502,9 +549,9 @@ export class ModerationWorkspace {
     if (Object.hasOwn(filter, "severity")) choice(filter.severity, severities);
     const authority = staff(identity);
     if (!authority && !globalRole(identity, "independent-reviewer")) denied();
-    const snapshot = this.snapshot();
-    const now = this.now(snapshot);
-    return [...snapshot.cases.values()]
+    const state = this.state();
+    const now = this.now(state);
+    return [...state.cases.values()]
       .filter(item => (authority ? !hasConflict(item, identity.principalId) : this.independent(identity, item)) &&
         (filter.policyArea === undefined || item.report.policyArea === filter.policyArea) &&
         (filter.severity === undefined || item.report.severity === filter.severity))
@@ -512,9 +559,9 @@ export class ModerationWorkspace {
   }
   cases(identity: CommunityIdentity): readonly ModerationCase[] {
     const actor = principal(identity);
-    const snapshot = this.snapshot();
-    const now = this.now(snapshot);
-    return [...snapshot.cases.values()].filter(item => item.decision && item.report.affectedId === actor &&
+    const state = this.state();
+    const now = this.now(state);
+    return [...state.cases.values()].filter(item => item.decision && item.report.affectedId === actor &&
       this.options.ownerOf(item.report.target) === actor).map(item => publicCase(item, now));
   }
   decide(identity: CommunityIdentity, input: DecisionInput): ModerationCase {
@@ -522,12 +569,12 @@ export class ModerationWorkspace {
     const authority = "bark-moderator" as const;
     if (!globalRole(identity, authority)) return denied();
     decisionInput(input);
-    const snapshot = this.snapshot();
-    const item = this.lookup(snapshot, input.reportId);
+    const state = this.state();
+    const item = this.lookup(state, input.reportId);
     if (hasConflict(item, actor)) denied();
     this.assertOwner(item);
-    const now = this.now(snapshot);
-    const prior = snapshot.events.get(input.id);
+    const now = this.now(state);
+    const prior = state.events.get(input.id);
     if (prior) {
       if (prior.kind !== "decision" || prior.reviewerId !== actor || prior.reportId !== input.reportId ||
           prior.requestedAction !== input.action || prior.reason !== input.reason) conflict();
@@ -539,71 +586,69 @@ export class ModerationWorkspace {
     // and no report automatically selects or executes an action.
     const content = financial(item.report.target) ? null : this.options.contentOf?.(item.report.target) ?? null;
     const admission = content === null ? "unavailable" : conservativeContentDecision(content).decision;
-    this.append(snapshot, {
+    return publicCase(this.append({
       ...input, kind: "decision", requestedAction: input.action, action, authority, admission,
       reviewerId: actor, policyVersion: MODERATION_WORKSPACE_POLICY_VERSION, createdAt: now,
-    });
-    return publicCase(item, now);
+    }), now);
   }
   appeal(identity: CommunityIdentity, input: AppealInput): { id: string } {
     const actor = principal(identity);
     appealInput(input);
-    const snapshot = this.snapshot();
-    const item = this.lookup(snapshot, input.reportId);
+    const state = this.state();
+    const item = this.lookup(state, input.reportId);
     if (item.report.affectedId !== actor || !item.decision) denied();
     this.assertOwner(item);
-    const prior = snapshot.events.get(input.id);
+    const prior = state.events.get(input.id);
     if (prior) {
       if (prior.kind !== "appeal" || prior.appellantId !== actor || prior.reportId !== input.reportId || prior.reason !== input.reason) conflict();
       return { id: input.id };
     }
     if (item.appeal) conflict();
-    this.append(snapshot, { ...input, kind: "appeal", appellantId: actor, createdAt: this.now(snapshot) });
+    this.append({ ...input, kind: "appeal", appellantId: actor, createdAt: this.now(state) });
     return { id: input.id };
   }
   reviewAppeal(identity: CommunityIdentity, input: AppealReviewInput): ModerationCase {
     const actor = principal(identity);
     appealInput(input, true);
-    const snapshot = this.snapshot();
-    const item = this.lookup(snapshot, input.reportId);
+    const state = this.state();
+    const item = this.lookup(state, input.reportId);
     if (!this.independent(identity, item)) denied();
     this.assertOwner(item);
-    const now = this.now(snapshot);
-    const prior = snapshot.events.get(input.id);
+    const now = this.now(state);
+    const prior = state.events.get(input.id);
     if (prior) {
       if (prior.kind !== "appeal-review" || prior.reviewerId !== actor || prior.reportId !== input.reportId ||
           prior.outcome !== input.outcome || prior.reason !== input.reason) conflict();
       return publicCase(item, now);
     }
     if (item.review) conflict();
-    this.append(snapshot, { ...input, kind: "appeal-review", reviewerId: actor, authority: "independent-reviewer", createdAt: now });
-    return publicCase(item, now);
+    return publicCase(this.append({ ...input, kind: "appeal-review", reviewerId: actor, authority: "independent-reviewer", createdAt: now }), now);
   }
   escalateOverdue(identity: CommunityIdentity): number {
     const actor = principal(identity);
     const authority = staff(identity);
     if (!authority) return denied();
-    const snapshot = this.snapshot();
-    const now = this.now(snapshot);
-    let count = 0;
-    for (const item of snapshot.cases.values()) {
-      if (item.escalation || item.decision || item.report.dueAt > now || hasConflict(item, actor)) continue;
-      const current = this.snapshot();
-      this.append(current, { kind: "sla-escalation", id: escalationId(item.report.id), reportId: item.report.id,
+    const state = this.state();
+    const now = this.now(state);
+    const due = [...state.cases.values()].filter(item =>
+      !item.escalation && !item.decision && item.report.dueAt <= now && !hasConflict(item, actor));
+    for (const { report } of due) {
+      this.append({ kind: "sla-escalation", id: escalationId(report.id), reportId: report.id,
         createdAt: now, actorId: actor, authority });
-      count++;
     }
-    return count;
+    return due.length;
   }
   private inForce(): InForce {
+    const state = this.state();
+    if (state.inForce) return state.inForce;
     const byTarget = new Map<string, CaseState[]>();
-    for (const item of this.snapshot().cases.values()) {
+    for (const item of state.cases.values()) {
       if (!item.decision || item.review?.outcome === "overturned") continue;
       const key = targetKey(item.report.target), others = byTarget.get(key);
       if (others) others.push(item);
       else byTarget.set(key, [item]);
     }
-    return byTarget;
+    return state.inForce = byTarget;
   }
   /** Reads the journal, unless the caller brings the cases from its own read. */
   private active(target: ModerationWorkspaceTarget, action: WorkspaceDecision["action"], inForce?: InForce): readonly CaseState[] {
@@ -636,6 +681,6 @@ export class ModerationWorkspace {
     };
   }
   auditCheckpoint(): AuditCheckpoint {
-    return this.snapshot().checkpoint;
+    return { ...this.state().checkpoint };
   }
 }
