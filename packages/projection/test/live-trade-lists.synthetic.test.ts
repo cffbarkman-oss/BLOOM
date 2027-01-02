@@ -600,10 +600,13 @@ function cost(call: () => void): number {
   const clock = Number(process.hrtime.bigint() - start) / 1e6, { user, system } = process.cpuUsage(cpu);
   return Math.min(clock, (user + system) / 1e3);
 }
-/** 200 trades of one token, far from replay order. */
-const SHUFFLED = Array.from({ length: 200 }, (_, n) => eventOf(fresh(1_000 + Math.floor(n * 77 % 200 / 2), MINT)));
-/** Work that is always the same and that the feed has no part in. Only a slower machine takes longer for it. */
-const sortLists = (lists: number): void => { for (let n = 0; n < lists; n++) [...SHUFFLED].sort(compareEvents); };
+/** The slots and signatures of 200 trades, far from replay order. */
+const SHUFFLED = Array.from({ length: 200 }, (_, n) => ({ slot: 1_000 + Math.floor(n * 77 % 200 / 2), signature: signature("shuffled " + n) }));
+/** Work that is always the same and that the feed has no part in. Only a slower machine takes longer for it. The comparison is used
+ * nowhere else: `compareEvents` gets slower once it has met the records of other tests, and then the budget would grow as well. */
+const sortLists = (lists: number): void => {
+  for (let n = 0; n < lists; n++) [...SHUFFLED].sort((a, b) => a.slot - b.slot || (a.signature < b.signature ? -1 : 1));
+};
 const median = (costs: readonly number[]): number => [...costs].sort((a, b) => a - b)[Math.floor(costs.length / 2)]!;
 
 test("with 8,000 held trades, 100 trades take less than 8 ms and one takes less than 150 µs", t => {
@@ -612,9 +615,9 @@ test("with 8,000 held trades, 100 trades take less than 8 ms and one takes less 
   assert.equal(tokens.reduce((sum, mint) => sum + projectOf(live, mint).finalized.evidenceReferences.length, 0), 8_000);
   let slot = 1_100;
   // A busy or slow machine gets more time, but only as much as the sorts next to each call show that it needs. In sorts of the lists
-  // of its tokens, 100 trades take 5 to 7 and one takes 3 to 6. Sorting all trades again for each change took at least 13 and 8.
+  // of its tokens, 100 trades take 6 to 11 and one takes 5 to 9. Sorting all trades again for each change took at least 18 and 12.
   for (const { trades, calls, budget, lists, sorts } of [
-    { trades: 100, calls: 25, budget: 8, lists: 40, sorts: 10 }, { trades: 1, calls: 300, budget: 0.15, lists: 1, sorts: 7 }]) {
+    { trades: 100, calls: 25, budget: 8, lists: 40, sorts: 14 }, { trades: 1, calls: 300, budget: 0.15, lists: 1, sorts: 10 }]) {
     const rounds: string[] = [];
     let within = false;
     // The first round warms up. Something else on the machine can slow down a round, but work of the feed slows down all of them.
