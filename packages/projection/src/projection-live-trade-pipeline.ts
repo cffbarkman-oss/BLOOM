@@ -335,9 +335,10 @@ export interface LiveReadModel {
   readonly streamCoverage: readonly LiveStreamCoverage[];
 }
 
-function seen<T>(from: LiveOrigin, id: string, value: T, coverage: Coverage = "observed"): Observed<T> {
+/** `observedAt` is the ISO form of `from.observedAt`. Formatting a time is slow, so it is done once for each record. The view of
+ * the record then remembers it. */
+function seen<T>(from: LiveOrigin, observedAt: string, id: string, value: T, coverage: Coverage = "observed"): Observed<T> {
   const { source, programId, slot, commitment } = from;
-  const observedAt = new Date(from.observedAt).toISOString();
   return { status: "observed", value, coverage, source, programId, slot, commitment, observedAt,
     evidence: { id, source, observedAt } };
 }
@@ -350,15 +351,16 @@ export interface LiveTradeView {
   readonly unavailable: Observation<string> | null;
 }
 export function liveTradeView(record: LiveTradeRecord): LiveTradeView {
-  const { evidence, value: _, ...rest } = seen(record, record.id, null);
+  const observedAt = new Date(record.observedAt).toISOString();
+  const { evidence, value: _, ...rest } = seen(record, observedAt, record.id, null);
   const reference: Observed<EvidenceReference> = { ...rest, evidence, value: evidence };
   if (record.facts === null) {
     return { reference, fact: null, unavailable: { ...rest, evidence, status: "unavailable", coverage: "unknown",
       reason: record.problem === "disputed" ? "Observations of this trade contradict each other" : "Trade payload could not be read" } };
   }
-  const fact = <T>(value: T | null): Observation<T> => value === null ? unknown(record.commitment) : seen(record, record.id, value);
+  const fact = <T>(value: T | null): Observation<T> => value === null ? unknown(record.commitment) : seen(record, observedAt, record.id, value);
   const { baseSize, quoteSize, quoteMint, quoteDecimals, price, side, trader, pool, layout } = record.facts;
-  return { reference, unavailable: null, fact: seen(record, record.id, {
+  return { reference, unavailable: null, fact: seen(record, observedAt, record.id, {
     id: record.id, blockTime: record.blockTime, blockTimeSeconds: record.blockTime, signature: record.signature, eventIndex: record.index,
     ...(record.transactionIndex === undefined ? {} : { transactionIndex: record.transactionIndex }),
     baseSize, quoteSize: fact(quoteSize), price: fact(price), side: fact(side), pool: fact(pool),
@@ -368,11 +370,73 @@ export function liveTradeView(record: LiveTradeRecord): LiveTradeView {
   }) };
 }
 
+/** Trades in replay order, oldest first, and what a track shows of them. It follows from the trades alone, so tracks of
+ * both commitments can share it. */
+export interface LiveTradeLists {
+  readonly trades: readonly LiveTradeRecord[];
+  readonly facts: readonly Observed<LiveTradeFact>[];
+  readonly references: readonly Observed<EvidenceReference>[];
+  readonly unavailable: readonly Observation<string>[];
+  /** How many of the trades came without token balances. */
+  readonly unread: number;
+  /** The newest trade that can be shown: of all, on a curve and in a pool. */
+  readonly readable: LiveTradeRecord | undefined;
+  readonly onCurve: LiveTradeRecord | undefined;
+  readonly inPool: LiveTradeRecord | undefined;
+}
+/** The lists of trades that are in replay order already. */
+export function liveTradeLists(trades: readonly LiveTradeRecord[], { view: viewOf, isCurve }: Pick<LiveTrackInput, "view" | "isCurve">): LiveTradeLists {
+  const facts: Observed<LiveTradeFact>[] = [], references: Observed<EvidenceReference>[] = [], unavailable: Observation<string>[] = [];
+  let unread = 0, readable: LiveTradeRecord | undefined, onCurve: LiveTradeRecord | undefined, inPool: LiveTradeRecord | undefined;
+  for (const record of trades) {
+    const view = viewOf(record);
+    references.push(view.reference);
+    if (view.fact) facts.push(view.fact);
+    if (view.unavailable) unavailable.push(view.unavailable);
+    if (!record.balancesRead) unread++;
+    if (record.facts === null) continue;
+    readable = record;
+    if (isCurve(record.programId)) onCurve = record;
+    else inPool = record;
+  }
+  return { trades, facts, references, unavailable, unread, readable, onCurve, inPool };
+}
+
+/** The place of a trade among trades in replay order: that of the first one that does not come before it. */
+export function replayPosition(ordered: readonly LiveTradeRecord[], trade: LiveTradeRecord, from = 0): number {
+  let low = from, high = ordered.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (compareEvents(ordered[middle]!, trade) < 0) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/** The newest `limit` trades in replay order. `ordered` is in that order already, and `more` is in any. */
+function newestInOrder(ordered: readonly LiveTradeRecord[], more: readonly LiveTradeRecord[], limit: number): readonly LiveTradeRecord[] {
+  const all: LiveTradeRecord[] = [];
+  let next = 0;
+  for (const trade of [...more].sort(compareEvents)) {
+    for (const end = replayPosition(ordered, trade, next); next < end; next++) all.push(ordered[next]!);
+    all.push(trade);
+  }
+  for (; next < ordered.length; next++) all.push(ordered[next]!);
+  const extra = all.length - limit;
+  if (extra <= 0) return all;
+  // Age and replay order both start with the slot. So the newest trade that has to go is in the same slot in either
+  // order, and no trade of a later slot needs sorting by age.
+  const { slot } = all[extra - 1]!, last = all.filter(trade => trade.slot <= slot).sort(compareAge)[extra - 1]!;
+  return all.filter(trade => compareAge(trade, last) > 0);
+}
+
 export interface LiveTrackInput {
   readonly chain: LiveChain;
   readonly mint: string;
   readonly commitment: Commitment;
-  /** Each trade once, in any order. */
+  /** Trades that are in replay order already, with their lists. Without `trades` the track takes the lists as they are. */
+  readonly ordered?: LiveTradeLists;
+  /** The other trades, in any order. Each trade is here or in `ordered`, and once. */
   readonly trades: readonly LiveTradeRecord[];
   readonly maxTrades: number;
   /** Older trades than these were dropped before, or may have been. */
@@ -396,32 +460,30 @@ export function liveTrack(input: LiveTrackInput): LiveProjectTrack {
     migrationObservations: [], migrationTime: nothing, swapState: nothing, createdAtSlot: nothing, taxExemptCreator: nothing,
     globalBlock0TaxBps: nothing, globalMinConfigurableCreatorFeeBps: nothing, risk: nothing,
   };
-  const kept = [...input.trades].sort(compareAge).slice(-input.maxTrades).sort(compareEvents);
-  const newest = kept[kept.length - 1];
+  const { ordered, trades, maxTrades } = input, held = ordered?.trades ?? [];
+  const lists = ordered && trades.length === 0 && held.length <= maxTrades ? ordered
+    : liveTradeLists(newestInOrder(held, trades, maxTrades), input);
+  const newest = lists.trades[lists.trades.length - 1], last = lists.readable;
   if (newest === undefined) return unobserved;
-  const views = kept.map(input.view);
-  const readable = kept.filter(record => record.facts !== null);
-  const last = readable[readable.length - 1];
+  const say = <T>(record: LiveTradeRecord, value: T, coverage?: Coverage): Observed<T> =>
+    seen(record, input.view(record).reference.observedAt, record.id, value, coverage);
+  const programOf = (record: LiveTradeRecord | undefined): Observation<string> => record === undefined ? nothing : say(record, record.programId);
   const lastBlockTime = last === undefined ? null : epochMillisecondsFromUnixSeconds(last.blockTime);
-  const lastOn = (curve: boolean) => readable.filter(record => input.isCurve(record.programId) === curve).pop();
-  const programOf = (record: LiveTradeRecord | undefined): Observation<string> =>
-    record === undefined ? nothing : seen(record, record.id, record.programId);
-  const history = views.flatMap(view => view.fact ?? []);
-  const truncated = input.tradesDropped || input.trades.length > kept.length;
+  const truncated = input.tradesDropped || held.length + trades.length > lists.trades.length;
   return {
     ...unobserved,
-    tokenId: seen(newest, newest.id, { chain, address: mint }),
+    tokenId: say(newest, { chain, address: mint }),
     // A curve trade shows that the token was trading on its curve then. A pool trade proves neither a
     // graduation nor that there was none, so the stage is unknown after one.
-    stage: last !== undefined && input.isCurve(last.programId) ? seen(last, last.id, "curve-trading") : nothing,
-    curveProgramId: programOf(lastOn(true)), poolProgramId: programOf(lastOn(false)),
+    stage: last !== undefined && last === lists.onCurve ? say(last, "curve-trading") : nothing,
+    curveProgramId: programOf(lists.onCurve), poolProgramId: programOf(lists.inPool),
     lastObservedActivity: last === undefined || lastBlockTime === null ? nothing
-      : seen(last, last.id, new Date(lastBlockTime).toISOString(), "partial"),
+      : say(last, new Date(lastBlockTime).toISOString(), "partial"),
     // The list can hold both commitments, and the newest trade does not speak for all of it.
-    tradeHistory: last === undefined ? nothing : { ...seen(last, last.id, history, truncated ? "truncated" : "partial"), commitment },
-    holderSnapshot: input.holders(kept.filter(record => !record.balancesRead).length),
-    evidenceReferences: views.map(view => view.reference),
-    unavailableEvents: views.flatMap(view => view.unavailable ?? []),
+    tradeHistory: last === undefined ? nothing : { ...say(last, lists.facts, truncated ? "truncated" : "partial"), commitment },
+    holderSnapshot: input.holders(lists.unread),
+    evidenceReferences: lists.references,
+    unavailableEvents: lists.unavailable,
   };
 }
 

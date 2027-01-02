@@ -75,14 +75,14 @@ test("liquidity and volume must be finite and nonnegative, including valid zero 
     assert.equal(parsed.pairs[1].liquidityUsd, 0);
     assert.equal(parsed.pairs[1].volume24hUsd, 0);
     assert.deepEqual(summariseDexVenues(parsed.pairs).venues, [
-      { venue: "orca", pairs: 3, liquidityUsd: 100, volume24hUsd: 200, liquidityUnknownPairs: 1 },
+      { venue: "orca", pairs: 3, liquidityUsd: 100, volume24hUsd: 200, liquidityUnknownPairs: 1, volume24hUnknownPairs: 1 },
     ]);
   }
   const parsed = parseDexScreenerPairs([pairs[0]]);
   for (const value of [-1, NaN, Infinity, -Infinity]) {
     const invalid = { ...parsed.pairs[0], liquidityUsd: value, volume24hUsd: value };
     assert.deepEqual(summariseDexVenues([...parsed.pairs, invalid]).venues, [
-      { venue: "orca", pairs: 2, liquidityUsd: 200_000, volume24hUsd: 300_000, liquidityUnknownPairs: 1 },
+      { venue: "orca", pairs: 2, liquidityUsd: 200_000, volume24hUsd: 300_000, liquidityUnknownPairs: 1, volume24hUnknownPairs: 1 },
     ]);
   }
 });
@@ -256,4 +256,46 @@ test("a partly valued venue keeps its floor, and unvalued venues rank by volume"
     { venue: "pumpfun", pairs: 1, liquidityUsd: 0, volume24hUsd: 134_616, liquidityUnknownPairs: 1 },
     { venue: "moonshot", pairs: 1, liquidityUsd: 0, volume24hUsd: 10, liquidityUnknownPairs: 1 },
   ]);
+});
+
+test("a venue counts its pairs without a 24h volume, and a published zero is not one of them", () => {
+  const unpublishedVolumes = [undefined, null, {}, { h24: null }, { h24: "" }, { h24: -1 }, { h24: "n/a" }, { h6: 5 }];
+  for (const volume of unpublishedVolumes) {
+    const silent = { ...dustPair, pairAddress: "silent", volume };
+    assert.deepEqual(summariseDexVenues(parseDexScreenerPairs([silent], "A").pairs).venues, [
+      { venue: "meteora", pairs: 1, liquidityUsd: 0.94, volume24hUsd: 0, volume24hUnknownPairs: 1 },
+    ]);
+    assert.deepEqual(summariseDexVenues(parseDexScreenerPairs([silent, dustPair], "A").pairs).venues, [
+      { venue: "meteora", pairs: 2, liquidityUsd: 1.88, volume24hUsd: 1.39, volume24hUnknownPairs: 1 },
+    ]);
+  }
+  for (const h24 of [0, "0"]) {
+    const [venue] = summariseDexVenues(parseDexScreenerPairs([{ ...dustPair, volume: { h24 } }], "A").pairs).venues;
+    assert.equal(venue?.volume24hUsd, 0);
+    assert.equal(Object.hasOwn(venue ?? {}, "volume24hUnknownPairs"), false);
+  }
+});
+
+test("counting unknown volumes changes no sum, order or spread", () => {
+  // An unknown volume adds nothing to the sum, so the same rows with a real 0 must agree on all but the count.
+  const volumes = [null, 0, 20, 30];
+  const row = (venue: string, pairAddress: string, priceUsd: number, liquidityUsd: number | null, volume24hUsd: number | null) =>
+    ({ ...rowIdentity, venue, pairAddress, priceUsd, liquidityUsd, volume24hUsd });
+  let marked = 0;
+  for (const liquidityUsd of [null, 10]) {
+    for (const a of volumes) for (const b of volumes) for (const c of volumes) {
+      const rows = [row("orca", "p1", 1, liquidityUsd, a), row("raydium", "p2", 2, 10, b), row("orca", "p3", 4, null, c)];
+      const actual = summariseDexVenues(rows);
+      const zeroed = summariseDexVenues(rows.map((entry) => ({ ...entry, volume24hUsd: entry.volume24hUsd ?? 0 })));
+      assert.deepEqual(actual.spread, zeroed.spread);
+      assert.deepEqual(actual.venues.map(({ volume24hUnknownPairs: _count, ...rest }) => rest), zeroed.venues);
+      for (const venue of actual.venues) {
+        const unknown = rows.filter((entry) => entry.venue === venue.venue && entry.volume24hUsd === null).length;
+        assert.equal(venue.volume24hUnknownPairs, unknown === 0 ? undefined : unknown);
+        assert.equal(Object.hasOwn(venue, "volume24hUnknownPairs"), unknown > 0);
+        if (unknown > 0) marked += 1;
+      }
+    }
+  }
+  assert.ok(marked > 0);
 });
