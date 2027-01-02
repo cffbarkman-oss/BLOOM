@@ -20223,7 +20223,7 @@ No scalar constraints declared
 | `identity` | required | [Inline schema 304](#inline-schema-304) |
 | `launch` | required | [Inline schema 305](#inline-schema-305) |
 | `markers` | required | [Inline schema 306](#inline-schema-306) |
-| `phase` | required | `string`; `enum` `["curve","graduated"]` |
+| `phase` | required | `string`; `enum` `["curve","target-reached","graduated","unknown"]` |
 | `risks` | required | [Inline schema 307](#inline-schema-307) |
 
 Required fields: `identity`, `phase`, `candles`, `markers`, `cost`, `risks`, `highestRisk`, `concentration`, `flow`, `launch`, `authenticity`, `generatedAt`.

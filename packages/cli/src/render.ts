@@ -28,6 +28,13 @@ export function renderTransaction(
   lines.push("trades     " + parsed.trades.length);
   lines.push("launches   " + parsed.creates.length);
   lines.push("completes  " + parsed.completions.length);
+  // An absent or malformed count is not zero, so it is never silent.
+  const unreadable: unknown = parsed.unreadable;
+  if (unreadable !== 0) {
+    const counted = typeof unreadable === "number" && Number.isSafeInteger(unreadable) && unreadable > 0;
+    lines.push("unreadable " + (counted ? unreadable + " event frame(s) could not be decoded" : "not reported") +
+      "; the counts above may be incomplete");
+  }
 
   for (const create of parsed.creates) {
     lines.push("");

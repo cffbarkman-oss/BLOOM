@@ -1,7 +1,7 @@
 import { quoteDenomination } from "@bark/solana";
-import { isExpired, type JupiterV2Order } from "@bark/venues";
+import { decodeGoPlusTokenSecurity, isExpired, type JupiterV2Order } from "@bark/venues";
 import { formatAmount, formatPercent, formatSol, terminalText } from "./format.js";
-import type { SecurityFactor, TokenSecurity } from "@bark/venues";
+import type { GoPlusFlags, GoPlusReading, SecurityFactor, TokenSecurity } from "@bark/venues";
 
 /**
  * Renders a Jupiter V2 order with the costs and expiry a trader needs.
@@ -65,13 +65,43 @@ export function renderOrder(order: JupiterV2Order, currentBlockHeight: bigint | 
   return lines.join(String.fromCharCode(10));
 }
 
-/** Renders GoPlus security as named factors, worst first. */
+/** What GoPlus reports about moving the token. Each reading is observed, or unknown with a reason. */
+export type TransferReport = { source: "goplus" } & Pick<GoPlusFlags, "nonTransferable" | "transferFee" | "transferHook">;
+
+/**
+ * Decodes the transfer fields of a record that tokenSecurity already fetched, so it sends no request.
+ * tokenSecurity has checked GoPlus's envelope, so the record goes back into an accepted one. Only the
+ * flags are kept; the decoder's receive time is a placeholder and is never shown.
+ * `default_account_state` is left out: what its codes mean is not verified.
+ */
+export function transferReport(security: TokenSecurity): TransferReport {
+  const accepted = { code: 1, result: { [security.mint]: security.raw } };
+  const { nonTransferable, transferFee, transferHook } = decodeGoPlusTokenSecurity(security.mint, accepted, 0).flags;
+  return { source: "goplus", nonTransferable, transferFee, transferHook };
+}
+
+/** Only an observed reading gets words such as "no" or "none". Any other prints its own state and reason. */
+function readingText<T>(reading: GoPlusReading<T>, words: (value: T) => string): string {
+  if (reading.status === "observed") return words(reading.value);
+  const reason = reading.reason === "field-missing" ? "not reported"
+    : reading.reason === "ambiguous" ? "reported, but not readable" : reading.reason;
+  return reading.status + " (" + reason + ")";
+}
+
+/** Renders GoPlus security as a transfer report and then as named factors, worst first. */
 export function renderRisk(security: TokenSecurity, factors: SecurityFactor[]): string {
   const lines: string[] = [];
   lines.push("mint       " + terminalText(security.mint));
   lines.push("token      " + terminalText(security.symbol ?? "?") + " / " + terminalText(security.name ?? "?"));
   lines.push("holders    " + (security.holderCount === null ? "n/a" : security.holderCount.toLocaleString("en-US")));
   lines.push("trusted    " + (security.trusted ? "yes" : "no"));
+  lines.push("");
+  const transfers = transferReport(security);
+  lines.push("transfers (reported by GoPlus, not checked by Bark)");
+  lines.push("  non-transferable  " + readingText(transfers.nonTransferable, (blocked) => blocked ? "yes" : "no"));
+  // GoPlus's pages disagree on the rate's unit, so the number is not shown. A rate of 0 is still a configured fee.
+  lines.push("  transfer fee      " + readingText(transfers.transferFee, (fee) => fee.kind === "none" ? "none" : "configured, rate not verified"));
+  lines.push("  transfer hook     " + readingText(transfers.transferHook, (hook) => hook));
   lines.push("");
   const sorted = [...factors].sort((a, b) => (b.severity ?? -1) - (a.severity ?? -1));
   if (sorted.length === 0) {
