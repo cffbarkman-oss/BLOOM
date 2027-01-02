@@ -39,6 +39,7 @@ function wireItem({ item, read }: LabelledNotification): NotificationInboxItem {
   return {
     synthetic: true, id: item.id, category: item.category, title: item.title, body: item.body,
     href: item.href, createdAt: item.createdAt, acknowledgedAt: item.acknowledgedAt, read,
+    ...(item.alert === undefined ? {} : { alert: item.alert }),
   };
 }
 
