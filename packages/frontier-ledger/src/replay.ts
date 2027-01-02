@@ -6,16 +6,17 @@ import type { MatrixSource } from "@bark/frontier-compliance/hooks";
 import { createHash } from "node:crypto";
 import { check } from "./exact.js";
 import { ClockRollback, ClockUnavailable, TrustedClock, type ClockEvent } from "./clock.js";
-import { isDeepStrictEqual } from "node:util";
+import { isDeepStrictEqual, types } from "node:util";
 import { ledgerContract, openSimulation, type Policy } from "./session.js";
 
 type Session = ReturnType<typeof openSimulation>;
-type Operation = "accrue" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
+type Operation = "accrue" | "accrueNonTradeEarning" | "collect" | "close" | "reserve" | "settle" | "release" | "reserveExpenses" | "recordExpense" | "reserveBatch" | "handoff";
 export type Command = { [K in Operation]: { kind: K; args: Parameters<Session[K]> } }[Operation];
 
 function apply(session: Session, command: Command) {
   switch (command.kind) {
     case "accrue": return session.accrue(...command.args);
+    case "accrueNonTradeEarning": return session.accrueNonTradeEarning(...command.args);
     case "collect": return session.collect(...command.args);
     case "close": return session.close(...command.args);
     case "reserve": return session.reserve(...command.args);
@@ -41,6 +42,64 @@ function decode(value: string) {
     }
     return v;
   });
+}
+/** A structured copy of evidence as JSON data that unpack() turns back into the same evidence. Plain data stays as it is.
+ * What JSON would lose is written as { typed: [...] }: an absent value, a number that is not finite, a boxed value, a date,
+ * an array with gaps or named fields, a cycle, and an object with a key that would read as an encoded value. Any
+ * other object, a map for example, keeps its enumerable fields. The ledger reads nothing else of it. */
+function pack(value: unknown, above: readonly unknown[] = []): unknown {
+  if (value === undefined) return { typed: ["undefined"] };
+  if (typeof value === "number" && !Number.isFinite(value)) return { typed: ["number", String(value)] };
+  if (value === null || typeof value !== "object") return value;
+  if (above.includes(value)) return { typed: ["above", above.indexOf(value)] };
+  if (types.isBoxedPrimitive(value)) return { typed: ["boxed", pack(value.valueOf())] };
+  if (types.isDate(value)) return { typed: ["date", pack(value.getTime())] };
+  const fields = Object.entries(value).map(([key, v]) => [key, pack(v, [...above, value])] as const);
+  if (Array.isArray(value)) {
+    return fields.length === value.length && fields.every(([key], i) => key === String(i)) ? fields.map(([, v]) => v) :
+      { typed: ["array", value.length, fields] };
+  }
+  return "integer" in value || "typed" in value ? { typed: ["object", 0, fields] } : Object.fromEntries(fields);
+}
+function unpack(value: unknown, above: readonly unknown[] = []): unknown {
+  if (value === null || typeof value !== "object") return value;
+  const [type, data, fields] = (Array.isArray(value) ? ["array", value.length, Object.entries(value)] :
+    "typed" in value ? value.typed : ["object", 0, Object.entries(value)]) as [string, unknown, [string, unknown][]];
+  switch (type) {
+    case "undefined": return undefined;
+    case "number": return Number(data);
+    case "above": return above[data as number];
+    case "boxed": return Object(unpack(data));
+    case "date": return new Date(unpack(data) as number);
+  }
+  check(type === "array" || type === "object", "unknown evidence form");
+  const made: object = type === "array" ? Object.assign([], { length: data }) : {};
+  for (const [key, v] of fields) {
+    Object.defineProperty(made, key, { value: unpack(v, [...above, made]), enumerable: true, writable: true, configurable: true });
+  }
+  return made;
+}
+/** The fields of a live command, each read once, so the kind that decides how it is read is the kind that is journaled
+ * and dispatched. JSON does not read a list, a boxed value or a custom toJSON by its fields, so those go to it whole. */
+function fieldsOnce(command: Command): Command {
+  return command === null || typeof command !== "object" || Array.isArray(command) || types.isBoxedPrimitive(command) ||
+    "toJSON" in command ? command : { ...command };
+}
+/** Reads a live non-trade earning once, by structuredClone, just as the session does. Custom serialization therefore never
+ * decides what the ledger sees. The clone drops a witness that is inherited or not enumerable. Its key is therefore looked
+ * up on the earning itself, without reading it, and the key alone refuses the earning. Arguments that are not an array are
+ * journaled as null, and so is an earning that cannot be copied. The ledger refuses null. */
+function capture(args: unknown): Command {
+  let earning: unknown = null;
+  try {
+    check(Array.isArray(args), "missing arguments");
+    const [live] = [...args];
+    const witnessed = "trade" in live;
+    const copy = structuredClone(live);
+    if (witnessed) copy.trade ??= null;
+    earning = pack(copy);
+  } catch { /* No readable earning: the ledger refuses null. */ }
+  return { kind: "accrueNonTradeEarning", args: [earning] } as Command;
 }
 function hash(content: string | Uint8Array) {
   return createHash("sha256").update(content).digest("hex");
@@ -69,7 +128,7 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
   let replayTime: bigint | undefined = recovery && 0n;
 
   let hydrating = !!image;
-  function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused" }) {
+  function record(event: ClockEvent | { kind: "command"; payload: string; time: bigint; outcome: "accepted" | "refused"; dispatched?: true }) {
     if (hydrating) return;
     const frame = encode({ ...ledgerContract, parent: head, ...event }) + "\n";
     head = hash(frame);
@@ -109,17 +168,28 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
     return value ?? undefined;
   };
   const session = openSimulation(policy, clock, durable ? authority : matrix);
-  function append(command: Command) {
+  /** A dispatched non-trade record says so in its frame. Without that mark it dates from before the history knew the
+   * operation: it stays the refusal it was and the ledger never reads it, so every save position restores one state. */
+  function admit(command: Command, dispatched: boolean) {
     evidence = [];
     const payload = encode(command);
     const copy = decode(payload) as Command;
     let outcome: "accepted" | "refused" = "accepted";
-    try { apply(session, copy); } catch (error) {
+    try {
+      check(dispatched || copy.kind !== "accrueNonTradeEarning", "unknown operation");
+      apply(session, dispatched ? { ...copy, args: [unpack(copy.args[0])] } as Command : copy);
+    } catch (error) {
       if (error instanceof ClockRollback || error instanceof ClockUnavailable) throw error;
       outcome = "refused";
     }
-    record({ kind: "command", payload, time: clock.highWaterMark, outcome, ...(durable && { evidence }) });
+    record({ kind: "command", payload, time: clock.highWaterMark, outcome, ...(dispatched && { dispatched }),
+      ...(durable && { evidence }) });
     return outcome;
+  }
+  function append(command: Command) {
+    const live = fieldsOnce(command);
+    const nonTrade = live !== command && live.kind === "accrueNonTradeEarning";
+    return admit(nonTrade ? capture(live.args) : live, nonTrade);
   }
   function snapshot() {
     return { ...session.snapshot(), sourceJournalHead: head };
@@ -148,14 +218,16 @@ function ledgerHistory(policy: Policy, now: () => bigint, matrix?: MatrixSource,
           replayTime = BigInt(frame.observed);
           try { clock.read(); } catch (error) { if (!(error instanceof ClockRollback)) throw error; }
           break;
-        case "command":
+        case "command": {
           if (durable) {
             check(Array.isArray(frame.evidence), "missing historical authority");
             historical = frame.evidence;
           }
-          append(decode(frame.payload));
+          const command = decode(frame.payload) as Command;
+          admit(command, frame.dispatched === true && command?.kind === "accrueNonTradeEarning");
           historical = undefined;
           break;
+        }
         default: throw new Error("unknown frame");
       }
       check(frames.length === start + 1 && frames[start] === raw + "\n", "inconsistent frame");
