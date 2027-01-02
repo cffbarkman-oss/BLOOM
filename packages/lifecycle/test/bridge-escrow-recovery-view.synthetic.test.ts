@@ -100,6 +100,39 @@ test("synthetic: delivery and refund close recovery", () => {
   }
 });
 
+test("synthetic: delivery can precede the solver's escrow claim", () => {
+  const dln: BridgeTransfer = { ...ORDER, provider: "debridge-dln", deadline: null };
+  for (const order of [ORDER, dln]) {
+    for (const commitment of ["confirmed", "finalized"] as const) {
+      const row = snapshot(order, "pending");
+      row.observations.destination.value.payment = { ...DELIVERY, commitment };
+      const final = commitment === "finalized";
+      assert.deepEqual(view([row], order), {
+        status: "completed", recovery: final ? "none" : "wait", reason: final ? "settled" : "pending",
+        staleAtMs: NOW + 60_000, synthetic: true,
+      });
+      row.observations.destination.value.payment = null;
+      row.observations.refund.value.payment = { ...REFUND, commitment };
+      unknown([row], order);
+    }
+  }
+});
+
+test("synthetic: Swift refund and release must both follow expiry", () => {
+  const firstRefundMs = NOW - 9_000;
+  for (const level of ["processed", "confirmed", "finalized"] as const) {
+    const row = settled("refund", level);
+    for (const reading of [row.observations.refund, row.escrow]) {
+      reading.evidence.observedAt = new Date(firstRefundMs - 1).toISOString();
+      unknown([row]);
+      reading.evidence.observedAt = new Date(firstRefundMs).toISOString();
+      const result = view([row]);
+      assert.equal(result.status, level === "processed" ? "refunding" : "refunded");
+      assert.equal(result.recovery, level === "finalized" ? "none" : "wait");
+    }
+  }
+});
+
 test("synthetic: inconsistent payments and escrow are unknown", () => {
   const both = settled("destination");
   both.observations.refund.value.payment = REFUND;
@@ -158,6 +191,32 @@ test("synthetic: same order key still needs exact terms and refund rights", () =
   unknown([snapshot(ORDER, "bark")]);
   unknown([snapshot(ORDER, "unknown")]);
   assert.equal(view([snapshot(ORDER, "pending")]).recovery, "wait");
+});
+
+test("synthetic: only EVM escrow addresses ignore hex case", () => {
+  const order = {
+    ...ORDER, sender: ORDER.recipient, recipient: ORDER.sender,
+    sent: ORDER.minimumReceived, minimumReceived: ORDER.sent,
+  };
+  const row = snapshot(order);
+  const source = row.observations.source.value;
+  source.payment = { ...source.payment, receiptId: DELIVERY.receiptId };
+  const balance = (assetId: string) => ({ ...order.sent, asset: { ...order.sent.asset, assetId } });
+  const check = (change: object) => view([{
+    ...row, escrow: seen("escrow", { ...row.escrow.value, ...change }),
+  }], order);
+  assert.equal(check({ balance: balance("0x" + "Cd".repeat(20)) }).recovery, "recoverable");
+  assert.equal(check({ returnTo: "0x" + "aB".repeat(20) }).recovery, "recoverable");
+  assert.equal(check({ balance: balance(order.sender) }).status, "unknown");
+  assert.equal(check({ returnTo: order.sent.asset.assetId }).status, "unknown");
+
+  const solana = snapshot();
+  for (const change of [
+    { returnTo: ORDER.sender.toLowerCase() },
+    { balance: { ...ORDER.sent, asset: { ...ORDER.sent.asset, assetId: ORDER.sent.asset.assetId.toLowerCase() } } },
+  ]) {
+    unknown([{ ...solana, escrow: seen("escrow", { ...solana.escrow.value, ...change }) }]);
+  }
 });
 
 test("synthetic: payment finality and the inclusive Swift deadline", () => {
@@ -251,6 +310,33 @@ test("synthetic: replay never combines snapshots or revives evicted evidence", (
   assert.equal(view([row]).recovery, "recoverable");
   assert.equal(view([]).reason, "missing");
   unknown([row], ORDER, NOW + 60_000);
+});
+
+test("synthetic: matching markers survive conflicts in every order", () => {
+  const marked = snapshot();
+  const { synthetic: _, ...plain } = marked;
+  const conflict = { ...plain, escrow: null };
+  const other = { ...marked, transferId: "synthetic-other" };
+  for (const [first, second] of [[plain, conflict], [conflict, plain]]) {
+    for (const records of [[first, second, marked], [first, marked, second], [marked, first, second]]) {
+      assert.deepEqual(view(records), {
+        status: "unknown", recovery: "unknown", reason: "conflicting", staleAtMs: null, synthetic: true,
+      });
+    }
+    assert.equal(view([first, second, other]).synthetic, false);
+  }
+  assert.equal(view([other, plain]).synthetic, false);
+});
+
+test("synthetic: matching markers survive malformed records", () => {
+  const marked = snapshot();
+  const expected = { status: "unknown", recovery: "unknown", reason: "invalid", staleAtMs: null, synthetic: true };
+  for (const bad of [null, {}, { ...marked, synthetic: false }]) {
+    assert.deepEqual(view([marked, bad]), expected);
+    assert.deepEqual(view([bad, marked]), expected);
+  }
+  assert.deepEqual(view([{ ...marked, extra: true }]), expected);
+  assert.equal(view([null, { ...marked, transferId: "synthetic-other" }]).synthetic, false);
 });
 
 test("synthetic: only devnet, localnet and HyperEVM testnet", () => {

@@ -21,7 +21,7 @@ export type BridgeEscrowReading = {
 } & (
   | {
     readonly state: "user-recoverable";
-    /** Observed independently, using the address spelling of this reading's transfer. */
+    /** Independently observed return address on the source chain. */
     readonly returnTo: string;
     readonly balance: BridgeAmount;
   }
@@ -92,7 +92,8 @@ function copy(root: PropertyDescriptorMap): Record<string, unknown> {
   return visit(root);
 }
 
-type Selection = { problem: null; row: BridgeEscrowRecord } | { problem: "missing" | "conflicting"; synthetic: boolean };
+type Selection = { problem: null; row: BridgeEscrowRecord }
+  | { problem: "missing" | "conflicting" | "invalid"; synthetic: boolean };
 
 /** Count own indices independently. A hole could hide a conflicting record. */
 function select(list: unknown, transfer: BridgeTransfer): Selection {
@@ -101,21 +102,30 @@ function select(list: unknown, transfer: BridgeTransfer): Selection {
   const count = keys.length - 1;
   if (Object.getOwnPropertyDescriptor(list, "length")?.value !== count) return invalid();
   let selected: BridgeEscrowRecord | undefined;
+  let synthetic = false;
+  let problem: "invalid" | "conflicting" | undefined;
   for (let i = 0; i < count; i++) {
-    if (keys[i] !== String(i)) return invalid();
-    const fields = descriptors(data(Object.getOwnPropertyDescriptor(list, keys[i])));
-    if (!Object.hasOwn(fields, "provider") || !Object.hasOwn(fields, "transferId")) return invalid();
-    const provider = data(fields.provider), id = data(fields.transferId);
-    if (typeof provider !== "string" || !provider.trim() || typeof id !== "string" || !id.trim()) return invalid();
-    if (provider !== transfer.provider || id !== transfer.transferId) continue;
+    try {
+      if (keys[i] !== String(i)) invalid();
+      const fields = descriptors(data(Object.getOwnPropertyDescriptor(list, keys[i])));
+      if (!Object.hasOwn(fields, "provider") || !Object.hasOwn(fields, "transferId")) invalid();
+      const provider = data(fields.provider), id = data(fields.transferId);
+      if (typeof provider !== "string" || !provider.trim() || typeof id !== "string" || !id.trim()) invalid();
+      if (provider !== transfer.provider || id !== transfer.transferId) continue;
 
-    const row = record(copy(fields), ["provider", "transferId", "observations", "escrow"], ["synthetic"]);
-    if (Object.hasOwn(row, "synthetic") && row.synthetic !== true) return invalid();
-    if (selected && !isDeepStrictEqual(selected, row)) {
-      return { problem: "conflicting", synthetic: Object.hasOwn(selected, "synthetic") || Object.hasOwn(row, "synthetic") };
+      // Keep matching markers even when another record invalidates the result.
+      if (Object.hasOwn(fields, "synthetic")) {
+        if (data(fields.synthetic) !== true) invalid();
+        synthetic = true;
+      }
+      const row = record(copy(fields), ["provider", "transferId", "observations", "escrow"], ["synthetic"]);
+      if (selected && !isDeepStrictEqual(selected, row)) problem ??= "conflicting";
+      selected ??= row as unknown as BridgeEscrowRecord;
+    } catch {
+      problem = "invalid";
     }
-    selected = row as unknown as BridgeEscrowRecord;
   }
+  if (problem) return { problem, synthetic };
   return selected ? { problem: null, row: selected } : { problem: "missing", synthetic: false };
 }
 
@@ -126,11 +136,13 @@ function allowed(chain: BridgeNetwork): boolean {
 function readEscrow(value: unknown) {
   const v = record(value, ["transfer", "state", "recipient", "commitment"], ["balance", "returnTo"]);
   // Apply the timeline's order validation and address normalization.
-  const raw = v.transfer as BridgeTransfer;
-  const { transfer } = bridgeTransferTimeline(raw, null);
+  const { transfer } = bridgeTransferTimeline(v.transfer as BridgeTransfer, null);
   if (v.state === "user-recoverable") {
-    if (!Object.hasOwn(v, "balance") || !Object.hasOwn(v, "returnTo") ||
-        v.returnTo !== raw.sender || !isDeepStrictEqual(v.balance, raw.sent)) return invalid();
+    if (!Object.hasOwn(v, "balance") || !Object.hasOwn(v, "returnTo")) return invalid();
+    const { transfer: observed } = bridgeTransferTimeline({
+      ...transfer, sender: v.returnTo as string, sent: v.balance as BridgeAmount,
+    }, null);
+    if (!isDeepStrictEqual(observed, transfer)) return invalid();
   } else if (Object.hasOwn(v, "balance") || Object.hasOwn(v, "returnTo")) return invalid();
   return { transfer, state: v.state, recipient: v.recipient, commitment: v.commitment };
 }
@@ -171,15 +183,24 @@ function decide(transfer: BridgeTransfer, row: BridgeEscrowRecord, atMs: number)
   const blockMs = Number(expiry.value.chainTime * 1000n); // Timeline bounds seconds to year 9999.
   if (blockMs > observedAt(expiry.evidence)) return refuse("conflicting");
   const times = steps.map(step => observedAt(step.evidence));
-  times.push(observedAt(proof.evidence), blockMs);
+  const escrowMs = observedAt(proof.evidence);
+  times.push(escrowMs, blockMs);
   const oldest = Math.min(...times);
   const staleAtMs = oldest + MAX_AGE_MS;
   if (!(Math.max(...times) <= atMs && atMs < staleAtMs)) return refuse("stale");
 
+  // Swift can fill through the deadline second. DLN has no deadline.
+  const firstRefundMs = deadline === null ? null : (deadline + 1n) * 1000n;
+  if (firstRefundMs !== null && (status === "refunding" || status === "refunded")) {
+    const refund = steps.find(step => step.step === "refund");
+    if (!refund || BigInt(observedAt(refund.evidence)) < firstRefundMs ||
+        (state === "released" && BigInt(escrowMs) < firstRefundMs)) return refuse("conflicting");
+  }
+
   const wait = (): BridgeEscrowRecoveryView =>
     Object.freeze({ status, recovery: "wait", reason: "pending", staleAtMs, synthetic });
   if (status === "completed" || status === "refunded") {
-    if (state !== "released") return refuse("conflicting");
+    if (state !== "released" && !(status === "completed" && state === "pending")) return refuse("conflicting");
     return timeline.final ? Object.freeze({ status, recovery: "none", reason: "settled", staleAtMs, synthetic }) : wait();
   }
   if (status === "delivering" || status === "refunding") {
@@ -190,10 +211,9 @@ function decide(transfer: BridgeTransfer, row: BridgeEscrowRecord, atMs: number)
     return state === "user-recoverable" && timeline.reason === "source-not-seen" ? refuse("conflicting") : wait();
   }
 
-  // Swift can fill through the deadline second. DLN has no deadline.
-  if (deadline !== null) {
+  if (firstRefundMs !== null) {
     if (status !== "expired") return wait();
-    if (BigInt(oldest) < (deadline + 1n) * 1000n) return refuse("stale");
+    if (BigInt(oldest) < firstRefundMs) return refuse("stale");
   }
   const paid = steps.find(step => step.step === "source");
   if (state === "pending" || paid?.status !== "finalized") return wait();
